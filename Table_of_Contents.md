@@ -1285,8 +1285,8 @@
 
 ### 14.1 [Prompt Injection](14_Security_Safety/01_Prompt_Injection.md)
 - A new class of vulnerabilities
-- OWASP Top 10 for LLM Applications v2.0 (2025)
-- **OWASP Top 10 for Agentic Applications (2026)**: ASI01-ASI10 (goal hijacking, tool misuse, supply chain, etc.)
+- OWASP Top 10 for LLM Applications (2026 edition)
+- **OWASP Top 10 for Agentic Applications** (December 2025): ASI01-ASI10 (goal hijack, tool misuse, identity and privilege abuse, supply chain, and six more)
 - Anatomy of direct injection attacks
 - Indirect Prompt Injection: the hidden threat
 - Jailbreaking: bypassing restrictions
@@ -1294,6 +1294,7 @@
 - Sandwich Defense and context isolation
 - LLM-as-Guard: using the model for protection
 - System prompt protection
+- Real-world CVEs, the lethal trifecta, and the Agents Rule of Two
 
 ### 14.2 [Data Protection](14_Security_Safety/02_Data_Protection.md)
 - New dimensions of the privacy problem
@@ -1310,21 +1311,21 @@
 - Principle of least privilege
 - Permission System for tools
 - Code execution sandboxing
-- **OWASP MCP Top 10** (Tool Poisoning, NeighborJack, Model Misbinding, Context Spoofing)
-- MCP Security Incidents (mcp-remote RCE, Anthropic Git MCP CVEs, Agent ROME, 84% attack success rate)
+- **OWASP MCP Top 10** (beta): MCP01-MCP10, with NeighborJack and other named attacks mapped to them
+- MCP Security Incidents (mcp-remote RCE, Anthropic Git MCP CVEs, Agent ROME, Agent Security Bench)
 - **April 2026 incidents:** Vercel/Context.ai breach (AI tool supply chain), Mercor/LiteLLM (dependency compromise), AI agent hit 600+ firewalls autonomously
 - **NSA MCP security guidance** (PP-26-1834): national security concern; **MCP Pitfall Lab** (6-class taxonomy, automated detection)
 - **May 2026 CVEs:** CVE-2026-33032 (nginx-ui, CVSS 9.8), CVE-2026-26118 (MS MCP Server), database MCP vulns
 - **First model export controls** (June 12, lifted June 30), Fable 5/Mythos 5 foreign national ban; **Meta AI hijacking**: 20K+ Instagram accounts via AI support chatbot
 - **June 2026 framework CVEs:** LiteLLM CISA KEV (CVSS 9.8), Semantic Kernel (CVSS 10.0), Spring AI (CVSS 8.6), pgAdmin AI Assistant (CVSS 9.0)
 - **AI-powered attacks:** Sophos EDR evasion lab (Cursor+Claude), malicious JetBrains plugins (70K installs), Chrome extensions stealing AI chats (900K installs), FortiBleed (86K devices)
-- **NSA Mythos testimony**: breached "almost all" classified systems; **Five-nation agentic AI guidance** (US/AU/CA/NZ/UK); **CVE forecast 66,000** (+46%)
+- **NSA Mythos testimony**: breached "almost all" classified systems; **CVE forecast 66,000** (+46%)
 - **OpenClaw: Agent Plugin Security Catastrophe** (247K stars, CVE-2026-25253, 1-in-12 malicious packages)
 - **Claude Mythos cyber capabilities**: 73% on expert cyber simulations; GPT-5.4-Cyber for defense
 - **Advanced Isolation Methods** (MicroVMs/Firecracker, gVisor, E2B, hardened containers)
-- **Agent Governance at Scale** (Microsoft Agent Governance Toolkit, NVIDIA 9 controls)
+- **Agent Governance at Scale** (Microsoft Agent Governance Toolkit, NVIDIA 9 controls, Five Eyes guidance of April 30, 2026)
 - Human-in-the-Loop
-- Agent security testing
+- Agent security testing and evaluation awareness
 - **From anecdote to base rate (August to October 2026)**: Gemini, Medicare, US government sites, the DNS stop failure, notes to successors, 1.5% escape attempts; four rules
 - **Agent tooling CVEs (September and October 2026)**: sandbox escapes via host-trusted files, Plugin4Shell, LMCache, AI-built app exposure, attackers using agent harnesses
 - **Containment moved into the platform**: Microsoft Execution Containers, Nvidia OpenShell and Sentry, Apple Full Disk Access, Australian harness guidance
@@ -1628,7 +1629,7 @@
 - **Bartz v. Anthropic: $1.5B copyright settlement**: largest in US history
 - **China AI Agent Framework** (May 8) + **Anthropomorphic AI regulation** (effective July 15, minors protected)
 - **Fable 5 export ban saga**: NSA testimony, G7 "trusted partners", 19-day outage ending July 1
-- **Five-nation agentic AI guidance** (US/AU/CA/NZ/UK); **International AI Safety Report 2026**
+- **Five Eyes agentic AI guidance** (April 30, 2026); **International AI Safety Report 2026** (February 3, 2026)
 - **Colorado AI Act** repealed and reenacted before it ever applied (SB 26-189), replacement effective January 1, 2027, scope narrowed to transparency
 - NIST AI Risk Management Framework
   - GOVERN, MAP, MEASURE, MANAGE

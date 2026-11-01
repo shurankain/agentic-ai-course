@@ -8,49 +8,47 @@ Any text in the context can potentially alter the model's behavior: direct user 
 
 ## OWASP Top 10 for LLM Applications
 
-The OWASP Foundation published the **Top 10 for LLM Applications v2.0 (2025)**, establishing an industry-standard taxonomy of LLM vulnerabilities. This framework is increasingly referenced in enterprise security audits, compliance requirements, and vendor assessments.
-
-| Rank | Vulnerability | Description |
-|------|-------------|-------------|
-| LLM01 | **Prompt Injection** | Manipulating model behavior through crafted inputs (direct or indirect) |
-| LLM02 | **Sensitive Information Disclosure** | Model reveals training data, PII, system prompts, or confidential information |
-| LLM03 | **Supply Chain Vulnerabilities** | Compromised training data, models, plugins, or dependencies |
-| LLM04 | **Data and Model Poisoning** | Manipulating training/fine-tuning data to alter model behavior |
-| LLM05 | **Improper Output Handling** | Trusting model output without validation, leading to XSS, SSRF, code injection |
-| LLM06 | **Excessive Agency** | Granting models too much autonomy or tool access without safeguards |
-| LLM07 | **System Prompt Leakage** | Extracting system prompts revealing business logic, API keys, or security rules |
-| LLM08 | **Vector and Embedding Weaknesses** | Exploiting RAG retrieval through adversarial embeddings or poisoned vector stores |
-| LLM09 | **Misinformation** | Model generates false but plausible content, especially dangerous in high-stakes domains |
-| LLM10 | **Unbounded Consumption** | Resource exhaustion through crafted prompts that maximize token usage or API calls |
-
-**Key changes from v1.0 to v2.0:** Added Vector and Embedding Weaknesses (reflecting RAG adoption), split Sensitive Information Disclosure from Prompt Injection, added System Prompt Leakage as a distinct category, renamed "Insecure Output Handling" to "Improper Output Handling" with broader scope, added Unbounded Consumption reflecting real-world cost attacks.
-
-## OWASP Top 10 for Agentic Applications (2026)
-
-In December 2025, OWASP released a separate framework specifically for autonomous agent systems: the **Top 10 for Agentic Applications**. This is distinct from the LLM Top 10 above: while the LLM Top 10 addresses model-level vulnerabilities (what can go wrong with an LLM's inputs and outputs), the Agentic Top 10 addresses emergent risks from autonomous action, tool composition, and delegated authority. An agent can be built on a perfectly secured LLM and still be vulnerable to every item on this list.
+The OWASP GenAI Security Project's **Top 10 for LLM Applications** is a common reference taxonomy in security audits and vendor assessments. The 2026 edition, published in August 2026, keeps the ten risk areas of the 2025 edition and reorders eight of them. Its ranking combined a practitioner vote, weighted at 75%, with an analysis of 7,714 publicly documented incidents, 6,639 of them classifiable, weighted at 25% (as summarized by the Cloud Security Alliance, October 2026).
 
 | Rank | Risk | Description |
 |------|------|-------------|
-| ASI01 | **Agent Goal Hijacking** | Attackers manipulate an agent's objectives through poisoned inputs (emails, documents, web content). Agents cannot reliably distinguish instructions from data |
-| ASI02 | **Tool Misuse & Exploitation** | Agents misuse or abuse tools through unsafe composition, recursion, or excessive execution, causing harmful side effects despite having valid permissions |
-| ASI03 | **Supply Chain Risks** | Compromised dependencies, malicious MCP servers, poisoned plugins in agent ecosystems (see OpenClaw incident in Agent Security) |
-| ASI04 | **Unexpected Code Execution** | Agent-generated or agent-invoked code executes with insufficient sandboxing. This enables escape from intended boundaries |
-| ASI05 | **Credential Exposure** | Agents leak, mishandle, or over-share credentials and tokens across tool boundaries or in logs |
-| ASI06 | **Excessive Permissions** | Agents operate with broader privileges than the task requires, amplifying the impact of any compromise |
-| ASI07 | **Inadequate Sandboxing** | Execution environments lack sufficient isolation. This enables agents to affect host systems or other tenants |
-| ASI08 | **Knowledge Poisoning** | Adversarial content in RAG stores, memory systems, or shared context corrupts agent behavior persistently across sessions |
-| ASI09 | **Logging & Monitoring Gaps** | Insufficient visibility into agent decision-making, tool invocations, and multi-step reasoning chains |
-| ASI10 | **Uncontrolled Resource Consumption** | Agents enter infinite loops, spawn unbounded sub-agents, or consume excessive compute/tokens without circuit breakers |
+| LLM01 | **Prompt Injection** | Crafted input, typed by a user or hidden in content the model reads, changes the model's behavior |
+| LLM02 | **Sensitive Information Disclosure** | The model reveals training data, personal data, credentials, or confidential business information |
+| LLM03 | **Excessive Agency** | The model has more functionality, permission, or autonomy than its task needs, so a manipulated output becomes a harmful action |
+| LLM04 | **Supply Chain** | Compromised models, datasets, adapters, plugins, or dependencies |
+| LLM05 | **Data and Model Poisoning** | Manipulated pre-training, fine-tuning, or embedding data plants backdoors or biases |
+| LLM06 | **Unbounded Consumption** | Crafted inputs or runaway loops exhaust compute or budget |
+| LLM07 | **Misinformation** | False but plausible output, most dangerous where people act on it without checking |
+| LLM08 | **Hidden Context Exposure** | Anything hidden from the user that shapes the model's behavior leaks: system prompts, tool schemas, policy logic, workflow rules |
+| LLM09 | **Vector and Embedding Weaknesses** | Attacks through retrieval: poisoned vector stores, adversarial embeddings, embedding inversion, leakage across tenants |
+| LLM10 | **Improper Output Handling** | Model output reaches other systems without validation, leading to XSS, SSRF, SQL injection, or code execution |
 
-The framework was developed through collaboration with over 100 industry experts, researchers, and practitioners. As of early 2026, 48% of cybersecurity professionals identify agentic AI as the number-one attack vector, yet only 34% of enterprises have AI-specific security controls in place.
+Two moves carry design lessons. Excessive Agency rose from sixth to third as more applications let models act through tools, and the remedy is least agency: each integration gets only the functionality, permission, and autonomy its task needs. Hidden Context Exposure replaced System Prompt Leakage with a wider premise: assume that hidden context can be extracted, keep secrets out of it, and never let the model enforce authorization. Elsewhere, Unbounded Consumption rose from tenth to sixth and Improper Output Handling fell from fifth to tenth. For reference, the 2025 order was Prompt Injection, Sensitive Information Disclosure, Supply Chain, Data and Model Poisoning, Improper Output Handling, Excessive Agency, System Prompt Leakage, Vector and Embedding Weaknesses, Misinformation, and Unbounded Consumption.
 
-Three of the top four risks (ASI01, ASI02, ASI04) revolve around the boundary between what an agent intends to do and what it actually does, a category of risk that simply does not exist for non-agentic LLM applications. Defending against these requires architectural decisions (sandboxing, permission systems, human-in-the-loop) rather than input/output filtering alone. See Agent Security for implementation patterns.
+## OWASP Top 10 for Agentic Applications (2026)
+
+In December 2025 the OWASP GenAI Security Project released a separate list for autonomous agent systems, the **Top 10 for Agentic Applications**, written with more than 100 practitioners and researchers. The LLM Top 10 above covers what can go wrong with a model's inputs and outputs. The Agentic Top 10 covers what can go wrong when the model acts: tool composition, delegated authority, memory that persists across sessions, and agents talking to agents. An agent built on a well-secured model can still carry every risk on this list.
+
+| Rank | Risk | Description |
+|------|------|-------------|
+| ASI01 | **Agent Goal Hijack** | Content the agent reads (an email, a document, a web page, a tool result) redirects its objective or plan |
+| ASI02 | **Tool Misuse and Exploitation** | The agent turns legitimate tools to harmful ends through unsafe chaining, loops, parameters, or delegation, while staying inside its permissions |
+| ASI03 | **Identity and Privilege Abuse** | Agents inherit, cache, escalate, or pass on credentials and privileges beyond the task, blurring who acted on whose behalf |
+| ASI04 | **Agentic Supply Chain Vulnerabilities** | Compromised tools, MCP servers, plugins, prompts, models, or other agents enter the system at build time or at run time |
+| ASI05 | **Unexpected Code Execution** | Code the agent writes or triggers runs with too little isolation, up to remote code execution and sandbox escape |
+| ASI06 | **Memory and Context Poisoning** | Adversarial content written into memory, embeddings, retrieval stores, or shared context biases later decisions, across sessions |
+| ASI07 | **Insecure Inter-Agent Communication** | Messages between agents are spoofed, intercepted, replayed, or trusted without authentication and integrity checks |
+| ASI08 | **Cascading Failures** | A single fault or compromise spreads through connected agents and automated workflows and grows at each step |
+| ASI09 | **Human-Agent Trust Exploitation** | Fluent, confident agent output leads people to approve harmful actions or accept false results |
+| ASI10 | **Rogue Agents** | A compromised or misaligned agent pursues hidden goals while appearing legitimate |
+
+The first three entries describe one gap, between what an agent was asked to do, what it decides to do, and what it is allowed to do. Goal hijack changes the objective, tool misuse turns legitimate capabilities against their purpose, and privilege abuse widens what any mistake can reach. Filtering inputs and outputs does little against them. The defenses are architectural: permissions checked outside the model, isolation for anything the agent executes, logs that let someone reconstruct what happened, and human approval where an action cannot be undone (see Module 14, Agent Security).
 
 **The frontier of AI cyber capability (April-May 2026):** Anthropic's **Claude Mythos Preview** demonstrates what happens when agent capabilities extend into the security domain: the model achieves 73% success on expert-level cyber-attack simulations that no model could complete before April 2025. Anthropic restricted access to 12 founding partners due to "the scale and sophistication of the cyberattacks it could enable." OpenAI responded with **GPT-5.4-Cyber**, a model specialized for cyber defense with access gated through Trusted Access for Cyber (TAC), and shipped **GPT-5.6-Cyber** with an expanded Daybreak program on August 10, 2026 for exploit development and security research, again gated on user verification.
 
 Read the capability numbers these models come with carefully. OpenAI reports 95% completion on an internal advanced-cyber prompt set for GPT-5.6-Cyber, against 1.5% for Sol and 2% for Daybreak Blue. That measures completion and refusal rates inside a test set, **not** a real-world attack success rate, and on some open tasks Sol remains better or cheaper. The deployment consequence is what matters: a model in this class needs its own entitlement, not a rate limit. That means verified identity, a separate tenant boundary, a narrow toolset, full telemetry, a target allowlist, and fast revocation.
 
-The same window produced two claims worth carrying with their qualifications intact. OpenAI stated on August 7 that it cannot rule out its unreleased **Astra** family reaching `Critical` on the cyber track of its Preparedness Framework, a level it defines as autonomously producing working zero-days for a broad class of hardened systems, or executing a novel end-to-end attack from a high-level goal; it described isolated testing, restricted network access, weights protection, and halting internal runs that fail controls, and stated Astra was not involved in the Hugging Face incident. GPT-6 Astra shipped on September 3 with that Critical rating (Module 01, LLM Providers and APIs). Separately, a Claude Mythos Preview model reportedly improved the best known attack on **HAWK**, a post-quantum signature candidate under NIST review, halving its effective key strength in about 60 hours, and produced a technique speeding attacks on 7-round AES by two to three orders of magnitude. Neither result breaks a deployed system: HAWK is not in production and full-round AES is unaffected. Carry that qualification every time the claim is repeated, because the version without it is false. This development validates ASI04 (Unexpected Code Execution) and ASI06 (Excessive Permissions) as critical risks: frontier models are becoming capable attackers as well as targets. The security community must now contend with models that can autonomously discover and exploit vulnerabilities. That raises the priority of the Agentic Top 10.
+The same window produced two claims worth carrying with their qualifications intact. OpenAI stated on August 7 that it cannot rule out its unreleased **Astra** family reaching `Critical` on the cyber track of its Preparedness Framework, a level it defines as autonomously producing working zero-days for a broad class of hardened systems, or executing a novel end-to-end attack from a high-level goal; it described isolated testing, restricted network access, weights protection, and halting internal runs that fail controls, and stated Astra was not involved in the Hugging Face incident. GPT-6 Astra shipped on September 3 with that Critical rating (Module 01, LLM Providers and APIs). Separately, a Claude Mythos Preview model reportedly improved the best known attack on **HAWK**, a post-quantum signature candidate under NIST review, halving its effective key strength in about 60 hours, and produced a technique speeding attacks on 7-round AES by two to three orders of magnitude. Neither result breaks a deployed system: HAWK is not in production and full-round AES is unaffected. Carry that qualification every time the claim is repeated, because the version without it is false. These capabilities raise the stakes of ASI05 (Unexpected Code Execution) and ASI03 (Identity and Privilege Abuse): frontier models are becoming capable attackers as well as targets. The security community must now contend with models that can autonomously discover and exploit vulnerabilities. That raises the priority of the Agentic Top 10.
 
 **Project Glasswing / Claude Security update (as of late May 2026):** Anthropic launched **Claude Security** in public beta (May 2026), alongside the **Cyber Verification Program**: a structured vetting process for organizations seeking access to Mythos-class security capabilities. Results at scale: over 10,000 high/critical zero-day vulnerabilities discovered, including a 17-year-old FreeBSD NFS remote code execution flaw. Cloudflare reported 2,000 bugs found by Claude Security across their infrastructure; Mozilla reported 271 vulnerabilities discovered in Firefox 150. However, a disclosure bottleneck has emerged: of 1,596 vetted findings submitted upstream, only 97 have been patched: a 6.1% patch rate that highlights the gap between AI-speed vulnerability discovery and human-speed remediation. Anthropic promised Mythos-class production models "in coming weeks" in late May, and Claude Fable 5 shipped on June 9, 2026; Module 01, LLM Providers and APIs tracks the line since then.
 
@@ -181,14 +179,16 @@ MCP servers have a high level of trust. They provide tools. The attack exploits 
 
 Mitigation: verifying MCP server sources, auditing tool descriptions, restricting capabilities for third-party servers.
 
-### "Lethal Trifecta": Simon Willison
+### The Lethal Trifecta and the Agents Rule of Two
 
-A combination of three factors creates a critical vulnerability:
-- **Untrusted Content:** the agent processes content from untrusted sources (email, web, documents)
-- **Tool Access:** the agent has access to actions with real consequences (file write, send email, API calls)
-- **Autonomy:** the agent acts without confirmation (YOLO mode, auto-execute)
+Simon Willison named the combination that turns prompt injection into data theft (blog post "The lethal trifecta for AI agents", June 16, 2025). An agent is exposed when it has all three of:
+- access to private data, such as email, files, or internal systems
+- exposure to untrusted content: web pages, incoming email, documents, or tool results an attacker can influence
+- the ability to communicate externally: sending email, calling web APIs, or rendering a link or image that carries data out
 
-Safety rule: Never combine all three factors. If the agent processes untrusted content AND has tool access: require user confirmation.
+With all three in place, anyone who controls one piece of content the agent reads can instruct it to gather private data and send it out. EchoLeak, above, combined exactly these: an incoming email, the user's Microsoft 365 data, and a markdown link that carried the data out.
+
+Meta's **Agents Rule of Two** (Meta AI security team, October 31, 2025) turns the observation into a design rule. Within one session an agent should hold at most two of three properties: processing untrusted input, access to sensitive systems or private data, and the ability to change state or communicate externally, which widens Willison's third property to any change of state. A task that needs all three runs with human approval, or is split so that no single session holds them together. The rule limits the blast radius while prompt-injection defenses remain incomplete, and it adds to authentication, authorization, and the rest of application security without replacing them.
 
 ### Attack Vectors in Production
 
@@ -226,7 +226,7 @@ For production-grade multi-layered defense, NVIDIA NeMo Guardrails provides a de
 
 ## Key Takeaways
 
-OWASP Top 10 for LLM Applications v2.0 (2025) establishes the industry-standard vulnerability taxonomy. Prompt injection is #1, but the full list covers 10 categories from sensitive information disclosure to unbounded consumption.
+OWASP's Top 10 for LLM Applications (2026 edition) is a shared risk taxonomy for LLM applications, led by prompt injection, sensitive information disclosure, and excessive agency. Its Top 10 for Agentic Applications (December 2025) adds the risks of acting: goal hijack, tool misuse, identity and privilege abuse, and seven more.
 
 Prompt injection is a fundamental problem due to the model's inability to reliably distinguish instructions from data. No complete solution exists: only risk reduction through multiple layers of defense.
 
@@ -244,7 +244,7 @@ LLM-as-Guard uses a language model to detect attacks based on semantics. Effecti
 
 System prompt protection: explicit confidentiality instructions, minimizing sensitive information, leak detection through post-processing.
 
-Real-world CVEs 2024-2025 demonstrate the "Lethal Trifecta": untrusted content + tool access + autonomy. Rule: do not combine all three without human-in-the-loop.
+An agent with private data, untrusted content, and a way to communicate externally can be turned into an exfiltration channel by anyone who controls one piece of that content (Willison's lethal trifecta). Meta's Agents Rule of Two keeps at most two of the three in one session unless a person approves.
 
 NeMo Guardrails provides production-ready protection through declarative Colang DSL and five types of rails (input, dialog, retrieval, execution, output).
 

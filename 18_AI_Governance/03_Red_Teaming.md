@@ -265,9 +265,9 @@ AI agents with tool access introduce attack surfaces beyond traditional LLM vuln
 
 **Multi-agent manipulation:** In multi-agent systems, can one agent be compromised to manipulate others? A poisoned tool response could propagate through the agent pipeline.
 
-## OWASP Top 10 for LLM Applications (2025)
+## OWASP Top 10 for LLM Applications
 
-The **OWASP Top 10 for LLM Applications v2.0 (2025)** provides the industry-standard threat taxonomy. See Module 14, Prompt Injection for the full list. Key items for red-team test plans: Prompt Injection (LLM01), Sensitive Information Disclosure (LLM02), Excessive Agency (LLM06), and Unbounded Consumption (LLM10).
+The **OWASP Top 10 for LLM Applications** (2026 edition) gives red teams a shared taxonomy; Module 14, Prompt Injection has the full list. Key items for test plans: Prompt Injection (LLM01), Sensitive Information Disclosure (LLM02), Excessive Agency (LLM03), and Unbounded Consumption (LLM06). For agents, add the **Top 10 for Agentic Applications**, starting with Agent Goal Hijack (ASI01), Tool Misuse and Exploitation (ASI02), and Identity and Privilege Abuse (ASI03).
 
 **Use in red teaming:** Map your test plan to OWASP categories for coverage. Report findings using OWASP categories for standardized communication with security teams.
 
@@ -317,7 +317,7 @@ Multi-modal red teaming (2024-2025) extends testing to vision-language models: t
 
 Agentic red teaming addresses AI agents with tool access, indirect injection via tools, tool chain exploitation, permission escalation, and multi-agent manipulation are emerging attack surfaces.
 
-OWASP Top 10 for LLM Applications (2025) provides a standard taxonomy for LLM security risks. HarmBench provides standardized benchmarks for measuring attack success rates.
+The OWASP Top 10 for LLM Applications (2026 edition) and the Top 10 for Agentic Applications provide a standard taxonomy for LLM and agent security risks. HarmBench provides standardized benchmarks for measuring attack success rates.
 
 The red teaming methodology follows a structured approach: preparation (scope, threat modeling), execution (automated and manual testing), and reporting (structured findings with remediation recommendations).
 
