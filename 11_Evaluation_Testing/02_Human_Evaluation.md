@@ -54,7 +54,7 @@ The difference between useful and useless human evaluation comes down to the qua
 
 **Building effective annotation guidelines.** Start with a concrete rubric, not abstract criteria. For each dimension (correctness, completeness, clarity), define exactly what each score means with examples. A 3-page guideline with 10 annotated examples produces better inter-annotator agreement than a 30-page guideline without examples. The document should answer three questions for every possible situation: what score to assign, why, and what the adjacent scores look like (so annotators understand the boundaries between ratings).
 
-**Inter-annotator agreement (IAA) as a quality signal.** Cohen's kappa measures agreement between two annotators beyond what chance would predict. On the Landis and Koch scale, kappa > 0.8 is almost perfect agreement: guidelines are clear, annotators are calibrated. Kappa 0.6-0.8 is substantial, acceptable for most tasks, but review guidelines for ambiguous cases. Kappa 0.4-0.6 is moderate: guidelines need revision, consider additional training. Kappa < 0.4: poor agreement: stop evaluation, redesign the task. Compute IAA continuously throughout the campaign, not just at the start. Agreement can degrade as annotators fatigue or encounter novel examples not covered by the guidelines.
+**Inter-annotator agreement (IAA) as a quality signal.** Cohen's kappa measures agreement between two annotators beyond what chance would predict. On the Landis and Koch scale, kappa > 0.8 is almost perfect agreement: guidelines are clear, annotators are calibrated. Kappa 0.6-0.8 is substantial, acceptable for most tasks, but review guidelines for ambiguous cases. Kappa 0.4-0.6 is moderate: guidelines need revision, consider additional training. Below 0.4, which that scale calls fair or worse, stop and find the cause before collecting more. An ambiguous guideline calls for a rewrite and a new agreement measurement. Evaluators who disagree for defensible reasons, common on subjective qualities such as tone, call for keeping each evaluator's label and reporting the spread, because a majority vote hides the disagreement. Compute IAA continuously throughout the campaign, not just at the start. Agreement can degrade as annotators fatigue or encounter novel examples not covered by the guidelines.
 
 **Common pitfalls that destroy annotation quality.** Anchoring bias: the first example an annotator sees calibrates all subsequent ratings. Mitigate by randomizing example order and providing calibration examples at the start of each session. Fatigue effects: after 50-100 evaluations, attention drops and ratings become noisier. Limit sessions to 30-45 minutes with mandatory breaks. Scale compression: annotators tend to avoid extreme ratings (1 and 5), clustering around 3. Counteract with guidelines that explicitly describe what a 1 and a 5 look like, and include calibration examples at the extremes.
 
@@ -82,7 +82,7 @@ For production AI systems processing millions of requests, evaluation must scale
 
 **Minimum three** evaluators per example with majority voting or averaging.
 
-**Inter-annotator agreement (IAA)** measures consistency: Cohen's kappa, Krippendorff's alpha, ICC. Low agreement indicates a difficult task, poor instructions, or underqualified evaluators.
+**Inter-annotator agreement (IAA)** measures consistency: Cohen's kappa, Krippendorff's alpha, ICC. Low agreement indicates a difficult task, poor instructions, underqualified evaluators, or evaluators who legitimately disagree. Majority voting hides the last case, so keep the individual labels.
 
 **Power analysis** determines the required sample size to detect an effect of a given magnitude. The smaller the expected difference, the more examples are needed.
 
@@ -140,7 +140,7 @@ A campaign is easy to launch and easy to poison, and the difference is in three 
 
 Result analysis aggregates evaluations by task. For numerical ratings, the mean, median, and standard deviation are computed. For pairwise comparisons: majority voting with confidence as the proportion of votes for the winner.
 
-Inter-annotator agreement is computed via Krippendorff's alpha: observed disagreement and expected disagreement are calculated, alpha = 1 - observed/expected. Interpretation: >=0.8: strong agreement, >=0.6: moderate, >=0.4, fair, otherwise poor.
+Inter-annotator agreement is computed via Krippendorff's alpha: observed disagreement and expected disagreement are calculated, alpha = 1 - observed/expected. Krippendorff's own guidance (Content Analysis: An Introduction to Its Methodology, 2nd edition, 2004) is to rely on data with alpha of at least 0.800, to use data between 0.667 and 0.800 for tentative conclusions only, to discard data below 0.667, and to raise the bar when a wrong conclusion is costly.
 
 Pairwise comparison scales through Elo. Randomize which system is shown first on every pair and restore the true order only when recording the result, because evaluators favour the left or first option at a measurable rate and an unrandomized harness turns that bias into a ranking. Update with `new = old + K x (actual - expected)`, where expected is `1 / (1 + 10^((opponent - own)/400))`.
 
@@ -152,7 +152,7 @@ Statistical significance is verified through a binomial test on direct compariso
 
 - **Annotation guidelines determine evaluation quality.** A 3-page rubric with 10 annotated examples produces better inter-annotator agreement than a 30-page document without examples.
 
-- **Inter-annotator agreement (IAA) must be monitored continuously, not just at the start.** Cohen's kappa above 0.8 signals strong agreement; below 0.4 means the task needs redesign.
+- **Inter-annotator agreement (IAA) must be monitored continuously, not just at the start.** Cohen's kappa above 0.8 signals strong agreement. Below 0.4, find out whether the guideline is ambiguous or the evaluators legitimately disagree before redesigning anything.
 
 - **Pairwise comparison is more reliable than absolute scoring.** Evaluators agree more often, the method is less sensitive to individual bias, and it enables Elo-style global rankings.
 

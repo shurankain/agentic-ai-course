@@ -66,7 +66,7 @@ Instead of three stages (SFT, then RM, then RL), DPO requires only two: SFT foll
 
 ### Limitations of DPO
 
-DPO assumes that preference data is "clean." In practice, preferences are noisy.
+DPO assumes that preference data is "clean." In practice, preferences are noisy. Random flips weaken the training signal without erasing it, and rDPO, a DPO variant, corrects its loss for a known flip rate (Chowdhury, Kini, and Natarajan, ICML 2024, arXiv 2403.00409). Systematic errors are the harder case, because they move the target itself. Module 10, Preference Data has the numbers for both.
 
 DPO is less flexible than RLHF with an explicit Reward Model.
 

@@ -47,9 +47,7 @@ Both kinds of user feedback are proxies for quality, and a model optimized on ap
 
 **Inter-Annotator Agreement:**
 
-Cohen's Kappa measures agreement adjusted for chance. Interpretation: <0.2: poor, 0.2-0.4: fair, 0.4-0.6: moderate, 0.6-0.8: substantial, >0.8: almost perfect.
-
-Typical values: simple tasks >0.7, complex 0.4-0.6, subjective 0.3-0.5.
+Cohen's kappa measures agreement adjusted for chance. The usual labels come from Landis and Koch (Biometrics, 1977): below 0 poor, 0 to 0.20 slight, 0.21 to 0.40 fair, 0.41 to 0.60 moderate, 0.61 to 0.80 substantial, above 0.80 almost perfect. The labels are a convention, and preference data that trained working models sits lower on the scale than they suggest. InstructGPT's training labelers agreed with each other on 72.6% of comparisons and its held-out labelers on 77.3% (Ouyang et al., arXiv 2203.02155). On a two-way choice where chance agreement is about 50%, 72.6% corresponds to a kappa near 0.45, moderate on that scale. Low agreement can come from an ambiguous guideline or from annotators who legitimately disagree, and the next section treats the two differently.
 
 ## Active Learning for Preferences
 
@@ -64,12 +62,21 @@ Collecting preference data is expensive. Active learning selects the most inform
 
 ## Data Quality and Its Impact
 
-**Garbage in, garbage out:** 10% label noise causes noticeable degradation, at 30% the model is no better than random, and systematic bias does more damage than random noise.
+Label problems come in four kinds, and each needs a different response:
+- Random corruption: labels flip independently of content. It costs data and leaves the target in place.
+- Systematic mislabeling: errors correlate with length, confident tone, position in the comparison, or agreement with the user's stated view. It moves the target, and more data converges on the wrong answer.
+- Legitimate disagreement: annotators apply different defensible standards or preferences. Averaging them produces a target nobody holds, so keep per-annotator labels or condition on the policy each annotator applied. The InstructGPT authors made the same point: when labelers disagree, aligning to the average labeler preference may not be desirable.
+- A poorly defined target: the guideline does not determine the answer. Relabeling does not fix it. Rewrite the guideline and measure agreement again.
 
-**Types of problems:**
-- Label noise: random annotator errors
-- Systematic bias: preference for longer responses, confident tone, cultural/demographic bias
-- Distribution mismatch: preference data does not cover production queries
+A fifth problem sits outside the labels: distribution mismatch, where the preference data does not cover the queries the model will see in production.
+
+**Random noise costs data.** Symmetric noise below 50% does not make preference labels random. If each label flips with probability e, a true preference probability p becomes e + (1 - 2e)p. The ordering survives and the margin over one half shrinks by the factor 1 - 2e, so at 30% noise the signal keeps 0.4 of its clean strength. Chowdhury, Kini, and Natarajan bounded the gap between the optimal policy and rDPO, a DPO loss corrected for a known flip rate, by a term that grows as 1/(1 - 2e) and shrinks as 1/sqrt(n) in the dataset size n (ICML 2024, arXiv 2403.00409). Holding the bound fixed therefore takes about 1/(1 - 2e)^2 as much data: about 1.6x at 10% noise, 2.8x at 20%, 6.3x at 30%, and 25x at 40%. The multipliers follow from the bound and have not been measured directly. Classifiers behave the same way: Natarajan, Dhillon, Ravikumar, and Tewari ("Learning with Noisy Labels", NIPS 2013) showed that symmetric flips at any rate below one half leave the Bayes-optimal decision unchanged, while unequal flip rates move its threshold away from one half.
+
+Experiments agree. Gao, Alon, and Metzler injected random, Bradley-Terry, and Gaussian noise into DPO training of a T5-Large model on Reddit TL;DR summarization and Anthropic-Helpful dialogue, and scored the result by win rate against the SFT model under a gold reward model (preprint, arXiv 2404.09824). Below 30% noise, each extra 10 points of noise cost less than 10 points of win rate. Above 40%, it cost 20 to 30 points. The aligned model still beat the SFT model at 45% noise and fell below it only at 50%, where preferences carry no signal. Stronger KL regularization and higher dropout did not help. Filtering out low-confidence pairs helped against the two noise types that concentrate on close pairs and did nothing against uniform random flips. At a 0.99 confidence threshold the filter removed so much data that it hurt in every setting. The confidence scores came from the gold reward model, which a real pipeline has to approximate.
+
+The rDPO paper measured the same effect. With 40% random flips on IMDb sentiment generation and a gpt2-large policy, DPO's reward under the ground-truth sentiment model fell to 0.88 against 0.99 on clean data, and rDPO kept 0.99. On Anthropic's helpful-harmless data with Llama-2-7B, judged by GPT-4, the win-rate improvement over SFT was 45.78% for DPO and 51.20% for rDPO with the flip rate set to 0.1. Real annotation is noisy anyway: if all the disagreement among InstructGPT's labelers were independent random error, each labeler would be flipping about 13% to 16% of comparisons, and RLHF worked.
+
+**Systematic bias moves the target.** When label errors correlate with a feature of the response, training learns the feature. Singhal, Goyal, Xu, and Durrett found in three settings that most of the reward gain from RLHF came from longer responses, and that a reward based on length alone reproduced most of RLHF's improvement over the SFT model (COLM 2024, arXiv 2310.03716). Sharma et al. found that humans and preference models both preferred convincingly written sycophantic responses over correct ones a non-negligible fraction of the time (ICLR 2024, arXiv 2310.13548). The GPT-4o update described above shows the same mechanism in production. Audit labels for length, tone, position, and agreement-with-the-user bias before buying more of them. Random noise costs data, and systematic bias changes what the model learns.
 
 **Diagnostics:** consistency analysis, analysis of difficult examples, checking for systematic bias.
 
@@ -92,13 +99,13 @@ The Bradley-Terry model is the mathematical foundation of preference learning.
 
 Elo ratings are effective for ranking responses and prioritizing annotation. O(N log N) instead of O(N²).
 
-Inter-annotator agreement is a critical data quality metric. κ < 0.4 is a serious problem.
+Low inter-annotator agreement has two causes that need different fixes: an ambiguous guideline (rewrite it and measure again) or legitimate disagreement (keep per-annotator labels or condition on the policy). A kappa threshold alone cannot tell them apart.
 
 Active learning maximizes the informativeness of each comparison.
 
-Quality > quantity: 10K clean examples are better than 100K noisy ones.
+Random label noise costs data and leaves the target in place. A flip rate e shrinks the preference margin by 1 - 2e, and holding precision takes roughly 1/(1 - 2e)^2 as much data, about 6x at 30% noise. Labels with 30% symmetric noise keep 0.4 of the clean signal, far from random.
 
-Systematic bias is more dangerous than noise: length bias, verbosity preference, sycophancy.
+Systematic bias is more dangerous than noise, because it moves the target and more data converges on the wrong answer. Audit for length, tone, position, and sycophancy before buying more labels.
 
 RLAIF is scalable but requires careful prompting and validation on human data.
 
