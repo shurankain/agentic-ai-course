@@ -79,11 +79,11 @@ Several KV-cache compression techniques have been developed for working with lon
 
 **Multi-head Latent Attention (MLA)**: a breakthrough by DeepSeek (2024): Instead of storing full Key and Value matrices, it stores their **compressed latent representations**. During processing, it projects them back into the full space.
 
-How MLA works: instead of saving full Key and Value matrices for each attention head (which have dimensionality d), the system saves a compact latent vector with dimensionality 4-8x smaller. When needed, this latent vector is projected back into the full space to compute Key and Value. This is similar to image compression: instead of storing each pixel individually, we save a compact representation and decompress it when viewing.
+How MLA works: instead of saving full Key and Value matrices for each attention head, the system saves one compact latent vector per token in each layer. In DeepSeek-V2 that is 576 numbers (a 512-dimensional latent plus a 64-dimensional positional key), where standard multi-head attention over its 128 heads of 128 dimensions would cache 32,768, about 57 times more. The report equates MLA's cache to grouped-query attention with 2.25 groups. When needed, this latent vector is projected back into the full space to compute Key and Value. This is similar to image compression: instead of storing each pixel individually, we save a compact representation and decompress it when viewing.
 
 MLA in DeepSeek-V2 shrinks the KV-cache by **about 93%, roughly 14x**, without noticeable quality loss. This allows a model with 236B parameters to process a 128K context on hardware that otherwise could not handle it.
 
-**Quantized KV-Cache**: Stores KV in INT8 or INT4 instead of FP16. Achieves 2-4x compression with minimal quality degradation.
+**Quantized KV-Cache**: Stores KV in INT8 or INT4 instead of FP16, which by bit width is 2x or 4x smaller. The quality cost depends on the model, the method, and the context length, and is larger at INT4.
 
 ### Computational Economics
 

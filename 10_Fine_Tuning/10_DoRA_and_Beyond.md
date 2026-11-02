@@ -123,7 +123,7 @@ With several PEFT methods now available, selecting the right one requires weighi
 
 **Start with LoRA**: production-proven, broad support, straightforward hyperparameters.
 
-**Upgrade to DoRA** if LoRA does not deliver the required quality, expect +2-4% improvement.
+**Upgrade to DoRA** if LoRA does not deliver the required quality. The paper's gains over LoRA were 1.0 to 4.4 points on commonsense reasoning, so measure the gain on your own task.
 
 **GaLore** for research/maximum quality: approaches full fine-tuning performance.
 

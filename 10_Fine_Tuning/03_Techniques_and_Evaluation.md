@@ -40,7 +40,7 @@ QLoRA enables fine-tuning 7B models on GPUs with 4-8GB of memory, and 65-70B mod
 
 ## DoRA and GaLore
 
-**DoRA** decomposes weights into magnitude and direction, applying LoRA only to the directional component. Result: +2.6 to +3.7% improvement over standard LoRA at the same rank.
+**DoRA** decomposes weights into magnitude and direction, applying LoRA only to the directional component. In its paper, DoRA beat LoRA at the same rank on commonsense reasoning by 1.0 to 4.4 points of average accuracy across four LLaMA models (Liu et al., ICML 2024).
 
 **GaLore** projects gradients into a low-rank subspace instead of weights. Enables training all parameters while cutting optimizer memory to near LoRA levels. Total memory stays above LoRA's and well below full fine-tuning.
 

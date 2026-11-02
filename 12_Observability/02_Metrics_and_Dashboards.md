@@ -18,7 +18,7 @@ At the top: business metrics: conversion, customer satisfaction, problem resolut
 
 Tokenization algorithms create uneven splitting. English text: ~4 characters or 0.75 words per token. Non-Latin scripts are less efficient: for example, a word in Cyrillic or CJK may take 2-3 tokens, while the English "Hello" takes one. Code is denser: ~3 characters per token.
 
-A support system operating in a non-Latin-script language consumes 50-200% more tokens than an English-language one, depending on the script (see the multiplier table below). RAG with multilingual documents requires different chunking strategies.
+A support system operating in a non-Latin-script language can consume 50-200% more tokens than an English-language one, depending on the script and the tokenizer (see the rough multipliers below). RAG with multilingual documents requires different chunking strategies.
 
 Cost is calculated as: input tokens x input price + output tokens x output price (prices are quoted per 1M tokens by most providers).
 
@@ -30,7 +30,7 @@ For GPT-6 Sol, input tokens cost $2/1M and output $10/1M (high-volume GPT-6 Luna
 
 **Output Limiting** via max_tokens prevents verbose responses. Protects against cost spikes.
 
-**Model Tiering**: simple requests go to cheaper models, complex ones to powerful models. Intelligent routing reduces average costs by 40-60%.
+**Model Tiering**: simple requests go to cheaper models, complex ones to powerful models. When the price gap between tiers is wide, the saving is close to the share of traffic routed to the cheap tier. Module 01, LLM Providers and API works the arithmetic.
 
 Token metrics: average count per request, length distribution, input-to-output ratio, cost breakdown by model. Anomalies indicate problems: growing input tokens: context duplication, long responses, looping.
 
@@ -126,7 +126,7 @@ When a multi-agent system processes a request, the total cost is the sum of all 
 
 ## Token Economics by Language
 
-Tokenization algorithms create uneven cost distributions across languages. This is a material concern for multilingual deployments: the same semantic content costs dramatically different amounts depending on the language.
+Tokenization algorithms create uneven cost distributions across languages. This is a material concern for multilingual deployments: the same semantic content costs different amounts depending on the language. The multipliers below are rough ranges for English-centric BPE tokenizers. They shift with each tokenizer generation, so measure them with the tokenizer of the model you deploy.
 
 | Language | Token Multiplier vs English | Reason | Cost Implication |
 |----------|---------------------------|--------|-----------------|
@@ -137,7 +137,7 @@ Tokenization algorithms create uneven cost distributions across languages. This 
 | Japanese | 2.0-3.0x | CJK characters, mixed scripts | +100-200% |
 | Chinese | 1.8-2.5x | Each character may be a separate token | +80-150% |
 
-**Practical impact.** A customer support system operating in Japanese consumes 2-3x more tokens than the same system in English. At 100K queries/day with an average of 500 tokens per query, the annual cost difference between English and Japanese deployments can exceed $200K for a frontier model. System prompts (which repeat on every request) should be in English where possible. They benefit from prompt caching (up to 90% savings) and lower tokenization overhead. User-facing responses are generated in the user's language.
+**Practical impact.** An illustrative calculation: if Japanese takes 2-3x the tokens of English, a support system handling 100K queries a day that would average 500 tokens in English uses an extra 50 to 100 million tokens a day, which at an illustrative $5 per million tokens comes to $90K to $180K a year. System prompts (which repeat on every request) should be in English where possible. They benefit from prompt caching, which bills cached reads at a fraction of the input price, and from lower tokenization overhead. User-facing responses are generated in the user's language.
 
 **Monitoring recommendation.** Add "tokens per semantic unit" as a metric next to raw token count: token count normalized by the semantic content length. Track this by language to identify tokenization inefficiency and inform model selection (some models handle CJK/Cyrillic better than others).
 
@@ -165,7 +165,7 @@ Production systems extend this in four directions: thread safety on the counters
 
 - **The metrics hierarchy spans four levels: infrastructure, LLM operational, quality, and business.** Each level answers different questions, from GPU utilization to customer satisfaction and ROI.
 
-- **Token economics vary dramatically by language.** Japanese consumes 2-3x more tokens than English for the same content; a multilingual deployment's annual cost difference can exceed $200K on a frontier model.
+- **Token economics vary by language.** Japanese can take 2-3x the tokens of English for the same content with English-centric tokenizers, so per-language token counts belong in the cost model. Measure them with your model's tokenizer.
 
 - **SLA monitoring for AI systems requires two independent dimensions: response quality and latency.** Sample-based quality evaluation (1-5% of traffic) with consecutive-window alerting provides practical SLA enforcement for non-deterministic systems.
 

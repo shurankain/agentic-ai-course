@@ -225,7 +225,9 @@ Small batch size:
 
 The optimal batch size depends on the model, GPU, and task. Profiling is the only way to find it.
 
-## Production Case Studies
+## Illustrative Case Studies
+
+The four cases below are composites of common patterns. Their results show the typical order of magnitude for each fix, and your own profile decides what you get.
 
 ### Case 1: Data Loading Bottleneck During Training
 
@@ -279,7 +281,7 @@ Turn on FLOP counting when you collect. It is what lets you compute arithmetic i
 
 **Compute-bound operations** have high arithmetic intensity (100+ FLOP/byte for large matmul) and high compute throughput approaching the GPU's peak performance. The memory subsystem is idle. Optimization strategies: use Tensor Cores, lower precision (FP16/BF16), algorithmic improvements.
 
-torch.compile automatically applies fusion by analyzing the operation graph and combining sequences of memory-bound operations. Typical speedup for fragmented code: 2-4x due to eliminating intermediate writes to HBM.
+torch.compile automatically applies fusion by analyzing the operation graph and combining sequences of memory-bound operations. The speedup depends on how fragmented the code is, because it comes from eliminating intermediate writes to HBM. Measure it on your model.
 
 ### Memory Profiling and Optimization
 
@@ -288,7 +290,7 @@ Memory monitoring involves tracking three metrics via torch.cuda:
 - memory_reserved(): reserved CUDA memory (may exceed allocated due to allocator caching)
 - max_memory_allocated(), peak usage since the last reset
 
-Comparing with and without gradient checkpointing demonstrates the trade-off: checkpointing reduces peak memory by 2-4x but increases compute time by ~30% due to activation recomputation. Use checkpoint_sequential for automatic model segmentation with checkpointing.
+Comparing with and without gradient checkpointing demonstrates the trade-off: checkpointing cuts peak activation memory by an amount set by how many segments are checkpointed, and recomputing activations adds about one extra forward pass, roughly a third more compute. Use checkpoint_sequential for automatic model segmentation with checkpointing.
 
 ### Inference Latency Profiling
 

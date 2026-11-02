@@ -213,7 +213,7 @@ Evaluating multi-agent systems is fundamentally harder than single-agent evaluat
 
 **Time to completion**: wall-clock time including all agent interactions and handoffs. Important for latency-sensitive applications where sequential agent coordination creates unacceptable delays.
 
-**Cost per task**: total tokens consumed by all agents for a single task. Multi-agent systems can be 3-10x more expensive than single-agent approaches due to coordination overhead, duplicated context, and inter-agent communication.
+**Cost per task**: total tokens consumed by all agents for a single task. Multi-agent systems cost a multiple of a single agent per task: Anthropic measured about 15 times the tokens of a chat interaction for its multi-agent research system, against 4 times for a single agent (June 2025). Coordination overhead, duplicated context, and inter-agent communication drive the gap.
 
 ### Evaluation Approaches
 

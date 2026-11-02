@@ -128,7 +128,7 @@ A 100B model requires a minimum of 64-128 GPU A100-80GB/H100. 256+ recommended f
 
 **GPipe:** all forward, then all backward. Bubble = (p-1)/m. Stores activations of all m micro-batches.
 
-**1F1B:** interleaving. Same bubble, stores only p micro-batches, 4-8x memory savings.
+**1F1B:** interleaving. Same bubble, stores only p micro-batches, an activation-memory saving of m/p against GPipe.
 
 **Interleaved 1F1B:** multiple chunks per GPU. Bubble = (p-1)/(m x v). More communication.
 
@@ -142,7 +142,7 @@ A 100B model requires a minimum of 64-128 GPU A100-80GB/H100. 256+ recommended f
 - Optimizer: 12 bytes/param (Adam), divided across DP with ZeRO
 - Activations: dominate with large batch/sequence
 
-**Activation Checkpointing:** recomputation during backward instead of storing. 4-8x savings, overhead +33% compute.
+**Activation Checkpointing:** recomputation during backward instead of storing. Activation memory falls by a factor set by how many layers are checkpointed, at about a third more compute.
 
 **Selective checkpointing:** store what is cheap to compute but expensive for memory (QKV, FFN inputs). Do not store attention scores.
 
@@ -157,7 +157,7 @@ A 100B model requires a minimum of 64-128 GPU A100-80GB/H100. 256+ recommended f
 
 **Bucket AllReduce:** grouping gradients into buckets (~25-50 MB). Bucket full: async AllReduce, backward continues.
 
-**Quantized Communication:** INT8 quantization 4x reduction, slight precision loss. Mixed-precision: compute FP32, communicate BF16.
+**Quantized Communication:** INT8 quantization, 4x fewer bytes than FP32, with slight precision loss. Mixed-precision: compute FP32, communicate BF16.
 
 ## Multi-node Orchestration
 
@@ -179,7 +179,7 @@ A 100B model requires a minimum of 64-128 GPU A100-80GB/H100. 256+ recommended f
 
 **Bubble overhead decreases with micro-batches.** Formula (p-1)/m: more micro-batches = less idle time.
 
-**Activation checkpointing is mandatory.** Without it, activations will consume GPU memory. Trade-off: +33% compute for 4-8x savings.
+**Activation checkpointing is mandatory.** Without it, activations will consume GPU memory. Trade-off: about a third more compute for a large cut in activation memory.
 
 **Selective checkpointing is smarter.** Store what is expensive for memory, cheap to compute.
 

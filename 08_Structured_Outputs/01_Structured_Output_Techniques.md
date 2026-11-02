@@ -92,15 +92,15 @@ Beyond provider APIs, three libraries have emerged as the standard toolkit for s
 
 **Decision guide:** Instructor for development and rapid iteration. BAML for production systems with strict reliability requirements. Outlines + vLLM for high-volume self-hosted inference where cost optimization decides the design.
 
-**Token overhead awareness:** JSON structural tokens (braces, quotes, colons, commas) cost approximately 24 tokens per object. At scale, this overhead is material: field name compression (e.g., `customer_satisfaction_score` -> `css`) can save 3-5 tokens per field. For internal agent-to-agent communication where human readability is not required, minimal-delimiter formats reduce overhead, see TOON below.
+**Token overhead awareness:** JSON structural tokens (braces, quotes, colons, commas) and repeated key names add tokens to every object. At scale, this overhead is material: field name compression (e.g., `customer_satisfaction_score` -> `css`) can save 3-5 tokens per field. For internal agent-to-agent communication where human readability is not required, minimal-delimiter formats reduce overhead, see TOON below.
 
 ---
 
-## Token-Optimized Output Notation (TOON)
+## Token-Oriented Object Notation (TOON)
 
-JSON is the standard structured format, but its overhead is significant: braces, quotes, colons, commas, and verbose key names consume tokens that carry no semantic information. For high-volume applications processing millions of requests per day, this overhead can exceed $100K per year.
+JSON is the standard structured format, but its overhead is real: braces, quotes, colons, commas, and verbose key names consume tokens that carry no semantic information. For high-volume applications processing millions of requests per day, this overhead becomes a cost line of its own.
 
-**TOON** and similar minimal-delimiter approaches achieve approximately **69% token reduction** compared to JSON by using pipe-separated values, newline-delimited records, and positional fields instead of named keys.
+**TOON** and similar minimal-delimiter approaches cut tokens by declaring field names once and writing records as delimited values. TOON's own benchmark has reported roughly 40% fewer tokens than formatted JSON at similar accuracy, with much smaller savings against compact JSON, and JSON can be smaller for deeply nested data. The table below is illustrative, for one flat record inside a long uniform array.
 
 | Format | Tokens for 10-field record | Relative Cost |
 |--------|---------------------------|---------------|

@@ -358,7 +358,7 @@ A deployment strategy that connects cost optimization with fine-tuning: use an e
 1. **Prototype with a premium model** (Claude Opus 5.5, GPT-6 Astra): build the agent, iterate on prompts and tool use until quality is satisfactory
 2. **Collect successful traces**: log every successful agent run: input, chain-of-thought, tool calls, outputs. These traces become training data
 3. **Fine-tune a smaller model** (Claude Haiku 5.5, GPT-6 Luna, or an open-weight model) on the collected traces, the smaller model learns the agent's behavior patterns
-4. **Deploy the distilled model**: same agent logic, 10-50x cheaper per request
+4. **Deploy the distilled model**: same agent logic at the student's cost per request. The ratio follows from the sizes and the hosting: a small self-hosted student replacing a frontier API teacher can cost an order of magnitude less, while a student close to its teacher's size saves proportionally less
 
 ### Why This Works
 
@@ -402,9 +402,9 @@ Maintenance costs add 15-25% of the initial development cost annually: model upd
 
 ### The TCO Reality
 
-**Development is only 25-35% of three-year total cost of ownership.** Operations: inference costs, monitoring, maintenance, incident response, model retraining, evaluation pipeline, consume the remaining 65-75%. A budget that covers only the build misses 65-75% of the total.
+**Development is usually a minority of three-year total cost of ownership.** Operations (inference costs, monitoring, maintenance, incident response, model retraining, the evaluation pipeline) consume the rest, and a budget that covers only the build misses most of the total.
 
-**Rule of thumb:** Multiply the initial development estimate by 3-4x for three-year total cost. A $200K development project has a realistic three-year TCO of $570-800K.
+**Rule of thumb:** A common planning heuristic, with no published study behind the exact figures, puts development at 25-35% of three-year cost. That means multiplying the initial development estimate by about 3 to 4: a $200K development project implies a three-year TCO of $570-800K. Replace the heuristic with your own operating data once you have it.
 
 **The Jevons Paradox in AI:** unit prices keep falling and enterprise bills keep rising. Both are true at once, and the second follows from the first: cheaper tokens make longer contexts, more agent iterations, and wider deployment affordable, so consumption grows faster than price falls.
 
@@ -429,11 +429,11 @@ The 2026 standard is hybrid: **buy** compliance, security, infrastructure, and c
 
 A cost optimization pattern gaining traction in production: route **70% of inference volume** to open-weight models (DeepSeek V4-Flash, Qwen 3.5, Llama 4) for routine tasks, and **30% to proprietary frontier models** (Claude Opus 5.5, GPT-6 Astra) for complex reasoning where quality is critical.
 
-This works because model quality follows a long tail: 70% of agent interactions are routine (classification, simple retrieval, formatting, tool selection) where a capable open-source model performs adequately. The remaining 30% (complex reasoning, nuanced generation, multi-step planning) benefits from frontier model capability.
+This works because many agent interactions are routine (classification, simple retrieval, formatting, tool selection), where a capable open-weight model performs adequately, while the rest (complex reasoning, nuanced generation, multi-step planning) benefit from frontier model capability. The routine share is a property of your traffic, and 70% is an example.
 
 **Implementation:** The cost-aware routing described earlier in this chapter provides the mechanism. The 70/30 split is not fixed: monitor quality metrics by tier and adjust. Some deployments run 80/20 or 60/40 depending on the task distribution.
 
-**Why this works economically (as of October 2026):** DeepSeek V4-Flash costs $0.14/$0.28 per 1M tokens and Claude Opus 5.5 costs $4/$20, about 30 to 70 times more per token. Even routing just the simple tasks to the cheap tier saves 50-70% of total inference cost while maintaining quality where it matters.
+**Why this works economically:** In October 2026 a frontier tier (Claude Opus 5.5) cost about 30 to 70 times more per token than a cheap open-weight tier (DeepSeek V4-Flash). At a gap that wide, the saving is close to the share of volume routed to the cheap tier: about 68% when 70% of requests go there and about 48% at 50%, before counting misrouted requests that fail and have to be retried on the frontier tier.
 
 One thing changed in the autumn that the 70/30 framing hides. The cheap tier is no longer only open-weight. GPT-6 Luna and Claude Haiku 5.5 list at $0.10 input, below DeepSeek V4-Flash, so for the routine 70% the choice between self-hosted open weights and a hosted high-volume tier now turns on data residency, latency, and operations cost rather than on the per-token rate.
 
@@ -506,11 +506,11 @@ Agent billing is fragmenting across providers. The era of flat-rate "unlimited" 
    - Use `budget_tokens` / `reasoning_effort` to control per-step costs in agentic loops
 
 9. **Agent Project Economics:**
-   - Development is only 25-35% of 3-year TCO; multiply estimates by 2.5-3x
+   - Development is usually a minority of 3-year TCO: the common 25-35% heuristic means multiplying build estimates by about 3 to 4
    - Build vs Buy: <10K interactions/month = buy, >200K = build, hybrid in between
    - 70/30 hybrid strategy: open-source for volume, proprietary for frontier reasoning
 
 10. **Agent Billing Fragmentation (as of late May 2026):**
    - Flat-rate "unlimited" AI pricing is ending; usage-based billing is becoming standard for agent workloads
-   - Budget for agent execution separately from model API costs, agents consume 10-20x more tokens than single queries
+   - Budget for agent execution separately from model API costs: Anthropic measured its agents at about 4 times the tokens of a chat interaction and its multi-agent system at about 15 times (June 2025)
    - Track per-agent and per-workflow token consumption in monitoring dashboards

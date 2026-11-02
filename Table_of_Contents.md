@@ -228,7 +228,7 @@
 ### 02.5 [Context Engineering](02_Prompt_Engineering/05_Context_Engineering.md)
 - Evolution: from Prompt Engineering to Context Engineering (Karpathy 2025)
 - Context Engineering philosophy: everything that shapes the context
-- 70% of errors from context, not model quality; scaffolding > model selection
+- Context before model upgrades: the same model scores differently under different scaffolding
 - The Lost-in-the-Middle Problem
 - WSCI context management strategies
   - Write: generating context (scratchpads, tool outputs)
@@ -239,7 +239,7 @@
 - Self-Directed Context Engineering (Letta, Claude Code compaction, Agent Teams)
 - Token Budget Management (just-in-time tool loading by a selector or by tool search)
 - Production Context Patterns (header dedup, dynamic tool loading, compaction, semantic caching, progressive disclosure)
-- Token-Optimized Output Formats (TOON: 69% token reduction vs JSON)
+- Token-Optimized Output Formats (TOON: roughly 40% fewer tokens than formatted JSON on its own benchmark)
 - The LLM Wiki Pattern (Karpathy, April 2026): anti-RAG for curated knowledge
 - Memory Management: file-based (CLAUDE.md pattern), MCP memory servers, vector DBs, MemGPT/Letta (historical influence)
 - MCP as Context Engineering Infrastructure (2024-2025)
@@ -276,8 +276,8 @@
 - Plan-and-Execute: Think first, then act
 - Reflexion: Learning through self-analysis
 - LATS: Exploring the solution space
-- Graph-of-Thought (GoT): arbitrary graph structures, 62% improvement over ToT
-- ReWOO: Reasoning Without Observation, 5x token efficiency
+- Graph-of-Thought (GoT): arbitrary graph structures, 62% quality improvement over ToT on sorting
+- ReWOO: Reasoning Without Observation, about 5x fewer tokens than ReAct on HotpotQA
 - The Augmented-LLM Progression (Anthropic): Augmented LLM, then Workflows, then Agents
 - Agent Loop Essentials: max iterations, loop detection, circuit breaker, checkpointing
 - The Karpathy Loop: universal optimization pattern from AutoResearch
@@ -426,8 +426,8 @@
 - Monitoring and Cost Alerts
 - Agent Distillation: prototype, then trace, then fine-tune, then deploy
   - Budget control: `budget_tokens`, `reasoning_effort`
-- KV-Cache Management for Multi-Turn Agents (prefix caching: 50-90% savings)
-- **Agent Project Economics**: TCO framework (dev = 25-35% of 3-year cost), complexity-based cost table
+- KV-Cache Management for Multi-Turn Agents (prefix caching, with savings that depend on reuse)
+- **Agent Project Economics**: TCO framework (development as a minority of three-year cost, a planning heuristic), complexity-based cost table
 - Build vs Buy Thresholds (<10K buy, >200K build, hybrid in between)
 - The 70/30 Hybrid Model Strategy (open-source for volume, proprietary for frontier)
 - **Agent Billing Fragmentation**: usage-based replacing flat-rate; Anthropic Agent SDK credits separate from June 2026
@@ -446,7 +446,7 @@
 - Coordination challenges
 - Agent lifecycle
 - 8-question decision framework (including cost-focused criteria)
-- Market Reality 2026 (57% have agents in production; most are single-agent)
+- Market Reality (57% of surveyed respondents had agents in production; the survey did not count architectures)
 
 ### 04.2 [Multi-Agent System Patterns](04_Multi_Agent_Systems/02_MAS_Patterns.md)
 - Architectural patterns as a design language
@@ -458,7 +458,7 @@
 - Mixture of Experts for agents
 - Handoff pattern
 - **Fan-Out/Fan-In**: parallel dispatch + aggregation (DAG with barrier sync)
-- **When Single-Agent Suffices**: reasoning models reduce multi-agent need; 10x cost consideration
+- **When Single-Agent Suffices**: reasoning models reduce multi-agent need; multi-agent cost as a multiple of a single agent's
 
 ### 04.3 [Agent Orchestration](04_Multi_Agent_Systems/03_Agent_Orchestration.md)
 - The conductor of an invisible orchestra
@@ -775,7 +775,7 @@
 - Choosing the method for your task
 - **Provider Comparison** (OpenAI strict, Anthropic tool use, Google controlled generation, Outlines/Guidance)
 - **Structured Extraction Tooling** (Instructor, BAML, Outlines: dev/production/cost-critical)
-- **Token-Optimized Output Notation (TOON)**: 69% token reduction vs JSON
+- **Token-Oriented Object Notation (TOON)**: fewer tokens than JSON for uniform arrays, less against compact JSON
 - Frameworks and libraries
 - **Decision models**: typed predicate, choice, and score answers without text; six vendors; how to measure calibration before choosing a threshold
 
@@ -784,7 +784,7 @@
 - Types of extraction tasks
   - Named Entity Recognition
   - Relation extraction
-- **Multi-modal extraction**: ColPali (vision-based, no OCR, +20% nDCG@5)
+- **Multi-modal extraction**: ColPali (vision-based, no OCR, 81.3 against about 67 nDCG@5 on ViDoRe)
   - Event extraction
 - Extraction strategies
 - Working with context
@@ -944,7 +944,7 @@
 - **The Test-Time Compute Paradox**: longer CoT does NOT guarantee better answers; correct solutions often shorter
 - **Reasoning for Verification, Not Generation**: cheap model generates, reasoning model verifies (cost optimization)
 - Compute-Optimal Inference Strategies
-  - 4x efficiency improvement
+  - About 4x less compute than best-of-N in one math study (Snell et al.)
   - Smaller models + TTC vs larger models
 
 ### 10.7 [Synthetic Data](10_Fine_Tuning/07_Synthetic_Data.md)
@@ -1446,7 +1446,7 @@
 - Mixed Precision Training
 - Activation Checkpointing
 - Checkpointing large models
-- Metrics: 28.54% memory savings, 68.67% throughput increase
+- Measured gains over FSDP1: about 7% less memory and 1.5% more throughput (TorchTitan, Llama 2 7B)
 
 ### 16.3 [DeepSpeed ZeRO](16_Distributed_Training/03_DeepSpeed_ZeRO.md)
 - The ZeRO optimization philosophy
@@ -1535,7 +1535,7 @@
 
 ### 17.5 [Inference Cost Optimization](17_Production_Inference/05_Inference_Cost_Optimization.md)
 - LLM inference economics
-- Spot instances: 60-90% savings
+- Spot instances: discounts net of interruption cost
   - Resilience strategies
   - Multi-AZ deployment
 - Model cascading
@@ -1762,7 +1762,7 @@
 - Production case studies: Klarna (company-reported, hybrid pivot), Goldman Sachs and Devin, Air Canada, DPD, Chevrolet, Copilot oversharing, Shopify
 - Enterprise integration patterns: API gateway, RPA plus agent, direct database access, event-driven, screen scraping; MCP-first architecture
 - GDPR and agents: vector DB embeddings are personal data, Article 22, PII detection pipeline
-- Workforce impact: augmentation, new roles, the AI wage premium (PwC), developer productivity
+- Workforce impact: augmentation, new roles, the AI wage premium (PwC), developer productivity studies compared by design, population, and tool generation
 - Why agent projects fail: integration, scope and data, operating cost, pilots that never scale
 - CTO's checklist
 
@@ -1964,7 +1964,7 @@
   - Vision-Language-Action (VLA) models (Gemini Robotics, NVIDIA GR00T, Figure AI)
   - AI for Scientific Discovery (GPT-Rosalind, Fable 5 genomics, clinical digital twins)
   - Automated AI R&D (Karpathy AutoResearch, Agent0 adversarial co-evolution)
-  - **DiffusionGemma** (June 10): first open-weight diffusion LLM, ~4x faster parallel text generation
+  - **DiffusionGemma** (June 10): an open-weight diffusion LLM, about 4x faster generation by Google's own figure
 
 ---
 

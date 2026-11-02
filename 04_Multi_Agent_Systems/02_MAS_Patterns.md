@@ -74,9 +74,9 @@ Use cases: tasks requiring high reliability (financial analysis: "bull" vs. "bea
 
 **Real-world example:** Perplexity's **Model Council** sends the same query to multiple LLMs simultaneously, compares their answers, and selects the best response (or synthesizes from multiple). This is the Debate Pattern applied at the model level, using diversity of models as the source of independent perspectives.
 
-**Quantified benefit:** Research consistently shows 15-30% improvement in factual accuracy through adversarial review. The mechanism: a single agent commits to an answer and defends it even when wrong (confidence bias). Two opposing agents surface weaknesses that a single agent would overlook. The judge sees both sides and makes a more informed decision.
+**What the evidence shows:** No consistent figure exists. Debate among model instances improved factuality and reasoning in Du et al.'s experiments (ICML 2024), while a controlled comparison of 260 configurations across six benchmarks found multi-agent setups ranging from 80.8% better than a single agent on decomposable financial reasoning to 70.0% worse on sequential planning (Kim et al., arXiv 2512.08296, preprint). The mechanism, where it works: a single agent commits to an answer and defends it even when wrong (confidence bias). Two opposing agents surface weaknesses that a single agent would overlook. The judge sees both sides and makes a more informed decision.
 
-**Voting/ensemble variant:** Instead of adversarial debate, multiple agents solve the same problem independently, then results are aggregated through majority vote or weighted average. This is more expensive (N full solutions instead of 1 solution + critique) but more reliable for critical decisions. The trade-off: debate is 2-3x cost (proposer + critic + judge); voting is Nxcost (N independent solutions). Use debate for tasks with clear right/wrong answers; use voting for subjective or ambiguous tasks.
+**Voting/ensemble variant:** Instead of adversarial debate, multiple agents solve the same problem independently, then results are aggregated through majority vote or weighted average. This is more expensive (N full solutions instead of 1 solution + critique) but more reliable for critical decisions. The trade-off: debate is 2-3x cost (proposer + critic + judge); voting costs N times as much (N independent solutions). Use debate for tasks with clear right/wrong answers; use voting for subjective or ambiguous tasks.
 
 Key requirement: true independence of opponents (different models, prompts, data sources). Identical models produce identical blind spots. The judge must be capable of evaluating the quality of arguments, not just averaging positions.
 
@@ -136,7 +136,7 @@ Dispatch subtasks to multiple agents in parallel, then aggregate results. The pa
 
 ## When Single-Agent Suffices
 
-Before selecting a pattern, verify that multi-agent is justified: see the decision framework in MAS Basics. A single agent with a reasoning model handles most production use cases (~57% of deployed agent systems are single-agent). Multi-agent adds ~3-15x cost and is justified only when you hit clear capability boundaries: genuinely distinct expertise domains, measurable parallelism benefit, or context that exceeds a single agent's window.
+Before selecting a pattern, verify that multi-agent is justified: see the decision framework in MAS Basics. A single agent with a reasoning model handles most production use cases. Multi-agent multiplies token cost (Anthropic measured about 15 times a chat interaction for its multi-agent research system, against 4 times for a single agent) and is justified only when you hit clear capability boundaries: genuinely distinct expertise domains, measurable parallelism benefit, or context that exceeds a single agent's window.
 
 ---
 
@@ -171,4 +171,4 @@ Choosing a pattern is an architectural decision with direct cost, latency, and r
 **Handoff**: pipeline. For pipeline workflows.
 **Fan-Out/Fan-In**: parallel dispatch + aggregation. For independent subtasks needing speed.
 
-The best systems combine patterns. But first, verify that a single agent with a reasoning model cannot solve the problem: multi-agent adds 10x cost and significant complexity.
+The best systems combine patterns. But first, verify that a single agent with a reasoning model cannot solve the problem: multi-agent multiplies cost and adds complexity.

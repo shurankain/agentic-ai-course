@@ -4,7 +4,7 @@
 
 Modern LLMs are staggering in size. LLaMA-70B requires 140 GB of memory just for weights in FP16. GPT-4 presumably contains over a trillion parameters. Running such models on commodity hardware would seem impossible, if not for quantization.
 
-Quantization is a technique for reducing the precision of number representation: instead of 16 or 32 bits per parameter, we use 8, 4, or even 2 bits. Mathematically, this means information loss. In practice: with the right approach, the model preserves quality while requiring 2-8x less memory and running faster.
+Quantization is a technique for reducing the precision of number representation: instead of 16 or 32 bits per parameter, we use 8, 4, or even 2 bits. Mathematically, this means information loss. In practice: with the right approach, the model preserves quality while its weights take 2-8x less memory, by bit width, and it often runs faster.
 
 The paradox of quantization is that neural networks are redundant. Most weights do not need high precision, only relative proportions and general patterns matter. Quantization exploits this redundancy, preserving the essence of the model while discarding precision noise.
 
@@ -313,12 +313,12 @@ Format comparison:
 ### Inference Speed
 
 Weight-only quantization in 4-bit on GPU:
-- ~1.5-2x speedup in memory-bound scenarios
+- In memory-bound decode, the speedup approaches the 4x cut in bytes read only with optimized kernels: Marlin reached about 3.7x over FP16 at batch size 1 on A100, and the gain narrows as batches grow (Module 17, Model Quantization)
 - Speedup comes from lower memory bandwidth
 - Compute is still in FP16
 
 Full INT8 quantization:
-- ~2-3x speedup in compute-bound scenarios
+- Up to about 2x in compute-bound work, because INT8 tensor-core peak is twice the FP16 peak on A100 and H100 datasheets
 - Uses INT8 Tensor Cores
 - Requires careful quality management
 
@@ -329,7 +329,7 @@ Full INT8 quantization:
 Quantization is critical for production serving:
 
 **Memory savings, larger batches**:
-A 4-bit model uses 4x less memory for weights, which leaves room for more concurrent requests and higher throughput.
+A 4-bit model uses 4x less memory for weights than FP16, which leaves room for more concurrent requests and higher throughput.
 
 **Faster decode**:
 Weight loading is the bottleneck of the decode phase, which is memory-bound. Smaller weights = faster decode; prefill, being compute-bound, gains less.
@@ -362,14 +362,14 @@ FP4 stores each value in four bits as E2M1 (2 exponent bits, 1 mantissa bit), wh
 
 KV-cache grows with sequence length and batch size, often consuming more memory than model weights in production serving. Quantizing the KV-cache is a high-impact optimization.
 
-**KV-cache memory:** For a 70B model serving 32 concurrent requests with 4K context each, the KV-cache consumes ~40 GB in FP16. At 32K context: ~320 GB.
+**KV-cache memory:** For a 70B model with 8 key-value heads, as in Llama 2 70B, serving 32 concurrent requests with 4K context each, the KV-cache consumes ~40 GB in FP16. At 32K context: ~320 GB.
 
 **Approaches:**
-- **KV-cache INT8:** 2x compression with negligible quality loss. Supported in vLLM and TensorRT-LLM. Per-token or per-head quantization.
+- **KV-cache INT8:** 2x compression, with a quality loss that is usually small. Check it on long contexts. Supported in vLLM and TensorRT-LLM. Per-token or per-head quantization.
 - **KV-cache FP8:** Preferred on H100+ hardware. Native compute support means no dequantization penalty. vLLM supports this out of the box.
 - **KV-cache INT4:** 4x compression, slight quality degradation on long contexts. Research active; KIVI (2024) demonstrates effective 2-bit KV-cache via per-channel quantization with residual compensation.
 
-**Impact:** KV-cache quantization from FP16 to INT8 doubles the number of concurrent users a single GPU can serve, or doubles the supported context length: a direct production cost saving.
+**Impact:** When KV-cache memory is the binding limit, quantizing it from FP16 to INT8 doubles the number of concurrent users a single GPU can serve, or doubles the supported context length: a direct production cost saving.
 
 ### BitNet: 1-bit LLMs
 
@@ -377,7 +377,7 @@ KV-cache grows with sequence length and batch size, often consuming more memory 
 
 **Key insight:** BitNet does not quantize a trained model: it trains from scratch with ternary weights. The model learns to represent knowledge within the ternary constraint.
 
-**Results:** BitNet b1.58 at 3B parameters matches FP16 LLaMA-3B on many benchmarks. Memory: 8x reduction vs FP16. Compute: matrix multiplication becomes addition/subtraction (no actual multiplications needed). Energy: 71x less energy per token than FP16 at equivalent scale.
+**Results:** In the paper, BitNet b1.58 at 3B parameters matched FP16 LLaMA-3B in perplexity and end tasks while running 2.71 times faster and using 3.55 times less GPU memory (Ma et al., arXiv 2402.17764). Compute: matrix multiplication becomes addition/subtraction (no actual multiplications needed). Energy: the authors' energy model estimated 71.4 times less arithmetic-operation energy for matrix multiplication on 7 nm chips.
 
 **Limitations:** Requires training from scratch (cannot convert existing models), smaller models show more degradation, ecosystem tooling is improving: Microsoft released BitNet.cpp v2 (February 2025) for CPU inference and published BitNet b1.58 2B4T (April 2025) as a reference model. However, BitNet remains a research direction rather than a production-recommended solution, major inference frameworks (vLLM, TGI) do not yet support ternary weights natively.
 
@@ -445,7 +445,7 @@ For deployment-oriented guidance: hardware decision frameworks, serving framewor
 
 1. **Quantization exploits neural network redundancy**. Most weights do not require high precision, patterns matter, not exact values.
 
-2. **Weight-only quantization is the standard for LLMs**. W4A16 (4-bit weights, 16-bit activations) provides 4x memory savings with minimal quality loss.
+2. **Weight-only quantization is the standard for LLMs**. W4A16 (4-bit weights, 16-bit activations) makes weights 4x smaller than FP16, with a quality loss that is small for most models and still worth measuring.
 
 3. **GPTQ and AWQ are the standard methods**. GPTQ compensates errors through the Hessian, AWQ protects important weights through scaling. Both deliver comparable quality.
 

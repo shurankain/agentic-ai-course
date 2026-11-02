@@ -269,7 +269,7 @@ One row of that shape broke in October 2026, which is the reason to write cost m
 
 The rest of the range has held at about an order of magnitude across several rounds of price cuts even as every absolute figure in it changed. Three factors decide where you land: voice quality requirements, where premium providers lead in blind tests; volume, where a self-assembled stack wins once you are large enough to operate it; and compliance, where the enterprise telephony vendors earn their premium through certification rather than technology.
 
-**Unit economics comparison:** Human contact center agent: $15-40 per resolution. Voice AI agent: $0.50-2.00 per resolution. The 7.5-80x cost difference is driving rapid enterprise adoption, with the hybrid model (AI for routine, human for complex) emerging as the standard, consistent with the Klarna case study pattern. See Module 18, Enterprise AI Adoption for production case studies.
+**Unit economics comparison, with illustrative inputs:** if a human contact-center agent costs $15-40 per resolution and a voice AI agent $0.50-2.00, the gap is 7.5x to 80x, before counting the cases the AI escalates and the cost of its errors. The hybrid model (AI for routine, human for complex) follows from that arithmetic, consistent with the Klarna case study pattern. See Module 18, Enterprise AI Adoption for production case studies.
 
 **Cost optimization thresholds:** Below 10K minutes/month, use a managed orchestration service (Vapi). Above 50K minutes/month, a custom stack built on LiveKit becomes cost-effective. The crossover point is 30-50K minutes/month: evaluate build effort vs managed pricing.
 

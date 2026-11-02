@@ -90,7 +90,7 @@ When GPU memory is insufficient even with ZeRO-3, offload to CPU RAM.
 
 **Efficiency:** When a model does not fit in GPU even with ZeRO-3, PCIe transfer can be overlapped with compute if batch is sufficiently large.
 
-In practice: models ~10x larger than GPU memory, but slowdown 2-5x.
+In the ZeRO-Offload paper, a single V100 trained a 10B-parameter model at 40 TFLOPS, against 30 TFLOPS for the largest model PyTorch alone could fit, 1.4B (Ren et al., USENIX ATC 2021). Throughput holds up only while PCIe transfers hide behind compute, which needs large batches.
 
 ## ZeRO-Infinity: NVMe Offloading
 

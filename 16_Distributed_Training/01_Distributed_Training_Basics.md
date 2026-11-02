@@ -66,9 +66,9 @@ For sequences of 100K+ tokens. Activations of a single layer exceed GPU memory. 
 
 Context Parallelism (CP) is now the standard approach for long-context LLM training (100K-10M tokens), having evolved from Sequence Parallelism.
 
-**DeepSpeed Ulysses (2024):** Partitions the sequence across GPUs along the sequence dimension. Each GPU holds a portion of Q, K, V. Before attention computation, AllToAll communication redistributes data so each GPU has full Q, K, V for a subset of attention heads. After attention, another AllToAll restores the sequence partition.
+**DeepSpeed Ulysses (Jacobs et al., arXiv 2309.14509, 2023):** Partitions the sequence across GPUs along the sequence dimension. Each GPU holds a portion of Q, K, V. Before attention computation, AllToAll communication redistributes data so each GPU has full Q, K, V for a subset of attention heads. After attention, another AllToAll restores the sequence partition.
 
-**Key advantage over Ring Attention:** Ulysses uses AllToAll (which is bandwidth-optimal) instead of point-to-point ring communication. On modern interconnects (NVLink 4.0+, NVLink 5.0), AllToAll is faster. Result: 2-4x speedup over Ring Attention for equivalent sequence lengths.
+**Compared with Ring Attention:** Ulysses uses AllToAll instead of point-to-point ring communication, which tends to win on fast interconnects such as NVLink. Its degree of parallelism cannot exceed the number of attention heads, while Ring Attention scales further and overlaps communication with computation. Which is faster depends on the topology, the head count, and the sequence length, and unified designs combine the two (Fang and Zhao, "USP", arXiv 2405.07719).
 
 **Llama 4 training context parallelism:** Meta used context parallelism (CP=8-16) for training Llama 4 Scout's 10M token context. Combined with tensor parallelism and data parallelism: TP=8 x CP=16 x DP=N. This configuration was critical, without CP, the activation memory for 10M-token sequences would be prohibitive even with Flash Attention.
 
@@ -101,7 +101,7 @@ Ring AllReduce: GPUs in a ring, two phases over 2(N-1) steps. Each GPU transfers
 - FP32 to FP16: 2x compression, minimal quality loss.
 - FP32 to INT8: 4x compression, requires scaling.
 - Top-K sparsification: transfer K% of gradients with maximum magnitude, error feedback accumulates the rest.
-- PowerSGD: low-rank approximation, 10-50x compression for large matrices.
+- PowerSGD: low-rank approximation (Vogels, Karimireddy, Jaggi, NeurIPS 2019). A rank-r approximation of an m x n gradient sends r(m + n) numbers instead of mn, so the compression ratio depends on the rank and the matrix shape.
 
 ### Communication-Computation Overlap
 

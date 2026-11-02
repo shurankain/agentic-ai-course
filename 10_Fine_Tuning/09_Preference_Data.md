@@ -58,7 +58,7 @@ Collecting preference data is expensive. Active learning selects the most inform
 - Diversity sampling: cover diverse regions of the space
 - Expected model improvement: select pairs with the maximum expected improvement
 
-**Batch Active Learning:** a combined score balancing importance (uncertainty) and diversity. Diversity weight: 0.2-0.4.
+**Batch Active Learning:** a combined score balancing importance (uncertainty) and diversity. The diversity weight is a hyperparameter to tune on your data, and values around 0.2-0.4 are a common starting point.
 
 ## Data Quality and Its Impact
 

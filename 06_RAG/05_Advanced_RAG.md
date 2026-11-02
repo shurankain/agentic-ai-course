@@ -330,7 +330,7 @@ This enables search by description: "sales growth chart" will find a visualizati
 
 ColPali (2024-2025) eliminates OCR from document retrieval entirely. Instead of converting documents to text, it treats each page as an image and uses a vision encoder (PaliGemma-3B) for both retrieval and understanding. The model generates multi-vector representations for each page, scored against queries using MaxSim (the same late interaction mechanism as ColBERT: see Late Interaction Retrieval for the full architecture).
 
-**Key result:** On document retrieval benchmarks, ColPali achieves +20% nDCG@5 over OCR-based pipelines, and handles complex layouts (multi-column, merged cells, mixed text/diagram content) that break traditional OCR.
+**Key result:** On the ViDoRe benchmark, ColPali averaged 81.3 nDCG@5 against 65.5 to 67.0 for OCR-based text pipelines (Faysse et al., ICLR 2025), and it handles complex layouts (multi-column, merged cells, mixed text/diagram content) that break traditional OCR.
 
 **When to use:** Documents with complex visual layouts, scanned/photographed documents, forms, tables. **When text extraction suffices:** Born-digital documents (Word, HTML) where text is already available programmatically. See Late Interaction Retrieval for ColPali's full architecture, ColQwen variants, and production integration patterns.
 
@@ -467,15 +467,15 @@ Modern models support contexts of 100K-1M+ tokens. Is RAG still needed?
 
 **Long context wins:** The entire knowledge base fits in context, non-obvious connections between parts are needed (the retriever would miss them), conversation history is needed in full, and the document is needed in its entirety (chunking breaks meaning).
 
-**RAG wins:** Scale (millions of documents), cost (100K tokens per request = hundreds of thousands of dollars/month), latency (prefill 100K tokens = 5-10 seconds vs RAG 0.5-1 second), freshness (new documents are added constantly), precision (relevant fragments are needed).
+**RAG wins:** Scale (millions of documents), cost (100K tokens per request reaches hundreds of thousands of dollars a month at high volume), latency (prefilling 100K tokens takes far longer than a few thousand retrieved ones), freshness (new documents are added constantly), precision (relevant fragments are needed).
 
-**Quantitatively:** Long context (100K tokens) = $0.30/request. RAG (2.5K tokens) = $0.0075/request. Savings of 40x. Latency: 10-20x difference.
+**Quantitatively:** The input-token ratio sets the cost ratio. 100K tokens of long context against 2.5K retrieved tokens is 40 times the input cost per request at any per-token price, before prompt caching. Prefill latency grows with input length too, by an amount that depends on the model and the hardware.
 
 ### Hybrid Approach: RAG + Long Context
 
 The optimal strategy combines both approaches: RAG filters the corpus (1M docs) down to 100, then reranker narrows to top-20, then all 20 are loaded into long context (40K tokens), then LLM synthesizes the answer. This provides the precision of RAG and the depth of understanding from long context.
 
-**Practical thresholds (as of August 2026):** Long context wins when the corpus is small (<500 pages), changes rarely, and questions require synthesis across the full text. RAG wins above that scale, when data changes frequently, when citations to specific passages are required, or when cost is a constraint. Frontier models support 1M+ tokens (Claude Opus 5 and Gemini 3.5 Flash among them). This makes the tradeoff more nuanced than it was at 128K, but the 40x cost difference remains significant at scale.
+**Practical thresholds (as of August 2026):** Long context wins when the corpus is small (<500 pages), changes rarely, and questions require synthesis across the full text. RAG wins above that scale, when data changes frequently, when citations to specific passages are required, or when cost is a constraint. Frontier models support 1M+ tokens (Claude Opus 5 and Gemini 3.5 Flash among them). This makes the tradeoff more nuanced than it was at 128K, but the 40x input-token ratio of the example above still matters at scale unless a cached prefix is reused across many questions (Module 17, Long Context Inference works through caching).
 
 **"Lost in the middle" problem:** LLMs have worse recall for information in the middle of long context (U-shaped attention). Solution: place important content at the beginning and end, use explicit citations, chunking with overlap. See Module 02, Context Engineering for the Lost-in-the-Middle analysis.
 
@@ -596,9 +596,9 @@ RAG continues to evolve. Several techniques from 2024 change the approach to bui
 
 ### Context-Aware RAG (Anthropic, 2024)
 
-A deceptively simple technique that reduces retrieval errors by approximately 35%: before embedding each chunk, **prepend a short context explanation** describing where the chunk fits in the original document. Instead of embedding "He was elected in 1860" in isolation, embed "The following is from a biography of Abraham Lincoln, Chapter 3 (Political Career): He was elected in 1860."
+A deceptively simple technique: before embedding each chunk, **prepend a short context explanation** describing where the chunk fits in the original document. Instead of embedding "He was elected in 1860" in isolation, embed "The following is from a biography of Abraham Lincoln, Chapter 3 (Political Career): He was elected in 1860."
 
-The context explanation is generated by an LLM once during indexing (not at query time), adding minimal latency to retrieval. The benefit is substantial because many retrieval failures stem from ambiguous chunks that lack the surrounding context needed to match the right query. A chunk about "the company's Q3 results" is ambiguous without knowing which company, the context prefix resolves this.
+In Anthropic's evaluation it cut the top-20 retrieval failure rate by 35%, from 5.7% to 3.7% ("Introducing Contextual Retrieval", September 19, 2024). The context explanation is generated by an LLM once during indexing (not at query time), adding minimal latency to retrieval. The benefit is substantial because many retrieval failures stem from ambiguous chunks that lack the surrounding context needed to match the right query. A chunk about "the company's Q3 results" is ambiguous without knowing which company, the context prefix resolves this.
 
 **When to apply:** Any RAG system where chunks are extracted from longer documents. The technique is complementary to hybrid search and reranking. It improves the quality of the initial embedding, which benefits all downstream stages.
 
@@ -614,7 +614,7 @@ The context explanation is generated by an LLM once during indexing (not at quer
 
 ### Contextual Retrieval (Anthropic)
 
-**Contextual Retrieval** is another name for the Context-Aware RAG technique described above. Combined with hybrid search (BM25), it reduces retrieval errors by 67%.
+**Contextual Retrieval** is another name for the Context-Aware RAG technique described above. In the same evaluation, adding contextual BM25 brought the reduction to 49% (failure rate 2.9%), and adding a reranker on top brought it to 67% (1.9%).
 
 ### ColPali: Vision-Language for RAG
 
@@ -661,4 +661,4 @@ Advanced RAG goes beyond simple "find and answer." Main directions of developmen
 
 **Production landscape (mid-2026):** Adaptive RAG has become the dominant production pattern, a query classifier routes requests by complexity: simple factual queries to direct retrieval, multi-hop queries to agentic RAG, entity-relationship queries to GraphRAG. Microsoft and Thomson Reuters run GraphRAG in production for legal and compliance workflows. Continuous ingestion is replacing batch reindexing: documents are embedded and indexed on arrival, not in nightly batches. Agentic memory (persistent cross-session memory for agents) is now expected in any production agent platform.
 
-**Choosing an approach:** Depends on question complexity, data types, quality requirements, and performance. The best systems combine multiple approaches: Hybrid Search (dense + BM25) + Reranking + Contextual Retrieval as the baseline, adding Graph/Multimodal/Agentic for specific scenarios. Adaptive RAG (query classifier to pipeline selection) is the recommended starting point for production systems (as of mid-June 2026). Long context (1M+ tokens) reduces RAG complexity for small corpora but does not replace RAG at scale: the 40x cost difference and need for citations keep RAG essential for production.
+**Choosing an approach:** Depends on question complexity, data types, quality requirements, and performance. The best systems combine multiple approaches: Hybrid Search (dense + BM25) + Reranking + Contextual Retrieval as the baseline, adding Graph/Multimodal/Agentic for specific scenarios. Adaptive RAG (query classifier to pipeline selection) is the recommended starting point for production systems (as of mid-June 2026). Long context (1M+ tokens) reduces RAG complexity for small corpora but does not replace RAG at scale: the input-token ratio and the need for citations keep RAG in production.

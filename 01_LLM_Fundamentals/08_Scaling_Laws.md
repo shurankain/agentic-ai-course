@@ -22,7 +22,7 @@ Understanding scaling laws goes far beyond academic interest. For an AI architec
 
 The original scaling laws (Kaplan et al., 2020) established power-law relationships between loss and three factors. A power-law relationship means that improvement follows the formula L = (constant / size) raised to the power alpha. This is fundamentally different from a linear or exponential relationship and has important practical implications.
 
-**Loss as a function of parameters:** model quality improves proportionally to the number of parameters N raised to the power alpha. The formula is L(N) = (N_c / N)^α_N, where N_c and α_N are empirically determined constants. In practice, this means: if you double the number of parameters from 7B to 14B, loss improves by approximately 10-15%.
+**Loss as a function of parameters:** model quality improves proportionally to the number of parameters N raised to the power alpha. The formula is L(N) = (N_c / N)^α_N, where N_c and α_N are empirically determined constants. Kaplan et al. fitted the parameter exponent at about 0.076 for non-embedding parameters, so doubling the parameter count, from 7B to 14B for example, lowers loss by about 5%, and every further doubling lowers it by the same proportion.
 
 **Loss as a function of data:** analogous to parameters, quality depends on the number of training tokens D. The formula L(D) = (D_c / D)^α_D shows that doubling data from 500B to 1T tokens yields approximately the same improvement as doubling parameters.
 
@@ -36,7 +36,7 @@ The original scaling laws (Kaplan et al., 2020) established power-law relationsh
 
 **Parameter priority:** With a fixed compute budget, the original laws recommended using larger models with fewer data. This led to the creation of "wide" models like GPT-3 (175B parameters on 300B tokens). It later turned out this was a mistake, more on this in the Chinchilla section.
 
-**Diminishing returns:** Each subsequent doubling yields progressively smaller quality gains. If the transition from 1B to 2B parameters improves quality by 15%, then the transition from 100B to 200B yields only 8% improvement. This is a fundamental limitation, meaning it is impossible to achieve perfect quality simply by increasing size: the curve asymptotically approaches a theoretical limit.
+**Diminishing returns:** Each doubling removes the same fraction of the remaining reducible loss, so the absolute gain per doubling shrinks as the model grows. Later fits add an irreducible term: Hoffmann et al. put the floor at about 1.69 nats on their data (Chinchilla, 2022), and no amount of scale removes that remainder. It is impossible to achieve perfect quality simply by increasing size.
 
 **Universality:** The laws work across different architectures (Transformer, LSTM, even CNN for language), different languages (English, Chinese, code), and different tasks (generation, classification). This speaks to the fundamentality of the phenomenon, scaling laws reflect something deep about the nature of learning, not the specifics of a particular architecture.
 
@@ -106,13 +106,13 @@ This is an ideal trade-off: better on all metrics. The only "downside" is the ne
 
 Chinchilla optimal minimizes training cost for a fixed quality level. This is an important metric, but in real production it is not the only one and often not even the primary one.
 
-**Inference cost dominates at scale:** Consider the economics of a real service. Training a 70B model costs approximately 10 million dollars. This is a one-time expense, paid once. Inference for such a model costs approximately $0.01 per request (depends on length, but the order of magnitude is correct).
+**Inference cost dominates at scale:** An illustrative calculation with round numbers: suppose training a 70B model costs 10 million dollars, a one-time expense, and inference costs $0.01 per request.
 
-The break-even point occurs at approximately 1 billion requests: 10 million dollars divided by $0.01 per request = 1 billion requests. Sounds like a lot? For ChatGPT with approximately 100 million active users per day, each making 10 requests, that is 1 billion requests per day. Inference cost exceeds training cost after just one day of operation!
+The break-even point occurs at 1 billion requests: 10 million dollars divided by $0.01 per request. A service with 100 million daily users making 10 requests each reaches that in one day, after which inference cost exceeds training cost.
 
 Over a year of operation, inference will cost 3.65 billion dollars, while training was only 10 million, meaning inference is 365 times more expensive. In this scenario, even a 50% reduction in inference cost (through a smaller model) justifies 2-3 times higher training cost.
 
-**Total Cost of Ownership formula:** The total cost of ownership for a model is TCO = Training_cost + Inference_cost x Total_requests. Inference cost is proportional to the number of parameters, context length, and number of tokens in the response. If you expect billions of requests, reducing the model from 70B to 7B (by 10x) yields 10x savings on inference, which quickly recoups any additional training cost.
+**Total Cost of Ownership formula:** The total cost of ownership for a model is TCO = Training_cost + Inference_cost x Total_requests. Inference cost is proportional to the number of parameters, context length, and number of tokens in the response. If you expect billions of requests, reducing the model from 70B to 7B cuts the compute per generated token by roughly 10 times, which quickly recoups additional training cost.
 
 **When to overtrain a small model:**
 
@@ -150,13 +150,13 @@ Imagine: you train a 1B parameter model and it cannot solve simple arithmetic pr
 
 **Examples of emergent abilities:**
 
-**Multi-step arithmetic:** The ability to add and multiply multi-digit numbers appears around 10B parameters. Models with 1-7B give virtually random answers to problems like "374 + 892 = ?". Models at 10B+ begin solving such problems with reasonable accuracy. This is a fundamental ability requiring the retention of intermediate results in the model's "working memory."
+**Multi-step arithmetic:** On a BIG-Bench test of 3-digit addition and subtraction and 2-digit multiplication, GPT-3 stayed near zero until about 13B parameters (2 x 10^22 training FLOPs) and LaMDA until about 68B, after which both jumped well above random (Wei et al., "Emergent Abilities of Large Language Models", TMLR 2022). The threshold belongs to a model family and a benchmark. The ability requires retaining intermediate results in the model's "working memory."
 
 **Word manipulation:** Anagrams, rhymes, counting letters in a word: these abilities appear at different scales. Models learn to generate meaningful text long before they begin to understand its structure at the character level.
 
-**Theory of mind:** Understanding the mental states of other people: what they know, what they think, what their intentions are. This is a high-level ability requiring modeling of other agents' internal states. It appears only in large models at 70B+.
+**Theory of mind:** Understanding the mental states of other people: what they know, what they think, what their intentions are. This is a high-level ability requiring modeling of other agents' internal states. Claimed successes on standard belief-attribution tasks did not survive small alterations that preserve the logic of the task (Ullman, arXiv 2302.08399, 2023), so no reliable scale threshold exists.
 
-**Chain-of-thought reasoning:** The ability to reason step-by-step, where the model "thinks aloud" before answering. Models smaller than 10B generate meaningless chains of reasoning that do not lead to the correct answer. Large models use CoT effectively, improving accuracy by 20-50% on complex tasks.
+**Chain-of-thought reasoning:** The ability to reason step-by-step, where the model "thinks aloud" before answering. In the original chain-of-thought experiments, smaller models produced fluent but illogical chains and gained nothing, and gains appeared around 100B parameters: PaLM 540B rose from 17.9% to 56.9% on GSM8K, while the gain on ASDiv was 1.8 points (Wei et al., NeurIPS 2022). Later models changed the picture: many reason step by step without being asked, and for them an explicit request for a chain of thought had little effect while costing more tokens (Meincke, Mollick, Mollick, and Shapiro, "The Decreasing Value of Chain of Thought in Prompting", arXiv 2506.07142, June 2025).
 
 ### The Mechanism of Emergence: The Great Debate
 
@@ -266,7 +266,7 @@ Fine-tuning operates under fundamentally different scaling dynamics than pretrai
 | Aspect | Pretraining | Fine-tuning |
 |--------|-------------|-------------|
 | Data requirement | D ∝ N (proportional to parameters) | D << N (100-10K examples sufficient) |
-| Compute | C ≈ 6ND (enormous) | C << pretraining (1000x less) |
+| Compute | C ≈ 6ND (enormous) | Orders of magnitude below pretraining |
 | Scaling exponent | ~0.3 (slow growth) | ~0.1-0.2 (fast saturation) |
 | Bottleneck | Compute/Data quantity | Data quality |
 
@@ -278,7 +278,7 @@ The key difference from pretraining: exponential saturation. In pretraining, mor
 
 **Practical observations and numbers:**
 
-**Rapid saturation after 10-50K examples:** The typical curve for a classification task looks like this: 100 examples yield 60% accuracy, 1000 examples: 80%, 10000 examples: 90%, 100000 examples: 92%. Note: going from 10K to 100K (a 10x increase in data) yields only 2% improvement. This is classic diminishing returns.
+**Returns diminish quickly:** An illustrative curve for a classification task: 100 examples yield 60% accuracy, 1000 examples 80%, 10000 examples 90%, 100000 examples 92%. In such a curve, going from 10K to 100K (a 10x increase in data) yields 2 points. Where your task saturates is a measurement on your data.
 
 **Base model size matters more than fine-tuning data for complex tasks:** A 70B model with 1000 fine-tuning examples typically outperforms a 7B model with 100000 examples on complex tasks (reasoning, creative writing, code). For simple tasks (sentiment classification, named entity recognition), the difference is smaller: even small models saturate.
 
@@ -400,7 +400,7 @@ Condition: Cost_TTC must be less than Cost_larger_model. This holds with: low re
 
 **Architectural implications:**
 
-**Adaptive compute allocation:** A system with a router that determines task complexity from the request. Simple requests (factual questions, translation) receive minimal deliberation, fast response. Complex requests (math, code, reasoning) receive extended reasoning: the model "thinks" for minutes. 5-10x savings while maintaining quality on complex tasks and speed on simple ones.
+**Adaptive compute allocation:** A system with a router that determines task complexity from the request. Simple requests (factual questions, translation) receive minimal deliberation, fast response. Complex requests (math, code, reasoning) receive extended reasoning: the model "thinks" for minutes. The saving depends on the share of simple requests and the cost gap between the two paths. Module 01, LLM Providers and API works the arithmetic for routing.
 
 **Latency/quality toggle for the user:** The user can choose a mode: "Fast mode": 1-2 seconds, reduced quality, for quick questions. "Thinking mode": 30-60 seconds, maximum quality, for important tasks. "Background mode": hours, best quality + cheaper (very extended deliberation), for non-urgent analysis.
 
@@ -410,15 +410,15 @@ Condition: Cost_TTC must be less than Cost_larger_model. This holds with: low re
 
 Reasoning tasks have distinct scaling laws, different from general tasks:
 
-**Chain-of-thought scaling:** Improvement from CoT grows approximately as the logarithm of model size N. Small models (<7B) show almost no improvement from CoT. They generate meaningless reasoning. Models at 10B+ begin using CoT effectively, with 20-50% improvement on reasoning tasks. The improvement grows logarithmically: from 7B to 70B (10x size) yields approximately 2x improvement in reasoning.
+**Chain-of-thought scaling:** The benefit of prompting for a chain of thought depends on scale and task. In Wei et al.'s experiments it was absent or negative for small models and appeared around 100B parameters, with gains from 1.8 to 39 points across five math benchmarks for PaLM 540B. The size of the gain is a property of the model family and the benchmark.
 
-**Self-consistency and sampling:** Generating N_samples responses and selecting the most frequent one improves accuracy. Scaling: improvement is proportional to the square root of N_samples until saturation. 10 samples yield approximately 30% improvement, 100 samples, 50%, beyond that diminishing returns.
+**Self-consistency and sampling:** Generating multiple responses and selecting the most frequent answer improves accuracy. Wang et al. (ICLR 2023) sampled 40 reasoning paths and reported gains over a single greedy chain of thought of 17.9 points on GSM8K, 12.2 on AQuA, 11.0 on SVAMP, 6.4 on StrategyQA, and 3.9 on ARC-Challenge. Gains flatten as samples grow, while cost grows linearly with them.
 
 **Optimal strategy:** A balance between model size and the number of CoT samples/thinking time. Sometimes a 13B model with 10 samples is better than a 70B model with 1 sample, cheaper and higher quality for certain tasks.
 
 ### GRPO and Reinforcement Learning for Reasoning
 
-DeepSeek's R1 models demonstrated that reasoning capabilities can emerge from pure reinforcement learning: GRPO (Group Relative Policy Optimization) replaces the traditional reward model and value model with group-relative advantages computed from sampled outputs (see Module 10, RLHF Alternatives for the full mechanism). The scaling insight: training compute invested in RL-based reasoning yields disproportionate quality gains on math and coding benchmarks, often matching models 10x larger.
+DeepSeek's R1 models demonstrated that reasoning capabilities can emerge from pure reinforcement learning: GRPO (Group Relative Policy Optimization) replaces the traditional reward model and value model with group-relative advantages computed from sampled outputs (see Module 10, RLHF Alternatives for the full mechanism). The scaling insight: training compute invested in RL-based reasoning yielded large gains on math and coding benchmarks. In DeepSeek's R1 report (January 2025), the 7B model distilled from R1 outscored GPT-4o on AIME 2024 and MATH-500, a result on math benchmarks that does not transfer as a general size ratio.
 
 **Distillation scaling:** DeepSeek distilled R1's reasoning into smaller models (1.5B, 7B, 8B, 14B, 32B, 70B variants). Distillation follows its own scaling law: smaller distilled models retain a surprising fraction of the teacher's reasoning capability. R1-distill-32B outperforms many larger standard models on reasoning benchmarks: reasoning compresses well into smaller models.
 

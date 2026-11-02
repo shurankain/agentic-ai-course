@@ -58,19 +58,19 @@ Architecture: 8 experts per MoE layer, Top-2 routing (each token is routed to 2 
 
 Technical decisions: Top-2 instead of Top-1 provides more capacity and less risk of information loss, Expert parallelism places each expert on a separate GPU or group of GPUs, Sliding window attention with a window of 4096 for efficiency.
 
-Results: Mixtral 8x7B outperforms LLaMA 2 70B on most benchmarks with 5x less inference compute.
+Results: in Mistral's evaluation, Mixtral 8x7B matched or beat Llama 2 70B across the benchmarks reported while using about 13B active parameters per token, roughly a fifth of Llama 2 70B's per-token compute (Jiang et al., arXiv 2401.04088).
 
 ### DeepSeek V3: State-of-the-Art (December 2024)
 
 DeepSeek V3 is the defining release of the year, redefining the economics of training large models. The model achieves GPT-4o quality at a radically lower training cost.
 
-Specifications: 671B total parameters, 37B activated per token, training cost of only $5.5M (95% cheaper than competitors), 14.8T training tokens, 128K context length, MIT license (fully open).
+Specifications: 671B total parameters, 37B activated per token, 2.788M H800 GPU-hours for the full training run, which the report priced at $5.576M at an assumed $2 per GPU-hour while excluding earlier research and ablation runs, 14.8T training tokens, 128K context length, MIT license (fully open).
 
 **Architectural Innovations:**
 
 **Multi-Head Latent Attention (MLA):** Standard Multi-Head Attention requires storing K and V for each head: KV cache for 128K context x 70B model amounts to hundreds of GB of memory. MLA compresses KV representation through a learned projection into a latent space of much smaller dimensionality. Result: KV cache is reduced by 5-10x with minimal quality loss. This enables long context without proportional memory growth. This makes inference on 128K context practical.
 
-**Multi-Token Prediction (MTP):** Instead of predicting a single next token, the model predicts several simultaneously, probability distributions for tokens at positions t+1, t+2, and beyond given the context. During training, additional prediction heads are trained in parallel, predicting future tokens at different horizons. During inference, a speculative-like approach is used where the model predicts multiple tokens, then verifies them and accepts or rejects. Result: up to 60 tokens/sec while maintaining quality: a 1.8x speedup compared to the standard autoregressive approach.
+**Multi-Token Prediction (MTP):** Instead of predicting a single next token, the model predicts several simultaneously, probability distributions for tokens at positions t+1, t+2, and beyond given the context. During training, additional prediction heads are trained in parallel, predicting future tokens at different horizons. During inference, a speculative-like approach is used where the model predicts multiple tokens, then verifies them and accepts or rejects. Result: in the DeepSeek-V3 report, the second predicted token was accepted 85% to 90% of the time, which raised decoding speed to 1.8 times the tokens per second of standard decoding.
 
 **FP8 Mixed Precision Training:** DeepSeek V3 became the first model of this scale trained with FP8 precision across all parts of the pipeline. The forward pass uses FP8 for weights and activations, the backward pass applies FP8 for gradients, and master weights are stored in FP32 for stability. Challenges addressed through adaptive loss scaling for the limited FP8 range, gradient overflow handling, and quantization noise compensation. Result: approximately 2x compute efficiency compared to FP16.
 

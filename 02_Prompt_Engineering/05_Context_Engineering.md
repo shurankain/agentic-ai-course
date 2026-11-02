@@ -231,7 +231,7 @@ In an agentic loop where the LLM is called 10-20 times per task, every wasted to
 
 **Just-in-time tool loading** is the highest-impact optimization. Rather than loading all tool descriptions into every LLM call (a common pattern in early agent frameworks), the system includes only the tools relevant to the current step, and it can choose them in two ways. A selector outside the model can pick them before each call: rule-based (keyword matching on the query), semantic (embed the query, match against tool description embeddings), or LLM-based (a cheap model routes to relevant tools). Or the model can search for them itself: tool definitions are marked as deferred, the model starts with only a search tool, and the definitions it finds are loaded into context. Anthropic's tool search feature works the second way. In Anthropic's description of it ("Introducing advanced tool use on the Claude Developer Platform", November 24, 2025), an agent with more than 50 MCP tools used about 77K tokens of context before any work began, and about 8.7K with tool search, a reduction of about 89% (the post rounds it to 85%). That is a vendor example from one setup; measure the saving on your own tool set.
 
-**Tool description budgeting:** Each tool description consumes 200-500 tokens. A rule of thumb: tool descriptions should not exceed **10% of the available context window**. For a 128K context model, that is 12.8K tokens, roughly 25-60 tools before tool descriptions alone crowd out actual task context. Beyond that threshold, dynamic filtering becomes mandatory.
+**Tool description budgeting:** Each tool description consumes 200-500 tokens. A common rule of thumb, with no study behind the number: keep tool descriptions under about **10% of the available context window**. For a 128K context model, that is 12.8K tokens, roughly 25-60 tools before tool descriptions alone crowd out actual task context. Past that point dynamic filtering usually pays for its complexity. Check tool-selection accuracy as the tool count grows.
 
 **Dynamic context filtering** selects which context elements to include based on the current step. The three approaches below trade off speed against filtering accuracy; most production systems use semantic filtering as the best compromise between latency and relevance.
 
@@ -255,7 +255,7 @@ Five patterns that consistently reduce context costs and improve quality in real
 
 **3. Conversation Compaction.** When conversation context exceeds a threshold (for example, 70% of the window), automatically summarize earlier turns. The summary preserves key decisions and facts while discarding verbatim dialogue. Claude Code implements this as automatic compaction; custom agents can implement it as a periodic summarization step.
 
-**4. Semantic Caching.** Before calling the LLM, embed the current query and search a cache of recent query-response pairs. If a cached query has similarity above a threshold (typically >0.95), return the cached response. This can reduce LLM calls by 30-40% for workloads with repeated patterns (customer support, FAQ-style queries). Not suitable for creative tasks where variety is desired.
+**4. Semantic Caching.** Before calling the LLM, embed the current query and search a cache of recent query-response pairs. If a cached query has similarity above a threshold (typically >0.95), return the cached response. The share of calls saved is the cache hit rate on your traffic: high for repetitive support and FAQ-style queries, near zero for specific or creative ones. Measure it, and check a sample of hits for cached answers that no longer fit the question. Not suitable for creative tasks where variety is desired.
 
 **5. Progressive Disclosure.** Instead of loading the full context for a task upfront (which might be 500K tokens of codebase or documentation), load a hierarchical summary first (10-15K tokens). The agent requests detail on specific sections as needed. This mirrors how humans work with large information sets, overview first, detail on demand.
 
@@ -265,7 +265,7 @@ Five patterns that consistently reduce context costs and improve quality in real
 
 JSON is the default structured output format, but it carries significant overhead: braces, quotes, colons, commas, and key names consume tokens that carry no semantic information. For high-volume applications, this overhead is material.
 
-**TOON (Token-Optimized Output Notation)** is an emerging approach that achieves **69% token reduction** compared to JSON by using minimal delimiters (pipe-separated values, newline-delimited records). The savings come from eliminating repeated key names and structural characters. The table below quantifies the difference: at scale, switching internal agent communication from JSON to a minimal format can save over $100K per year.
+**TOON (Token-Oriented Object Notation)** is a compact format for passing structured data to models. It declares field names once for a uniform array and writes each record as delimited values, so the savings come from eliminating repeated key names and structural characters. The project's own benchmark has reported roughly 40% fewer tokens than formatted JSON at similar accuracy, with much smaller savings against compact JSON, and JSON can be smaller for deeply nested data. The table below is illustrative: one flat 10-field record inside a long uniform array, where the header's cost is spread across many records.
 
 | Format | Tokens for 10-field record | Relative Cost |
 |--------|---------------------------|---------------|
@@ -274,7 +274,7 @@ JSON is the default structured output format, but it carries significant overhea
 
 **When to use JSON:** external APIs, persistent storage, human-readable logs, any boundary where interoperability matters.
 
-**When to use TOON or minimal formats:** internal agent-to-agent communication, intermediate tool results that will be consumed by another LLM call, high-volume structured output where every token costs money. At 1M+ requests per day, the difference between JSON and a minimal format can exceed $100K per year.
+**When to use TOON or minimal formats:** internal agent-to-agent communication, intermediate tool results that will be consumed by another LLM call, high-volume structured output where every token costs money. At millions of requests per day, a few dozen tokens per record become a cost line of their own.
 
 In practice, many production systems use JSON at system boundaries (API inputs/outputs) and minimal formats internally (agent-to-agent, tool results).
 
@@ -316,7 +316,7 @@ The two approaches are complementary: LLM Wiki for curated, synthesis-heavy know
 
 ## Key Takeaways
 
-1. **Context engineering provides more ROI than model upgrades.** 70% of errors come from context, not model quality. The same model scores 17 tasks differently on SWE-bench depending on scaffolding alone. Invest in better context before switching models.
+1. **Context engineering often pays more than a model upgrade.** Many failures trace to missing, stale, or misplaced context, and the same model scores differently on SWE-bench depending on its scaffolding alone. Invest in better context before switching models.
 
 2. **4 WSCI Strategies:** **W**RITE (persist outside context), **S**ELECT (choose only relevant), **C**OMPRESS (reduce without losing meaning), **I**SOLATE (split across agents). Every context management decision maps to one of these.
 
@@ -324,7 +324,7 @@ The two approaches are complementary: LLM Wiki for curated, synthesis-heavy know
 
 4. **Self-directed context engineering** is the 2026 trend: agents managing their own context (Letta's agent-editable memory, Claude Code's compaction, Agent Teams). The agent is becoming its own context engineer.
 
-5. **Token budget management** is mandatory for production agents. Just-in-time tool loading (about 89% fewer tokens in one vendor example), 10% context budget for tool descriptions, semantic filtering for dynamic context selection.
+5. **Token budget management** is mandatory for production agents. Just-in-time tool loading (about 89% fewer tokens in one vendor example), a context budget for tool descriptions (about 10% is a common starting point), semantic filtering for dynamic context selection.
 
 6. **LLM Wiki is the anti-RAG pattern** for curated, synthesis-heavy knowledge bases. RAG wins for large corpora and real-time data. Both are complementary.
 

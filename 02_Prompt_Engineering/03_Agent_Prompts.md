@@ -139,7 +139,7 @@ The relationship is non-linear, a "sweet spot" exists:
 
 Adding information about when NOT to use a tool improves accuracy. Example: search_web for current information and recent events. Do NOT use for internal company documentation or project code. Prefer search_docs for FAQs and company policies.
 
-Adding negative examples reduces "wrong tool" errors by 30-40%.
+Negative examples tend to reduce wrong-tool errors. Measure the effect on a tool-selection test set before and after adding them, because the size of the gain depends on the model and on how similar the tools are.
 
 **Tool Hierarchy**
 
@@ -149,7 +149,7 @@ Categorization helps the model first identify the "family" of the needed tool, t
 
 **Format Consistency**
 
-All tools should be described in the same format. Mixing formats reduces accuracy by 15-20%.
+All tools should be described in the same format. Formatting moves accuracy more than it looks: He et al. found GPT-3.5-turbo's performance on a code translation task varied by up to 40% across plain text, Markdown, JSON, and YAML templates, with GPT-4 more stable (arXiv 2411.10541, 2024). The effect is specific to the model and the task, and a consistent format removes one source of variance.
 
 ---
 

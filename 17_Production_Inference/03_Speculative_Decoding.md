@@ -55,9 +55,9 @@ LLaMA-70B + LLaMA-7B. Identical tokenizer (mandatory), similar training, archite
 **EAGLE and EAGLE-2:**
 Draft operates at the feature level, not the token level. Target generates hidden states, a lightweight network predicts subsequent states, and tokens are extracted.
 
-EAGLE (2024): Acceptance 85-95%, speedup 2-3x. Requires training a small autoregression head for each target model. Adds ~5-10% memory overhead.
+EAGLE (Li et al., ICML 2024): a 2.7x-3.5x latency speedup and doubled throughput on LLaMA2-Chat 70B in the authors' evaluation. Requires training a small autoregression head for each target model, which adds some memory.
 
-EAGLE-2 (2024): Introduces **context-aware dynamic draft trees**. Instead of a fixed tree structure, EAGLE-2 builds the draft tree adaptively based on the confidence of each draft token. High-confidence tokens branch further; low-confidence tokens are pruned early. Results: ~10-20% higher acceptance rate than EAGLE-1, and ~3-4x speedup on coding tasks. EAGLE-2 topped the Spec-Bench leaderboard in 2024.
+EAGLE-2 (2024): Introduces **context-aware dynamic draft trees**. Instead of a fixed tree structure, EAGLE-2 builds the draft tree adaptively based on the confidence of each draft token. High-confidence tokens branch further; low-confidence tokens are pruned early. Results: speedup ratios of 3.05x to 4.26x across three model families and six tasks, 20% to 40% faster than EAGLE-1 (Li et al., EMNLP 2024).
 
 **Medusa:**
 Multiple prediction heads in the target model. Head 1: next token, Head 2: one token ahead, and so on. All heads are simple MLPs, running in parallel. Tree-based verification checks combinations. Minimal memory overhead (~2-5%), but requires fine-tuning. Acceptance 60-75%.

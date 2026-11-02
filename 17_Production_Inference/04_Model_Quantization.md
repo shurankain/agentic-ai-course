@@ -8,7 +8,7 @@ Quantization: representing weights with lower precision. FP16, then INT8 cuts si
 
 Trade-off: lower precision means potential quality loss. The art of quantization is balancing compression ratio and quality.
 
-Modern methods (GPTQ, AWQ) allow quantizing down to 4 bits with minimal loss. FP8 has become the standard on H100/Blackwell: 2x speedup with negligible impact on quality.
+Modern methods (GPTQ, AWQ) allow quantizing down to 4 bits with minimal loss. FP8 is widely used on H100 and Blackwell-class GPUs. Its tensor-core peak is twice FP16's, so compute-bound work such as large-batch prefill can approach 2x, while small-batch decode, which is memory-bound, gains mainly from reading half the bytes. The quality impact is usually small and worth checking.
 
 ## Types of Quantization
 
@@ -32,7 +32,7 @@ Static: parameters are fixed after calibration, faster inference. Dynamic: activ
 4-bit: aggressive compression. Only 16 values, typically [-8, 7] or [0, 15]. 4x size reduction. With GPTQ/AWQ, loss is 1-2%. Requires specialized CUDA kernels.
 
 **FP8:**
-8-bit floating point. E4M3 (4 bits exponent, 3 mantissa) or E5M2 (5 exponent, 2 mantissa). Native hardware support on H100+, floating point semantics, 2x speedup, minimal degradation. Becoming the standard.
+8-bit floating point. E4M3 (4 bits exponent, 3 mantissa) or E5M2 (5 exponent, 2 mantissa). Native hardware support on H100 and later, floating point semantics, up to 2x on compute-bound work, usually small degradation.
 
 **GPTQ:**
 Hessian-based error compensation for INT4/INT3. 3-4 bit with <1% perplexity increase. Widely available on HuggingFace.
@@ -136,7 +136,7 @@ GGUF IQ (Importance Quantization) methods in llama.cpp go beyond standard k-quan
 
 ## Key Takeaways
 
-INT4 enables consumer deployment, 70B on a single GPU thanks to 4x compression.
+INT4 makes weights 4x smaller than FP16, so a 70B model's weights take about 35 GB and fit on a single 48 GB GPU, though not on a 24 GB consumer card.
 
 FP8 is the standard on H100 with native support and minimal quality loss. Block-scaled FP4 on Blackwell runs at twice the FP8 rate and reached production in 2025 and 2026, in open-weight checkpoints, KV caches, and pretraining.
 

@@ -80,10 +80,10 @@ When models are trained predominantly on synthetic data from previous generation
 - Error amplification: errors accumulate
 - Hallucination propagation: hallucinations become "facts"
 
-**Empirical results:** after 5-9 generations quality degradation occurs, diversity drops by 50%+, factual accuracy declines.
+**Empirical results:** Shumailov et al. fine-tuned OPT-125m on wikitext2 text produced by the previous generation, for up to nine generations, and perplexity on the original test set worsened from generation to generation, while keeping 10% of the original data in each round slowed the decline (Nature, 2024; arXiv 2305.17493). Gerstgrasser et al. found that collapse came from replacing real data with synthetic data, and that accumulating synthetic data alongside the original avoided it across model sizes and architectures (arXiv 2404.01413, 2024).
 
 **Mitigation:**
-1. Always mix with human data (70% human, 30% synthetic)
+1. Keep the original human data in every round and add synthetic data to it. No study supports a universal ratio, so treat a split such as 70% human and 30% synthetic as a starting point to tune against human-written evaluation data
 2. Fresh synthetic data from the original model, not fine-tuned
 3. Diversity enforcement: explicit optimization
 4. Quality gates, aggressive filtering
@@ -91,7 +91,7 @@ When models are trained predominantly on synthetic data from previous generation
 
 ## Practical Pipelines
 
-**Instruction Tuning:**
+**Instruction Tuning** (illustrative sizes):
 Seed tasks (200-500), then Self-Instruct expansion (10K), then Evol-Instruct (30K), then Quality filtering (50%), then Human review (5%), then Final dataset (15K).
 
 **Domain Adaptation:**
@@ -138,7 +138,7 @@ Quality control is critical, without it, synthetic data causes harm.
 
 Model collapse is real: avoid multi-generation loops, always mix with human data.
 
-Optimal mix: 60-80% human, 20-40% synthetic.
+No universal mix exists: accumulate synthetic data alongside human data, and tune the share against held-out human-written evaluations.
 
 Verification where possible: for code/math, verify programmatically.
 

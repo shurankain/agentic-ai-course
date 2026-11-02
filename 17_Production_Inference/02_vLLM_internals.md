@@ -29,7 +29,7 @@ The attention kernel is modified: it uses the block table to locate K and V valu
 
 **Results:**
 
-Internal fragmentation is virtually eliminated: losses only in the last block (~15 tokens). External fragmentation is eliminated. All blocks are the same size. Systems use 60-80% more memory for actual work. A GPU that served 20 requests now serves 50-80.
+Internal fragmentation is virtually eliminated: losses only in the last block (~15 tokens). External fragmentation is eliminated. All blocks are the same size. In the vLLM paper's profiling, earlier systems used only 20.4% to 38.2% of KV-cache memory for actual token states, while vLLM's waste was near zero, and the reclaimed memory is what allows larger batches (Kwon et al., SOSP 2023).
 
 ## Continuous Batching
 
@@ -45,7 +45,7 @@ Algorithm at each iteration: identify completed requests (EOS or max length), re
 
 **Throughput advantage:**
 
-Static batching is limited by the maximum length in the batch. Continuous batching constantly processes new requests. With heterogeneous response lengths, it yields a 2-3x improvement.
+Static batching is limited by the maximum length in the batch. Continuous batching constantly processes new requests. The gain grows with the variance of response lengths and with load. With uniform lengths and a light queue there is little to recover.
 
 **Scheduling:**
 
@@ -77,7 +77,7 @@ A chatbot uses the same system prompt for all users. RAG includes the same conte
 
 The --enable-prefix-caching parameter. vLLM computes a hash of the prefix and searches the cache. Cache hit: reuses KV blocks, computes only the unique part. Cache miss: performs prefill, saves blocks with the hash.
 
-A chatbot with a 1000-token system prompt: first request takes 100ms for prefill, subsequent requests take 2ms instead of 102ms: a 50x speedup. Cached blocks are physically shared through PagedAttention: all requests reference the same blocks.
+An illustrative case: if prefilling a chatbot's 1000-token system prompt takes 100 ms and the unique part of a request 2 ms, a cache hit cuts prefill from 102 ms to 2 ms, about 50x faster for that step. Cached blocks are physically shared through PagedAttention: all requests reference the same blocks.
 
 ## Practical Deployment
 
@@ -148,9 +148,9 @@ Edge and local deployments. GGUF quantization for extreme compression. Simple se
 
 PagedAttention solves memory fragmentation through the OS virtual memory concept. The vLLM paper measured 2-4x the throughput of earlier systems at the same latency.
 
-Continuous batching eliminates GPU idle time through dynamic batch management at the iteration level. 2-3x throughput improvement.
+Continuous batching eliminates GPU idle time through dynamic batch management at the iteration level. Its gain grows with response-length variance and load.
 
-Prefix caching eliminates redundant computations. Up to 50x prefill speedup for shared prefixes.
+Prefix caching eliminates redundant computations. The prefill speedup grows with the shared fraction of the prompt.
 
 Tensor parallelism makes large models accessible through transparent distribution across GPUs.
 

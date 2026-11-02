@@ -92,9 +92,9 @@ Key improvements over v1:
 - **Cross-encoder Distillation**: knowledge from a more accurate model
 
 Results:
-- Quality comparable to cross-encoder
-- Speed an order of magnitude faster than cross-encoder
-- 10-100x more memory-efficient vs v1
+- The best retrieval quality among the systems compared, in and out of the training domain, at publication (Santhanam et al., NAACL 2022)
+- Far cheaper scoring than a cross-encoder, which runs the full model on every query-document pair
+- An index 6-10x smaller than ColBERT v1's, from residual compression
 
 ### Jina-ColBERT-v2 (Jina AI, 2024)
 

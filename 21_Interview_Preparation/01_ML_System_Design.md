@@ -92,7 +92,7 @@ Fusion: reciprocal rank fusion is applied to combine results from semantic and k
 
 Reranking: the top-20 candidates after fusion pass through a cross-encoder model, which evaluates the relevance of a (query, document) pair more accurately than a bi-encoder. Finally, the top-5 most relevant chunks are returned.
 
-Trade-offs: hybrid search adds 15% to relevance with a 20 millisecond increase in latency compared to pure semantic, cross-encoder reranking improves relevance by 25% but adds 100 milliseconds of latency, HyDE query expansion provides a 10% improvement for vague queries at the cost of 150 milliseconds of additional time.
+Trade-offs, with illustrative numbers to replace with your own measurements: hybrid search might add 15% to relevance for 20 milliseconds of latency over pure semantic search, cross-encoder reranking 25% for 100 milliseconds, and HyDE query expansion 10% on vague queries for 150 milliseconds. In an interview, say how you would measure each.
 
 #### 3. Generation Pipeline
 
@@ -178,13 +178,13 @@ Collection is free and validation is not, so the audit is the annotation cost of
 
 ### Cost Optimization Strategies
 
-Cascading Models: start with a cheap model; if confidence is low, use a more powerful model, savings of up to 60% while maintaining quality.
+Cascading Models: start with a cheap model; if confidence is low, use a more powerful model. The saving depends on the share of requests the cheap model settles and on the cost of the fallback calls.
 
 Caching: exact match cache with 100% hit at zero cost, semantic cache (embeddings plus similarity threshold), KV-cache sharing for common prefixes.
 
 Batching: continuous batching for self-hosted, request coalescing for API providers.
 
-Spot/Preemptible GPUs: 60-70% savings for self-hosted, graceful degradation upon preemption.
+Spot/Preemptible GPUs: a discount for self-hosted serving that varies by provider, region, GPU type, and month, with graceful degradation upon preemption.
 
 Production Concerns: rate limiting (per-tenant, per-model, global), quota management (token budgets, alerts), fallback (automatic failover between providers), observability (cost attribution, quality metrics per tenant).
 
@@ -279,7 +279,7 @@ Interview checklist: check tensor shapes first, verify gradient flow, Cross-entr
 
 3. **Back-of-envelope estimation justifies every architectural decision.** Calculating data volumes, embedding sizes, GPU counts, and token throughput turns hand-waving into concrete, defensible numbers.
 
-4. **Trade-off analysis separates Senior from Staff+ candidates.** Quantify costs explicitly ("cross-encoder reranking adds 100ms but improves relevance by 25%") rather than stating preferences without evidence.
+4. **Trade-off analysis separates Senior from Staff+ candidates.** Quantify costs explicitly, with measured or clearly assumed numbers ("reranking added 100 ms and raised relevance by 25% on our evaluation set"), rather than stating preferences without evidence.
 
 5. **Production concerns must surface early, not as an afterthought.** Monitoring, caching, access control, fallback strategies, and cost attribution are what distinguish a whiteboard design from a shippable system.
 

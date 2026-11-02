@@ -28,14 +28,14 @@ Use absolute numbers only where the reader has to size something: a monthly budg
 
 The practical test: if a provider halved its prices tomorrow, would this sentence become wrong? If yes, it needs a date. If no, it is a ratio and it is doing its job.
 
-## Spot Instances: 60-90% Savings
+## Spot Instances: Discounts with Interruption Risk
 
 **What they are:**
-Unused compute capacity at a discount. AWS Spot 60-90% cheaper (average ~70%), GCP Preemptible 60-80%, Azure Spot 60-90%.
+Unused compute capacity at a discount that varies by provider, region, GPU type, and month. Providers advertise discounts of up to about 90% against on-demand. For GPUs in high demand the discount and the availability are much lower, so check current prices and interruption rates for the instance type you need.
 
-A100 $4/hour on-demand, spot $0.80-1.20/hour. Running 24/7 saves about $24-28K per year per instance.
+An illustrative calculation: at $4 an hour on-demand and $1 an hour spot, an instance running around the clock saves about $26K a year, before the cost of interruptions.
 
-Catch: instances can be reclaimed with 30 seconds notice.
+Catch: instances can be reclaimed with as little as 30 seconds' notice on some providers and two minutes on AWS.
 
 **When suitable:**
 Batch processing (progress checkpointing), development/testing, async workloads, mixed architectures (spot for burst on top of on-demand baseline).
@@ -45,7 +45,7 @@ Real-time API with strict SLA, stateful long-running connections, mission-critic
 
 **Strategies:**
 
-Checkpointing for batch, saving every N batches, resuming from checkpoint. Overhead ~1-2%, savings 70%.
+Checkpointing for batch, saving every N batches, resuming from checkpoint. The overhead is the time spent writing checkpoints plus the work lost since the last one at each interruption, and the saving is the spot discount net of that overhead.
 
 Mixed fleet: 2-3 on-demand baseline + 5-10 spot burst. On spot preemption, on-demand absorbs load.
 
@@ -67,11 +67,11 @@ Router directs by complexity:
 
 Rule-based: heuristics by length, keywords, patterns. Zero latency, deterministic, but not always accurate.
 
-Model-based: lightweight classifier predicts complexity. More accurate (85-90% vs 70-75%), but adds latency ~10-20ms.
+Model-based: lightweight classifier predicts complexity. More accurate than rules when trained on labeled traffic, at the cost of one classifier call per request. Compare both on a labeled sample.
 
 Confidence-based: attempt small model, fallback to large if confidence is low (via logprobs). Adaptive, but two inference calls for some.
 
-**Cost savings, real numbers:**
+**Cost savings, an illustrative calculation:**
 
 Traffic: 60% simple (7B), 30% medium (13B), 10% complex (70B).
 
@@ -81,7 +81,7 @@ With cascading: 60K x $0.001 + 30K x $0.003 + 10K x $0.01 = $250/day = $7.5K/mon
 
 Savings: 75%.
 
-Trade-offs: complexity, potential quality degradation, latency overhead ~10-50ms.
+Trade-offs: complexity, potential quality degradation, and the latency of the classifier or of a fallback call.
 
 **Optimization:**
 Monitor routing accuracy (if >20% negative feedback, router is too aggressive). A/B testing quality. Dynamic thresholds based on load.
@@ -120,11 +120,11 @@ Larger batch to higher throughput, but higher latency. The trade-off depends on 
 
 Llama 13B on A100: batch 1 (50 tok/s, 20ms), batch 4 (180 tok/s, 45ms), batch 16 (500 tok/s, 150ms), batch 64 (800 tok/s, 600ms).
 
-Real-time chat: batch 1-4. Document processing: batch 16-64. Async API: batch 8-16.
+Typical starting points: real-time chat at batch 1-4, document processing at 16-64, async API at 8-16.
 
 Dynamic batching: collect up to max_batch_size or timeout (50ms). Low traffic: smaller batches (low latency), high traffic: larger (high throughput).
 
-Cost impact: batch 32 can be 3-4x cheaper per token than batch 1.
+Cost impact: in memory-bound decode, a larger batch spreads each weight read over more tokens, so cost per token falls steeply with batch size until compute becomes the limit. Measure the curve for your model and GPU.
 
 ## Autoscaling
 
@@ -144,7 +144,7 @@ Challenges: prediction errors. Combine predictive + reactive: predictive for bas
 
 **Scale-to-zero:**
 
-For irregular usage, complete shutdown when no traffic. Dramatic savings for low-traffic (dev/staging 67%, internal tools 95%+).
+For irregular usage, complete shutdown when no traffic. The saving equals the share of hours with no traffic: a staging environment used 8 hours a day saves about two-thirds, an internal tool used one hour a day more than 95%.
 
 Trade-off: cold start latency 30-90 sec. Mitigation: keep-warm requests, gradual scale-down, pre-warming.
 
@@ -184,15 +184,15 @@ Mixture-of-Experts (MoE) models like DeepSeek V3 (671B total, 37B active), Mixtr
 
 **Tensor parallelism across GPUs:** Distribute the full model across multiple GPUs. For DeepSeek V3 in INT8 (about 671 GB of weights): a single 8x H200 node (1.1 TB), or two 8x A100 80GB nodes once KV-cache is counted. Expert layers are distributed so each GPU holds a subset of experts, with all-to-all communication during expert routing.
 
-**Expert offloading:** Keep inactive experts on CPU/NVMe and load them on demand. Dramatically reduces GPU memory (serve DeepSeek V3 on 2x A100 instead of 8), but adds latency per token. Viable for batch or latency-tolerant workloads. Implementations: llama.cpp, ExLlamaV2.
+**Expert offloading:** Keep inactive experts on CPU/NVMe and load them on demand. Cuts GPU memory sharply, by an amount set by how many experts stay resident, but adds latency per token. Viable for batch or latency-tolerant workloads. Implementations: llama.cpp, ExLlamaV2.
 
 **Quantization is highly effective for MoE:** Since most parameters are expert weights that activate sparsely, aggressive quantization (INT4, even INT2 for inactive experts) has less impact on quality than for dense models. DeepSeek V3 in INT4 (about 335 GB) fits on one 8x A100 80GB node with room left for KV-cache, at minimal quality loss.
 
-**KV-cache considerations:** MoE models with MLA (Multi-head Latent Attention, used by DeepSeek V3) compress the KV-cache, 3-5x smaller than standard MHA. This partially offsets the high parameter memory. For MoE models without MLA (Mixtral), KV-cache follows standard sizing.
+**KV-cache considerations:** MoE models with MLA (Multi-head Latent Attention, used by DeepSeek V3) compress the KV-cache: DeepSeek-V2's report equates its cache to grouped-query attention with 2.25 groups, which in that configuration is about 57 times smaller than standard multi-head attention. This partially offsets the high parameter memory. For MoE models without MLA (Mixtral), KV-cache follows standard sizing.
 
 **vLLM and SGLang support:** Both support MoE model serving with tensor parallelism. vLLM's V1 engine added optimized MoE routing kernels. SGLang supports expert parallelism (EP) for distributing experts across GPUs independently of tensor parallelism.
 
-**Practical guidance:** For models <100B total params (Mixtral 8x7B): standard serving, 1-2 GPUs. For 100B-700B total (Mixtral 8x22B, DeepSeek V3): multi-GPU tensor parallelism + quantization. For cost optimization: expert offloading trades latency for 2-4x memory reduction.
+**Practical guidance:** For models <100B total params (Mixtral 8x7B): standard serving, 1-2 GPUs. For 100B-700B total (Mixtral 8x22B, DeepSeek V3): multi-GPU tensor parallelism + quantization. For cost optimization: expert offloading trades latency for GPU memory.
 
 ## Prompt Caching Economics
 
@@ -256,9 +256,9 @@ Suppose you need to handle 100 requests per second, and the LLM latency is 3 sec
 
 ## Key Takeaways
 
-Spot instances: low-hanging fruit. 60-90% savings for eligible workloads. Combine with on-demand for resilience.
+Spot instances: a discount for interruptible workloads that varies by provider, region, GPU type, and month, net of the work lost to interruptions. Combine with on-demand for resilience.
 
-Cascading architecture: biggest reducer. With 70% simple requests, savings reach 75%.
+Cascading architecture: often the biggest reducer. In the illustrative example, sending 60% of requests to a tier at a tenth of the price and 30% to one at three-tenths cut daily cost by 75%. Your saving follows from your traffic mix and the price gaps.
 
 Right-size aggressively. Don't run 7B on H100. Monitor utilization, target >70% GPU, 50-70% CPU.
 

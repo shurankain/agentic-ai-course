@@ -204,7 +204,7 @@ Normalize once, dot product many times: pre-normalize documents once at indexing
 
 Numerical stability: add eps (1e-8) to the denominator to prevent division by zero, important for vectors with very small norm (close to zero), alternative is to check the norm before division and handle the edge case separately, for large systems use float32 instead of float64 to save memory without losing precision.
 
-Scalability: for millions of documents, brute-force search is inefficient at O(n times d) per query, solutions include FAISS, Annoy, HNSW approximate nearest neighbor (ANN) algorithms, ANN provides approximately 99% accuracy with 10-100x speedup through indexing, trade-off of accuracy versus speed versus memory.
+Scalability: for millions of documents, brute-force search is inefficient at O(n times d) per query, solutions include FAISS, Annoy, HNSW approximate nearest neighbor (ANN) algorithms, ANN indexes trade a little recall for large speedups over brute force, and their parameters (for HNSW, the graph degree and the search breadth) set the trade-off of accuracy versus speed versus memory.
 
 ---
 

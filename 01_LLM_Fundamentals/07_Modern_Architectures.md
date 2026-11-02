@@ -177,7 +177,7 @@ Second, it enables **optimization**: the reformulation allows using GPU tensor c
 Third, it creates a **unified framework** for SSM and attention layers, simplifying hybrid architectures.
 
 **Practical improvements in Mamba-2:**
-- 2-8x speedup compared to Mamba-1 due to better GPU utilization
+- A core layer 2-8x faster than Mamba-1's selective scan in the authors' benchmarks, because the new formulation runs on matrix-multiply hardware (Dao and Gu, ICML 2024)
 - Simplified architecture, fewer hyperparameters to tune
 - State capacity increased from 16 to 64-256 dimensions, more "memory" for history
 - Better scaling on multi-GPU setups
@@ -304,15 +304,15 @@ When choosing an architecture for a production system, consider not individual c
 
 **1. Use case characteristics determine the optimal architecture**
 
-If your median context length is < 8K tokens, the quadratic complexity of attention is not critical. Dense Transformer provides the best quality and mature tooling. But if 20% of requests use >32K context, those 20% may account for 80% of inference costs.
+If your median context length is < 8K tokens, the quadratic complexity of attention is not critical. Dense Transformer provides the best quality and mature tooling. Long requests weigh more than their count suggests: if 80% of requests carry 4K tokens and 20% carry 40K, the long fifth holds 71% of the tokens before attention's quadratic term adds to its share.
 
-**Real-world case:** A company performs legal document analysis. The median document is 3K tokens (summaries, contracts). But 15% of documents are court cases with >50K tokens. On a Dense Transformer, those 15% create 70% of costs. Switching to a hybrid SSM/Attention architecture reduced total costs by 55%.
+**Illustrative case:** a legal document service whose median document is 3K tokens (summaries, contracts), with 15% court cases above 50K tokens. On a dense Transformer the long cases dominate the bill, and an architecture whose cost grows linearly with length attacks exactly that share. How much it saves depends on the length distribution and on whether the hybrid holds quality on the long documents, so measure both on a sample of your own traffic.
 
 **2. Infrastructure constraints are often underestimated**
 
 MoE models need specific infrastructure on top of the extra memory. If you have a fleet of GPU servers across different generations (A100 + V100), expert parallelism may be impractical: different memory capacities and interconnect bandwidths will create bottlenecks.
 
-**Real-world trap:** "We have 4xA100 80GB, let's run Mixtral." But efficient MoE inference requires high-speed interconnect. On servers without NVLink, you will get only 30% of theoretical throughput due to communication overhead.
+**Common trap:** "We have 4xA100 80GB, let's run Mixtral." Efficient MoE inference requires high-speed interconnect, because expert parallelism moves activations between GPUs on every layer. On servers without NVLink, communication can consume much of the theoretical throughput, so benchmark the actual topology before committing.
 
 **3. Team expertise: an often-ignored factor**
 
@@ -320,27 +320,29 @@ Debugging MoE routing issues or SSM state corruption requires deep understanding
 
 **Rule of thumb:** If your team is comfortable working with huggingface/transformers but has no experience modifying training loops, start with Dense or a well-supported MoE (Mixtral). Leave SSM and hybrids for teams with strong research backgrounds.
 
-### Cost-Benefit Analysis: Real Numbers
+### Cost-Benefit Analysis: What Moves the Numbers
+
+Published comparisons of these architectures measure one model pair on one workload, so the durable content is which quantities decide the outcome.
 
 **MoE (Mixtral-style) in production:**
-- Compute savings: 60-70% compared to a dense model of equivalent quality
-- Memory overhead: 3.5-4x compared to active parameters
-- Infrastructure complexity: +40% compared to dense model deployment
+- Compute per token follows the active parameters, and memory follows the total. Mixtral 8x7B holds 46.7B parameters and uses 12.9B per token, so it needs about 3.6 times the memory its compute would suggest.
+- The compute saving against a dense model of equal quality depends on which dense model counts as equal, a judgment made per benchmark and per task.
+- Expert parallelism adds communication, so the interconnect decides how much of the theoretical throughput survives.
 - **Optimal scenario:** High-throughput systems where compute is more expensive than memory
 
-**When MoE pays off:** If you process >100M requests per month, the compute savings of hundreds of thousands of dollars offset the infrastructure investment.
+**When MoE pays off:** when request volume is high enough that the compute saved exceeds the cost of the extra memory and the more complex serving stack. Work out both from your own traffic before choosing.
 
 **SSM (Mamba-style) in production:**
-- Long-context efficiency: 5-10x faster than Transformer on contexts >32K
-- Quality gap: 5-15% worse on standard benchmarks, but comparable on long documents
-- Tooling maturity: ~60% of the Transformer ecosystem
+- Per-token cost stays flat as context grows, so the advantage over attention widens with sequence length. Gu and Dao reported 5 times the generation throughput of a Transformer of similar size, and Mamba-3B matched Transformers twice its size in their evaluations (2023).
+- Precise recall of a detail far back in the context is weaker than with attention, which is why most production designs below are hybrids.
+- Kernels, serving engines, and quantization support lag Transformer tooling.
 - **Optimal scenario:** Document processing, streaming applications, edge deployment
 
-**When SSM pays off:** If >50% of your requests use >16K context OR latency is critical (streaming chat, real-time processing).
+**When SSM pays off:** when a large share of requests carries long context, or the latency of long generations dominates. Measure that share before choosing.
 
 **Hybrid architectures:**
-- Balance: 70-80% of SSM efficiency + 85-90% of Transformer quality
-- Development overhead: 2-3x more compared to a pure architecture
+- A few attention layers mixed into an SSM stack recover precise recall at most of the SSM's efficiency, and the ratio of attention to SSM layers sets the balance.
+- They are harder to train, serve, and debug than either pure form.
 - Production track record: limited (Jamba was the first widely known example, and the hybrid models covered below came later)
 - **Optimal scenario:** When neither Dense nor SSM fully satisfies requirements
 
@@ -348,7 +350,7 @@ Debugging MoE routing issues or SSM state corruption requires deep understanding
 
 ### The Same Three Architectures, Measured
 
-Percentages are easier to argue with than absolutes, so here are one representative model per family on a single GPU, at 4K context.
+Percentages are easier to argue with than absolutes, so here is one representative model per family at 4K context. The parameter and memory rows are arithmetic from the published sizes. The speed rows are rough illustrations of the shape, with no single benchmark, GPU, or serving engine behind them.
 
 | | Dense, Mistral 7B | MoE, Mixtral 8x7B | SSM, Mamba 2.8B |
 |---|---|---|---|
@@ -358,7 +360,7 @@ Percentages are easier to argue with than absolutes, so here are one representat
 | Time to first token | ~50 ms | ~40 ms | ~20 ms |
 | Throughput at 32K | falls to ~30 tok/s | falls similarly | holds ~180 tok/s |
 
-Two readings matter here. Mixtral carries 47B of weights and runs at the speed of a 13B model, which is the whole MoE bargain: total parameters buy quality, active parameters set the speed, and memory pays for the difference. And the last row is where SSM stops being a research curiosity. At 4K the Transformer is competitive; at 32K its throughput has fallen fivefold while Mamba has lost almost none.
+Two readings matter here. Mixtral carries 47B of weights and runs at the speed of a 13B model, which is the whole MoE bargain: total parameters buy quality, active parameters set the speed, and memory pays for the difference. And the last row is where SSM stops being a research curiosity: in this illustration the Transformer is competitive at 4K, while at 32K its throughput has fallen fivefold and Mamba's has barely moved, because attention's cost grows with context and the SSM's does not.
 
 Measure this yourself before believing any of it. Run a warm-up pass so CUDA kernel initialization does not land inside the first timing, call `torch.cuda.synchronize()` on both sides of the measurement since kernel launches are asynchronous and an unsynchronized timer measures the launch rather than the work, and test at the context length you actually serve. Benchmarks published at 2K context tell you nothing about a 32K workload.
 
@@ -372,7 +374,7 @@ Measure this yourself before believing any of it. Run a warm-up pass so CUDA ker
 
 **Hybrid architectures are the practical path:** Jamba proved the concept in early 2024. By 2025, hybrid designs are mainstream: NVIDIA Bamba (optimized for TensorRT-LLM), IBM Granite 4.0, Google's Griffin and Hawk models. The typical pattern is SSM layers for efficiency with periodic attention layers for retrieval precision.
 
-**Hardware co-evolution is real:** NVIDIA Blackwell GPUs (2024) and the H200 are optimized for sparse computation patterns. FP8 training (pioneered by DeepSeek V3) is now standard practice, delivering ~2x compute efficiency. The hardware-software co-design cycle is accelerating.
+**Hardware co-evolution is real:** NVIDIA Blackwell GPUs (2024) and the H200 are optimized for sparse computation patterns. FP8 mixed-precision training, which the DeepSeek-V3 report validated at the scale of a 671B model, doubles peak tensor-core throughput over BF16 on Hopper GPUs. The hardware-software co-design cycle is accelerating.
 
 ---
 
@@ -382,7 +384,7 @@ Measure this yourself before believing any of it. Run a warm-up pass so CUDA ker
 
 **Trade-offs are inevitable:** MoE provides more capacity with less compute but requires more memory. SSMs deliver linear complexity but handle precise information retrieval less well. Hybrids balance these factors but are harder to deploy. There is no universally best choice.
 
-**Business impact:** Architectural decisions determine technical characteristics and the economics of the entire system. The right choice can reduce costs by 50-70% or enable previously impossible use cases (256K+ token context).
+**Business impact:** Architectural decisions determine technical characteristics and the economics of the entire system. The right choice can cut cost on the workload it fits or enable use cases such as 256K-token contexts, and the size of the saving is a property of your traffic.
 
 **The senior engineer's responsibility:** Understanding these trade-offs distinguishes experienced engineering from simply "using an API." You need to know "how Mamba works" and "why Mamba could save $200K per month for our use case, but would require 3 months of infrastructure work."
 

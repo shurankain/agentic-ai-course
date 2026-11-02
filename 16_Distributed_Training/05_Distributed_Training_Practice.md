@@ -149,9 +149,9 @@ System-level metrics (temperature, utilization, network bandwidth): nvidia-smi i
 
 ## Cost Optimization
 
-### Spot Instances: 70% Savings with Risk
+### Spot Instances: Discounts with Risk
 
-Spot instances (AWS Spot, GCP Preemptible, Azure Low Priority) cost 70-90% less than on-demand but can be revoked.
+Spot instances (AWS Spot, GCP Preemptible, Azure Low Priority) are discounted against on-demand by an amount that varies by provider, region, GPU type, and month, and the provider can revoke them at short notice.
 
 **When to use:**
 - Training can be interrupted (robust checkpointing is mandatory)
@@ -181,7 +181,7 @@ More GPUs does not always mean faster. Communication overhead grows. For a 1B mo
 
 **Gradient accumulation** instead of larger batches: emulate batch 128 on a single GPU instead of 8 GPUs with batch 16. Slower, but cheaper for research.
 
-**Mixed precision (bf16/fp16)**: a nearly free 2x speedup.
+**Mixed precision (bf16/fp16)**: often about 2x faster than FP32 for matmul-heavy training on tensor-core GPUs, less against TF32, at little cost in quality.
 
 **Efficient data loading**: a slow dataloader means GPU idle time means wasted money. num_workers, pin_memory, prefetching.
 
@@ -243,4 +243,4 @@ Practical distributed training is a balance of performance, cost, and reliabilit
 
 **Debug methodically.** When problems arise, simplify to the minimum, isolate the issue, use NCCL_DEBUG and verification utilities.
 
-**Optimize costs.** Spot instances, right-sizing, and efficient code reduce expenses by 50%+ without sacrificing quality.
+**Optimize costs.** Spot instances, right-sizing, and efficient code cut expenses without sacrificing quality. Measure each against your own baseline.

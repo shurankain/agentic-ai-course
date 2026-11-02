@@ -182,13 +182,13 @@ LLM costs dominate production agent budgets. Track and optimize:
 
 ### Optimization Strategies
 
-**Prompt caching:** Anthropic and OpenAI offer prompt caching for repeated prefixes (system prompts, few-shot examples). Reduces cost by 50-90% for the cached portion.
+**Prompt caching:** Anthropic and OpenAI offer prompt caching for repeated prefixes (system prompts, few-shot examples). Cached reads are billed at a fraction of the normal input price, with a premium on the first write at some providers, so the saving depends on how often a prefix is reused (Module 01, LLM Providers and API works the arithmetic).
 
-**Model routing:** Use a smaller/cheaper model for simple queries (classification, FAQ lookup), route complex queries to a capable model. A router model or keyword heuristics decides. Typical savings: 40-60%.
+**Model routing:** Use a smaller/cheaper model for simple queries (classification, FAQ lookup), route complex queries to a capable model. A router model or keyword heuristics decides. When the price gap is wide, the saving is close to the share of traffic the cheap model handles.
 
 **Context management:** Summarize conversation history after N turns instead of sending full history. Limit RAG context to top-K most relevant chunks. Remove tool call details from history after processing.
 
-**Batching:** For non-interactive workloads (ticket analysis, bulk classification), use batch APIs (50% cheaper on Anthropic/OpenAI).
+**Batching:** For non-interactive workloads (ticket analysis, bulk classification), use batch APIs, which providers discount against interactive calls in exchange for delayed results.
 
 ### Budget Controls
 

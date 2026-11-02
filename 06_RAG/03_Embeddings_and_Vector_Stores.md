@@ -118,7 +118,7 @@ Tuning parameters: nlist sets the number of clusters (more clusters = more accur
 
 IVF is best for massive data volumes (billions of vectors), limited memory, situations where some accuracy can be sacrificed, and frequently updated data.
 
-**PQ (Product Quantization)** compresses vectors, reducing memory usage. The idea is to split the vector into subvectors, each quantized separately. A 128-dimensional vector is divided into 8 subvectors of 16 dimensions each. Each subvector is encoded through a lookup table with 256 centroids, requiring only 1 byte. The result is 64x compression. Distance between vectors is computed via precomputed lookup tables.
+**PQ (Product Quantization)** compresses vectors, reducing memory usage. The idea is to split the vector into subvectors, each quantized separately. A 128-dimensional vector is divided into 8 subvectors of 16 dimensions each. Each subvector is encoded through a lookup table with 256 centroids, requiring only 1 byte. Eight bytes replace the 512 bytes the vector takes in float32, a 64x compression. Distance between vectors is computed via precomputed lookup tables.
 
 Combined indexes (IVFPQ, IVFHNSW) merge the advantages of different approaches.
 
@@ -202,7 +202,7 @@ Models supporting Matryoshka: OpenAI text-embedding-3 (dimensions parameter), No
 
 Quantization reduces numerical precision to save memory. Float32 takes 4 bytes per dimension, int8 takes 1 byte. For one million vectors of dimensionality 1536, this is the difference between 6 GB and 1.5 GB.
 
-Modern quantization algorithms have minimal impact on search quality. A 1-2% accuracy loss is usually acceptable in exchange for 4x memory savings.
+The recall cost of int8 quantization depends on the embedding model and the index, and is often small. Measure recall at your k before and after quantizing, on your own queries, and decide whether the 4x memory saving is worth it.
 
 ### Filtering and Partitioning
 

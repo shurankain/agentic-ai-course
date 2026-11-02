@@ -84,7 +84,7 @@ GitHub Copilot added an agent mode in VS Code that goes beyond inline suggestion
 **Limitations (standard mode):**
 - Does not understand full project context (agent mode partially addresses this)
 - Hallucinates non-existent APIs
-- A 2022 Stanford study found earlier Copilot versions generated insecure code in ~40% of security-relevant scenarios; later versions have improved through better filters and model upgrades
+- An NYU study had Copilot complete 89 security-relevant scenarios and found about 40% of the 1,689 resulting programs vulnerable (Pearce et al., IEEE S&P 2022, arXiv 2108.09293). A replication with a newer Copilot, limited to Python, found the vulnerable share down from 36.54% to 27.25% (Majdinasab et al., SANER 2024, arXiv 2311.11177)
 
 ### Cursor: The Next Generation
 
@@ -527,7 +527,7 @@ A distinct category emerged in 2025-2026: agents that operate directly in the te
 
 **Antigravity CLI** (Google, announced May 19, 2026): Google's terminal agent, built in Go with parallel asynchronous agent orchestration, and its successor to Gemini CLI for individual accounts. On June 18, 2026, a month after the announcement, Gemini CLI stopped serving free, Google AI Pro, and Ultra accounts, while organizations with Gemini Code Assist Standard or Enterprise licenses and users of paid API keys kept access (Google Developers Blog, May 19, 2026). Teams whose CI jobs ran Gemini CLI under personal accounts had one month to migrate. Antigravity CLI is Google's answer to Claude Code: a terminal-first agent with full system access and multi-agent orchestration.
 
-**Aider**: open-source (39-42K GitHub stars, 15B tokens processed per week). Git-native: every edit is automatically committed. This makes it easy to review and revert. Pioneered the **Architect/Editor dual-role pattern**: an expensive reasoning model (Opus, o3) handles planning and decision-making (10% of tokens, ~90% of value), while a cheap model handles code edits (90% of tokens, ~10% of value). This yields 3-5x cost savings. The pattern is generalizable: any agent system can split "thinking" and "doing" across model tiers.
+**Aider**: open-source (39-42K GitHub stars, 15B tokens processed per week). Git-native: every edit is automatically committed. This makes it easy to review and revert. Pioneered the **Architect/Editor dual-role pattern**: a reasoning model plans the change and a second model turns the plan into code edits. Aider introduced it in September 2024 because OpenAI's o1 models reasoned well but often produced malformed edit instructions, and the pairing of o1-preview with an editor model reached 85% on Aider's own editing benchmark. The pattern can also save money when the editor is cheaper and carries most of the tokens. The saving follows from the token split and the price ratio, so measure both. It generalizes: any agent system can split "thinking" and "doing" across model tiers.
 
 **IDE market consolidation (as of October 2026):** SpaceX announced the acquisition of Anysphere (Cursor) for ~$60B in an all-stock deal on June 16, the largest acquisition of a VC-backed startup in history, and **the deal closed on August 14, 2026**. Cursor (~$4B ARR with about 75% of revenue from enterprise, 1M+ paying users, 64% of Fortune 500) now belongs to SpaceX, which cites access to a large GPU pool, lower inference cost, and in-house model development, naming Grok 4.6 as the first product result.
 
@@ -576,7 +576,7 @@ Devin (Cognition Labs) represented the first "AI software engineer", a fully aut
 
 The phrase "1000x developer" has entered the discourse, but the reality is more nuanced than the marketing.
 
-**Individual productivity with AI assistants is approximately 2x** at best: developers write code faster, but the thinking, architecture, debugging, and review still require human judgment. The Stanford/GitHub data shows meaningful but not a step change individual productivity gains.
+**Measured individual gains are modest and conditional.** Controlled studies through mid-2026 ranged from a 19% slowdown for experienced developers working in their own mature codebases (METR, 2025) to about a quarter more completed pull requests in field experiments, with the largest gains for less experienced developers. Module 18, Enterprise AI Adoption collects the studies with their designs, populations, and tool generations. Typing code got faster, and the thinking, architecture, debugging, and review still took human time.
 
 **The real multiplier comes from orchestrating agent fleets.** Instead of one developer using one agent, a developer assigns tasks to multiple autonomous agents running in parallel, each working on a different file, feature, or repository. The output is not "writing code 1000x faster" but "managing systems that write code", a coordination challenge more than a coding challenge.
 

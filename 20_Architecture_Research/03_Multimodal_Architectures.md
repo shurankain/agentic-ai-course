@@ -228,9 +228,9 @@ The line between "understanding" and "generation" models is blurring:
 
 ### DiffusionGemma: A New Text Generation Paradigm (June 10, 2026)
 
-**DiffusionGemma** (Google DeepMind) is the first open-weight diffusion LLM (dLLM), a 26B MoE model (3.8B active parameters) under Apache 2.0 that generates text through iterative denoising rather than autoregressive token-by-token generation. Instead of producing one token at a time, DiffusionGemma generates 256-token "canvas" blocks in parallel, then iteratively refines them through denoising steps: conceptually similar to how diffusion models generate images.
+**DiffusionGemma** (Google DeepMind) is an open-weight diffusion LLM (dLLM), following earlier open dLLMs such as LLaDA and Dream, a 26B MoE model (3.8B active parameters) under Apache 2.0 that generates text through iterative denoising rather than autoregressive token-by-token generation. Instead of producing one token at a time, DiffusionGemma generates 256-token "canvas" blocks in parallel, then iteratively refines them through denoising steps: conceptually similar to how diffusion models generate images.
 
-**Why this matters architecturally.** Autoregressive generation is inherently sequential: each token depends on all previous tokens. DiffusionGemma breaks this constraint by generating blocks of tokens simultaneously, achieving approximately **4x faster generation** in practice. The model received day-0 serving support from vLLM (v0.23), SGLang, HuggingFace Transformers, and Apple MLX, indicating broad ecosystem confidence in the paradigm.
+**Why this matters architecturally.** Autoregressive generation is inherently sequential: each token depends on all previous tokens. DiffusionGemma breaks this constraint by generating blocks of tokens simultaneously, and Google reported generation about 4x faster, a vendor figure whose baseline and hardware decide how much of it carries over. The model received day-0 serving support from vLLM (v0.23), SGLang, HuggingFace Transformers, and Apple MLX, indicating broad ecosystem confidence in the paradigm.
 
 **Implications for the field.** If diffusion-based text generation proves robust at scale, it represents the most significant architectural alternative to autoregressive generation since the Transformer itself. The trade-off: diffusion models require multiple refinement passes (adding latency per block) but parallelize within each block (reducing latency per token). For long-form generation where the total output is many tokens, the net effect is faster. For short responses where the overhead of denoising dominates, autoregressive models remain faster.
 
@@ -276,7 +276,7 @@ The architectural pattern: a vision encoder processes the robot's camera feeds, 
 
 AI systems are moving beyond assisting researchers to actively generating hypotheses, designing experiments, and interpreting results.
 
-**GPT-Rosalind** (OpenAI, June 3, 2026) is the first commercial vertical frontier model purpose-built for life sciences. It combines GPT-5.5's agentic capabilities with specialized performance in medicinal chemistry, genomics, and laboratory workflows. Claude Fable 5 / Mythos 5 demonstrated genomics capabilities that outperformed results from a Science paper at 100x smaller scale, showing that frontier models can match domain specialists on specific scientific tasks.
+**GPT-Rosalind** (OpenAI, June 3, 2026) is the first commercial vertical frontier model purpose-built for life sciences. It combines GPT-5.5's agentic capabilities with specialized performance in medicinal chemistry, genomics, and laboratory workflows.
 
 **Digital twins** are moving from pilot to practice in clinical development. Pharmaceutical companies use AI-driven simulations to model drug interactions, patient responses, and trial outcomes before committing to physical trials, reducing development time from years to months for certain phases.
 

@@ -116,7 +116,7 @@ Understanding what happens between "user sends a prompt" and "user receives a re
 
 **5. Detokenization and delivery.** Token IDs are converted back to text. For streaming responses, each token is sent to the client as it is generated (via SSE or WebSocket). For non-streaming, the complete response is assembled and returned. Post-processing may include: content filtering, structured output validation, tool call extraction.
 
-**Optimization opportunities by stage:** Tokenization (negligible). Prefill (prompt caching: 50-90% savings on repeated prefixes). Decode (speculative decoding: 2-3x speedup; KV-cache quantization: more concurrent requests). Delivery (streaming: perceived latency reduction).
+**Optimization opportunities by stage:** Tokenization (negligible). Prefill (prompt caching, whose saving depends on how often a prefix is reused, as worked out in Module 01, LLM Providers and API). Decode (speculative decoding: faster at small batch sizes, little or no gain at large ones; KV-cache quantization: more concurrent requests). Delivery (streaming: perceived latency reduction).
 
 ## How Many Users Fit on One GPU
 

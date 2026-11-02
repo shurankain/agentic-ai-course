@@ -111,7 +111,7 @@ Layer normalization stabilizes activations, preventing them from exploding or va
 However, modern models (Llama, Mistral, Qwen) have switched to **RMSNorm**: a simplified version: `RMSNorm(x) = γ · x / RMS(x)`, where `RMS(x) = √(mean(x²))`.
 
 Why has RMSNorm become the standard?
-1. **Efficiency**: it does not require computing the mean or subtraction, saving ~10-15% compute in the normalization layer.
+1. **Efficiency**: it does not require computing the mean or subtraction. Zhang and Sennrich measured 7% to 64% lower running time than LayerNorm across their models (NeurIPS 2019). In a large transformer, where normalization is a small share of compute, the end-to-end saving is correspondingly small.
 2. **Stability**: empirically yields comparable or better training quality.
 3. **Simplicity**: fewer trainable parameters (no bias β).
 

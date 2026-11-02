@@ -130,7 +130,7 @@ Resources limiting occupancy: registers per thread, shared memory per block, blo
 
 Tensor Cores perform the operation D = A x B + C, where A, B, C, D are small matrices (4x4 to 16x16).
 
-The key advantage is that the entire matrix operation completes in a single cycle, whereas CUDA cores would require many cycles. This yields a theoretical 8-16x speedup.
+The key advantage is that the entire matrix operation completes in a single cycle, whereas CUDA cores would require many cycles. Peak figures show the gap: on an A100, FP16 tensor-core math peaks at 312 TFLOPS and TF32 at 156, against 19.5 TFLOPS for FP32 on CUDA cores, 16 and 8 times more (NVIDIA A100 datasheet).
 
 Constraints: matrix dimensions must be multiples of 8 or 16, data must be in specific formats (FP16, BF16, TF32, FP8, INT8), and proper memory alignment is required.
 
@@ -198,7 +198,7 @@ Two consequences for anyone sizing infrastructure. Memory-bound decisions that l
 
 **Coalesced access patterns are essential.** Warp threads must access sequential addresses. Scattered access degrades performance by an order of magnitude.
 
-**Tensor Cores require proper data formats.** FP16, BF16, TF32, FP8 provide 8-16x speedup compared to FP32, but require proper alignment.
+**Tensor Cores require proper data formats.** FP16, BF16, TF32, and FP8 tensor-core peaks run 8-16x above FP32 CUDA-core peak on an A100, and more for FP8 on later generations. Real kernels approach those ratios only when matrix shapes are aligned and the work is compute-bound.
 
 **Model architecture affects hardware efficiency.** Transformers map well onto GPUs. Architectural decisions directly impact hardware utilization. MoE models benefit from large memory (B200's 192 GB, MI300X's 192 GB) for hosting all experts.
 

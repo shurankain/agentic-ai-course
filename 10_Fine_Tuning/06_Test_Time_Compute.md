@@ -104,7 +104,7 @@ TTC follows predictable laws: Quality(C) = a x log(C) + b. Doubling inference co
 3. Massive scale (millions of requests)
 4. No good verifier is available
 
-**Optimal strategy can yield 4x improvement:** PRM for early pruning, adaptive budget, diverse generation, early termination, progressive refinement.
+**Allocating compute by difficulty pays:** Snell et al. matched best-of-N accuracy with about 4x less test-time compute by choosing the strategy per prompt difficulty (PaLM 2 models on the MATH benchmark, arXiv 2408.03314, 2024). The levers: PRM for early pruning, adaptive budget, diverse generation, early termination, progressive refinement.
 
 **Smaller Models + TTC vs Larger Models:** A 7B model with optimal TTC can demonstrate quality comparable to 70B in single-pass on reasoning tasks. Cost arbitrage, latency vs quality, democratization of reasoning capabilities.
 
@@ -158,7 +158,7 @@ This generalizes to any pipeline where "generate many, verify few" applies: code
 
 TTC is a new scaling dimension alongside parameters, data, and training compute.
 
-o3/o4-mini, Claude extended thinking, and Gemini thinking all demonstrate 5-10x improvement on reasoning through TTC.
+Reasoning models from OpenAI, Anthropic, and Google all spend test-time compute, and the gain depends on the task. More effort is not always better: across 21,730 agent rollouts with 9 models on 9 benchmarks, higher reasoning effort lowered accuracy in the majority of runs (HAL, Kapoor et al., arXiv 2510.11977, 2025).
 
 By 2025 every major provider offered reasoning models: OpenAI (o3, o4-mini), Anthropic (Claude with extended thinking), Google (Gemini with thinking), DeepSeek (R1, since folded into V4 as a reasoning mode).
 
@@ -166,7 +166,7 @@ DeepSeek-R1 and GRPO: reasoning emerges through pure RL with group-relative rewa
 
 Transparent vs. hidden thinking: Claude and Gemini show the reasoning chain; OpenAI hides it. Transparency aids debugging and trust.
 
-4x efficiency gain through optimal TTC strategies.
+Allocating test-time compute by prompt difficulty matched best-of-N with about 4x less compute in one math study, and higher reasoning effort lowered agent accuracy in most HAL runs, so tune the budget per task.
 
 Smaller models + TTC compete with larger models on complex tasks (o4-mini vs. GPT-4o, R1-distill-7B vs. larger standard models).
 

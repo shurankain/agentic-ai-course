@@ -32,7 +32,7 @@ Production systems should not depend on a single LLM provider. A failover archit
 
 **Failover chain:** Primary provider (e.g., Anthropic), then Secondary provider (e.g., OpenAI), then Degraded mode (cached responses or simpler model). Each transition is triggered by circuit breaker thresholds. Provider health is monitored continuously: latency percentiles, error rates, and availability.
 
-**Cost-aware routing** extends failover into an optimization strategy: route simple queries (classification, extraction) to cheap models, complex queries (reasoning, analysis) to expensive ones. Run this way, routing reduces cost by 50-70% during normal operation and still fails over automatically during outages. See Module 03, Resource Optimization for routing patterns.
+**Cost-aware routing** extends failover into an optimization strategy: route simple queries (classification, extraction) to cheap models, complex queries (reasoning, analysis) to expensive ones. Run this way, routing saves close to the share of traffic sent to the cheap tier when the price gap between tiers is wide, and it still fails over automatically during outages. See Module 03, Resource Optimization for routing patterns.
 
 **Timeouts** are differentiated by endpoint: Completion 30 seconds, Chat 60 seconds, Agent 5 minutes. At the LLM call level, expected generation length is taken into account. Retry logic considers idempotency: completion is safe, agent workflows are riskier due to side effects. Exponential backoff with jitter: second attempt after 1 second, third after 2-4 seconds with randomization.
 

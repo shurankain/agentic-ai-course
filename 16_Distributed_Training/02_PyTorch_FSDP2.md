@@ -6,7 +6,7 @@ DDP replicates the full model on each GPU. For a 10 GB model on 8 GPUs, 80 GB is
 
 FSDP eliminates redundancy through sharding. Each GPU stores only a portion of the parameters. For a 70B model on 8 GPUs: instead of 560B parameters total, we store 70B, approximately 9B per GPU.
 
-FSDP2 (2024): a redesigned version with 28.54% memory reduction and 68.67% throughput improvement.
+FSDP2 (2024): a redesigned version built on DTensor with per-parameter sharding. Its measured gains over FSDP1 are modest (see Performance below). The often-quoted 28.54% memory reduction and 68.67% throughput gain belong to SimpleFSDP, a compiler-based variant, measured against eager FSDP2 (arXiv 2411.00284).
 
 ## How FSDP Works
 
@@ -52,7 +52,7 @@ FSDP splits the model into "units", groups of parameters that are sharded and ga
 
 **DTensor integration:** Built on DTensor for consistent semantics, integration with tensor parallelism, inspection and debugging.
 
-**Performance:** Optimized AllGather, aggressive prefetching of next layer's parameters, reduced CPU overhead, aggressive buffer deallocation. Result: 40-70% faster, larger batch size.
+**Performance:** Optimized AllGather, aggressive prefetching of next layer's parameters, reduced CPU overhead, aggressive buffer deallocation. On Llama 2 7B the TorchTitan authors measured about 7% lower GPU memory and 1.5% higher throughput than FSDP1 (Liang et al., arXiv 2410.06511). The larger gains are composability and more predictable memory.
 
 ## Mixed Precision Training
 
@@ -61,7 +61,7 @@ Mixed precision scheme:
 - Forward/backward FP16/BF16
 - Gradient accumulation and optimizer updates FP32
 
-**Advantages:** 2x memory savings for activations, 2-8x speedup on Tensor Cores, precision preserved through FP32 updates.
+**Advantages:** activations take half the memory, matmuls run on tensor cores, often about twice as fast end to end as FP32 training and less against TF32, and FP32 updates preserve precision.
 
 **BFloat16 vs FP16:**
 - FP16: 5-bit exponent, overflow/underflow, requires gradient scaling.
@@ -75,9 +75,9 @@ Activations for deep models consume more memory than parameters. An LLM with 32 
 
 **Checkpointing strategy:** Save only the inputs of checkpointed layers, recompute activations during backward from the last checkpoint.
 
-Typical strategy: checkpoint every transformer layer. Instead of ~50 GB for all activations, we store ~1.5 GB of layer inputs.
+Typical strategy: checkpoint every transformer layer. For example, a model whose full activations take about 50 GB at a given batch and sequence length might store about 1.5 GB of layer inputs instead.
 
-**Trade-off:** +33% compute (forward twice), but allows 3-4x larger batch. Often the difference between "fits" and "OOM".
+**Trade-off:** about a third more compute (the forward pass runs twice), and the freed memory allows a larger batch, by a factor that depends on how much of memory the activations took. Often the difference between "fits" and "OOM".
 
 ## Memory Estimation
 

@@ -68,7 +68,7 @@ The Selective Scan algorithm: At each step it computes input-dependent parameter
 
 Performance optimization: A naive implementation of selective scan does not parallelize due to sequential step dependencies. Mamba addresses this through kernel fusion (combining all operations into a single CUDA kernel to minimize memory access overhead), recomputation (recomputing intermediate activations in the backward pass instead of storing them to save memory), and hardware-aware memory layout (placing data in an optimal order for efficient GPU access).
 
-Result: Mamba-3B is comparable to Transformer-7B on many tasks at 5x lower inference compute.
+Result: Mamba-3B outperformed Transformers of its size and matched Transformers twice its size in pretraining and downstream evaluation, with 5 times the generation throughput of a similar-size Transformer (Gu and Dao, 2023).
 
 ### H3: Hungry Hungry Hippos
 

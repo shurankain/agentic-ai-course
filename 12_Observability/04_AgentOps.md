@@ -34,9 +34,9 @@ AgentOps is a maturing discipline that combines DevOps and MLOps practices for A
 
 **Token & Cost:** Tokens per Task (optimize through prompt optimization), Cost per Task (model selection, caching), Token Efficiency (useful/total), Cache Hit Rate (semantic caching).
 
-**Tool Usage:** Tool Call Accuracy (red flag <85%), Tool Failure Rate (red flag >5%), Tool Relevance (red flag <70%), Unused Tools (any).
+**Tool Usage:** Tool Call Accuracy, Tool Failure Rate, Tool Relevance, Unused Tools. Set thresholds per tool from a baseline: a 5% failure rate is alarming for a database lookup and ordinary for a flaky external API.
 
-**Safety & Guardrail:** Guardrail Trigger Rate (target <5%), False Positive Rate (target <1%), Safety Violation Rate (target 0%), PII Leak Rate (target 0%).
+**Safety & Guardrail:** Guardrail Trigger Rate, False Positive Rate, Safety Violation Rate, PII Leak Rate. Violations and PII leaks have a target of zero, and each one is an incident. Trigger and false-positive rates depend on the traffic and the policy, so baseline them per policy.
 
 **Agent-Specific Quality:** **Loop Detection Rate**, how often agents get stuck in repetitive cycles (same tool, same args, same error; target: <2% of sessions). **Decision Quality**: correctness of intermediate steps, not just the final output (did the agent choose the right tool, formulate the right query, interpret the result correctly?). **Planning Efficiency**: ratio of useful actions to total actions (an agent that reaches the goal in 5 steps is more efficient than one that takes 15 with 10 wasted steps; target varies by task complexity). These three metrics complement Session Success Rate: a session can "succeed" through an inefficient or fragile path that will not generalize.
 

@@ -105,15 +105,9 @@ A ~2000x savings. This enables:
 
 Verify in a profile that you actually got it, because a silent fallback to the math backend looks like a slow model rather than a misconfiguration. Four things should hold: the Flash kernel accounts for more than 90% of attention time, peak memory scales as O(N) rather than O(N squared) when you double the sequence length, GPU utilization stays above 80% on long sequences, and the saving at 4096 tokens reaches 90% or more against a naive implementation. If memory still curves quadratically, the kernel is not running whatever the configuration says.
 
-### Speed: Up to 3x Speedup
+### Speed: Faster as Sequences Grow
 
-Flash Attention not only saves memory. It is faster. On H100 with sequence length 2048, Flash Attention delivers a 2-3x speedup.
-
-Speedup grows with sequence length:
-- Seq 512: ~1.5x faster
-- Seq 2048: ~2x faster
-- Seq 8192: ~3x faster
-- Seq 16384+: >3x faster
+Flash Attention not only saves memory. It is faster, and the speedup grows with sequence length, because the memory traffic it avoids grows with the attention matrix. The original paper measured 3x on GPT-2 training at sequence length 1K (Dao et al., NeurIPS 2022), and FlashAttention-2 ran about 2x faster than the first version on A100. Measure the gain at your own sequence lengths, head dimensions, and GPU.
 
 Counterintuitively: an algorithm that performs more computation (recomputation) runs faster. But computations in SRAM run at ~19 TB/s, while IO to HBM is only ~3 TB/s. Reducing IO outweighs the additional computation.
 
@@ -135,7 +129,7 @@ Flash Attention 2 (2023) focuses on better GPU utilization. The first version wa
 
 **Optimizing work partitioning.** Blocks are distributed across SMs more efficiently, reducing load imbalance.
 
-Result: FA2 is 2x faster than FA1, achieving ~70% peak Tensor Core performance.
+Result: in the FlashAttention-2 paper, about 2x faster than FA1 and 50-73% of the A100's theoretical peak (Dao, ICLR 2024).
 
 ### New Capabilities
 
@@ -242,7 +236,7 @@ Mixed-precision uses a combination of formats:
 - Accumulation: FP32 to preserve accuracy (stable)
 - Master weights: FP32 copy of weights for correct updates
 
-Result: ~2x speedup, ~50% memory savings, training quality preserved.
+Result: against FP32 on tensor-core GPUs, matmul-heavy training often runs about 2x faster with roughly half the activation memory, and training quality is preserved. The gain is smaller against TF32 tensor-core math, which some frameworks enable for FP32 matmuls.
 
 ### Formats: FP16, BF16, TF32, FP8
 
@@ -347,7 +341,7 @@ Serving engines such as vLLM, SGLang, and TensorRT-LLM use Flash Attention or ke
 
 4. **Tensor Cores are the key to performance.** WMMA instructions execute 16x16x16 matrix operations in a few cycles.
 
-5. **Mixed-precision yields a 2x speedup.** BF16 is simpler, FP16 requires attention to gradient underflow, FP8 is the future of high-throughput inference.
+5. **Mixed precision often roughly doubles matmul-heavy throughput against FP32 on tensor-core GPUs**, less against TF32. BF16 is simpler, FP16 requires attention to gradient underflow, FP8 is the future of high-throughput inference.
 
 6. **Numerical stability is non-trivial.** Attention requires stable softmax, proper scaling, and FP32 accumulation.
 

@@ -387,7 +387,7 @@ GoT defines three transformation types:
 - **Aggregation**: merge multiple thoughts into one (the novel capability)
 - **Refinement**: improve a single thought through iteration
 
-**Results:** On sorting and set intersection tasks, GoT achieved 62% quality improvement over ToT with a 31% cost reduction through reuse of intermediate reasoning.
+**Results:** On sorting, GoT improved quality by 62% over ToT while cutting cost by more than 31%, through reuse of intermediate reasoning (Besta et al., AAAI 2024). The paper also evaluated set intersection, keyword counting, and document merging.
 
 **Trade-off:** GoT requires explicit graph management: the orchestrator must decide when to merge branches and how to handle conflicting partial solutions. This adds complexity compared to the natural tree structure of ToT. GoT is most useful when the solution structure is known in advance (e.g., "we need to combine information from sources A, B, and C") and less useful for open-ended exploration where the optimal structure is unknown.
 
@@ -400,7 +400,7 @@ The architecture has three components:
 2. **Worker**: executes all planned tool calls sequentially (no LLM involved)
 3. **Solver**: takes the original query, the plan, and all tool results, and generates the final answer in one LLM pass
 
-**Token efficiency:** ReWOO uses approximately 5x fewer tokens than ReAct on the same tasks, because intermediate observations are not fed back into the LLM's context. In ReAct, each tool result is added to the growing prompt; in ReWOO, results are consumed only once at the end. ReWOO also showed 4% accuracy improvement on HotpotQA.
+**Token efficiency:** On HotpotQA, ReWOO used about 5x fewer tokens than ReAct (Xu et al., 2023), because intermediate observations are not fed back into the LLM's context. The saving grows with the number and size of tool results a task needs. In ReAct, each tool result is added to the growing prompt; in ReWOO, results are consumed only once at the end. ReWOO also showed 4% accuracy improvement on HotpotQA.
 
 **Trade-off:** ReWOO is fragile when later steps depend on earlier results. If step 3 needs the output of step 1 to formulate its query, ReWOO cannot adapt: the plan was generated before any execution. This makes ReWOO best suited for queries where the plan is predictable: parallel data lookups, information gathering from known sources, batch tool calls where the inputs are all derivable from the original query.
 
@@ -475,9 +475,9 @@ The progression defines three levels:
 
 **Level 3: Agents.** An autonomous loop where the LLM itself decides the next action at each step. The system is adaptive. It can change strategy based on intermediate results. But it is also less predictable, more expensive, and harder to debug. Use agents only when the task genuinely requires dynamic decision-making that cannot be encoded in a workflow.
 
-Most teams that skip to Level 3 prematurely discover that 80% of their use cases could have been solved at Level 1 or 2, at lower cost and with better reliability. Start at the lowest level that works. Escalate only when you have evidence that the current level is insufficient.
+Teams that skip to Level 3 prematurely often discover that most of their use cases could have been solved at Level 1 or 2, at lower cost and with better reliability. Start at the lowest level that works. Escalate only when you have evidence that the current level is insufficient.
 
-**Single agent sufficiency (2026 update):** Reasoning models (o3, o4-mini, Claude with extended thinking) have internalized much of the multi-step reasoning that previously required multi-agent orchestration. Multi-agent systems add approximately **10x cost**, increased latency, and additional failure modes compared to a single agent. The 2026 trend: deterministic orchestration (Level 2 workflows) for control flow, with LLM reasoning for bounded decisions within each step. **Decision rule:** prototype with a single agent using a reasoning model first. Move to multi-agent only when clear capability boundaries justify the cost: for example, when different steps require fundamentally different tool sets, models, or security contexts.
+**Single agent sufficiency (2026 update):** Reasoning models (o3, o4-mini, Claude with extended thinking) have internalized much of the multi-step reasoning that previously required multi-agent orchestration. Multi-agent systems multiply cost: Anthropic measured its multi-agent research system at about 15 times the tokens of a chat interaction, against about 4 times for a single agent (June 13, 2025). They also add latency and failure modes. The 2026 trend: deterministic orchestration (Level 2 workflows) for control flow, with LLM reasoning for bounded decisions within each step. **Decision rule:** prototype with a single agent using a reasoning model first. Move to multi-agent only when clear capability boundaries justify the cost: for example, when different steps require fundamentally different tool sets, models, or security contexts.
 
 ---
 

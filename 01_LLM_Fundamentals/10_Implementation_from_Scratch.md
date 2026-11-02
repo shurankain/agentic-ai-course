@@ -84,7 +84,7 @@ BatchNorm normalizes along the batch dimension. It requires batches during infer
 
 ### RMSNorm
 
-A simplified version of LayerNorm, used in LLaMA. It removes mean subtraction, retaining only division by RMS (root mean square). Approximately 10-15% faster with comparable quality.
+A simplified version of LayerNorm, used in LLaMA. It removes mean subtraction, retaining only division by RMS (root mean square). Zhang and Sennrich reported comparable quality with 7% to 64% lower running time than LayerNorm, depending on the model (NeurIPS 2019).
 
 ---
 
@@ -203,22 +203,22 @@ The algorithm splits Q, K, V into blocks (typically 64-128 tokens). For each que
 
 ### Practical Impact
 
-The following table quantifies the concrete gains from Flash Attention over the standard implementation. The reduction from quadratic to linear memory is the headline improvement, but the 2-4x speed increase on A100 GPUs is equally significant for making long-context training feasible.
+The following table quantifies the concrete gains from Flash Attention over the standard implementation. The reduction from quadratic to linear memory is the headline improvement, and the 2-4x speedup the FlashAttention authors measured against optimized baselines on A100 GPUs is what made long-context training practical.
 
 | Metric | Standard | Flash Attention |
 |---------|----------|-----------------|
 | Memory | O(n²) | O(n) |
-| Speed (A100) | baseline | 2-4x faster |
+| Speed (A100, authors' benchmarks) | baseline | 2-4x faster |
 | Training 4K context | OOM | Works |
 | Training 16K context | Impossible | Possible |
 
-Flash Attention reduces memory usage from quadratic to linear. This gives 2-4x speedup on A100. This makes training on long contexts feasible: 4K works instead of OOM, and 16K becomes a reality.
+Flash Attention reduces memory usage from quadratic to linear. The authors measured 2-4x speedups on A100, including 3x for GPT-2 training at sequence length 1K (Dao et al., NeurIPS 2022). This makes training on long contexts feasible: 4K works instead of OOM, and 16K becomes a reality.
 
 ### Flash Attention 2 and 3
 
-**FA2**: further optimization of thread parallelism and register usage, yielding an additional 2x speedup over FA1.
+**FA2**: further optimization of thread parallelism and register usage, about 2x faster than FA1 and reaching 50-73% of the A100's theoretical peak in the author's benchmarks (Dao, ICLR 2024).
 
-**FA3**: adds asynchronous operations, FP8 support, and improved work distribution across warps. 1.5-2x speedup over FA2.
+**FA3**: adds asynchronous operations, FP8 support, and improved work distribution across warps. On H100 in FP16 it ran 1.5-2.0x faster than FA2, up to 740 TFLOPs/s or 75% of peak (Shah et al., NeurIPS 2024).
 
 ---
 

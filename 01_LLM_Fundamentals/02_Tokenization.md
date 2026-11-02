@@ -104,7 +104,7 @@ In 2022, OpenAI introduced **tiktoken**: a new tokenization library written in R
 
 **Why did OpenAI move away from Python-based solutions?**
 
-1. **Speed**: Tiktoken is 3-6x faster than SentencePiece on typical tasks. For production systems processing millions of requests, this is critical.
+1. **Speed**: OpenAI's tiktoken README reports it 3-6x faster than Hugging Face's GPT2TokenizerFast, measured on 1 GB of text with the GPT-2 tokenizer (tiktoken 0.2.0, tokenizers 0.13.2). That is the vendor's own benchmark against one comparable tokenizer. For production systems processing millions of requests, measure tokenization speed on your own text.
 
 2. **Parallelism**: Rust enables efficient multi-threaded processing. Batches of texts can be tokenized in parallel.
 
@@ -115,7 +115,7 @@ In 2022, OpenAI introduced **tiktoken**: a new tokenization library written in R
 | Characteristic | SentencePiece | Tiktoken |
 |----------------|---------------|----------|
 | Language | C++ | Rust |
-| Speed | Baseline | 3-6x faster |
+| Speed | No published head-to-head | 3-6x faster than Hugging Face's GPT-2 tokenizer (OpenAI's README) |
 | Models | Llama, T5 | GPT-5.6, GPT-5.5, o3, o4-mini |
 | Algorithms | BPE, Unigram | Byte-level BPE |
 
@@ -154,7 +154,7 @@ For English text, the empirical rule applies: **1 token ≈ 4 characters** or **
 
 For Russian text, the ratio is worse due to Cyrillic. Cyrillic characters appear less frequently in training data (which is predominantly English), so they are split into smaller fragments. In practice: **1 token ≈ 2-3 characters** for Russian text. The same text in Russian requires more tokens than in English.
 
-This has direct financial implications. At a price of $10 per million tokens, Russian text costs roughly 1.5-2x more than its English equivalent.
+This has direct financial implications. With those character counts, the same content in Russian takes roughly 1.5-2x the tokens of English and costs that much more at any per-token price. The ratio differs between tokenizers, so count tokens for your own text with the tokenizer of the model you use.
 
 ### Optimizing Token Usage
 

@@ -60,6 +60,8 @@ At temperature 0.1, the choice almost always falls on "the". At temperature 2.0,
 
 ### When to Use Which Temperature
 
+The bands below are common starting points with no study behind the exact numbers. Tune them per task against your own outputs, and note that many reasoning models fix or ignore temperature (see Reasoning Model Parameters below).
+
 **Temperature 0 (deterministic mode)**:
 - Code generation where syntax must be exact
 - Mathematical computations
@@ -242,6 +244,8 @@ Three details in that pipeline decide whether your settings do what you think. T
 At temperature 0 the rest of the pipeline stops mattering. The implementation takes the highest logit directly, so top-k and top-p are ignored and the output is reproducible. Setting `temperature=0, top_p=0.9` and expecting the top_p to do something is a common misreading.
 
 ### Recommended Combinations
+
+These combinations are starting points to tune in the same way.
 
 **For precise tasks (code, data)**: temperature = 0, top_p = 1.0 (irrelevant at temp=0), top_k = 1 (greedy decoding).
 

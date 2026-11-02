@@ -60,7 +60,7 @@ Strategy: Replacement with placeholders ([EMAIL], [NAME]) to balance privacy and
 
 ### Quality Filtering
 
-100% raw data, then basic filters, then 70%, then quality scoring, then 40%, then diversity sampling, then 25% final dataset. Aggressive filtering produces better models: fewer high-quality examples are better than many noisy ones.
+An illustrative funnel: 100% raw data, then basic filters (70% left), then quality scoring (40%), then diversity sampling (25% final dataset). Filtering helps when it removes duplicates, off-task examples, and systematic errors. It cannot find labels flipped at random, and filtering too hard loses more data than it cleans (Module 10, Preference Data has the evidence).
 
 ### Split
 
@@ -104,7 +104,7 @@ Beyond supervised fine-tuning, preference alignment improves response quality:
 
 ### Unsloth for Efficient Training
 
-**Unsloth** (2024-2025) provides 2-5x faster LoRA fine-tuning with 60-80% less memory:
+**Unsloth** (2024-2025) reports about 2x faster fine-tuning with about 70% less VRAM in its README, with per-model figures from 1.5x to 2x faster in its notebook table. These are the vendor's own benchmarks:
 
 Custom CUDA kernels for attention, MLP, and LoRA operations. Automatic mixed-precision optimization. Memory-efficient gradient checkpointing. Supports Llama, Mistral, Qwen, Gemma model families.
 
@@ -156,7 +156,7 @@ Recent base models (Qwen 3, Llama 3.x and later) provide stronger starting point
 
 Multi-level filtering (basic, then quality, then diversity) produces better datasets than naive collection.
 
-LoRA efficiently adapts large models on consumer hardware. Rank 16 is a good default. Unsloth provides 2-5x speedup and 60-80% memory reduction for LoRA training.
+LoRA efficiently adapts large models on consumer hardware. Rank 16 is a good default. Unsloth reports about 2x faster LoRA training with about 70% less memory on its own benchmarks.
 
 Alignment after SFT: DPO for preference-based improvement, ORPO for a simpler single-stage pipeline. Both improve response quality beyond SFT alone.
 

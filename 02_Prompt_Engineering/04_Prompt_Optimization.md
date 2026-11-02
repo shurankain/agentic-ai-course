@@ -114,7 +114,7 @@ Golden rule: optimize tokens AFTER you have achieved the required quality. Then 
 
 Not all requests need the full context. The dynamic context technique: analyze the request, then determine which context is relevant, then include only what is necessary.
 
-This can save 50-80% of context tokens while maintaining quality.
+The saving equals the share of context the filter leaves out, which depends on how much of the full context a typical request needs. Measure it together with answer quality on a held-out set.
 
 ---
 
@@ -262,7 +262,7 @@ The question arises: can you shorten a prompt while preserving its effectiveness
 
 ### Compression Approaches
 
-**LLMLingua: Iterative Token Pruning**: uses a small model to determine the "importance" of each token. Perplexity is calculated for each token: high perplexity means the token is informative, low perplexity means it can be removed. The algorithm removes tokens with perplexity below the threshold. Results: compression ratio up to 20x, retaining 90%+ of quality.
+**LLMLingua: Iterative Token Pruning**: uses a small model to determine the "importance" of each token. Perplexity is calculated for each token: high perplexity means the token is informative, low perplexity means it can be removed. The algorithm removes tokens with perplexity below the threshold. Its authors reported up to 20x compression with little performance loss on GSM8K, BBH, ShareGPT, and arXiv summarization (Jiang et al., EMNLP 2023).
 
 **Selective Context: Semantic Compression**: instead of removing tokens, rephrasing while preserving meaning. A verbose 150-token instruction is compressed to 40 tokens, meaning preserved, 4x fewer tokens.
 
@@ -270,7 +270,7 @@ The question arises: can you shorten a prompt while preserving its effectiveness
 
 ### Trade-offs in Compression
 
-The relationship between compression ratio and quality loss: 2x compression, then virtually zero loss (redundancy removal). 5x compression, then 1-3% loss (optimal for production). 10x compression, then 3-5% loss (for cost-critical applications). Aggressive 20x+ compression, then 5-10% loss (research only).
+The relationship between compression ratio and quality loss depends on the method and the task, and it steepens at high ratios. Redundant boilerplate compresses with little loss, while aggressive compression starts deleting facts the task needs. Measure quality at two or three ratios on your own task before choosing one.
 
 **When compression is justified:** very high request volume (over 1M/day), long system prompts (over 1,000 tokens), repetitive instructions.
 
