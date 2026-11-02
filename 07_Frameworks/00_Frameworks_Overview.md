@@ -1,273 +1,145 @@
 # AI Frameworks Overview
 
-The ecosystem of frameworks for developing AI agents and LLM applications is evolving rapidly. New tools appear monthly, existing ones undergo radical changes, and some merge or become discontinued. This chapter provides an overview of the current state of the industry and helps select the right tool for a specific task.
+Frameworks for LLM applications and agents change faster than any other layer of an AI system. Between October 2025 and October 2026, Microsoft named one successor for both of its agent frameworks and marked one of them archived, OpenAI removed its Assistants API and announced the shutdown of its hosted Evals platform, Agent Builder, and reusable prompts API, and Google moved individual users of its terminal agent to a different product with a month's notice. A framework picked for its popularity can be superseded before the system built on it reaches production.
 
-No framework is best in general; the right one is the one that fits your requirements. A simple RAG chatbot and a complex multi-agent system require different tools.
+This lesson covers the parts of the choice that stay valid: the kinds of framework and what each buys and costs, how to evaluate a candidate, and how to estimate the cost of leaving it. The other lessons in this module study individual frameworks as design cases. Module 04, Frameworks for Multi-Agent Systems compares orchestration frameworks in depth, and Module 05, MCP Protocol covers the protocols that let a system change frameworks without rewriting its tools.
 
 ---
 
 ## Framework Categories
 
-### By Abstraction Level
+Frameworks differ most in how much of the system they decide for you. The table runs from the thinnest layer to the thickest.
 
-Frameworks are organized by abstraction level from high to low:
+| Category | What it gives you | What it costs | Examples |
+|----------|-------------------|---------------|----------|
+| Model clients | One call shape for one provider or many, with streaming, retries, and parsed tool calls | Little; the agent loop and its state stay your code | The provider SDKs of OpenAI, Anthropic, and Google; portable clients such as LiteLLM, and the model interfaces of LangChain, LangChain4j, and Spring AI |
+| Building blocks | Document loaders, text splitters, retrievers, vector store adapters, prompt templates | Abstraction over steps that are often a few lines of code, and upgrades that move those abstractions | LangChain, LlamaIndex, Haystack |
+| Agent harnesses and SDKs | A tested agent loop with tool calling, handoffs between agents, guardrails, tracing, and sessions | The harness's assumptions: hosted tools and built-in tracing often work fully only with one vendor's models | OpenAI Agents SDK, Claude Agent SDK, Google ADK, Pydantic AI, Strands, smolagents |
+| Orchestration graphs | Explicit state, branches and cycles, checkpoints, and pauses for human approval | The steepest learning curve, and the graph becomes the architecture | LangGraph; the workflow layer of Microsoft Agent Framework |
+| Role-based multi-agent frameworks | Agents defined by role, goal, and task, run in sequence or under a manager agent | Less control over the flow than a graph | CrewAI |
+| Managed agent services | A hosted runtime for sessions, sandboxes, identity, and monitoring | Data residency, lock-in, and dependence on the provider keeping the product | The agent services of AWS, Google Cloud, and Microsoft Azure; OpenAI's Agents API |
+| Low-code and visual platforms | A visual editor, prebuilt integrations, flows that non-developers can change, and self-hosting on some platforms | Logic kept in the platform's own format, with weaker testing, review, and version control | n8n, Make, Zapier, Dify |
 
-**HIGH-LEVEL (No-code / Low-code)**: visual tools for building AI workflows without programming. This level includes n8n, Make, and Zapier AI. These platforms provide graphical editors for creating scenarios with minimal code. This makes them accessible to non-developers.
+Two layers sit under every category and last longer than any of them. One is the protocols, such as MCP for tools and A2A for calls between agents. The other is the serving engines that run models (Module 17, Production Inference Architecture). A framework that speaks the protocols can be swapped without rewriting the tools behind them.
 
-**MID-LEVEL (Agent Frameworks)**: frameworks for orchestrating multi-agent systems with ready-made patterns. CrewAI, LangGraph, and AutoGen provide high-level abstractions for building complex agent systems while hiding implementation details.
-
-**LOW-LEVEL (Building Blocks)**: modular components for building LLM applications. LangChain, LlamaIndex, and Haystack offer building blocks such as memory, tools, and chains that developers compose into the desired architecture.
-
-**PROVIDER SDKs (Direct API)**: direct provider SDKs such as OpenAI, Anthropic, and Google. They provide maximum control with minimal abstractions, requiring more code but offering full flexibility.
-
----
-
-## Key Market Players
-
-### Leaders in Agent-Oriented Development
-
-**LangChain and LangGraph** remain the de facto standard with over 100,000 GitHub stars (as of early 2026) and tens of millions of monthly package downloads across their ecosystem (langchain-core, langchain-openai, langchain-community). A vast integration ecosystem and LangSmith for monitoring make them the first choice for Python development. Complexity and a steep learning curve are the main barriers for newcomers. **LangGraph 1.2** (May 11, 2026) introduced DeltaChannel checkpoint optimization (reducing checkpoint storage by transmitting only state deltas), per-node timeouts, node-level error handlers, graceful shutdown with resumable checkpoints, type-safe streaming, durable execution, and time-travel debugging. Production backbone for Klarna, LinkedIn, Uber, Replit, and JPMorgan (as of late May 2026).
-
-**CrewAI** has reached 47.8K stars, 27M+ downloads, 150+ enterprise clients, and approximately 2 billion agent executions over 12 months (as of late May 2026). Series A: $18 million. The role-based approach to agents and easy onboarding attract developers, but less flexibility compared to LangGraph limits its use in complex scenarios. **v1.14.x** breaking change: `CrewAgentExecutor` deprecated in favor of `AgentExecutor`. Notable case: PwC improved code-generation accuracy from 10% to 70% using a CrewAI crew.
-
-**Microsoft AutoGen** with 55,000+ stars (reflecting historical interest) focused on multi-agent conversations and code execution. Now in maintenance mode: Microsoft has consolidated its agent strategy into **Microsoft Agent Framework**, which unifies AutoGen and Semantic Kernel concepts. New projects should use Microsoft Agent Framework instead.
-
-**LlamaIndex** with 47,000+ stars is the leader specifically for RAG scenarios. A vast collection of data connectors makes it indispensable for retrieval tasks, and its focus on information retrieval historically meant fewer agent capabilities. **Workflows 1.0** (June 22, 2026) narrows that gap with an event-driven orchestration layer, so the RAG-versus-agent split between LlamaIndex and LangChain is less sharp than it was.
-
-### Cloud Provider Solutions
-
-**AWS Bedrock Agents** are used by over 100,000 organizations (as of early 2026). This gives enterprise SLA and full integration with the AWS ecosystem. Vendor lock-in remains the main drawback for companies planning a multi-cloud strategy.
-
-**Google Vertex AI Agent Builder** shows growth with over 7 million Agent Development Kit downloads (as of early 2026). Integration with Gemini models and the ability to ground through Google Search make it attractive for the GCP ecosystem.
-
-**Azure AI Agent Service** is the deployment target for Microsoft Agent Framework 1.0 (GA April 2026), offering integration with the enterprise Microsoft stack including Azure AD, compliance controls, and managed infrastructure.
-
-### Low-Code Platforms
-
-**n8n** leads in low-code AI automation with over 200,000 business users. Native MCP (Model Context Protocol) support and the ability for self-hosted deployment are critical for enterprise scenarios with data security requirements.
-
-**Make** offers a stable platform for visual scenarios with limited MCP support.
-
-**Zapier AI** is developing AI capabilities leveraging integrations with over 6,000 applications but does not yet support MCP.
+Some harnesses were extracted from products. The Claude Agent SDK packages the harness behind Claude Code as a library; Anthropic renamed it from Claude Code SDK in September 2025. OpenAI's Agents API, launched in public beta in September 2026, runs the harness behind Codex as a hosted service.
 
 ---
 
-## LangChain and LangGraph: Detailed Overview
+## Three Levels of Build Choice
 
-### LangChain: Building Blocks
+The build decision has three levels. At the lowest, call a model API and write the agent loop yourself. In the middle, run an open-source harness or SDK on your own infrastructure. At the top, rent the harness as a service and let the provider manage sessions, compaction, subagents, and sandboxes. Each step up trades control for less operations work. The top level also decides where data lives, so check where the service runs before choosing it: OpenAI's Agents API kept data in the US only at launch.
 
-LangChain remains the most widely used framework for LLM applications. It provides modular components for all typical tasks.
-
-**LLM Integration** provides a unified interface for working with OpenAI, Anthropic, local models via Ollama, and dozens of other providers. Developers write code once and can then switch models by changing configuration.
-
-**Chains** implement sequences of operations where the output of one step is passed to the next. A typical chain: a prompt is formed from a template, passed to an LLM, and the response is parsed into the required format. Chains compose into more complex workflows.
-
-**Memory** supports both short-term memory for the current conversation and long-term memory through vector stores. This allows agents to maintain context in multi-turn conversations and remember information between sessions.
-
-**Tools** provide integration with external APIs and services. The model can invoke tools to perform actions: fetching data, sending notifications, managing systems.
-
-**RAG Components** include retrievers for finding relevant information, vector stores for storing embeddings, and document loaders for importing data from sources.
-
-**When to use LangChain**: rapid prototyping of LLM applications, building RAG systems, simple call chains, scenarios where a rich ecosystem of ready-made integrations is critical.
-
-### LangGraph: Stateful Agents
-
-LangGraph extends LangChain for creating complex agent systems with explicit state management. An agent is represented as a graph where nodes are actions and edges are conditional transitions.
-
-**State** represents explicit state passed between graph nodes. This can include message history, intermediate results, and custom metadata.
-
-**Nodes** are functions that read the current state, perform an action (model call, tool execution), and return updated state.
-
-**Edges** define transitions between nodes. Conditional edges enable branching: depending on a node's output, the graph can follow different paths.
-
-**Persistence** through checkpointing allows saving the state of long-running agents. If an agent performs a task requiring hours or days, its state is periodically saved. On failure, the agent resumes from the last checkpoint.
-
-**When to use LangGraph**: complex multi-step agents with conditional transitions, cases requiring explicit control over execution flow, human-in-the-loop workflows requiring a pause for user confirmation, scenarios demanding granular control over each step.
+A hand-written loop is often enough. Its core sends the messages and tool definitions, runs the tool calls the model returns, appends the results, and repeats until the model answers or a step limit stops it (Module 03, AI Agent Architectures). A framework earns its place when the system needs something expensive to build well: state that survives hours of work and a crash, approval steps for people, tracing across many agents, or dozens of integrations.
 
 ---
 
-## CrewAI: Role-Based Multi-Agent
+## What a Framework Buys and What It Costs
 
-CrewAI offers a declarative approach: agents as a "team" with roles. Instead of an explicit graph, the developer describes agents and their interactions declaratively.
+A framework saves code on problems many teams share: provider integration, streaming, tool-call parsing, retries, checkpoints, and tracing. It charges for that in four ways.
 
-**Agent** represents an entity with three key attributes: role (role in the team), goal (what the agent should achieve), and backstory (context that makes behavior more natural).
+The first is churn. Agent frameworks shipped new versions every few weeks in 2025 and 2026; LangChain4j, for example, published five minor releases between mid-August and late October 2026. Pin versions, read the release notes before an upgrade, and budget time for it.
 
-**Task** is a unit of work assigned to a specific agent. A task describes what needs to be done, what tools are available, and what output is expected.
+The second is abstraction that leaks. When a call fails, the error passes through the framework's layers, and debugging needs knowledge of the provider's API as well as the framework's.
 
-**Crew** combines a group of agents working together toward a common goal. A Crew defines how agents coordinate with each other.
+The third is the framework's built-in assumptions. A harness designed around one provider's API runs other providers' models with fewer features, and a framework's state model becomes the application's state model.
 
-**Process** defines the execution mode: sequential (agents work one after another, passing results to the next) or hierarchical (a manager agent distributes tasks among worker agents).
+The fourth is exit cost, the subject of the next section.
 
-**When to use CrewAI**: multi-agent systems with clearly defined roles (e.g., a research team with researcher, writer, reviewer), when simplicity matters more than flexibility, for a quick start with multi-agent without deep framework study. CrewAI v1.14.x (as of late May 2026) adds agent skills, Qdrant Edge memory backend, and hierarchical memory isolation. Breaking change: `CrewAgentExecutor` deprecated in favor of `AgentExecutor`.
-
----
-
-## Provider SDKs: Working Directly with Models
-
-### OpenAI Agents SDK
-
-OpenAI has transitioned from the Assistants API to a new architecture. The Assistants API was deprecated on August 26, 2025 and shut down on August 26, 2026: requests to `/v1/assistants`, `/v1/threads`, and `/v1/runs` now fail, and OpenAI provided no automated tool to move threads across. It is replaced by the **Responses API** (stateless, single-turn successor to Chat Completions with built-in tool use) and the **Agents SDK** (production multi-agent framework).
-
-**Responses API**: the new foundational API replacing both Chat Completions and Assistants API. Supports web search, file search, code interpreter, and computer use as built-in tools. Stateless by design: state management is handled by the application or the Agents SDK.
-
-**Agents SDK** (released March 2025, now at v0.14.0+ as of April 15, 2026): a production-grade Python framework for multi-agent systems. Key capabilities: **Handoffs** for routing between specialized agents, **Guardrails** for input/output validation running in parallel with the agent, **Tracing** for built-in observability of every agent run. The SDK evolved from the experimental Swarm framework, preserving its simplicity while adding production features. Recent additions (as of late May 2026): **sandbox providers** (Blaxel, Cloudflare, Daytona, E2B, Modal, Runloop, Vercel) for isolated code execution, **filesystem tools** + `apply_patch` for structured file manipulation, **Manifest** for workspace portability, **snapshotting + rehydration** for long-horizon tasks that survive process restarts, and **secure MCP tunneling** for accessing private MCP servers without exposing them to the public internet.
-
-### Three levels of build choice (as of October 2026)
-
-The build decision now has three levels rather than two. At the lowest, call a model API such as the Responses API and write the agent loop yourself. In the middle, use an open-source harness or SDK, such as the Agents SDK, LangGraph, or Pydantic AI, and run it on your own infrastructure. At the top, rent the harness as a service, as OpenAI's Agents API now offers, with sessions, compaction, subagents, and sandboxes managed for you. Each step up trades control for operations work, and the top level also hands over data residency, so check where the service runs before choosing it: OpenAI's is US-only at launch.
-
-### Claude SDK and Claude Code
-
-Anthropic provides the Claude API with tool use capabilities and the Claude Code CLI as its agent platform. Rather than a separate agent framework, Anthropic's approach emphasizes the model's native tool use ability combined with MCP for extensibility.
-
-**Key capabilities**: powerful tool use via the Claude API allows models to call functions with high accuracy. **Computer Use** enables browser and desktop automation where the model controls the computer, clicking, typing, navigating, and reading screen content. This is a major agent capability for automating workflows that require interacting with web applications and desktop software that lack APIs. Extended thinking provides transparent chain-of-thought reasoning with developer-visible `<thinking>` blocks; the Claude 5 generation runs it adaptively under an effort dial instead of a fixed `budget_tokens`. Every Claude 5.5 tier has a 1M-token context window (as of October 2026). **Claude Code** is a CLI-based coding agent that demonstrates the agentic pattern using Claude's native capabilities. It reads files, writes code, runs commands, and uses MCP servers for extensibility. **Claude Code SDK** allows building custom agents using Claude Code as a subprocess, inheriting its tool use and MCP capabilities. **Claude Managed Agents** (as of late May 2026) now support self-hosted sandboxes via Cloudflare microVMs, Daytona, Modal, and Vercel, giving enterprises control over where agent code executes. **MCP tunnels** (research preview) allow managed agents to access private MCP servers behind corporate firewalls without exposing them publicly. **Outcomes** provide rubric-based grading of agent task completion, and **Dreaming** lets agents analyze past sessions and rewrite their memory between runs.
-
-### Google Vertex AI and ADK
-
-Google Agent Development Kit is a unified toolkit for building agents in the Google Cloud ecosystem.
-
-**Key capabilities**: deep integration with Gemini models provides access to multimodal capabilities. Grounding through Google Search allows models to verify facts via search. Support for the A2A protocol (Agent-to-Agent) simplifies building multi-agent systems. ADK is the only Big Tech framework available on **four languages** (Python, TypeScript, Java, Go: Go SDK added April 2026). **ADK SkillToolset** provides progressive disclosure of tools, loading only relevant tool descriptions per step, achieving approximately **90% token reduction** compared to loading all tool descriptions upfront.
-
-**Google ADK v2.3.0** (June 18): **Interactions API** integration provides unified model/agent access with server-side state management and background execution. **Graph-based Workflow Runtime** and **Task API** for agent-to-agent delegation. ADK 2.0 has been GA since May 19, with rapid iteration (v2.0 to v2.3 in one month).
-
-**Antigravity 2.0** (May 19, 2026) replaces Gemini CLI as Google's desktop orchestration hub. Full-featured agent platform with CLI, SDK, plugins, skills, hooks, and subagent workflows. **Gemini CLI was shut down June 18**: Pro, Ultra, and free Code Assist users lost access with no grace period, breaking CI/CD pipelines for non-migrated teams. Enterprise accounts retain temporary access.
+Features that make up for a weakness of current models age fastest. Semantic Kernel's planners had the model compose a plan over the available functions before calling them. Once models called functions reliably on their own, Microsoft announced in July 2024 that it would retire its function-calling stepwise planner in favor of plain function calling, which did the same work with fewer tokens and more control, and it later removed the planners from Semantic Kernel. Before adopting a framework feature, ask whether it does something the model cannot yet do, and expect it to be replaced once the model can.
 
 ---
 
-## AutoGen and Microsoft Agent Framework
+## Exit Cost: What Changes If the Framework Disappears
 
-Microsoft AutoGen has entered maintenance mode as Microsoft consolidates its agent strategy.
+Exit cost is the work needed to replace a framework or a hosted product when it is archived, repriced, or withdrawn. Estimate it before adoption with two questions: what does the system store in the framework's or the vendor's format, and how much code calls the framework's API directly?
 
-**Current state**: AutoGen 0.4 was the last major release. The project continues to receive security updates but no new features. Microsoft's strategic investment has shifted to **Microsoft Agent Framework**, which unifies concepts from AutoGen (event-driven multi-agent patterns) and Semantic Kernel (plugin/function model, enterprise integrations).
+Four such changes from 2025 and 2026 show where the work falls.
 
-**Microsoft Agent Framework 1.0 GA** (April 3, 2026): The 1.0 release locked the API surface for long-term servicing. Ships with full MCP support for tool discovery, A2A 1.0 for cross-framework agent collaboration, and a browser-based **DevUI debugger** that visualizes agent execution and tool calls in real time. Connectors for Azure OpenAI, OpenAI, Anthropic, Bedrock, Gemini, and Ollama. .NET and Python SDKs unified under one API surface.
+| When | What happened | What users had to move |
+|------|---------------|------------------------|
+| August 2025 to August 2026 | OpenAI deprecated the Assistants API, in beta since November 2023, and removed it on August 26, 2026, one year later, with the Responses and Conversations APIs as the replacement | Assistants and conversation threads stored on OpenAI's side |
+| October 2025 to October 2026 | Microsoft named Microsoft Agent Framework the successor of both AutoGen and Semantic Kernel. It put AutoGen into maintenance mode and promised critical fixes for Semantic Kernel for at least a year after Agent Framework's general release, which came in April 2026. In October 2026 it marked AutoGen archived, with no further bug or security fixes | Agent code written against either framework's API |
+| May to June 2026 | Google announced on May 19 that Gemini CLI would give way to Antigravity CLI. On June 18 Gemini CLI stopped serving free, Google AI Pro, and Ultra accounts, while organizations with Gemini Code Assist licenses or paid API keys kept access | Scripts and CI jobs that ran Gemini CLI under individual accounts, with one month's notice |
+| June 2026 | OpenAI announced the shutdown of its hosted Evals platform, Agent Builder, and reusable prompts API, eight months after it launched Agent Builder. It pointed Evals users to Promptfoo, an open-source tool, and told prompt users to move prompt text into their own code | Evaluation datasets and graders, visual agent workflows, and stored prompt objects |
 
-**Build 2026 (June 2):** Microsoft unveiled its full agent stack. **Scout**: an always-on personal AI agent embedded across M365, Teams, Outlook, OneDrive, and SharePoint. Scout operates in the background proactively managing workflows, built on the OpenClaw agent framework. Preview late June, with general availability targeted for October 2026; confirm its status before planning around it. **Work IQ**, a new workplace intelligence layer with APIs (GA June 16). This gives organizational context to agents. **Agent 365**: agents spanning M365, Azure, Dynamics, and Power Platform, preview in July with Entra identity services, Intune device management, Defender threat protection, and Purview data governance. OneLake is the agent memory layer. Distribution is the advantage: the stack reaches 500M+ M365 users.
+Sources: OpenAI's API deprecations page, entries for the Assistants API (August 2025) and for Evals, Agent Builder, and reusable prompts (June 3, 2026); the AutoGen repository README, revisions of October 2, 2025 and October 16, 2026; Microsoft's Agent Framework blog post "Semantic Kernel and Microsoft Agent Framework" (October 7, 2025); Google Developers Blog, "An important update: Transitioning Gemini CLI to Antigravity CLI" (May 19, 2026), and the Gemini CLI team's notice of June 18, 2026.
 
-**Microsoft Agent Framework v1.9.0** (June 18): **Agent Harness** (GA) provides production patterns as first-class features: context compaction, instruction merging, todo tracking, extensible providers. **Hosted Agents** (GA scheduled for the end of June 2026) run in hypervisor-isolated sandboxes with persistent file systems, per-agent Entra ID, built-in OpenTelemetry tracing, sub-100ms cold starts, and zero idle cost. **A2A (Agent2Agent) in public preview**: expose any Foundry agent as an A2A endpoint. The velocity: from 1.0 GA (April 3) to 1.9.0 (June 18) in 11 weeks, with significant GA features each release.
+Notice ranged from one month to a year. In each case the migration work was whatever the application had stored in the vendor's format or written against its API.
 
-**For new projects**: use Microsoft Agent Framework for enterprise Microsoft ecosystem projects. For non-Microsoft scenarios, evaluate LangGraph, OpenAI Agents SDK, or CrewAI. Existing AutoGen deployments should plan migration: the API is stable and rapidly maturing.
+Practices that keep exit cost low:
 
----
-
-## Fast-Growing Frameworks (2025-2026)
-
-Beyond the established leaders and cloud providers, several frameworks have gained significant traction:
-
-**Pydantic AI** (V2 shipped in late June 2026 as a harness-first redesign): type-safe Python agents from the creators of Pydantic. Uses Python's type system to provide compile-time guarantees on agent inputs/outputs. Durable execution support for long-running agents that survive process restarts. Latest additions: **Deferred loading** (on-demand capabilities: instructions, tools, model settings, and hooks load only when the model requests them via a framework-managed `load_capability` tool), **Capabilities** (composable, reusable units of agent behavior), **AgentSpec** for loading agents from YAML/JSON, a cross-provider **Thinking capability**, **MCP/A2A/UI event stream** for unified protocol support, and **HITL tool approval** for human-in-the-loop workflows. Best for: Python teams that value type safety and reliability.
-
-**Mastra**: TypeScript-first agent framework from the team behind Gatsby. 22K GitHub stars (as of late May 2026). Built for suspension/resumption workflows where agents pause for human input or external events and resume later. Strong integration with web frameworks (Next.js, React). **Model Router** routes requests across 3,300+ models from 94 providers. This enables automatic fallback and cost optimization without application changes. Best for: TypeScript/frontend teams building agent-powered web applications.
-
-**Agno** (formerly Phidata): 39K+ GitHub stars (as of early 2026). Provides ReasoningTools (tools that help the agent think better, not just act), session-based memory, and a batteries-included approach. Good balance of ease-of-use and capability. Best for: Python developers who want a simpler alternative to LangGraph with built-in memory and reasoning support.
-
-**smolagents** (HuggingFace): 26K GitHub stars. A minimalist framework where the CodingAgent writes Python code directly instead of generating JSON tool calls. This makes agent actions inspectable and debuggable as regular Python. Best for: research and experimentation, teams comfortable with HuggingFace ecosystem.
-
-**Vercel AI SDK**: TypeScript/React framework with 20M+ monthly downloads. Deeply integrated with React for streaming UI updates. Provides the ToolLoopAgent pattern for agent loops in frontend applications. Best for: full-stack TypeScript teams building user-facing agent applications with React.
-
-### Specialized Frameworks
-
-**DSPy** (Stanford, v3.2.1 as of late May 2026), automatic prompt optimization. Instead of manually writing prompts, define the task and let DSPy's optimizers find optimal prompts through automated search. **GEPA** (Greedy Evolutionary Prompt Approximation) is now the default optimizer, replacing MIPROv2. New **RLM module** enables recursive sub-LLM calls, an LLM invokes itself or another LLM within a reasoning step. This enables compositional reasoning chains. Fundamentally different from other frameworks: it treats prompt engineering as a machine learning problem, not a craft. Best for: teams with large evaluation datasets who want to systematically optimize prompts.
-
-**Mistral Vibe**: remote agents from Mistral AI launched alongside Mistral Medium 3.5 (May 2026). Async cloud agents for routine development tasks (bug fixes, dependency updates) with GitHub and Slack integration. The agents run in Mistral's cloud and create PRs autonomously. Notable because Mistral Medium 3.5 (128B dense, 77.6% SWE-bench Verified, open weights) is one model for chat, reasoning, and code: no separate reasoning model needed. Best for: teams using Mistral models who want hosted agent capabilities.
-
-**Dify**: 93K+ GitHub stars (as of early 2026), $30M raised at $180M valuation, 1.4M installations. Drag-and-drop low-code platform for building agent workflows with built-in RAG pipeline, model management, and observability. Self-hostable. Best for: teams that need visual workflow building with minimal code.
-
-### JVM Ecosystem: Reaching Parity
-
-The JVM agent ecosystem reached parity with Python in 2025-2026:
-
-**JetBrains Koog** (March 2026): a JVM-native agent framework from JetBrains, built with Kotlin. Ships with OpenTelemetry integration for observability out of the box. **JetBrains Junie** (GA June 17): a coding agent that left beta as the #1 on SWE-Rebench (61.6% resolved, 72.7% pass@5). Differentiator: **agentic debugging**: Junie drives the IDE debugger autonomously (launches sessions, sets breakpoints, inspects variables). Structured planning (requirements, then design, then delivery stages, then testing strategy) before writing code. Model-agnostic, available across IntelliJ IDEA, WebStorm, PyCharm + standalone Junie CLI for terminal/CI/CD. Together, Koog (framework) and Junie (agent) represent JetBrains' full-stack bet on the agent ecosystem.
-
-**MCP Java SDK** (`io.modelcontextprotocol.sdk:mcp`) v1.0.0 GA: the official MCP SDK for Java, co-created with Spring AI. Supports both blocking and reactive programming models (WebFlux), with STDIO and Servlet-based transports. This is the foundation layer: both LangChain4j and Spring AI build on it.
-
-**Spring AI MCP starters**: `spring-ai-starter-mcp-client` and `spring-ai-starter-mcp-server` provide turnkey MCP integration for Spring Boot applications. One dependency in `pom.xml` connects a Spring Boot application to any MCP server.
-
-Java 26 (March 2026) is positioned as an "AI-first platform" with value types, structured concurrency, and other features that benefit agent workloads. Combined with LangChain4j, Spring AI, and now Koog, the JVM ecosystem offers production-grade agent development on par with Python.
-
-**Google ADK for Go 1.0** (April 2026), extends ADK to the Go ecosystem. This makes ADK the only major Big Tech framework supporting four languages. Particularly relevant for infrastructure and DevOps teams building agents in Go.
-
-### Open-Weight Models for Agent Workloads
-
-Three major open-weight model families power self-hosted agent deployments:
-
-- **Llama 4** (Meta): MoE architecture, 10M token context (Scout), strong ecosystem and tooling. Llama License.
-- **Qwen 3** (Alibaba): 119 languages, hybrid reasoning mode, Apache 2.0. Broadest multilingual support.
-- **Gemma 4** (Google, April 2026): newest entrant. 4 sizes: E2B, E4B, 26B MoE, 31B Dense. Natively multimodal (text + images), Apache 2.0. Designed for edge AI and personal AI, the smallest models (E2B, E4B) run on mobile devices and laptops. Fills the gap for on-device multimodal agents that larger families cannot serve.
+- Keep prompts, tool definitions, evaluation datasets, and graders in your own repository, in plain formats.
+- Keep conversation and agent state in your own store, or export it on a schedule when a service holds it.
+- Put a thin interface of your own between business logic and the framework, so a replacement touches one module.
+- Use standards where they exist: MCP for tools and OpenTelemetry for traces.
+- Watch a project's status signals: a successor announcement, a maintenance-mode or archive banner in the README, release activity that stops.
 
 ---
 
-## n8n: Low-Code AI Leader
+## How to Evaluate a Framework
 
-n8n deserves special attention as a bridge between no-code and code approaches. Native MCP support makes it a powerful tool for AI workflows.
+First decide whether the task needs an agent at all. A fixed workflow with one or two model calls costs less to build, test, and run, and many tasks fit one. When an agent is justified, check the candidate against these criteria.
 
-**Why n8n for AI**: the self-hosted option is critical for enterprises with data sovereignty requirements. Out-of-the-box MCP support provides access to the growing MCP server ecosystem. Over 100 ready-made integrations cover typical scenarios. The visual workflow builder reduces the learning curve. Code nodes allow adding custom logic in JavaScript/Python where visual components are insufficient.
+| Criterion | What to check |
+|-----------|---------------|
+| Control flow and state | Whether the task needs explicit branches, checkpoints, and resumption, which a graph gives, or can let the model choose the next step in a loop |
+| Provider neutrality | Which features work only with one vendor's models, hosted tools, or tracing service |
+| Observability | Whether traces export in OpenTelemetry format and record tool inputs and outputs, token counts, and cost |
+| Testability | Whether an agent runs against a fake model, a recorded run can be replayed, and tools can be tested alone |
+| Security | How tool permissions are enforced, where generated code runs, how secrets reach tools, and how the project has handled its past vulnerabilities |
+| Maintenance | Who maintains it (one company, a foundation, or volunteers), how often its API breaks, and whether it publishes migration guides |
+| Exit cost | What it stores in its own format and how much of your code would touch its API |
 
 ---
 
-## Framework Selection Criteria
+## Choosing by Situation
 
-### Practical Recommendations
+| Situation | Start with | The choice changes when |
+|-----------|-----------|-------------------------|
+| One agent, a few tools, one provider | The provider's SDK or a light harness; write the loop yourself while it stays small | Runs last hours, need approval pauses, or must survive restarts: a graph framework with checkpoints then repays its learning curve |
+| Retrieval over documents | A building-block library for loaders, splitters, and vector store adapters | The corpus is one static index with simple queries: a vector database client and a prompt are enough, and fewer layers are easier to debug |
+| Several agents with clear roles | A role-based framework for the fastest working prototype | The flow needs conditional branches, cycles, or reproducible runs: a graph gives that control (Module 04, Frameworks for Multi-Agent Systems) |
+| A team committed to one language and platform | A framework native to it, for example LangChain4j or Spring AI on the JVM, Microsoft Agent Framework on .NET, the Vercel AI SDK or Mastra in TypeScript | The agent runs as a separate service: its language can follow the best harness, and the platform calls it over an API or a protocol |
+| Business users automating workflows | A low-code platform, self-hosted where data cannot leave the company | A flow becomes business-critical, branches heavily, or needs code review: move it to code |
+| Prompts to tune against labeled examples | A programmatic optimizer such as DSPy | No metric exists to optimize against, so the optimizer has nothing to climb |
+| A team short of operations capacity | A managed agent service | Data residency or retention rules exclude the provider's regions or terms |
 
-**Quick RAG prototype**: LlamaIndex if the focus is exclusively on retrieval and document indexing. LangChain if greater flexibility and integrations with other components are needed.
+---
 
-**Multi-agent with roles**: CrewAI is ideal when agent roles and their interactions can be clearly defined declaratively.
+## Programmatic Prompt Optimization: DSPy
 
-**Complex stateful agent**: LangGraph provides full control over flow through an explicit state graph and transitions.
+DSPy, from Stanford NLP, treats prompts as parameters of a program and tunes them against a metric. A developer declares signatures (the inputs and outputs of each step) and composes modules, and an optimizer searches for the instructions, demonstrations, or fine-tuned weights that raise the metric on a training set.
 
-**Enterprise cloud solution**: AWS Bedrock for the AWS ecosystem, Vertex AI for GCP, Azure AI Agent Service for the Microsoft stack. The choice is determined by existing infrastructure.
+DSPy has no single default optimizer. Its documentation frames the choice by the bottleneck (instructions, demonstrations, or weights), the compute budget, and the shape of the metric. GEPA (Genetic-Pareto; Agrawal et al., arXiv 2507.19457, ICLR 2026) reflects in natural language on execution traces and reads textual feedback returned by the metric. COPRO and MIPROv2 treat the metric as a single number, and on the same budget they can do better than GEPA when the metric returns no feedback.
 
-**No-code with AI**: n8n for self-hosted with MCP, Make for managed cloud solutions.
+DSPy also implements Recursive Language Models (Zhang, Kraska, and Khattab, arXiv 2512.24601) as `dspy.RLM`. The long input stays in a Python REPL as variables, the model sees only their names, types, and short previews, and it writes code to inspect them and calls a sub-model on the pieces it selects. Module 02, Prompt Optimization covers the optimizers in more depth.
 
-**Java/Spring stack**: LangChain4j or Spring AI. JetBrains Koog for Kotlin-first projects.
+---
 
-**TypeScript/React**: Vercel AI SDK for full-stack with streaming UI. Mastra for backend agent workflows.
+## Red Flags When Choosing
 
-**Python with type safety**: Pydantic AI for reliable, type-checked agents.
-
-**Minimal abstractions**: OpenAI Agents SDK or Claude Agent SDK when framework overhead is unacceptable.
-
-**Automatic prompt optimization**: DSPy when you have evaluation data and want systematic prompt improvement.
-
-**Low-code/visual**: Dify for drag-and-drop agent building. n8n for workflow automation with MCP support.
-
-**Maximum control**: direct provider SDKs (OpenAI, Anthropic, Google) when framework abstractions are limiting or when maximum performance is needed.
-
-### Red Flags When Choosing
-
-**"Let's use the most popular one"**: popularity by GitHub stars does not guarantee suitability for your task. Analyze requirements, not metrics.
-
-**Unnecessary complexity**: using CrewAI or LangGraph for a simple single-agent chatbot adds unwarranted complexity.
-
-**Insufficient abstraction**: attempting to build a complex multi-step agent directly through an API will result in enormous amounts of boilerplate code and errors.
-
-**Ignoring operations**: a framework without observability, tracing, and monitoring will create problems in production. Verify the availability of metrics, logging, and tracing.
+- Choosing the most popular option. Stars and downloads measure attention and lag a project's status: on November 2, 2026, the AutoGen repository, marked archived in mid-October, had about four times as many GitHub stars as Microsoft Agent Framework, its successor.
+- Unnecessary complexity. A graph or multi-agent framework around a single-agent chatbot adds layers to learn and debug and buys nothing.
+- Too little abstraction. A long-running multi-step agent built straight on a model API means rebuilding checkpoints, retries, and tracing by hand.
+- No operations story. A framework without tracing, metrics, and logs leaves production failures invisible.
+- State you cannot export. Threads, prompts, or workflows that live only in a vendor's store become migration work on the day the product changes.
+- A feature that only fills a gap in the models of its day. Expect it to be replaced when the models close the gap.
 
 ---
 
 ## Key Takeaways
 
-1. **LangChain/LangGraph**: the de facto standard for Python LLM development with a massive ecosystem and community support.
+1. Choose a framework by the task's control flow, state, and operating needs. Stars and downloads measure attention and lag a project's status.
 
-2. **CrewAI**: the best choice for role-based multi-agent systems when declarativeness matters more than granular control.
+2. Frameworks fall into categories by how much of the system they decide: model clients, building blocks, agent harnesses, orchestration graphs, role-based multi-agent frameworks, managed services, and low-code platforms. Each one buys different work and costs different lock-in.
 
-3. **AutoGen**: now in maintenance mode; new projects should use **Microsoft Agent Framework** (unified successor combining AutoGen + Semantic Kernel).
+3. A hand-written loop over a model API is often enough. Adopt a graph framework when runs need checkpoints, resumption, and approval pauses.
 
-4. **Cloud providers** (AWS, GCP, Azure): production-ready solutions with enterprise SLA, but vendor lock-in limits flexibility.
+4. Exit cost is the criterion that survives churn. Keep prompts, tools, state, traces, and evaluation data in formats you own, and put a thin interface between business logic and the framework.
 
-5. **n8n**: the leader in low-code AI automation with a unique combination of a visual interface and MCP support.
+5. In 2025 and 2026 frameworks and hosted products were superseded, archived, and withdrawn with notice of one month to a year: AutoGen, OpenAI's Assistants API and Evals platform, and Gemini CLI for individual accounts among them.
 
-6. **Anthropic's approach to agents**: use the Claude API with tool calling and MCP for extensibility; Claude Code demonstrates the pattern of a production coding agent built on native capabilities.
+6. Features that make up for a model weakness age fastest. Semantic Kernel's planners gave way to plain function calling once models called functions reliably.
 
-7. **Choose by task, not by hype**: a simple RAG does not require complex agent frameworks, and a complex multi-agent system cannot be built on basic chains.
-
-8. **The framework landscape is consolidating.** Microsoft unified AutoGen + Semantic Kernel into Agent Framework 1.0 GA. Google ADK is the only Big Tech framework on 4 languages. Mistral launched hosted remote agents. The choice for new projects: LangChain4j or Spring AI for Java; Vercel AI SDK or Mastra for TypeScript; Pydantic AI for type-safe Python; OpenAI Agents SDK for a minimal setup; DSPy for automatic prompt optimization.
-
----
-
-## Related Materials
-
-- LangChain4j for Java
-- Spring AI
-- Semantic Kernel
-- Module 05, MCP Protocol
-- Module 03, AI Agent Use Cases
+7. Protocols outlive frameworks. MCP for tools and OpenTelemetry for traces let a system replace its framework without rewriting its integrations.

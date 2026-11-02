@@ -92,9 +92,11 @@ The difference between "we evaluate" and "we have a production evaluation system
 
 **From Braintrust merge-blocking gates to weekly quality reports.** Braintrust (and similar platforms like DeepEval) support merge-blocking quality gates, PRs that introduce prompt or model changes are blocked if evaluation quality drops below a configured threshold. This integrates evaluation directly into the development workflow, not just the production monitoring workflow. The pattern: developer changes prompt, then CI runs evaluation suite, then if score drops below baseline - N%, the PR is blocked with a clear report of which test cases regressed, then developer fixes the regression before merging.
 
+**Keep the suite portable.** Hosted evaluation platforms can close. On June 3, 2026, OpenAI announced the shutdown of its hosted Evals platform, made existing evals read-only at the end of October, and pointed users to Promptfoo, an open-source tool (OpenAI API deprecations page). Keep datasets, graders, and thresholds in your own repository in a plain format, and treat the platform as a runner, so the CI gate survives a change of platform.
+
 ## Regression Detection After Provider Updates
 
-One of the most insidious quality issues in LLM applications: the model provider updates the model without notice, and your system's quality changes, sometimes improving, sometimes degrading. OpenAI retired GPT-5.2 on June 12, 2026 and migrated all conversations to GPT-5.5 automatically, with no advance notice. Developers whose prompts were tuned for GPT-5.2's specific behavior patterns saw unexpected changes.
+One of the most insidious quality issues in LLM applications: the model behind a name changes, and your system's quality changes with it, sometimes improving, sometimes degrading. An alias that tracks a provider's newest model changes in place, with no new name to signal it; a pinned snapshot changes only when the provider retires it on a published schedule. Consumer products also move faster than APIs. ChatGPT stopped offering GPT-5.2 on June 12, 2026 and continued its conversations on GPT-5.5, while the API scheduled the matching gpt-5.2-chat-latest model for removal on August 10, 2026 (OpenAI ChatGPT release notes and API deprecations page). Behavior seen in a chat product is weak evidence about the API, and the reverse.
 
 **Shadow evaluation.** Run every Nth request through both the current model and a "shadow" model (the candidate or the provider's latest version). Compare quality metrics between the two without exposing the shadow model's output to users. When the shadow model consistently outperforms the current model: upgrade with confidence. When it underperforms: stay on the current version and investigate.
 
@@ -193,7 +195,7 @@ An emerging evaluation metric that combines task success with compliance: a task
 
 **Why this matters for enterprise agents:** In regulated industries (finance, healthcare, legal), a task that succeeds while violating policy is worse than a task that fails cleanly: the failure can be retried, but the policy violation may have legal consequences. See the Air Canada case study (Module 18, Enterprise AI Adoption) for an example where an agent's "successful" response created a legal liability.
 
-**Expected adoption:** Adoption is growing in enterprise settings (as of mid-2026), particularly in industries where regulatory compliance is non-negotiable. It aligns agent evaluation with what enterprise buyers actually care about: reliable outcomes within policy boundaries.
+CuP aligns agent evaluation with what enterprise buyers care about: reliable outcomes within policy boundaries.
 
 ## Multi-Agent Evaluation
 

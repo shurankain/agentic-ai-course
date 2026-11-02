@@ -16,7 +16,7 @@ Not all agent applications are at the same maturity level. Some already generate
 
 | Category | Maturity | Example Companies | Market Size |
 |-----------|----------|------------------|-------------|
-| **Coding Agents** | Production | Cursor, GitHub Copilot, Claude Code, Devin | Dominant: Cursor ~$4B ARR, Claude Code $2.5B+ run rate, Cognition (Devin) $48B valuation (September 2026). Terminal agents (Claude Code, Codex CLI, Antigravity) as a category. 7 major contenders |
+| **Coding Agents** | Production | Cursor, GitHub Copilot, Claude Code, Devin | IDE and terminal agents (Claude Code, Codex CLI, Antigravity) work alongside the developer; asynchronous agents work alone and return a pull request |
 | **Agentic RAG** | Production | Perplexity, Glean, You.com | $9B Perplexity valuation, 22M+ users (as of mid-2025) |
 | **Workflow Automation** | Production | n8n, Make, Zapier AI | 200K+ businesses |
 | **Voice Agents** | Production | ElevenLabs, VAPI, Retell | 75ms latency achieved |
@@ -51,7 +51,7 @@ Coding agents have become the most successful category of AI agents, and this is
 
 **GitHub Copilot**: the category pioneer, integrated into most IDEs. Evolved from autocomplete to a full-featured agent with Copilot Workspace.
 
-**Devin (Cognition)**: an autonomous software engineer; Cognition was valued at $4B+ in mid-2025 and $48B in September 2026. Operates in its own development environment and can execute tasks end-to-end.
+**Devin (Cognition)**: an autonomous software engineer that operates in its own development environment and can execute tasks end-to-end.
 
 **Roo Code (Roo Cline)**: an open-source alternative with 20K+ stars (as of early 2026). Runs in VS Code and supports LLMs.
 

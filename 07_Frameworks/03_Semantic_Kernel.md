@@ -1,12 +1,12 @@
 # Semantic Kernel: AI Framework by Microsoft
 
-> **Status (February 2026): Transitioning to Maintenance Mode.** Microsoft has consolidated its agent framework strategy into **Microsoft Agent Framework**, which unifies concepts from Semantic Kernel and AutoGen. Semantic Kernel continues to receive security updates and bug fixes, and its core abstractions (plugins, functions, kernel) carry forward into the new framework. Existing SK applications remain fully functional. For **new projects**, Microsoft recommends evaluating Microsoft Agent Framework, which provides the same plugin/function model plus multi-agent orchestration, event-driven architecture, and deeper Azure AI Agent Service integration.
-
 Semantic Kernel is an SDK from Microsoft for integrating language models into applications. The project positions itself as a lightweight and extensible framework that provides primitives for building AI systems of any complexity.
 
 The name "Semantic Kernel" reflects the central idea: a kernel that unifies the semantic capabilities of AI with traditional software components. The model is not an isolated service but an integral part of the application, capable of invoking functions, working with memory, and orchestrating complex workflows.
 
-Microsoft develops Semantic Kernel as part of its AI strategy. The framework is deeply integrated with Azure AI Services but also works with other providers. .NET, Python, and Java are supported. This makes it accessible to a wide range of developers.
+The framework is deeply integrated with Azure AI Services but also works with other providers, with SDKs for .NET, Python, and Java.
+
+Its status is history worth knowing before adopting it. In October 2025 Microsoft named Microsoft Agent Framework the successor of both Semantic Kernel and AutoGen, committed to critical bug and security fixes for Semantic Kernel for at least a year after Agent Framework's general release, and directed most new feature work to Agent Framework (Microsoft's Agent Framework blog, "Semantic Kernel and Microsoft Agent Framework", October 7, 2025). Agent Framework reached general release in April 2026. Plugins and functions, the core abstractions of Semantic Kernel, carried into Agent Framework and remain worth learning; new projects in the Microsoft stack start on Agent Framework.
 
 ## Architectural Concepts
 
@@ -34,21 +34,21 @@ Memory integrates with backends: Azure AI Search, Pinecone, Qdrant, and in-memor
 
 Context combines everything needed to execute a function: variables, history, and results of previous calls. It is passed between functions. This ensures execution continuity.
 
-### Planners
+### Planners, a Retired Feature
 
-One of the key capabilities of Semantic Kernel is automatic planning. The Planner analyzes the user's goal and composes a plan to achieve it using available functions.
+Semantic Kernel's planners were its first answer to multi-step goals: a planner analyzed the user's goal and composed a plan to achieve it from the available functions. The planners were retired in favor of plain function calling, as described at the end of this section, and the ideas behind them still explain how LLM planning relates to classical AI planning.
 
 **Connection to classical AI planning:**
 
 The idea of automatic planning is not new: it dates back to the 1970s. STRIPS (1971) modeled the world as a set of predicates like on(A,B) for blocks, defined operators with preconditions and effects, and performed planning through state-space search. PDDL (1998) standardized the domain description language, separating domain (what is possible) and problem (the specific goal), using planners such as GraphPlan and FastDownward.
 
-Semantic Kernel adapts these ideas for LLMs. Instead of explicitly modeling the world through predicates, the "world" is understood implicitly by the LLM. Operators are functions with textual descriptions, and planning occurs through LLM reasoning and prompt engineering. The advantage is the ability to work with natural language goals without formal modeling. The disadvantage is a less formal approach. This makes it harder to guarantee correctness.
+Semantic Kernel adapted these ideas for LLMs. Instead of explicitly modeling the world through predicates, the "world" was understood implicitly by the LLM. Operators were functions with textual descriptions, and planning happened through LLM reasoning and prompt engineering. The advantage was the ability to work with natural language goals without formal modeling. The disadvantage was a less formal approach, which made correctness harder to guarantee.
 
 **Types of planners:**
 
-Sequential Planner creates the entire plan upfront as a linear sequence of steps: suitable for predictable tasks. Stepwise Planner works iteratively, deciding at each step what to do next with reflection: better for complex tasks with uncertainty. Handlebars Planner generates a plan as a template: useful for repeating patterns. Function Calling Planner uses native LLM planning capabilities, optimal for simple tool-heavy tasks.
+Sequential Planner created the entire plan upfront as a linear sequence of steps, for predictable tasks. Stepwise Planner worked iteratively, deciding at each step what to do next with reflection, for tasks with uncertainty. Handlebars Planner generated a plan as a template, for repeating patterns.
 
-Planning transforms a set of functions into an intelligent system capable of independently determining how to achieve a goal.
+**Why they were retired.** Once models could call functions reliably on their own, a separate planning step added tokens and gave less control. Microsoft announced in July 2024 that it would retire the function-calling stepwise planner in favor of plain function calling, in which the model chooses the next function at each step and the application runs it, and it later removed the Stepwise and Handlebars planners from Semantic Kernel (Microsoft's Semantic Kernel blog, "The future of Planners in Semantic Kernel", July 23, 2024; Semantic Kernel planning documentation). The code examples at the end of this lesson use plain function calling. A framework feature that works around a model's weakness lasts only until the models improve, which makes such features a poor foundation for a long-lived design.
 
 ## Plugin Development
 
@@ -72,13 +72,13 @@ This separation of prompts and code is a good practice. Prompts can be versioned
 
 Functions can be combined to create complex workflows. The result of one function is passed as input to another. The Kernel coordinates execution, managing the context.
 
-Composition can be explicit (the developer defines the sequence) or automatic (the planner composes the plan). Both approaches use the same primitives.
+Composition can be explicit (the developer defines the sequence) or automatic (the model chooses functions through function calling). Both approaches use the same primitives.
 
 ## Provider Integration
 
 ### Azure OpenAI
 
-Semantic Kernel is deeply integrated with Azure OpenAI Service. Configuration requires an endpoint, deployment name, and key. All Azure OpenAI models are supported, from the current GPT generation back to GPT-4.1 and o3, plus embedding models.
+Semantic Kernel is deeply integrated with Azure OpenAI Service. Configuration requires an endpoint, deployment name, and key, and the deployment name selects the model, so the code does not change when a deployment moves to a newer model. Embedding models are configured the same way.
 
 Azure meets enterprise requirements: compliance, regionalization, and private endpoints. For enterprise applications, Azure is often the preferred choice.
 
@@ -128,7 +128,7 @@ Integration with standard logging frameworks simplifies correlating AI logs with
 
 The basic architecture of a Semantic Kernel application includes several key patterns.
 
-**Kernel Creation and Initialization:** The Kernel is created through a builder pattern specifying the AI service provider. Basic initialization includes connecting to OpenAI or Azure OpenAI with a model (e.g., gpt-5.6) and an API key from environment variables. Once the service is created, it is registered in the Kernel. The ready Kernel is used to execute prompts asynchronously.
+**Kernel Creation and Initialization:** The Kernel is created through a builder pattern specifying the AI service provider. Basic initialization includes connecting to OpenAI or Azure OpenAI with a model ID and an API key, both read from configuration or environment variables. Once the service is created, it is registered in the Kernel. The ready Kernel is used to execute prompts asynchronously.
 
 **Working with Prompt Templates:** Semantic Kernel supports parameterized templates with placeholders. Variables are passed through a KernelFunctionArguments object. This allows reusing prompts with different input data without modifying their text.
 
@@ -146,19 +146,19 @@ Search is performed by specifying a query, the number of results, and a relevanc
 
 Integration with the Kernel for the RAG pattern: before sending a question to the model, a semantic search for relevant information is performed, found documents are added to the prompt as context, and the model answers based on the provided context. This reduces hallucinations and allows the model to work with up-to-date domain-specific information.
 
-**Automatic Planning:** The StepwisePlanner automates achieving complex goals. It analyzes a natural language goal, decomposes it into subtasks, and determines the sequence of function calls. Planner configuration includes the maximum number of iterations and the minimum time between steps.
+**Automatic Function Calling:** For multi-step goals, the Kernel exposes the registered plugin functions to the model as tools and turns on automatic invocation. At each step the model decides which function to call with which arguments, the Kernel runs the call and returns the result, and the loop continues until the model answers. A limit on automatic calls keeps a confused model from looping.
 
-When creating the planner, the Kernel with registered plugins is passed to it. The planner analyzes available functions and their descriptions, then iteratively executes steps: evaluating the current state, selecting the next action, invoking a function, analyzing the result, and adjusting the plan as needed. This enables solving tasks that require a sequence of actions without explicitly programming the logic.
+This loop replaced the StepwisePlanner, which ran the same cycle of evaluating the state, selecting an action, invoking a function, and adjusting the plan through a separate planning prompt. Native function calling does the same work with fewer tokens and gives the application more control over each step.
 
 ## Key Takeaways
 
 Semantic Kernel is a powerful and flexible framework for building AI applications. The central Kernel abstraction unifies models, functions, and memory. Plugins extend the model's capabilities with native code and semantic functions.
 
-Planners automate goal achievement, transforming a set of functions into an intelligent system. Deep integration with Azure makes Semantic Kernel a natural choice for the Microsoft ecosystem.
+Plain function calling replaced the planners: the model picks the next function and the Kernel runs it. The planners were a layer built around a weakness of earlier models, and they disappeared once models closed the gap. Deep integration with Azure made Semantic Kernel the natural choice for the Microsoft stack until Agent Framework succeeded it.
 
 Support for multiple programming languages and model providers ensures flexibility. Observability through OpenTelemetry prepares the system for production use.
 
-**Migration path:** Semantic Kernel's plugin/function model is preserved in Microsoft Agent Framework. Existing plugins require minimal changes. The main additions are multi-agent orchestration, event-driven architecture, and Azure AI Agent Service deployment. Organizations should plan gradual migration: new agent features through Microsoft Agent Framework, existing SK integrations continue as-is until a natural migration point.
+**Migration path:** Semantic Kernel's plugin/function model is preserved in Microsoft Agent Framework. Existing plugins require minimal changes. The main additions are multi-agent orchestration, event-driven architecture, and deployment to Azure's managed agent service. Organizations should plan gradual migration: new agent features through Microsoft Agent Framework, existing SK integrations continue as they are until a natural migration point, within Microsoft's commitment of critical fixes for at least a year after Agent Framework's April 2026 release.
 
 ## Practical Code Examples
 

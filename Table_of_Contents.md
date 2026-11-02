@@ -237,7 +237,7 @@
   - Isolate: separating streams (multi-agent delegation)
 - Karpathy's Context Hierarchy (4 levels: system prompt, retrieved context, conversation, agent memory)
 - Self-Directed Context Engineering (Letta, Claude Code compaction, Agent Teams)
-- Token Budget Management (just-in-time tool loading: 85% reduction)
+- Token Budget Management (just-in-time tool loading by a selector or by tool search)
 - Production Context Patterns (header dedup, dynamic tool loading, compaction, semantic caching, progressive disclosure)
 - Token-Optimized Output Formats (TOON: 69% token reduction vs JSON)
 - The LLM Wiki Pattern (Karpathy, April 2026): anti-RAG for curated knowledge
@@ -366,7 +366,7 @@
   - Sandboxed execution
   - Git-based changes
   - Review before commit
-- **Terminal Agents**: Claude Code, Codex CLI (offers GPT-6.1 Sol), Antigravity (replaces Gemini CLI June 18); composable stack trend
+- **Terminal Agents**: Claude Code, Codex CLI (offers GPT-6.1 Sol), Antigravity (Gemini CLI's successor for individual accounts, June 2026); composable stack trend
 - **IDE market (late June 2026)**: **SpaceX acquires Cursor $60B** (June 16). OpenCode (160K stars, #1 OSS). Junie GA (#1 SWE-Rebench). Devin Desktop ACP. Uber burned AI budget in 4 months
 - AI coding agent supply chain security
   - Hallucinated package attacks
@@ -393,7 +393,7 @@
 
 ### 03.9 [Practical AI Agent Use Cases](03_AI_Agents_Core/09_Agent_Use_Cases.md)
 - Taxonomy of AI agent applications
-- **Coding Agents**: Cursor ~$4B ARR (SpaceX acquisition closed August 14), Claude Code $2.5B+ run rate, Devin $26B valuation. Terminal agents as new subcategory
+- **Coding Agents**: IDE and terminal agents that work alongside the developer, asynchronous agents that return a pull request
 - **Agentic RAG**: Perplexity ($9B, 22M+ users, as of mid-2025). Router and Multi-agent patterns
 - **Workflow Automation**: n8n (200K+ businesses, MCP support)
 - **Voice Agents**: 4-tier market (ElevenLabs, Vapi, LiveKit, Bland AI)
@@ -472,11 +472,13 @@
 ### 04.4 [MAS Frameworks](04_Multi_Agent_Systems/04_MAS_Frameworks.md)
 - Why frameworks are needed
 - LangGraph: graph-oriented orchestration
-- AutoGen: multi-agent dialog from Microsoft
+- AutoGen: multi-agent dialog from Microsoft, archived in October 2026
 - CrewAI: role-based collaboration
-- Semantic Kernel: enterprise orchestration from Microsoft
-- OpenAI Swarm: experimental simplicity
-- Comparison and selection
+- Semantic Kernel: enterprise orchestration from Microsoft; planners replaced by function calling
+- OpenAI Agents SDK: production handoffs, from Swarm
+- Microsoft Agent Framework: successor to AutoGen and Semantic Kernel, and the migration
+- Google ADK
+- Comparison and selection; reasoning-model support as four behaviors to test
 
 ### 04.5 [Consensus and Reliability of Multi-Agent Systems](04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md)
 - When agents must agree
@@ -686,24 +688,13 @@
 ## 07. Frameworks
 
 ### 07.0 [AI Frameworks Overview](07_Frameworks/00_Frameworks_Overview.md)
-- Framework categories by abstraction level
-  - High-level (No-code): n8n, Make, Zapier AI
-  - Mid-level (Agent Frameworks): CrewAI, LangGraph, AutoGen
-  - Low-level (Building Blocks): LangChain, LlamaIndex
-  - Provider SDKs: OpenAI, Anthropic, Google
-- **Key player comparison table**
-  - LangChain/LangGraph: 100K+ stars, 5M+ downloads/month; LangGraph 1.2 (as of late May 2026)
-  - CrewAI: 47.8K stars, 27M+ downloads, $18M Series A (as of late May 2026)
-  - AutoGen to Microsoft Agent Framework **v1.9.0** (June 18): Agent Harness GA, Hosted Agents, A2A preview; **Build 2026:** Scout, Work IQ, Agent 365
-  - AWS Bedrock Agents: 100K+ organizations
-  - n8n: 200K+ businesses, native MCP support
-- LangChain vs LangGraph: when to use which
-- Provider SDKs: OpenAI Agents SDK (March 2025), Claude SDK, **Antigravity 2.0** (Google, replaces Gemini CLI)
-- **Fast-Growing Frameworks:** Pydantic AI (type-safe Python), Mastra (TypeScript), Agno (39K+ stars), smolagents (HuggingFace), Vercel AI SDK (20M+ downloads/month)
-- **Specialized:** DSPy (automatic prompt optimization), Dify (93K+ stars, low-code)
-- **JVM Ecosystem Parity:** JetBrains Koog (March 2026), MCP Java SDK 1.0 GA, Spring AI MCP starters, Java 26
-- Framework selection criteria (updated by language/need)
-- **Three levels of build choice**: call the model, run an open harness, or rent the harness as a service
+- Framework categories: model clients, building blocks, agent harnesses, orchestration graphs, role-based multi-agent frameworks, managed services, low-code platforms
+- Three levels of build choice: call the model, run an open harness, or rent the harness as a service
+- What a framework buys and what it costs: churn, leaky abstractions, built-in assumptions, exit cost
+- Exit cost, with AutoGen, Semantic Kernel, the Assistants API, OpenAI's hosted Evals, and Gemini CLI as 2025-2026 history
+- How to evaluate a framework, and choosing by situation with the case that changes the choice
+- DSPy: optimizers chosen by bottleneck, budget, and metric; Recursive Language Models as `dspy.RLM`
+- Red flags when choosing
 
 ### 07.1 [LangChain4j](07_Frameworks/01_LangChain4j.md)
 - Introduction to LangChain4j
@@ -714,7 +705,7 @@
 - Declarative AI Services
 - Spring integration
 - Working with tools
-- **Decision models in LangChain4j**: `OpenAiDecisionModel` classes (1.21 and 1.22); version 1.22.0
+- Decision models: a lighter path for closed questions
 
 ### 07.2 [Spring AI](07_Frameworks/02_Spring_AI.md)
 - Introduction to Spring AI
@@ -735,20 +726,21 @@
   - Plugins
   - Functions
 - Plugin development
+- Planners, a retired feature: replaced by function calling
 - Provider integration
 - Connectors and extensions
 - Observability and debugging
 
 ### 07.4 [JAX Ecosystem](07_Frameworks/04_JAX_Ecosystem.md)
 - JAX philosophy: NumPy + Autodiff + XLA
-- Key transformations (jit, grad, vmap, pmap)
-- Ecosystem: Flax, Optax, Orbax
+- Key transformations (jit, grad, vmap, pmap and shard_map)
+- Ecosystem: Flax (Linen and NNX), Optax, Orbax
 - JAX vs PyTorch: when to choose which
 - Practical patterns
 - Migrating from PyTorch
 
 ### 07.5 [AWS Strands Agents](07_Frameworks/05_AWS_Strands_Agents.md)
-- AWS Strands: Open-Source SDK for agents (May 2025, GA July 2025)
+- AWS Strands: open-source SDK for agents (open-sourced May 2025)
 - Model-Driven vs Graph-Driven approaches
   - Model-Driven: LLM as orchestrator (Strands, Claude)
   - Graph-Driven: Explicit workflows (LangGraph, Prefect)
@@ -762,7 +754,7 @@
   - Handoffs: transferring control
   - Swarm pattern: dynamic coalitions
 - MCP Support: native integration
-- AWS Bedrock AgentCore (Preview)
+- AWS Bedrock AgentCore: managed runtime for agents from any framework
   - Enterprise guardrails
   - Identity propagation
   - Unified observability
@@ -1108,7 +1100,8 @@
   - Primary metrics
   - Secondary metrics
 - Statistical significance
-- Regression testing in CI/CD
+- Regression detection after provider updates: aliases, snapshots, product against API
+- Regression testing in CI/CD; an eval suite that survives a platform shutdown
 - Monitoring and alerting
 - Feedback loops
 - Organizational aspects

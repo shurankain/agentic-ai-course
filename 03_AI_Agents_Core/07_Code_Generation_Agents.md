@@ -109,7 +109,7 @@ The IDE agent market has expanded beyond the original Copilot/Cursor duopoly. As
 | Tool | Key Differentiator | Context | Notable |
 |------|-------------------|---------|---------|
 | **Cursor** | AI-first IDE, ~$4B ARR, 64% Fortune 500. **SpaceX acquisition closed August 14** (~$60B) | ~120K effective context | **Cursor 3.8** (June 18): `/automate` skill (Slack/GitHub triggers), computer use for cloud agents, Design Mode. Free/$20/$60/$200 |
-| **Devin Desktop** (formerly Windsurf, June 2) | Cascade to Devin Local (Rust rewrite), Agent Command Center | 40+ IDEs supported | Cognition $48B (September 2026). Cascade EOL July 1. **ACP** (Agent Client Protocol): Codex, Claude, Gemini, OpenCode, Junie as first-class agents |
+| **Devin Desktop** (formerly Windsurf, June 2) | Cascade to Devin Local (Rust rewrite), Agent Command Center | 40+ IDEs supported | Cascade EOL July 1. **ACP** (Agent Client Protocol): Codex, Claude, Gemini, OpenCode, Junie as first-class agents |
 | **GitHub Copilot** | Distribution (VS Code, JetBrains, Eclipse, Xcode) | Agent Mode GA | **Usage-based billing (June 1):** AI Credits system ($0.01/credit). Pro $10/mo credits, Pro+ $39/mo. Flat-rate ending |
 | **Cline** | Full transparency, BYOK | 5M+ VS Code installs | Plan/Act modes, total visibility into agent actions |
 | **Kiro** (Amazon, May 7) | Spec-first IDE replacing Q Developer | Requirements, then design, then tasks, then code. Claude/Bedrock | Free/$19 Pro/**$100 Pro Max**. Kiro CLI V3 early access. Q Developer EOL April 2027 |
@@ -251,7 +251,7 @@ Codeium rebranded to Windsurf in late 2024, pivoting from autocomplete to an age
 - Multi-model support (Claude, GPT, custom models)
 - Combined with Devin's autonomous agent capabilities post-acquisition
 
-**Positioning:** Now part of the Cognition ecosystem ($48B valuation as of September 2026, up from $26B in May), combining Windsurf's IDE experience with Devin's autonomous agent capabilities. Targets the "agent-first" pole of the market alongside Cursor (IDE-first) and Claude Code (CLI-first).
+**Positioning:** Part of Cognition since the July 2025 acquisition, combining Windsurf's IDE experience with Devin's autonomous agent capabilities. Targets the "agent-first" pole of the market alongside Cursor (IDE-first) and Claude Code (CLI-first).
 
 ---
 
@@ -525,7 +525,7 @@ A distinct category emerged in 2025-2026: agents that operate directly in the te
 
 **Codex CLI** (OpenAI): open-source terminal agent written in Rust. Full-screen terminal UI, multimodal inputs (screenshots, diagrams, Figma mockups), offering GPT-6.1 Sol since September 29, 2026 (originally GPT-5.6, with GPT-5.5 for Pro subscribers). **5M weekly active users** (June 2026, up from 4M). Codex expanded beyond coding to knowledge work (June 2, 2026): data analysis (+110% WoW), research (+37%), reports/spreadsheets (+36%). Non-developer users now 20% and growing 3x faster than developers. Role-specific plugins for banking, sales, and other verticals. Included in existing ChatGPT subscriptions (20M+ paying users get access at no additional cost). Represents OpenAI's bet on distribution, bundling agent capability with the consumer platform. **Codex subagents GA (May 2026):** manager-worker model with up to 8 parallel agents. Multi-day automations (persistent execution across sessions), Codex Mobile (May 14) for remote monitoring and approval, **Goal Mode GA** for goal-oriented autonomous execution. Token-based billing (as of late May 2026).
 
-**Antigravity CLI** (Google, May 19, 2026): replaced Gemini CLI as the desktop orchestration hub. Built in Go with parallel async agent orchestration. **Gemini CLI deprecated June 18**: Pro, Ultra, and free Code Assist users lose access; enterprise accounts retain temporary access. Migration: `antigravity.google/docs/gcli-migration`. Represents Google's answer to Claude Code, a terminal-first agent with full system access and multi-agent orchestration.
+**Antigravity CLI** (Google, announced May 19, 2026): Google's terminal agent, built in Go with parallel asynchronous agent orchestration, and its successor to Gemini CLI for individual accounts. On June 18, 2026, a month after the announcement, Gemini CLI stopped serving free, Google AI Pro, and Ultra accounts, while organizations with Gemini Code Assist Standard or Enterprise licenses and users of paid API keys kept access (Google Developers Blog, May 19, 2026). Teams whose CI jobs ran Gemini CLI under personal accounts had one month to migrate. Antigravity CLI is Google's answer to Claude Code: a terminal-first agent with full system access and multi-agent orchestration.
 
 **Aider**: open-source (39-42K GitHub stars, 15B tokens processed per week). Git-native: every edit is automatically committed. This makes it easy to review and revert. Pioneered the **Architect/Editor dual-role pattern**: an expensive reasoning model (Opus, o3) handles planning and decision-making (10% of tokens, ~90% of value), while a cheap model handles code edits (90% of tokens, ~10% of value). This yields 3-5x cost savings. The pattern is generalizable: any agent system can split "thinking" and "doing" across model tiers.
 
@@ -561,7 +561,7 @@ Single-agent coding handles most tasks well, but certain scenarios benefit from 
 
 Devin (Cognition Labs) represented the first "AI software engineer", a fully autonomous agent that operates in its own development environment. The ecosystem has evolved:
 
-**Price democratization:** Devin's price dropped from $500/month to $20/month: a 25x decrease in one year. At this price point, ROI is obvious even for junior developers. Goldman Sachs piloted Devin with 12,000 developers, reporting +20% efficiency gains. **Series D: $1B+ at $26B valuation** (was $10.2B), then **$2B at $48B** in September 2026. **ARR: $492M** in May (was ~$37M a year earlier: 13x growth), about $900M by September. 89% of PRs inside Cognition are now written by Devin. Fiserv core-banking deal secured (as of late May 2026).
+**Pricing and adoption, as dated history:** With Devin 2.0 in April 2025, Cognition replaced its $500 monthly entry plan with a $20 pay-as-you-go plan billed per unit of agent work, so cost follows usage instead of seats. In July 2025 Goldman Sachs announced a pilot that would start with hundreds of Devin instances working alongside its 12,000 developers under human supervision; its technology chief expected gains of up to three or four times those of earlier AI tools, an expectation stated before any measurement (CNBC interview, July 11, 2025).
 
 **Product expansion beyond coding:**
 - **Devin Search**: agentic Q&A over codebases with auto-generated architecture diagrams and wiki pages

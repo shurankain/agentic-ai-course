@@ -172,7 +172,7 @@ A few false alerts are better than a missed problem in production.
 
 Prompt optimization is a search through the space of possible prompts. Why not automate that search?
 
-Automatic Prompt Optimization (APO) uses algorithms to systematically improve prompts based on feedback.
+Automatic prompt optimization uses algorithms to improve prompts systematically, based on feedback from data.
 
 ### LLM-based Prompt Optimization
 
@@ -184,9 +184,9 @@ APE results are impressive: on many tasks it outperforms human-written prompts, 
 
 **Reflexion** adds a feedback loop: execute the prompt, then evaluate the result, then analyze failures, then improve the prompt, then repeat. The model learns from its own mistakes.
 
-**Prompt Gradient Descent (ProGrad)** applies gradient descent ideas to the discrete space of prompts. The "gradient" is a textual description of the improvement direction. The LLM analyzes errors and generates the direction, then rephrases the prompt accordingly.
+**Automatic Prompt Optimization (APO)** from Pryzant et al. ("Automatic Prompt Optimization with 'Gradient Descent' and Beam Search", arXiv 2305.03495, EMNLP 2023) applies gradient descent ideas to the discrete space of prompts. On a minibatch of errors, the LLM writes a natural-language "gradient" that criticizes the current prompt, then edits the prompt in the opposite direction; a beam search with bandit selection decides which edited prompts to keep. The similarly named ProGrad (arXiv 2205.14865) is a different method, a prompt-tuning technique for vision-language models such as CLIP.
 
-**Evoke** uses evolutionary optimization: genetic algorithms applied to prompts. A population of prompts is created, then each is evaluated by fitness, then the best are selected, then the LLM combines them and introduces random mutations.
+**EvoPrompt** from Guo et al. (arXiv 2309.08532, ICLR 2024) uses evolutionary optimization: genetic algorithms and differential evolution applied to prompts, with the LLM acting as the crossover and mutation operator. A population of prompts is created, then each is evaluated by fitness, then the best are selected, then the LLM combines them and introduces mutations. Evoke (arXiv 2310.13855), a different method, edits one prompt through an author model and a reviewer model.
 
 ### Approaches to Automation
 
@@ -220,7 +220,7 @@ DSPy addresses this through a **declarative approach**: you describe *what* need
 
 **DSPy Architecture**
 
-DSPy is built on three abstractions: Signatures (declarative task descriptions), Modules (composable components such as Predict, ChainOfThought, ReAct), Optimizers (automatic prompt search via BootstrapFewShot, MIPRO, Copro).
+DSPy is built on three abstractions: Signatures (declarative task descriptions), Modules (composable components such as Predict, ChainOfThought, ReAct), Optimizers (automatic prompt search via BootstrapFewShot, MIPROv2, COPRO, GEPA, and others).
 
 **Signature as a Contract**
 
@@ -232,7 +232,7 @@ The key idea of DSPy is **compilation**. You define what you want, and the optim
 
 1. **BootstrapFewShot:** Automatically generates examples for few-shot learning
 2. **BootstrapFinetune:** Creates data for fine-tuning
-3. **MIPRO:** Optimizes instructions through meta-prompting
+3. **MIPROv2:** Optimizes instructions and demonstrations together
 
 **What gets optimized:** instruction wording, selection and ordering of examples, prompt structure, decomposition into subtasks.
 
@@ -244,11 +244,11 @@ DSPy uses **meta-prompting**: an LLM optimizes prompts for an LLM. The model rec
 
 **BootstrapFewShot** automatically generates examples: iterates over the training set, then executes the current pipeline, then saves correct results as demonstrations, then selects top-k demonstrations by diversity, then adds them to the prompt.
 
-**MIPRO (Multi-prompt Instruction Proposal Optimizer)** optimizes instructions: generates instruction candidates via meta-prompting, then creates variations with different demonstrations for each, then evaluates on a validation set, then uses Bayesian optimization to select the next candidates.
+**MIPROv2 (Multiprompt Instruction Proposal Optimizer, version 2)** optimizes instructions and demonstrations: generates instruction candidates via meta-prompting, then creates variations with different demonstrations for each, then evaluates on a validation set, then uses Bayesian optimization to select the next candidates.
 
-**Copro (Collaborative Prompting)** uses multiple LLMs: a generator model proposes improvements, then a critic model evaluates and provides feedback, then the generator incorporates feedback in the next iteration.
+**COPRO** optimizes instructions alone, by breadth-first search. In each round a prompt model proposes several candidate instructions for each step of the program, every candidate is scored with the metric on the training set, and the best attempts and their scores are fed back to propose the next round, for a fixed number of rounds. No critic model is involved: the metric does the judging.
 
-**When to use which optimizer:** Limited data (fewer than 50 examples), then BootstrapFewShot. Need good instructions, then MIPRO. Complex multi-step task, then Copro. Limited API budget, then BootstrapFewShot (fewer calls).
+**When to use which optimizer:** DSPy's documentation frames the choice by the bottleneck, the budget, and the metric. If the examples are the weak point, demonstration optimizers such as BootstrapFewShot help, and they cost little. If the instruction wording is the weak point, instruction optimizers help: COPRO is the lightest, while MIPROv2 and GEPA search more widely and cost more in model calls. GEPA (Genetic-Pareto, arXiv 2507.19457) reads textual feedback returned by the metric, so it needs a metric that explains its scores; with a metric that returns only a number, COPRO or MIPROv2 can do better on the same budget. When prompting has plateaued and the model can be tuned, fine-tuning the weights is the next lever.
 
 ---
 

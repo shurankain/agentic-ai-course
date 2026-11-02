@@ -36,7 +36,7 @@ Start with the question: is precise coordination with checkpoints needed? If yes
 
 ## LangGraph: Graph-Oriented Orchestration
 
-LangGraph (now at version 1.2.x, May 2026) is an extension of the LangChain ecosystem, specifically designed for building complex, multi-step agent systems. The central idea is representing the system as a directed graph where nodes are operations (LLM calls, tools, conditions) and edges are transitions between them. LangGraph Platform provides managed deployment with persistence, streaming, and a studio UI for debugging.
+LangGraph is an extension of LangChain designed for building complex, multi-step agent systems. The central idea is representing the system as a directed graph where nodes are operations (LLM calls, tools, conditions) and edges are transitions between them. LangChain also sells managed deployment for LangGraph applications, with persistence, streaming, and a studio interface for debugging.
 
 ### Graph Philosophy
 
@@ -70,13 +70,11 @@ Checkpointing advantages: Resume after crash (the system automatically continues
 
 ### When to Use
 
-LangGraph is the right choice when you need: precise control over execution flow (conditional branching, cycles, parallel paths), state persistence and resumability (checkpointing), human-in-the-loop workflows, or granular observability (LangSmith integration). It is the most expressive multi-agent framework but has the steepest learning curve. Production backbone for Klarna, LinkedIn, Uber, Replit, and JPMorgan (as of mid-June 2026).
+LangGraph is the right choice when you need: precise control over execution flow (conditional branching, cycles, parallel paths), state persistence and resumability (checkpointing), human-in-the-loop workflows, or granular observability (LangSmith integration). It is the most expressive multi-agent framework but has the steepest learning curve.
 
-## AutoGen: Multi-Agent Dialogue from Microsoft (Maintenance Mode)
+## AutoGen: Multi-Agent Dialogue from Microsoft
 
-> **Note (February 2026):** AutoGen has entered maintenance mode. Microsoft's strategic investment has shifted to Microsoft Agent Framework, which unifies concepts from AutoGen and Semantic Kernel. Existing AutoGen deployments continue to work and receive security updates, but new projects should evaluate Microsoft Agent Framework, OpenAI Agents SDK, or LangGraph instead.
-
-AutoGen is a framework from Microsoft Research that focuses on conversational agents, agents that interact with each other through natural dialogue.
+AutoGen is a framework from Microsoft Research that focuses on conversational agents, agents that interact with each other through natural dialogue. Microsoft put AutoGen into maintenance mode in October 2025, when it named Microsoft Agent Framework as the successor of both AutoGen and Semantic Kernel, and in October 2026 it marked the project archived, with no further bug or security fixes (AutoGen repository README). The design ideas below carried into Agent Framework, which is the reason to know them.
 
 ### Agents as Conversationalists
 
@@ -110,7 +108,7 @@ AutoGen 0.4 is incompatible with version 0.2: a full code rewrite is required. M
 
 ## CrewAI: Role-Based Collaboration
 
-CrewAI (now at version ~1.14.x) offers the metaphor of a crew, a group of specialists, each with their own role, working toward a common goal.
+CrewAI offers the metaphor of a crew, a group of specialists, each with their own role, working toward a common goal.
 
 ### Roles and Tasks
 
@@ -122,15 +120,15 @@ The framework automatically assigns tasks to agents based on role matching. Rese
 
 CrewAI supports multiple execution modes. In sequential mode, tasks execute one after another, with each subsequent task receiving the result of the previous one. In hierarchical mode, one agent (the manager) coordinates the work of the others.
 
-**Flows** (introduced in CrewAI 1.0+) add event-driven orchestration beyond simple sequential/hierarchical patterns. Flows allow defining conditional routing, parallel execution branches, and state management, addressing the earlier limitation of insufficient expressiveness for complex scenarios.
+**Flows** add event-driven orchestration beyond simple sequential/hierarchical patterns. Flows allow defining conditional routing, parallel execution branches, and state management, which answers the earlier complaint that crews were not expressive enough for complex scenarios.
 
-CrewAI also added enterprise features including CrewAI Enterprise for managed deployment, built-in memory across crew executions, and integration with major LLM providers.
+CrewAI also offers a commercial managed deployment, memory that persists across crew executions, and integration with the major LLM providers.
 
 ### Delegation and Observability
 
 CrewAI's built-in delegation, where one agent asks another for help mid-task, is a differentiator over LangGraph, where delegation requires explicit graph design. A researcher agent can autonomously delegate a sub-question to a fact-checker without the developer pre-defining this path. CrewAI tracks delegation chains for debugging: which agent delegated to which, what was asked, what was returned.
 
-Built-in observability in CrewAI v1.14.x provides: agent-level metrics (tasks completed, tools used, tokens consumed), delegation tracking between agents, and integration with external platforms (Langfuse, LangSmith) via callbacks. The multi-agent visibility, seeing how agents delegate, collaborate, and hand off tasks, fills a gap that general-purpose observability tools miss.
+CrewAI's built-in observability provides agent-level metrics (tasks completed, tools used, tokens consumed), delegation tracking between agents, and integration with external platforms (Langfuse, LangSmith) via callbacks. The multi-agent visibility, seeing how agents delegate, collaborate, and hand off tasks, fills a gap that general-purpose observability tools miss.
 
 ### When to Use CrewAI vs LangGraph
 
@@ -138,13 +136,11 @@ CrewAI when: roles are clearly defined, the team metaphor maps to your domain (r
 
 ### Ideal Scenarios
 
-CrewAI is well-suited for content-generation workflows: topic research, article writing, editing, fact-checking. It also works well for analytical tasks where data needs to be collected from different sources and synthesized into a report. PwC improved code-generation accuracy from 10% to 70% using a CrewAI crew (as of late May 2026).
+CrewAI is well-suited for content-generation workflows: topic research, article writing, editing, fact-checking. It also works well for analytical tasks where data needs to be collected from different sources and synthesized into a report. One vendor-published case shows where the gain came from: in a CrewAI case study, PwC's commercial GenAI CTO reported that code generation in a proprietary language rose from about 10% to over 70% accuracy once the agents ran the code they wrote and fed the logs back. The case does not say how accuracy was measured, and the mechanism, execution feedback, is available to any framework.
 
-## Semantic Kernel: Enterprise Orchestration from Microsoft (Transitioning)
+## Semantic Kernel: Enterprise Orchestration from Microsoft
 
-> **Note (February 2026):** Semantic Kernel is transitioning to maintenance mode as Microsoft consolidates its agent framework strategy into Microsoft Agent Framework. Existing SK applications continue to work, and the plugin/function model carries forward into the new framework. See the dedicated Module 07, Semantic Kernel lesson for migration guidance.
-
-Semantic Kernel is an SDK from Microsoft for integrating AI into enterprise applications. Unlike more experimental frameworks, Semantic Kernel is oriented toward production-ready use in enterprise environments.
+Semantic Kernel is an SDK from Microsoft for integrating AI into enterprise applications, built for production use in enterprise environments. In October 2025 Microsoft named Microsoft Agent Framework its successor, promised critical bug and security fixes for Semantic Kernel for at least a year after Agent Framework's general release in April 2026, and directed most new feature work to Agent Framework. The plugin and function model carried into the new framework; Module 07, Semantic Kernel covers the migration.
 
 ### Plugins and Functions
 
@@ -152,15 +148,15 @@ The main abstraction in Semantic Kernel is plugins containing a set of functions
 
 This approach allows gradually adding AI capabilities to existing applications. There is no need to rewrite everything from scratch. It is enough to wrap existing services in plugins and add semantic functions for new functionality.
 
-### Planners
+### Planners, Replaced by Function Calling
 
-For multi-step tasks, Semantic Kernel offers planners. A planner receives a goal in natural language and automatically composes a plan from available functions. The plan is then executed step by step.
+Semantic Kernel's first answer to multi-step tasks was the planner. A planner received a goal in natural language, had the model compose a plan from the available functions, and executed the plan step by step. Planners needed careful tuning, because a model could compose a poor plan or call functions that did not exist.
 
-This is a powerful mechanism, but it requires careful tuning. An LLM may compose a suboptimal plan or attempt to call nonexistent functions. A good practice is to validate plans before execution.
+Once models called functions reliably, Microsoft announced in July 2024 that it would retire its stepwise planner in favor of plain function calling, in which the model picks the next function at each step, and it later removed the Stepwise and Handlebars planners from the package (Microsoft's Semantic Kernel blog and planning documentation). The lesson reaches beyond Semantic Kernel: a framework feature that works around a model's weakness lasts only until the models improve.
 
 ### Enterprise Features
 
-Semantic Kernel is developed with enterprise requirements in mind: security, regulatory compliance, Azure integration. For organizations already using the Microsoft stack, it is a natural choice.
+Semantic Kernel was developed with enterprise requirements in mind: security, regulatory compliance, Azure integration. For organizations on the Microsoft stack it was the natural choice until Agent Framework took over that role.
 
 ## OpenAI Agents SDK: Production Handoffs
 
@@ -190,19 +186,17 @@ Microsoft Agent Framework is the consolidated agent platform from Microsoft, uni
 
 ### Architecture
 
-The framework combines AutoGen's event-driven multi-agent patterns with Semantic Kernel's plugin/function model and enterprise integrations. It provides a unified API for building agents that can be deployed on Azure AI Agent Service.
+The framework combines AutoGen's event-driven multi-agent patterns with Semantic Kernel's plugin/function model and enterprise integrations. It provides a unified API for building agents that can be deployed on Azure's managed agent service.
 
 ### Key Features
 
-**Multi-runtime support:** agents can run locally, on Azure, or in hybrid configurations. **Plugin compatibility:** existing Semantic Kernel plugins work with minimal changes. **Enterprise governance:** built-in audit trail, compliance controls, and Azure AD integration. **Multi-model support:** works with Azure OpenAI, OpenAI, and other providers through a unified interface.
+**Multi-runtime support:** agents can run locally, on Azure, or in hybrid configurations. **Plugin compatibility:** existing Semantic Kernel plugins work with minimal changes. **Enterprise governance:** built-in audit trail, compliance controls, and Microsoft Entra ID integration. **Multi-model support:** works with Azure OpenAI, OpenAI, and other providers through a unified interface.
 
 ### When to Use
 
-**Microsoft Agent Framework reached 1.0 GA on April 3, 2026**: the first stable release with long-term support. Key additions in 1.0: stable APIs (no more preview churn), full MCP support for tool discovery and invocation, A2A 1.0 for cross-framework agent collaboration, and a browser-based **DevUI** that visualizes agent execution, message flows, and tool calls in real time. Connectors for Azure OpenAI, OpenAI, Anthropic Claude, Bedrock, Gemini, and Ollama. .NET and Python SDKs unified under one API surface (`Microsoft.Agents.AI`).
+Microsoft released version 1.0 in April 2026 with stable APIs and a commitment to long-term support. The release supports MCP for tool discovery and invocation and A2A for collaboration with agents built on other frameworks, includes a browser-based debugger that shows agent execution, message flows, and tool calls, and connects to several model providers. The .NET and Python SDKs share one API design.
 
-Microsoft Agent Framework 1.0 is the recommended choice for new enterprise projects in the Microsoft ecosystem. Organizations with existing AutoGen or Semantic Kernel investments should plan migration: the 1.0 API is now locked for servicing.
-
-**Build 2026 vision (June 2):** Microsoft unveiled the full enterprise agent stack built on Agent Framework. **Scout**: an always-on personal agent across M365, Teams, Outlook, OneDrive, and SharePoint. **Work IQ**, a workplace intelligence layer providing organizational context to agents (GA June 16), using A2A/MCP/REST. **Agent 365**: agents spanning M365, Azure, Dynamics, and Power Platform, with Entra identity services, Intune device management, Defender threat protection, and Purview data governance (preview July). OneLake is the agent memory layer. Distribution is the advantage: the stack reaches 500M+ M365 users.
+For new projects in the Microsoft stack, Agent Framework is the path Microsoft supports. Organizations with AutoGen or Semantic Kernel code have a migration to plan, covered below.
 
 ### Migration from AutoGen / Semantic Kernel
 
@@ -211,76 +205,68 @@ Migrating to Microsoft Agent Framework varies in effort depending on the source 
 | Source | What Carries Over | What Changes | Migration Effort |
 |--------|------------------|--------------|-----------------|
 | **AutoGen 0.4** | Event-driven patterns, typed messages, agent group concepts | Runtime API, message routing, deployment model | Moderate - architectural concepts map well, but API surface differs |
-| **Semantic Kernel** | Plugins, functions (native + semantic), planner concepts | Kernel API replaced by Agent Framework API, SK plugins require adapter wrapping | Low-moderate - plugin model is preserved with minimal changes |
+| **Semantic Kernel** | Plugins, functions (native + semantic) | Kernel API replaced by Agent Framework API, SK plugins require adapter wrapping | Low-moderate - plugin model is preserved with minimal changes |
 | **AutoGen 0.2** | High-level concepts only | Everything - 0.2 to 0.4 was already a full rewrite | High - treat as a greenfield migration |
 
 **Practical advice:** For existing AutoGen 0.4 deployments, migration is straightforward: the event-driven and typed message patterns carry over directly. For Semantic Kernel, existing plugins can be wrapped with minimal effort. For AutoGen 0.2 systems, consider this a rewrite and evaluate all framework options (LangGraph, OpenAI Agents SDK) rather than defaulting to Microsoft Agent Framework.
 
 ## Google Agent Development Kit (ADK)
 
-Google ADK is a unified toolkit for building agents in the Google Cloud ecosystem, with deep integration with Gemini models and Vertex AI.
+Google ADK is a toolkit for building agents on Google Cloud, with deep integration with Gemini models and Vertex AI.
 
 ### Key Features
 
-**Gemini integration:** native access to Gemini 2.5/3 Pro/Flash capabilities including long context (1M+ tokens), multimodal input, and grounding through Google Search. **A2A support:** built-in support for the Agent-to-Agent protocol for inter-agent communication. **Vertex AI deployment:** managed deployment with auto-scaling, monitoring, and enterprise SLA.
+**Gemini integration:** native access to Gemini models, including long context, multimodal input, and grounding through Google Search. **A2A support:** built-in support for the Agent-to-Agent protocol for inter-agent communication. **Vertex AI deployment:** managed deployment with auto-scaling and monitoring. ADK has SDKs in several languages, Go among them, which matters to infrastructure teams that build agents next to their Go services.
 
-**ADK for Go 1.0** (April 2026): production-ready Go SDK with native OpenTelemetry integration for deep tracing, a plugin system for self-healing logic, human-in-the-loop confirmations for sensitive operations, and YAML-based configurations for rapid iteration. Google's ADK is now the **only Big Tech framework supporting 4 languages** (Python, TypeScript, Java, Go).
-
-**ADK SkillToolset**: a "progressive disclosure" architecture that allows agents to load domain expertise on demand, reducing token usage by up to **90%** compared to traditional monolithic prompts. Instead of loading all capabilities upfront, the agent discovers and loads relevant skill modules as needed. This is the ADK-native implementation of the just-in-time tool loading pattern (see Module 02, Context Engineering).
+ADK can also load domain skills on demand instead of putting every capability into the prompt up front. The agent discovers and loads the skill modules it needs, which is the ADK form of the just-in-time tool loading pattern (see Module 02, Context Engineering).
 
 ### When to Use
 
-ADK is the natural choice for organizations in the GCP ecosystem, especially when leveraging Gemini models and Google Search grounding. Over 7 million ADK downloads (as of early 2026) indicate strong adoption within the Google ecosystem.
+ADK is the natural choice for organizations on Google Cloud, especially when they use Gemini models and Google Search grounding.
 
 ## Comparison and Selection
 
 Each framework occupies its own niche. The choice depends on the specific requirements of the project.
 
-**LangGraph**: choose when precise coordination and reproducibility are needed. The graph model gives full control over the execution flow. Integration with the LangChain ecosystem is an additional advantage. Now at 1.2.x with managed deployment via LangGraph Platform.
+**LangGraph**: choose when precise coordination and reproducibility are needed. The graph model gives full control over the execution flow, and the LangChain integrations come with it.
 
 **OpenAI Agents SDK**: for handoff-based multi-agent systems on OpenAI models. Excellent for customer service, triage, and domain-specialized routing. Simple, production-ready, with built-in guardrails and tracing.
 
-**CrewAI**: a good choice for content-generation and analytical tasks with a clear division of roles. Low barrier to entry allows getting results quickly. Flows add event-driven orchestration for complex scenarios.
+**CrewAI**: a good choice for content-generation and analytical tasks with a clear division of roles. Low barrier to entry allows getting results quickly. Flows add event-driven orchestration for complex scenarios, and support for MCP and A2A lets its agents use MCP tools and coordinate with external agents without custom integration code.
 
-**Microsoft Agent Framework**: for enterprise applications in the Microsoft ecosystem. Replaces both AutoGen and Semantic Kernel as the unified agent platform with Azure integration.
+**Microsoft Agent Framework**: for enterprise applications in the Microsoft stack. It replaced both AutoGen and Semantic Kernel as Microsoft's agent platform, with Azure integration.
 
-**Google ADK**: for the GCP ecosystem with Gemini models, Google Search grounding, and A2A protocol support.
+**Google ADK**: for Google Cloud with Gemini models, Google Search grounding, and A2A protocol support.
 
-**AutoGen / Semantic Kernel**: in maintenance mode (bugfix-only). Existing deployments continue to work, but **all existing AutoGen projects are legacy requiring migration**. New projects should evaluate the alternatives above.
+**AutoGen and Semantic Kernel**: legacy. AutoGen has been archived since October 2026 and receives no fixes, so an AutoGen deployment carries unpatched risk and needs a migration plan. Microsoft's commitment of critical fixes for Semantic Kernel covers at least the year after Agent Framework's April 2026 release. New projects should start with one of the alternatives above.
 
-**Pydantic AI**: for type-safe Python multi-agent systems with durable execution. From the Pydantic creators. Best when reliability and type checking matter more than ecosystem breadth.
+**Pydantic AI**: for type-safe Python multi-agent systems with durable execution. From the Pydantic creators. Best when reliability and type checking matter more than the breadth of integrations. Type safety here has two layers: an optional type checker reads the type hints before the code runs, and Pydantic validates inputs and outputs at run time. Both catch malformed data; neither shows that an answer is correct or that the agent may take an action, which still needs domain checks and authorization.
 
-**Agno** (formerly Phidata, 39K+ stars as of early 2026): session-based memory and ReasoningTools for multi-agent coordination. Good middle ground between LangGraph's explicit control and CrewAI's simplicity.
-
-**CrewAI ecosystem update (as of early 2026):** CrewAI reached 12M+ daily executions with native MCP and A2A support. This makes it one of the few frameworks natively supporting both protocols: agents can use MCP tools and coordinate with external agents via A2A without custom integration code.
+**Agno** (formerly Phidata): session-based memory and ReasoningTools for multi-agent coordination. Good middle ground between LangGraph's explicit control and CrewAI's simplicity.
 
 ### Reasoning Model Support
 
-Reasoning models (o3, Claude extended thinking, Gemini thinking) have changed the multi-agent calculus by internalizing multi-step logic that previously required agent pipelines. Framework support for these models varies in depth, from native budget controls to passthrough reliance on the provider. The table below summarizes the current state of reasoning model integration across major frameworks.
+Reasoning models moved multi-step logic that once needed an agent pipeline into a single model call. Framework support for them differs in depth and changes with each release, so test the framework you choose for four behaviors:
 
-| Framework | Reasoning Model Support | Notes |
-|-----------|------------------------|-------|
-| **LangGraph** | Full - any model via LangChain integrations | Extended thinking tokens flow through the graph naturally; budget control at node level |
-| **OpenAI Agents SDK** | Native: reasoning models with a `reasoning_effort` setting | Built-in support; reasoning and tool calls interleave within agent runs |
-| **CrewAI** | Via provider - works with any reasoning model | No special reasoning-aware features; model handles reasoning internally |
-| **Microsoft Agent Framework** | Azure OpenAI reasoning models supported | Integrates with Azure o-series deployments |
-| **Google ADK** | Native - Gemini with `thinkingBudget` | Deep integration with Gemini thinking capabilities |
+- It passes the provider's reasoning controls through, such as an effort level or a token budget, per agent or per node.
+- It keeps the model's reasoning items across tool calls when the provider expects them back to continue the chain of reasoning.
+- It reports reasoning tokens separately, since providers bill them as output and they drive cost (Module 01, LLM Providers and Working with APIs).
+- Its traces show reasoning summaries where the provider exposes them.
 
-**Practical note:** Reasoning models reduce the need for complex multi-agent orchestration on moderate tasks. A single agent with o3 or Claude extended thinking can often replace a 3-4 agent pipeline that was needed with standard models. When evaluating frameworks, consider whether your use case truly needs multi-agent coordination or whether a single reasoning-capable agent suffices.
+**Practical note:** Reasoning models reduce the need for complex multi-agent orchestration on moderate tasks. A single agent with a reasoning model can sometimes replace a pipeline of several agents that standard models needed. Before adding agents, test whether one reasoning-capable agent does the job.
 
 ## Framework Decision Matrix
 
-Selecting a framework requires weighing pattern expressiveness, ecosystem maturity, and operational fit. The matrix below compares the leading frameworks across the dimensions that matter most in production. Use it as a starting point, then validate against your specific requirements for state management, observability, and deployment infrastructure.
+Selecting a framework requires weighing pattern expressiveness, maturity, operational fit, and exit cost. The matrix below compares the leading frameworks across the dimensions that matter most in production. Use it as a starting point, then validate against your specific requirements for state management, observability, and deployment infrastructure.
 
 | Criterion | LangGraph | CrewAI | OpenAI Agents SDK | MS Agent Framework | Google ADK |
 |-----------|----------|--------|-------------------|-------------------|-----------|
 | **Pattern support** | All (graph = arbitrary flow) | Supervisor, hierarchical, flows | Handoff, routing | All (event-driven) | Supervisor, A2A |
-| **Language** | Python (primary), JS | Python | Python |.NET, Python | Python, TS, Java, Go |
+| **Language** | Python (primary), JS | Python | Python, TypeScript | .NET, Python | Python, TS, Java, Go |
 | **State management** | Explicit (reducers, checkpoints) | Implicit (crew context) | Typed context objects | Event-driven state | Session-based |
-| **Maturity** | Production (1.0+, Klarna/LinkedIn) | Production (1.14.x, 27M+ downloads) | Production (v0.14+) | Production (1.0 GA) | Production (7M+ downloads) |
 | **Observability** | LangSmith (deep) | Built-in + Langfuse | Built-in tracing | DevUI + Azure Monitor | Cloud Trace |
 | **Learning curve** | Steep | Low | Low | Medium | Medium |
-| **Best for** | Complex flows, checkpointing | Role-based teams, fast prototyping | Handoff routing on OpenAI | Enterprise MS ecosystem | GCP + Gemini |
+| **Best for** | Complex flows, checkpointing | Role-based teams, fast prototyping | Handoff routing on OpenAI | Enterprise Microsoft stack | Google Cloud + Gemini |
 
 **Quick decision guide:**
 - Need checkpointing/resumability? Use LangGraph.
@@ -293,18 +279,18 @@ Selecting a framework requires weighing pattern expressiveness, ecosystem maturi
 
 ## Key Takeaways
 
-Frameworks for multi-agent systems accelerate development by providing ready-made solutions for common orchestration, communication, and state management tasks. The landscape has consolidated in 2025-2026, with clear winners emerging.
+Frameworks for multi-agent systems accelerate development by providing ready-made solutions for common orchestration, communication, and state management tasks. They also change quickly: between October 2025 and October 2026 Microsoft replaced two of its frameworks with one successor and archived AutoGen, so weigh exit cost alongside features (Module 07, AI Frameworks Overview).
 
-LangGraph 1.2 offers a graph-oriented approach with explicit state management. Well-suited for complex, nonlinear flows requiring reproducibility. LangGraph Platform adds managed deployment.
+LangGraph offers a graph-oriented approach with explicit state management. It suits complex, nonlinear flows that need reproducibility, and LangChain sells managed deployment for it.
 
-OpenAI Agents SDK provides a production-grade handoff-based model evolved from Swarm. Ideal for multi-agent routing on OpenAI models with built-in guardrails and tracing.
+OpenAI Agents SDK provides a handoff-based model evolved from Swarm, with built-in guardrails and tracing, and fits multi-agent routing on OpenAI models.
 
-CrewAI ~1.14.x uses the metaphor of a crew with roles and tasks. Flows add event-driven orchestration beyond simple sequential/hierarchical patterns, addressing earlier flexibility limitations.
+CrewAI uses the metaphor of a crew with roles and tasks. Flows add event-driven orchestration beyond simple sequential and hierarchical patterns.
 
-Microsoft Agent Framework unifies AutoGen and Semantic Kernel into a single enterprise platform. The recommended path for new Microsoft ecosystem projects.
+Microsoft Agent Framework succeeded AutoGen and Semantic Kernel as Microsoft's agent platform. Semantic Kernel's planners gave way to plain function calling once models called functions reliably, a reminder that features working around model weaknesses age first.
 
-Google ADK integrates deeply with Gemini models and the GCP ecosystem, with native A2A protocol support.
+Google ADK integrates deeply with Gemini models and Google Cloud, with native A2A protocol support.
 
-AutoGen and Semantic Kernel have entered maintenance mode. Existing systems continue to work, but new projects should use their successors.
+Judge reasoning-model support by behavior: effort controls, reasoning preserved across tool calls, and separate accounting for reasoning tokens. Test whether one reasoning-capable agent does the job before adding more agents.
 
-When choosing a framework, consider current requirements and the ecosystem alignment. The trend is toward provider-aligned SDKs (OpenAI Agents SDK, Google ADK, Microsoft Agent Framework) alongside provider-agnostic options (LangGraph, CrewAI).
+The choice runs between provider-aligned SDKs (OpenAI Agents SDK, Google ADK, Microsoft Agent Framework) and provider-neutral options (LangGraph, CrewAI). Decide by current requirements and by how much of the system would change if the framework went away.

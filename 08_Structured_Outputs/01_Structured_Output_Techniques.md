@@ -115,11 +115,11 @@ See Module 02, Context Engineering for the broader discussion of token budget ma
 
 ---
 
-## Decision Models: Typed Answers Without Text (October 2026)
+## Decision Models: Typed Answers Without Text
 
 Every technique above asks a generative model to write a structure. A category that appeared at the end of September 2026 skips the writing. A decision model takes text or an image plus a set of named questions and returns typed answers, meaning probabilities, a selected option, or a score, with no prose to parse.
 
-OpenAI's Decisions API, in public beta from October 6, shows the shape. A request to `POST /v1/decisions` carries the input and a list of questions, each of one of three types:
+OpenAI's Decisions API, introduced on October 6, 2026, shows the shape. A request to `POST /v1/decisions` carries the input and a list of questions, each of one of three types:
 
 - **predicate**: a yes-or-no question, answered with a probability between 0 and 1
 - **choice**: one option from a supplied set, with a probability for each option and a confidence
@@ -133,7 +133,7 @@ Five other vendors shipped the same product within two weeks. Microsoft's Decisi
 
 **What to check before trusting one.** None of the six vendors published calibration data at launch. A probability is useful against a threshold only if 0.8 means right about 80% of the time on your inputs, and nothing guarantees that across domains. Measure it: label a few hundred real examples, group the returned probabilities into buckets, and compare each bucket's predicted rate with its observed accuracy. Then set the threshold from the cost of each kind of error. The endpoint returns probabilities instead of a verdict so that the application can make that choice.
 
-Two limits in the OpenAI beta are typical of the category and worth designing for: images must be sent inline rather than by URL or file reference, and refusals arrive as a separate case the calling code has to handle.
+Two limits in OpenAI's first release are typical of the category and worth designing for: images must be sent inline rather than by URL or file reference, and refusals arrive as a separate case the calling code has to handle.
 
 ## Streaming with Structured Output
 

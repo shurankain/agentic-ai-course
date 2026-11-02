@@ -213,7 +213,7 @@ In traditional RAG, the context assembly pipeline is fixed: query, then embed, t
 
 **Letta's LLM-as-OS paradigm** takes this furthest: the agent manages a three-tier memory system (Core Memory always in prompt, Archival Memory out-of-context, agent-editable via tool calls). The agent decides when to write to memory, when to search its archives, and when to forget, through explicit tool calls, not pipeline logic. See Module 03, Memory Systems for details.
 
-**Claude Code's compaction pattern** illustrates a more practical approach: when the conversation context exceeds approximately 60% of the maximum window, the system automatically summarizes earlier turns into a compressed representation. The agent continues working with the summary + recent context. This enables effectively infinite-length sessions within a finite window.
+**Claude Code's compaction pattern** illustrates a more practical approach: when the conversation context nears a configurable limit, the system automatically summarizes earlier turns into a compressed representation. The agent continues working with the summary + recent context. A session can then run longer than the window allows, at the cost of whatever the summary leaves out.
 
 **Dreaming (Anthropic, May 2026)** extends self-directed context to an offline dimension. Between sessions, a background process analyzes the agent's past interactions, identifies recurring patterns, and rewrites memory blocks to improve future performance. This is self-directed context engineering applied to the agent's own experience: it optimizes what the agent knows before the next task begins. See Module 03, Memory Systems for details.
 
@@ -229,7 +229,7 @@ The common thread: context engineering is shifting from something engineers buil
 
 In an agentic loop where the LLM is called 10-20 times per task, every wasted token compounds. Token budget management is the discipline of controlling what enters the context and how much of the window it consumes.
 
-**Just-in-time tool loading** is the highest-impact optimization. Rather than loading all tool descriptions into every LLM call (a common pattern in early agent frameworks), a lightweight classifier first determines which tools are relevant to the current step, and only those descriptions are included. This reduces tool-related context from 77K tokens (for a large tool set) to approximately 8.7K tokens: an **85% reduction**. The classifier can be rule-based (keyword matching on the query), semantic (embed the query, match against tool description embeddings), or LLM-based (a cheap model routes to relevant tools).
+**Just-in-time tool loading** is the highest-impact optimization. Rather than loading all tool descriptions into every LLM call (a common pattern in early agent frameworks), the system includes only the tools relevant to the current step, and it can choose them in two ways. A selector outside the model can pick them before each call: rule-based (keyword matching on the query), semantic (embed the query, match against tool description embeddings), or LLM-based (a cheap model routes to relevant tools). Or the model can search for them itself: tool definitions are marked as deferred, the model starts with only a search tool, and the definitions it finds are loaded into context. Anthropic's tool search feature works the second way. In Anthropic's description of it ("Introducing advanced tool use on the Claude Developer Platform", November 24, 2025), an agent with more than 50 MCP tools used about 77K tokens of context before any work began, and about 8.7K with tool search, a reduction of about 89% (the post rounds it to 85%). That is a vendor example from one setup; measure the saving on your own tool set.
 
 **Tool description budgeting:** Each tool description consumes 200-500 tokens. A rule of thumb: tool descriptions should not exceed **10% of the available context window**. For a 128K context model, that is 12.8K tokens, roughly 25-60 tools before tool descriptions alone crowd out actual task context. Beyond that threshold, dynamic filtering becomes mandatory.
 
@@ -253,7 +253,7 @@ Five patterns that consistently reduce context costs and improve quality in real
 
 **2. Dynamic Tool Loading.** Classify the user's intent with a fast model or heuristic, then load only the 3-5 tools relevant to that intent. This is just-in-time loading applied at the framework level. Reduces the constant overhead of tool descriptions from every LLM call.
 
-**3. Conversation Compaction.** When conversation context exceeds a threshold (typically 60-70% of the window), automatically summarize earlier turns. The summary preserves key decisions and facts while discarding verbatim dialogue. Claude Code implements this as automatic compaction; custom agents can implement it as a periodic summarization step.
+**3. Conversation Compaction.** When conversation context exceeds a threshold (for example, 70% of the window), automatically summarize earlier turns. The summary preserves key decisions and facts while discarding verbatim dialogue. Claude Code implements this as automatic compaction; custom agents can implement it as a periodic summarization step.
 
 **4. Semantic Caching.** Before calling the LLM, embed the current query and search a cache of recent query-response pairs. If a cached query has similarity above a threshold (typically >0.95), return the cached response. This can reduce LLM calls by 30-40% for workloads with repeated patterns (customer support, FAQ-style queries). Not suitable for creative tasks where variety is desired.
 
@@ -324,7 +324,7 @@ The two approaches are complementary: LLM Wiki for curated, synthesis-heavy know
 
 4. **Self-directed context engineering** is the 2026 trend: agents managing their own context (Letta's agent-editable memory, Claude Code's compaction, Agent Teams). The agent is becoming its own context engineer.
 
-5. **Token budget management** is mandatory for production agents. Just-in-time tool loading (85% reduction), 10% context budget for tool descriptions, semantic filtering for dynamic context selection.
+5. **Token budget management** is mandatory for production agents. Just-in-time tool loading (about 89% fewer tokens in one vendor example), 10% context budget for tool descriptions, semantic filtering for dynamic context selection.
 
 6. **LLM Wiki is the anti-RAG pattern** for curated, synthesis-heavy knowledge bases. RAG wins for large corpora and real-time data. Both are complementary.
 

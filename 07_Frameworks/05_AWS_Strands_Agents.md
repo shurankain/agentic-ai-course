@@ -2,9 +2,9 @@
 
 AWS Strands Agents SDK is an open-source framework from AWS for building AI agents. Strands implements a model-driven approach, contrasting with the graph-driven architecture of LangGraph.
 
-**Release timeline:** Open-sourced May 2025 as a developer preview. Reached 1.0 GA in July 2025 with stable APIs and production support. Quickly gained adoption, 5K+ GitHub stars in the first 3 months, 14M+ PyPI downloads (as of early 2026), active community contributions, and growing ecosystem of MCP-compatible tools.
+AWS open-sourced Strands in May 2025 under the Apache 2.0 license (AWS Open Source Blog, "Introducing Strands Agents, an Open Source AI Agents SDK"). Several AWS teams, among them Amazon Q Developer and AWS Glue, already ran agents on it in production when it was released.
 
-Key characteristics: the model-driven approach means the LLM makes decisions about which actions to take. Open-source under the Apache 2.0 license. Code size for a basic agent is only 5-10 lines. Native MCP support. For enterprise use, integration with Bedrock AgentCore is available.
+Key characteristics: the model-driven approach means the LLM makes decisions about which actions to take. Code size for a basic agent is only 5-10 lines. Native MCP support. For enterprise use, integration with Bedrock AgentCore is available.
 
 ## Model-Driven vs Graph-Driven
 
@@ -76,7 +76,7 @@ Strands has native MCP (Model Context Protocol) support. Agents can use MCP serv
 
 ## Bedrock AgentCore
 
-For enterprise deployment, AWS offers Bedrock AgentCore: a managed service built on top of Strands.
+For enterprise deployment, AWS offers Bedrock AgentCore, a managed runtime for agents. It does not depend on Strands: AWS documents it as working with Strands, LangGraph, CrewAI, LlamaIndex, and other frameworks, and with models inside and outside Bedrock (AgentCore FAQ and samples repository).
 
 **Capabilities**: managed infrastructure with auto-scaling and monitoring. Security through IAM integration and encryption. Observability with built-in tracing and metrics. Guardrails for content filtering and safety checks. Multi-Model support for different LLM providers.
 
@@ -142,11 +142,11 @@ Strands exists alongside several agent frameworks, each occupying a different ni
 
 **Strands vs LangChain/LangGraph.** LangChain provides building blocks (chains, memory, retrieval); LangGraph adds explicit state machines. Strands takes the opposite approach: minimal abstractions, let the model decide. A basic LangGraph agent requires defining states, edges, and transitions (50-100 lines). A basic Strands agent requires defining tools and a system prompt (5-10 lines). The trade-off is control vs simplicity: LangGraph when you need explicit flow control and checkpointing; Strands when you want the model to handle orchestration and you are willing to accept less predictability.
 
-**Strands vs Spring AI (JVM ecosystem).** Spring AI provides AI integration for Java/Kotlin applications within the Spring ecosystem: dependency injection, auto-configuration, Spring Boot integration. Strands is Python-native. For JVM teams already on Spring Boot, Spring AI is the natural choice (with LangChain4j as the alternative). For Python teams on AWS, Strands is simpler than LangChain while providing native AWS integration. The two do not compete directly. They serve different language ecosystems.
+**Strands vs Spring AI (JVM ecosystem).** Spring AI provides AI integration for Java/Kotlin applications within the Spring ecosystem: dependency injection, auto-configuration, Spring Boot integration. Strands started as a Python SDK, and AWS later added TypeScript. For JVM teams already on Spring Boot, Spring AI is the natural choice (with LangChain4j as the alternative). For Python teams on AWS, Strands is simpler than LangChain while providing native AWS integration. The two do not compete directly. They serve different language ecosystems.
 
-**When to choose AWS-native.** Choose Strands when: your infrastructure is on AWS, you want Bedrock AgentCore for managed production deployment, IAM integration matters for security, and you prefer a model-driven approach. Choose Strands over LangGraph when predictability is less important than development speed and your agents are adaptive (customer support, research) rather than workflow-driven (compliance, audit). Do not choose Strands when: you need cross-cloud portability, you require explicit flow control for regulated workflows, or your team is not on Python.
+**When to choose AWS-native.** Choose Strands when: your infrastructure is on AWS, you want Bedrock AgentCore for managed production deployment, IAM integration matters for security, and you prefer a model-driven approach. Choose Strands over LangGraph when predictability is less important than development speed and your agents are adaptive (customer support, research) rather than workflow-driven (compliance, audit). Do not choose Strands when: you need cross-cloud portability, you require explicit flow control for regulated workflows, or your team works in a language Strands does not support.
 
-## Ecosystem and Adoption (2025)
+## Adoption Patterns
 
 **Community growth:** Active ecosystem of contributed tools and MCP server integrations. AWS published reference architectures for common patterns (customer support, data analysis, code generation).
 
@@ -156,7 +156,7 @@ Strands exists alongside several agent frameworks, each occupying a different ni
 
 ## Key Takeaways
 
-Strands reached 1.0 GA in July 2025, establishing itself as a lightweight alternative to graph-driven frameworks.
+Strands is a lightweight, model-driven alternative to graph-driven frameworks, open-sourced by AWS in May 2025.
 
 Model-Driven approach means the LLM makes workflow decisions with minimal code. Three components (Agent, Tools, and Agentic Loop) form the architectural foundation.
 

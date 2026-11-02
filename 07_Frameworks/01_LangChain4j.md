@@ -92,7 +92,7 @@ This elegantly solves the problem of extracting structured data from model respo
 
 Complex types are supported: nested objects, collections, enums. The framework generates a JSON Schema from the return type and passes it to the model.
 
-For closed questions there is now a lighter path. LangChain4j 1.21 and 1.22, released between late September and early October 2026, added `OpenAiDecisionModel` and `OpenAiOfficialDecisionModel` classes for OpenAI's Decisions API, which returns typed probabilities instead of generated JSON. A routing or guardrail step that only needs "which category" or "pass or fail" can call that instead of a full AI Service. Module 08, Structured Output Techniques covers the category and its calibration caveat.
+Closed questions have a lighter path: a decision model, which returns typed probabilities instead of generated JSON. A routing or guardrail step that only needs "which category" or "pass or fail" can call one instead of a full AI Service. LangChain4j added clients for OpenAI's Decisions API in October 2026. Module 08, Structured Output Techniques covers the category and its calibration caveat.
 
 ### Moderators and Guardrails
 
@@ -156,7 +156,7 @@ This pattern demonstrates the core capabilities: declarativeness, memory managem
 
 ## Key Takeaways
 
-LangChain4j (at version 1.22.0 as of October 2026, on a release cadence of two to four weeks; the `langchain4j-agentic` module for agent workflows arrived in 1.3.0 in February) is a mature and feature-rich framework that brings modern LLM development capabilities to the Java ecosystem. Unified interfaces abstract providers, declarative AI Services reduce boilerplate code, and Spring integration simplifies adoption.
+LangChain4j is a mature and feature-rich framework that brings LLM development to Java. Unified interfaces abstract providers, declarative AI Services reduce boilerplate code, and Spring integration simplifies adoption. It ships new releases every few weeks (five minor releases between mid-August and late October 2026), so pin the version and read the release notes before upgrading.
 
 Key advantages of the framework: broad provider support, declarative approach through annotations, complete set of RAG components, powerful tool system, and deep integration with Spring Boot.
 

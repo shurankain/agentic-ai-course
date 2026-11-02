@@ -2,9 +2,9 @@
 
 Spring AI is the official Spring ecosystem project for integrating applications with artificial intelligence systems. This framework continues the Spring tradition of providing unified, productive abstractions for complex technological challenges.
 
-**Spring AI 1.0 GA** was released in May 2025, marking the transition from experimental to production-ready. **Spring AI 1.1 GA** followed in November 2025 with expanded MCP support and additional model integrations. **Spring AI 2.0.0 GA** was released on **June 12, 2026**, a major version requiring **Spring Boot 4.0/4.1** and **Spring Framework 7.0**. Key 2.0 additions: **ToolSearchToolCallingAdvisor** for progressive tool disclosure (indexes all tools per session, exposes only a built-in `toolSearchTool` for on-demand retrieval: three ToolIndex implementations: vector store, Lucene, regex), enhanced observability for chat models, and improved OpenAI options builder pattern. Spring AI 1.0.9 and 1.1.8 were also released on June 12 as security patches.
+Spring AI declared its API stable with version 1.0 in May 2025. Its 2.0 release in June 2026 required the next generation of Spring Boot and Spring Framework, so a Spring AI upgrade can mean a platform upgrade. Check the project's release notes for the current version and its requirements.
 
-**Security: CVE-2026-47835 (CVSS 8.6, June 2026):** Arbitrary query execution via special characters in Elasticsearch, OpenSearch, and GemFire vector store metadata filtering. Affects Spring AI versions before 1.0.9/1.1.8/2.0.0. Patch: upgrade to 1.0.9, 1.1.8, or 2.0.0 GA. If you use vector store metadata filters in production, patch immediately.
+Its vulnerability history in 2026 carries a lesson for any RAG system. Spring AI fixed at least four injection flaws in vector store filtering that year, among them CVE-2026-40967 (April), where filter expression converters did not escape keys and values, and CVE-2026-47835 (June, CVSS 8.6), where special characters in metadata filters could force arbitrary queries against Elasticsearch, OpenSearch, and GemFire stores (Spring security advisories). A metadata filter is a query language. When user input reaches a filter expression, treat it like user input in SQL: validate it against an allowed set of fields and values, and keep the vector store client patched.
 
 Spring has a rich history of successful standardization: Spring Data unified data access, Spring Integration standardized integration patterns, Spring Cloud simplified cloud development. Spring AI applies this proven approach to the world of AI and LLMs.
 
@@ -76,13 +76,15 @@ The join point in Spring AOP is method execution. In Spring AI, it is the LLM ca
 
 **Cross-Cutting Concerns Reimagined for AI:**
 
-Classic enterprise concerns translate elegantly to LLM applications. Logging is implemented via LoggingAdvisor instead of LoggingAspect. Security is provided by SafeGuardAdvisor, filtering prompt injections and unwanted content, replacing SecurityAspect. Prompt caching is handled by PromptCacheAdvisor. Retry logic for handling transient provider failures operates through RetryAdvisor.
+An advisor wraps the whole chat call. Each advisor in the chain receives the request, can change it, passes it to the next advisor, and sees the response on the way back; the last link, added by the framework, calls the model. An advisor can also stop the chain by not calling the next link and answering itself. The built-in advisors show the kinds of work that fit this position. Chat memory advisors (MessageChatMemoryAdvisor, PromptChatMemoryAdvisor, VectorStoreChatMemoryAdvisor) add conversation history to the prompt. Retrieval advisors (QuestionAnswerAdvisor, RetrievalAugmentationAdvisor) add context from a vector store. SimpleLoggerAdvisor logs requests and responses. SafeGuardAdvisor blocks requests that contain listed sensitive words; it is a word filter, far short of a defense against prompt injection (Module 14, Prompt Injection: Attacks and Defense). Progressive tool disclosure fits the same slot: an advisor can index every registered tool and give the model only a search tool, adding the definitions it finds to later requests.
 
-Unique AI-specific concerns also emerge. QuestionAnswerAdvisor implements RAG, automatically enriching prompts with relevant context from a vector store. This has no counterpart in traditional AOP. It is a new category of functionality specific to LLMs.
+Some concerns belong elsewhere. Retrying transient provider failures is configured on the model client, under the `spring.ai.retry` properties, so one retry layer sits below the advisors. Prompt caching is a provider feature set through the model's options.
+
+RAG has no counterpart in traditional AOP. Retrieval advisors are a category of cross-cutting concern specific to LLMs.
 
 **Composition and Execution Order:**
 
-Advisors are composed into a chain when creating a ChatClient. Order matters: first QuestionAnswerAdvisor adds context from the knowledge base, then SafeGuardAdvisor checks the resulting prompt for safety, and finally LoggingAdvisor logs everything for auditing. Each advisor can modify the request, the response, or even halt processing if a problem is detected.
+Advisors are composed into a chain when creating a ChatClient, and order matters: lower order values run first on the request and last on the response. A memory advisor that runs before a retrieval advisor lets the search use the conversation so far, and a logger placed near the end of the chain records the request as the model will see it.
 
 This architecture makes behavior extension declarative and modular, fully in line with Spring philosophy.
 
@@ -94,9 +96,9 @@ A unified interface allows switching stores without changing code. For developme
 
 DocumentReader and DocumentTransformer form the document processing pipeline before indexing.
 
-### MCP Support (2025)
+### MCP Support
 
-Spring AI 1.0 includes MCP (Model Context Protocol) client and server support:
+Spring AI includes MCP (Model Context Protocol) client and server support:
 
 **MCP Client:** Spring AI applications can connect to MCP servers to discover and use external tools and resources. MCP tools are automatically registered as Spring AI function callbacks. This makes them available to ChatClient without additional wiring.
 
@@ -112,7 +114,7 @@ This means a Spring AI application can simultaneously act as an MCP client (cons
 
 Spring AI is fully configured through standard Spring mechanisms: application.properties or YAML files. You define the provider, model, and generation parameters declaratively using structured configuration keys.
 
-A typical configuration includes the provider API key (usually via environment variables for security), the specific model selection (e.g., gpt-5.6 or claude-sonnet-5), and generation parameters such as temperature for controlling creativity, max-tokens for limiting length, or top-p for nucleus sampling.
+A typical configuration includes the provider API key (usually via environment variables for security), the model ID, kept in configuration so a model change needs no code change, and generation parameters such as temperature for controlling creativity, max-tokens for limiting length, or top-p for nucleus sampling.
 
 This enables the powerful Spring profiles mechanism for different environments. Local development can use free Ollama with local models. A staging environment can use Azure OpenAI for corporate security. Production can use OpenAI or Anthropic directly for the best quality. Switching between environments requires only changing the active profile; the code remains unchanged.
 
@@ -200,17 +202,19 @@ The configuration creates a ChatClient via a builder specifying a VectorStore fo
 
 ## API Evolution
 
-**Pre-1.0 to 1.0 changes:** The API stabilized for the 1.0 GA release. Key renames: `EmbeddingClient` -> `EmbeddingModel` (aligning with the `*Model` naming convention), `AiClient` -> `ChatClient` (early alpha rename). The `ChatClient` fluent API became the primary entry point, replacing direct `ChatModel.call()` for most use cases.
+**Pre-1.0 to 1.0 changes:** The API stabilized for the 1.0 release. Key renames: `EmbeddingClient` -> `EmbeddingModel` (aligning with the `*Model` naming convention), `AiClient` -> `ChatClient` (early alpha rename). The `ChatClient` fluent API became the primary entry point, replacing direct `ChatModel.call()` for most use cases.
 
 **ChatClient vs ChatModel:** `ChatModel` is the low-level interface (provider implementations). `ChatClient` is the high-level fluent API with advisor chains, structured output, and function calling integration. Production code should use `ChatClient`; `ChatModel` is for framework extensions and custom providers.
 
 ## Key Takeaways
 
-Spring AI 2.0 GA (June 2026) is the current release: requires Spring Boot 4.0, adds progressive tool disclosure (ToolSearchToolCallingAdvisor), and enhanced observability. Check CVE-2026-47835 (CVSS 8.6) for vector store metadata filtering vulnerability, patch to 1.0.9/1.1.8/2.0.0.
-
 Spring AI brings modern AI capabilities to the Spring ecosystem in a natural and idiomatic way. Provider portability, deep Spring integration, and production readiness make it a strong choice for enterprise applications.
 
 Key advantages: unified model abstractions, typed prompts and structured output, the advisor pattern for extensibility, full-featured RAG, MCP client/server support, and deep observability.
+
+The advisor chain is an interceptor around the whole chat call. Memory, retrieval, logging, and request filtering fit there; retries belong to the model client, and caching to the provider's options.
+
+A vector store metadata filter is a query language. Validate any user input that reaches a filter expression, as Spring AI's 2026 filter-injection fixes showed.
 
 For teams already working with Spring, Spring AI is a natural extension of the platform. Familiar patterns and tools are applied to a new domain with a minimal entry barrier.
 
