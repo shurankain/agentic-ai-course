@@ -92,7 +92,7 @@ The EU AI Act is no longer future regulation. It is active law with enforcement:
 
 **Colorado AI Act (SB 24-205):** signed May 2024 as the first comprehensive US state AI law, and it never took effect in any form. SB 26-189 (signed May 14, 2026) **repealed and reenacted** it after a federal court paused enforcement, replacing the risk-based framework with automated-decision-making transparency and dropping the duty of care and most deployer obligations. The replacement applies from January 1, 2027 and only once the attorney general completes rulemaking. Module 18 has the full sequence.
 
-**California:** SB-1047 was vetoed (September 2024), but California passed **SB-53** (signed into law September 2025): a narrower alternative requiring frontier model developers to publish transparency reports about safety testing and precautions. California also passed 18+ additional AI-related bills in 2024 addressing AI literacy, election integrity, deepfakes, and AI watermarking. California remains the most active US state on AI regulation.
+**California:** SB-1047 was vetoed (September 2024), but California passed **SB-53** (signed into law September 2025): a narrower alternative requiring frontier model developers to publish transparency reports about safety testing and precautions, and to report critical safety incidents to the state Office of Emergency Services within 15 days of discovery, or within 24 hours to an appropriate authority when there is an imminent risk of death or serious injury. California also passed 18+ additional AI-related bills in 2024 addressing AI literacy, election integrity, deepfakes, and AI watermarking. California remains the most active US state on AI regulation.
 
 **Other states:** Illinois (AI Video Interview Act), Texas, Connecticut: sector-specific AI legislation is proliferating. The trend: in the absence of federal legislation, states are creating a patchwork of requirements.
 
@@ -168,7 +168,7 @@ Users have the right to know how the system works and how their data is processe
 
 ## Marking Generated Content: What the Obligation Buys
 
-Article 50 requires synthetic text, audio, image, and video to be marked in a machine-readable format and detectable as AI-generated, enforceable since August 2, 2026. California's SB 942 became operative the same day with a similar demand. So the question stops being whether to mark generated content and becomes what marking actually proves.
+Article 50 requires synthetic text, audio, image, and video to be marked in a machine-readable format and detectable as AI-generated, enforceable since August 2, 2026. California's AI Transparency Act (SB 942) became operative the same day with a similar demand, and SB 1000 widened it on September 30, 2026 to every publicly accessible generative AI system, keeping the embedded provenance data while dropping the visible-label option. So the question stops being whether to mark generated content and becomes what marking actually proves.
 
 The answer is less than the regulation implies, and knowing the gap is the practical part.
 
@@ -220,7 +220,7 @@ Input moderation prevents attacks and resource waste. Output moderation protects
 
 Factual claims and misinformation are especially dangerous in sensitive domains (medicine, finance, law). Disclaimers and domain restrictions reduce risk.
 
-The EU AI Act is actively enforced: prohibited practices banned (Feb 2025), GPAI obligations in force (Aug 2025) with penalty powers activated August 2, 2026, Article 50 transparency enforceable since August 2, 2026 at up to 15 million euro or 3% of turnover, standalone high-risk moved to Dec 2027 and product-embedded to Aug 2028 by Regulation (EU) 2026/1744. The US landscape is fragmented: federal EO rescinded, EO 14409 setting a voluntary review framework (June 2026), state laws (Colorado repealed and reenacted, Illinois SB 315 audit law signed July 2026, California SB 942 operative August 2026) create a compliance patchwork. GDPR, CCPA/CPRA, HIPAA, SOC 2, and industry-specific regulations continue to define data protection standards.
+The EU AI Act is actively enforced: prohibited practices banned (Feb 2025), GPAI obligations in force (Aug 2025) with penalty powers activated August 2, 2026, Article 50 transparency enforceable since August 2, 2026 at up to 15 million euro or 3% of turnover, standalone high-risk moved to Dec 2027 and product-embedded to Aug 2028 by Regulation (EU) 2026/1744. The US landscape is fragmented: federal EO rescinded, EO 14409 setting a voluntary review framework (June 2026), state laws (Colorado repealed and reenacted, Illinois SB 315 audit law signed July 2026, California's AI Transparency Act operative August 2026 and widened by SB 1000) create a compliance patchwork. GDPR, CCPA/CPRA, HIPAA, SOC 2, and industry-specific regulations continue to define data protection standards.
 
 Runtime safety controls are shifting from application-level to organizational-level enforcement (as of late May 2026): AWS Bedrock Guardrails now enforce cross-account at the Organizations level; Anthropic runtime controls block dangerous actions at the execution layer, not just at the generation layer.
 

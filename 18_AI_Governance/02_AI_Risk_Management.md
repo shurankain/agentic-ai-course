@@ -50,7 +50,7 @@ The classic COMPAS study showed that the recidivism assessment algorithm erroneo
 
 ### NIST AI Risk Management Framework
 
-The NIST AI RMF, released in January 2023, represents the most mature framework for systematic AI risk management. Its four functions form a continuous cycle:
+The NIST AI Risk Management Framework (AI RMF 1.0, January 2023) is voluntary guidance for systematic AI risk management. Its four functions form a continuous cycle:
 
 **GOVERN** establishes the organizational culture and structures for AI risk management. This includes defining roles and responsibilities, creating policies, and ensuring accountability at the C-suite level. Critically: AI governance is not an IT function but an enterprise-wide capability.
 

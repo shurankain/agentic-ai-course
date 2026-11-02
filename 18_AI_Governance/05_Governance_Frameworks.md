@@ -126,7 +126,7 @@ Model cards ensure transparency and accountability. They help users understand a
 
 ### Artifact Lineage
 
-A model card documents the model. It does not document what the model produced, and since August 2, 2026 that second record carries regulatory weight: Article 50 of the EU AI Act and California's SB 942 both require generated content to be marked and detectable.
+A model card documents the model. It does not document what the model produced, and since August 2, 2026 that second record carries regulatory weight: Article 50 of the EU AI Act and California's AI Transparency Act (SB 942, as amended by SB 1000) both require generated content to carry machine-readable provenance marking.
 
 Vendors supply two external signals toward that, and both are weaker than they sound. A statistical watermark such as SynthID-Text lives in the token distribution and degrades under editing or rewriting, with poor detectability on short or factual text. C2PA metadata is attached to the file and disappears on re-save, screenshot, or format conversion. Neither establishes authorship, and neither survives an ordinary editing workflow intact.
 
@@ -375,7 +375,7 @@ Governance metrics (process, compliance, risk, culture) allow tracking effective
 Enforcement began in earnest on August 2, 2026, when Article 50 transparency obligations became enforceable and GPAI penalty powers activated, both carrying fines up to 15 million euro or 3% of worldwide turnover. The AI Office now enforces alongside national market surveillance authorities. The infrastructure that made that possible had been building through the preceding year:
 
 - **Prohibited practices (Feb 2025):** Active monitoring has begun, but national authorities are still developing enforcement procedures and technical expertise. No public enforcement actions yet
-- **GPAI obligations (Aug 2025):** Major providers (Amazon, Anthropic, Google, Microsoft, Mistral, and OpenAI among them; Meta declined) signed the GPAI Code of Practice, gaining presumption of compliance. Non-signatories face more scrutiny and must independently demonstrate compliance
+- **GPAI obligations (Aug 2025):** Major providers (Amazon, Anthropic, Google, Microsoft, Mistral, and OpenAI among them; Meta declined) signed the GPAI Code of Practice, which Article 53(4) recognizes as a means of demonstrating compliance until harmonized standards are published; the presumption of conformity comes from those standards. Non-signatories face more scrutiny and must show the Commission other adequate means of compliance
 - **Models placed on market before Aug 2025** have a grace period until August 2027 for full compliance
 
 ### Common Compliance Failure Patterns
@@ -392,7 +392,7 @@ Organizations preparing for compliance encounter recurring challenges:
 
 ### Practical Advice for AI Architects
 
-1. **Sign the GPAI Code of Practice** if you are a model provider: the presumption of compliance is worth the effort
+1. **Sign the GPAI Code of Practice** if you are a model provider: it is the recognized route to demonstrating compliance until harmonized standards exist
 2. **Build documentation into the development process**: retrofitting is 10x harder than building it in
 3. **Classify risk at design time**: before building, not after deploying
 4. **December 2027 is the high-risk deadline, and August 2, 2026 was the one that already passed.** Regulation (EU) 2026/1744 moved standalone high-risk (Annex III) to December 2, 2027 and product-embedded (Annex I) to August 2, 2028. What it did not move is Article 50 transparency and GPAI penalty powers, both enforceable since August 2, 2026 at up to 15 million euro or 3% of worldwide turnover. Plan for 2027, but check first whether you are already exposed on transparency

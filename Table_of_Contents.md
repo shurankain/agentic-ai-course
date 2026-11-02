@@ -1597,10 +1597,13 @@
   - Unacceptable risk: prohibited practices
   - High-risk AI: conformity assessment requirements
   - GPAI (General Purpose AI) obligations
-  - Timeline: February 2025: August 2028 (extended by Digital Omnibus, May 2026)
-- **Great American AI Act** (June 4, 2026), 269p discussion draft, 3-year state preemption
-- **Illinois SB 315**: first US state frontier AI audit law, penalties $3M, effective Jan 2027
-- **Florida sues OpenAI** (June 19): first US state lawsuit against an AI company
+  - Timeline: February 2025 to August 2028 (deadlines moved by the Digital Omnibus, 2026)
+  - AI Office competence under the Omnibus; Article 50 code of practice and guidelines; the GPAI Code as a means of demonstrating compliance
+- Federal frontier-model bills as history: the Great American AI Act draft (June 2026) and the FRONTIER Act (July 2026)
+- **Illinois SB 315**: annual third-party audits for large frontier developers, effective January 2027, first audits from 2028
+- California AI Transparency Act, widened by SB 1000 (September 2026); SB 53 incident reporting
+- State attorneys general sue OpenAI: Florida (June 2026), eight states (October 14, 2026)
+- German courts on training and memorization: GEMA v. OpenAI (2025), GEMA v. Suno (2026)
 - **Bartz v. Anthropic: $1.5B copyright settlement**: largest in US history
 - **China AI Agent Framework** (May 8) + **Anthropomorphic AI regulation** (effective July 15, minors protected)
 - **Fable 5 export ban saga**: NSA testimony, G7 "trusted partners", 19-day outage ending July 1
@@ -1616,7 +1619,7 @@
 - Global regulatory map
 - Practical compliance strategies
 - **First enforcement files (October 2026)**: AI Office requests to OpenAI and Anthropic, the research-exemption question, Italy's log disclosure
-- **The autumn US turn**: the Accord, the renaming order, the incident-notification mandate without a mechanism, the FTC probe, the AI Agent Accountability Act
+- **The autumn US turn**: the Accord, the renaming order (EO 14434), the Super Intelligence Force's incident-notification statement without a mechanism, the FTC probe, the AI Agent Accountability Act
 
 ### 18.2 [AI Risk Management](18_AI_Governance/02_AI_Risk_Management.md)
 - Why AI systems require a special approach to risk
