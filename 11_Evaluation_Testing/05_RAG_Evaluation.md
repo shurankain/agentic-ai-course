@@ -116,11 +116,11 @@ In production there is often no labeled data.
 - Helpfulness: "Would this answer be helpful to the user?"
 - Accuracy: "Are the facts in this answer correct?"
 
-**User feedback signals:**
-- Thumbs up/down: direct quality signal
-- Follow-up questions: answer is incomplete
-- Rephrasing: answer is incorrect
-- Session length: engagement
+**User feedback signals:** each is a hypothesis about quality until a random sample of it has been checked against human judgment.
+- Thumbs up/down: direct, but sparse and left by a self-selected minority
+- Follow-up questions: often an incomplete or unclear answer, sometimes an engaged user going further
+- Rephrasing: often a missed answer, sometimes the user narrowing their own question
+- Session length: ambiguous, since a long session can be engagement or struggle and a short one can be a quick answer or a user who gave up
 
 **Comparative Evaluation**: A/B testing of different configurations, preference ranking between answers, win rate as metric.
 
@@ -190,4 +190,4 @@ Success criteria for production:
 
 - **Faithfulness evaluation decomposes responses into individual claims and verifies each against context.** This claim-level approach shows which claim failed, identifying exactly which statements are unsupported or contradicted.
 
-- **Production RAG evaluation often lacks ground truth.** LLM-as-Judge, user feedback signals (thumbs up/down, rephrasing, follow-up questions), and A/B testing provide quality signals when labeled data is unavailable.
+- **Production RAG evaluation often lacks ground truth.** LLM-as-Judge, user feedback signals (thumbs up/down, rephrasing, follow-up questions), and A/B testing provide quality signals when labeled data is unavailable. Each user signal needs a periodic check against a human-labeled sample before its trend is trusted.

@@ -30,7 +30,7 @@ AgentOps is a maturing discipline that combines DevOps and MLOps practices for A
 
 ## Key Metrics for AgentOps
 
-**Session-Level:** Session Success Rate (target >90%), Session Duration (target <30s for simple tasks), Turns per Session (optimal 3-5), Abandonment Rate (target <10%).
+**Session-Level:** Session Success Rate, Session Duration, Turns per Session, Abandonment Rate. None of them has a universal target. A short session can be a fast answer or a user who gave up, and a long one can be a hard task going well, so baseline each metric per intent from your own traffic and alert on movement against that baseline. Abandonment needs the most care, since a user who got the answer and left looks the same in the logs as one who gave up: audit a random sample of abandoned sessions to estimate the share that were successes before setting an alert threshold. Session success needs a written definition checked against a sample of human-reviewed sessions, because "no complaint" and "task done" produce different rates.
 
 **Token & Cost:** Tokens per Task (optimize through prompt optimization), Cost per Task (model selection, caching), Token Efficiency (useful/total), Cache Hit Rate (semantic caching).
 
@@ -180,7 +180,7 @@ Test cases define input data, expected results, and success criteria. The evalua
 
 - **AgentOps is a distinct discipline from MLOps.** The artifact is an agent (model + prompt + tools), behavior is stochastic, debugging requires multi-step traces, and rollback involves prompt + tools + guardrails, not just a model version.
 
-- **Session-level metrics matter more than request-level metrics.** Session success rate, turns per session, abandonment rate, and loop detection rate capture the user experience that per-call metrics miss.
+- **Session-level metrics matter more than request-level metrics.** Session success rate, turns per session, abandonment rate, and loop detection rate capture the user experience that per-call metrics miss. None has a universal target: baseline each per intent from your own traffic, and audit a sample of abandoned sessions, because users who leave with their answer look like users who gave up.
 
 - **Multi-agent observability requires cross-agent trace linking.** Each inter-agent message should be a span connecting sender and receiver traces, creating a unified trace tree that reveals bottlenecks, cost distribution, and error propagation across agent boundaries.
 

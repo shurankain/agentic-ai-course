@@ -237,7 +237,7 @@ Advanced systems learn to select tools based on experience. If a particular comb
 
 When a similar task arrives, the system immediately suggests the proven set of tools. This speeds up resolution and reduces errors.
 
-This approach requires feedback mechanisms: how does the system know the selection was successful? Typically, a combination of explicit signals (user approved the result) and implicit signals (task completed without errors) is used.
+This approach requires feedback mechanisms: how does the system know the selection was successful? Typically, a combination of explicit signals (user approved the result) and implicit signals (task completed without errors) is used. A run can finish without errors and still be wrong, so check a random sample of the runs counted as successes before the system learns from them.
 
 ### Forcing a Tool Call
 

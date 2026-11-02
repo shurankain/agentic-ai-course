@@ -206,7 +206,7 @@ Statistical significance requires a sufficient sample size. Do not declare a win
 
 ### Feedback Loop
 
-Explicit feedback: "helpful"/"not helpful". Implicit feedback: the user rephrased the question (the answer did not help), escalated, or closed as resolved.
+Explicit feedback: "helpful"/"not helpful", left by a self-selected minority of users. Implicit feedback: the user rephrased the question, escalated, came back about the same issue, or the conversation closed as resolved. Check how "resolved" gets recorded before using it as a label. Some platforms count a customer who stops replying as resolved (Module 09, Conversation Design gives Intercom's "assumed resolution" as an example), which mixes satisfied customers with ones who gave up. A repeat contact on the same issue within a fixed window is a firmer negative, and a sample of closed conversations reviewed by a person shows how often silence meant success.
 
 Human-in-the-loop: when the agent is uncertain (low confidence), it routes the request to a human. The human's response becomes a fine-tuning example. Difficult cases augment the test suite.
 

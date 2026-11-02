@@ -389,9 +389,9 @@ Test sets can be generated synthetically from documents (an LLM generates questi
 
 A production system collects two types of feedback:
 
-**Explicit:** The user rates the answer (thumbs up/down, star rating). This is the most valuable signal, but it is not obtained for every answer.
+**Explicit:** The user rates the answer (thumbs up/down, star rating). A rating is direct, but few users leave one and those who do are not representative of everyone who read the answer. Microsoft's Experimentation Platform team names low sample size and selection bias as the standing limits of thumbs data ("How to Evaluate LLMs: A Complete Metric Framework", September 2023).
 
-**Implicit:** The user reformulates the question (meaning the first answer did not help), copies the answer (positive signal), or ignores the answer (negative signal). These signals are noisy but available for all interactions.
+**Implicit:** The user reformulates the question, regenerates the answer, copies it, or leaves without reacting. These signals exist for every interaction, and each has more than one reading. A reformulation or a regeneration usually means the first answer missed, though a reformulation can also mean the user narrowed their own question. A copy can be real use, or a quote the user pastes elsewhere to check the answer or to complain about it. Leaving can mean failure or success: in web search, Li, Huffman, and Tokuda (Google, SIGIR 2009) found that queries probably answered on the results page itself, which they called good abandonment, made up a substantial share of abandoned queries, and a larger share on mobile than on PC. Treat each implicit signal as a hypothesis about quality and audit a random sample of it against explicit judgments before it drives tuning.
 
 Feedback is used for continuous improvement: expanding the test set with problematic cases, fine-tuning components on real data, tuning hyperparameters (chunk size, top-k, reranking threshold).
 

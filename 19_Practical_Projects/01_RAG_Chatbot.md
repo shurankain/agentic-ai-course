@@ -134,7 +134,7 @@ Human evaluation: sample 50-100 responses weekly. Domain experts rate correctnes
 
 ### Continuous Monitoring
 
-In production, track proxy metrics: user satisfaction (thumbs up/down), follow-up question rate (high = poor answer), escalation rate, retrieval score distribution. Alert on quality degradation before users notice.
+In production, track proxy metrics: thumbs up/down, follow-up question rate, escalation rate, retrieval score distribution. Thumbs come from a self-selected minority of users, and the follow-up rate needs reading by type before it means anything. Kim et al. built a taxonomy of 18 follow-up patterns from Naver's conversational search engine and, applying it to 2,061 logged exchanges, found clarifying queries and excluding or substituting a condition among the patterns associated with dissatisfaction (LLM4Eval workshop at SIGIR 2024, arXiv 2407.13166). The same taxonomy has follow-ups that extend a conversation, such as asking for a subjective opinion, so a raw follow-up rate mixes dissatisfaction with engagement. Check each proxy against the weekly human evaluation sample above, and alert on quality degradation before users notice.
 
 ## Key Takeaways
 

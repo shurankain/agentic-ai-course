@@ -59,19 +59,23 @@ The three strategies above are the textbook forms. In August 2026 Cursor publish
 
 Splitting the decision matters because the two questions are different. The first stage is a closed question with a probability as its answer, which is the shape of the typed decision endpoints that five vendors shipped in October 2026; Module 08, Structured Output Techniques covers them and how to check their calibration before trusting a threshold. "Is this hard?" is cheap to answer and applies to everything. "Which model is best at this specific kind of hard?" is expensive and only worth asking for the minority of turns where it changes the answer.
 
-**The training label comes from what the user did next.** Cursor derives the performance signal from the user's following action: moving on to a new task counts positive, immediately correcting the agent counts negative. That label is combined with actual cost, computed from API pricing and observed token usage. The dataset spans hundreds of thousands of production turns. On calibration, turns in Compass's top range produced a positive signal 96% of the time against 71% in the bottom range.
+**The training label comes from what the user did next.** Cursor derives the performance signal from the user's following action: moving on to a new task counts positive, immediately correcting the agent counts negative. That label is combined with actual cost, computed from API pricing and observed token usage. The dataset spans hundreds of thousands of production turns. On calibration, turns in Compass's top range produced a positive signal 96% of the time against 71% in the bottom range. Both rates are measured against the signal Compass was trained on, so they show that the predictor tracks the proxy and leave open how well the proxy tracks correct work.
 
 **Model switching is itself a cost.** Changing models mid-session can invalidate the prompt cache, so Cursor counts that in the cost function rather than treating models as free to swap. A router that ignores this will happily trade a cache hit worth more than the model-price difference it was optimizing for.
 
 **Selection is a budgeted optimization, not a rule.** A model enters the candidate set when its observed uplift clears a one-sided threshold at roughly 75% confidence. An optimizer then chooses the traffic-weighted mix expected to deliver the largest gain while keeping average cost per turn inside the mode's budget.
 
-Reported results: Auto Intelligence exceeded Fable-level satisfaction at **68% lower cost**, and Auto Balance beat Opus 4.8 at **41% lower cost** with satisfaction up 3% since launch. These are Cursor's own numbers with no independent replication.
+Reported results: Auto Intelligence exceeded Fable-level satisfaction at **68% lower cost**, and Auto Balance beat Opus 4.8 at **41% lower cost** with satisfaction up 3% since launch. These are Cursor's own numbers with no independent replication, and satisfaction in them is the same next-action signal the router was trained to predict.
 
 **The durable finding is the per-task breakdown:** Grok won on Git operations and routine database work, GPT-5.6 Sol on planning and codebase comprehension, Claude Opus on execution-heavy DevOps and performance work, Claude Fable 5 on debugging and visual implementation. No single model won everywhere. A leaderboard cannot tell you this, because it reports one number per model across a task mix that is not yours.
 
 ### Reading these numbers honestly
 
-The label is the weak point, and it is worth naming precisely. "The user moved on" measures the absence of immediate objection. It does not detect a latent defect, a security regression, or a wrong decision the human accepted without checking. A router trained on that signal optimizes for answers that look right at a glance, which is not the same target as answers that are right.
+The label is the weak point, and it is worth naming precisely. "The user moved on" measures the absence of immediate objection. It does not detect a latent defect, a security regression, or a wrong decision the human accepted without checking, and moving on can also mean the user gave up or finished the task by hand. A router trained on that signal optimizes for answers that look right at a glance, which is not the same target as answers that are right.
+
+Cursor does track a delayed measure: its launch post lists keep rate, the share of agent-written code still in the codebase over time, among the metrics it has used to evaluate model launches and harness changes. The published router results report satisfaction alone. As of November 2026 this course found no published study that validates the inference behind the label, that a user who moves on without objecting was satisfied, against explicit ratings for LLM assistants.
+
+The logs have a second gap. They hold an outcome only for the model the router chose, so an accepted answer from the cheap model says nothing about whether the expensive model would have done better on that turn, or worse. Comparing routes needs a small share of traffic routed at random with the choice probabilities logged, or an off-policy estimate computed from such logs. Li, Chu, Langford, and Wang showed the method on Yahoo front-page news recommendation (WSDM 2011, arXiv 1003.5956): replaying logs collected under uniformly random selection gave a provably unbiased offline estimate of a new policy, and the estimates agreed closely with online bucket tests of the same algorithms.
 
 Cursor's task mix, prompts, tools, cache policy, and audience are also specific to a coding product, and the underlying data is not independently accessible. Treat the method as transferable and the percentages as theirs.
 
@@ -83,9 +87,9 @@ If you buy routing rather than build it, note who owns it. Two routing layers ch
 
 1. A taxonomy of the tasks your users actually bring, not a generic difficulty scale.
 2. A versioned binding of model, prompt, tools, and harness. Changing any one of them invalidates the measurements.
-3. An outcome label tied to an accepted result, with a stated understanding of what it fails to capture.
+3. An outcome label tied to an accepted result, with a stated understanding of what it fails to capture, audited on a random sample against explicit judgments or delayed outcomes such as reverts and reopened tasks.
 4. Full cost, including retries, cache misses, tool latency, and human review time.
-5. An exploration budget, because a router that only exploits will never discover that a new model is better.
+5. An exploration budget with the choice probabilities logged, because a router that only exploits will never discover that a new model is better, and its logs cannot compare routes it never took.
 6. A decision log and a verified fallback path, so a routing failure is diagnosable and recoverable.
 
 ### The test that decides whether it pays
@@ -470,7 +474,7 @@ Agent billing is fragmenting across providers. The era of flat-rate "unlimited" 
 
 ## Key Takeaways
 
-1. **Cost-Aware Routing**: route simple tasks to cheaper models. In production this is a trained system rather than a rule table: Cursor's router predicts complexity first, then matches task type to model, learns from what the user did next, and counts prompt-cache loss as part of the switching cost. It reports 41% to 68% lower cost at equal or better satisfaction on its own traffic.
+1. **Cost-Aware Routing**: route simple tasks to cheaper models. In production this is a trained system rather than a rule table: Cursor's router predicts complexity first, then matches task type to model, learns from what the user did next, and counts prompt-cache loss as part of the switching cost. It reports 41% to 68% lower cost at equal or better satisfaction on its own traffic, where satisfaction is the same next-action proxy the router learned from. That proxy needs an audit against explicit judgments or delayed outcomes before it is trusted, and comparing routes needs exploration data, because the logs record an outcome only for the route that was taken.
 
 2. **No single model wins everywhere, and that is the argument for routing.** Measured per task type, different frontier models led on Git operations, planning, DevOps, and debugging respectively. A leaderboard reports one number across a task mix that is not yours.
 

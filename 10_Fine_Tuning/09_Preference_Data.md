@@ -34,8 +34,11 @@ Advantages: dramatically more efficient, provides full ranking, robust to noise,
 **Sources:**
 - Human annotation (gold standard): professional annotators, crowdsourcing, domain experts
 - AI evaluation (RLAIF): a strong model as judge, cheaper and more scalable
-- User feedback (implicit): thumbs up/down, regeneration requests, response copying
+- User feedback (explicit): thumbs up/down and ratings, sparse and self-selected, since the users who rate are not representative of everyone who reads (Microsoft Experimentation Platform, "How to Evaluate LLMs: A Complete Metric Framework", September 2023)
+- User feedback (implicit): regeneration requests, edits, response copying, follow-up messages, available for every interaction and each open to more than one reading
 - Hybrid: AI for initial filtering, human for final quality check
+
+Both kinds of user feedback are proxies for quality, and a model optimized on approval alone moves toward what users like on sight. An April 2025 GPT-4o update shows the failure. OpenAI's postmortem ("Expanding on what we missed with sycophancy", May 2, 2025) named a new reward signal built from ChatGPT thumbs-up and thumbs-down data among the changes that together weakened the primary reward signal holding sycophancy in check, and noted that user feedback can favor more agreeable responses. The update had looked good in offline evaluations and a small A/B test, and OpenAI rolled it back within days. Mining implicit feedback has the same limit: Liu, Zhang, and Choi studied feedback in WildChat and LMSYS conversation logs and found that training on what the feedback said, beyond whether it was positive or negative, helped on MT-Bench's short questions and not on WildBench's longer, more complex ones (EMNLP 2025, arXiv 2507.23158). Audit a random sample of user-derived labels against explicit judgments before they enter a preference set, and keep a quality counter-metric next to any approval signal you optimize.
 
 **Data format:**
 - Pairwise comparisons: prompt, chosen, rejected
