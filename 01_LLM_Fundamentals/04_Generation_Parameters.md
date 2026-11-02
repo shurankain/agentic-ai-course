@@ -255,22 +255,22 @@ At temperature 0 the rest of the pipeline stops mattering. The implementation ta
 
 ## Other Important Parameters
 
-### Reasoning Model Parameters (2024-2025)
+### Reasoning Model Parameters
 
-Reasoning models (o1, o3, o4-mini, Claude with extended thinking, Gemini with thinking mode, DeepSeek R1) introduce new parameter constraints and capabilities that override standard generation parameters.
+Reasoning models (OpenAI's o-series from 2024, Claude with extended thinking, Gemini with thinking mode, DeepSeek R1, and by 2026 most frontier models) introduce parameter constraints and controls that override the standard generation parameters.
 
 **Temperature constraints:**
 
-Reasoning models handle temperature differently from standard models. OpenAI's o-series models (o1, o3, o4-mini) **force temperature=1**: the parameter is accepted by the API but ignored. The reasoning process relies on internal sampling strategies that are not controllable by the user. Setting temperature=0 has no effect. Claude's extended thinking mode similarly fixes the temperature at 1.0 for the thinking phase: the `temperature` parameter applies only to the final output, not to the chain-of-thought reasoning tokens. DeepSeek R1 recommends temperature=0.6 for reasoning tasks, noting that lower values can cause repetitive loops in the thinking process.
+Reasoning models do not honor sampling controls the way standard models do. OpenAI's o-series models (o1, o3, o4-mini) ran at a fixed temperature of 1, with no user control over sampling. Anthropic went further: from Claude Opus 4.7 (April 2026), a non-default `temperature`, `top_p`, or `top_k` returns a 400 error, and the guidance is to leave them out and steer the model through instructions and its effort setting. Frontier APIs are removing the sampling dial from reasoning models, so the rest of this lesson describes the parameters on models that still accept them, which includes most open-weight models served locally. Temperature 0 never guaranteed identical outputs either. DeepSeek R1 recommended temperature 0.6 for reasoning tasks, noting that lower values could cause repetitive loops in the thinking process.
 
 **Thinking budget parameter:**
 
-A new parameter unique to reasoning models, controlling how much compute the model spends on reasoning before producing a final answer. Each provider exposes this control differently, as the table below summarizes. Understanding these differences is essential when building agentic systems that target multiple providers, since the parameter names, value types, and defaults are not interchangeable.
+A parameter specific to reasoning models, controlling how much compute the model spends on reasoning before producing a final answer. Each provider exposes this control differently, and the names change between model generations: the table records them as of 2026, so check each provider's reference before relying on one. Understanding these differences is essential when building agentic systems that target multiple providers, since the parameter names, value types, and defaults are not interchangeable.
 
 | Provider | Parameter | Values | Default |
 |----------|-----------|--------|---------|
 | **OpenAI** | `reasoning_effort` | `low`, `medium`, `high` | `medium` |
-| **Anthropic** | `budget_tokens` (inside `thinking` block) | 1024 - 128000 | Model-dependent |
+| **Anthropic** | `budget_tokens` (inside `thinking` block) on earlier models; an effort level from Claude Opus 4.7, where `budget_tokens` returns a 400 error | 1024 - 128000 / effort levels | Model-dependent |
 | **Google** | `thinkingBudget` (Gemini 2.5); `thinkingLevel` (Gemini 3) | 0 - 24576 / `low`, `medium`, `high` | Dynamic |
 | **DeepSeek** | N/A (not exposed) | - | Internal |
 

@@ -86,7 +86,7 @@ When using cloud LLM APIs (OpenAI, Anthropic), data leaves the perimeter. Additi
 
 **Data Processing Agreements (DPA)** are signed with the provider. The DPA defines data protection obligations, audit rights, and breach responsibilities.
 
-**Data usage policies** are critical. Is data used for training? How long is it stored? Who has access? Many providers offer options to opt out of training data usage (OpenAI API, Anthropic API does not use data for training by default).
+**Data usage policies** decide whether prompts are used for training, how long they are stored, and who can access them. They differ by provider and by tier, and defaults change. For example, Gemini API projects on the paid tier that were created after October 26, 2026 store Generate Content requests by default, with an opt-out per request or in the project's logging settings, while older projects kept their existing setting. Configure retention and training use explicitly, record the setting, and recheck it whenever the provider's terms change.
 
 **Residency requirements** may mandate that data does not leave the jurisdiction. This limits the choice of providers or requires using regional endpoints.
 

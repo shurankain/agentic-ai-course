@@ -69,31 +69,19 @@
 - Impact on cost and performance
 
 ### 01.5 [LLM Providers and APIs](01_LLM_Fundamentals/05_LLM_Providers_and_API.md)
-- Major providers and their models
-  - OpenAI (**GPT-6**: Astra, Sol, Luna; GPT-6.1 Sol; GPT-6.1 Astra cancelled; GPT-5.6 previous generation; o3, o4-mini, GPT-Rosalind)
-  - Anthropic (**Claude 5.5 family**: Opus $4/$20, Sonnet $2/$10, Haiku $0.10/$0.50; Fable 5.1 and Mythos 5.1; Opus 5.5 migration breaks; **model export ban June 12, lifted July 1**)
-  - Google (**Gemini 4 Argon**, **Gemini 3.8 Flash**; 3.7 Flash, 3.1 Pro; Gemma 4; 3.5 Pro never shipped; **Siri AI deal ~$1B/year**)
-  - **Microsoft MAI family** (MAI-Thinking-1, MAI-Code-1-Flash: in-house models, Build 2026)
-  - DeepSeek (V4-Pro **permanent -75%**: $0.435/$0.87, V4-Flash: open weights MIT)
-  - **NVIDIA Nemotron 3 Ultra** (550B MoE, hybrid Mamba-2/Transformer) + **Nano Omni** (30B omni-modal)
-  - **Kimi K3** (Moonshot, ~2.8T MoE, 1M context, custom licence, signups paused on capacity); **Kimi K2.7-Code**; **MiniMax 3** (~$0.53/MTok)
-  - **Huawei Ascend** ramp: 910C ~600K units, Atlas 950 SuperPoD Q4 2026
-  - Meta (Llama; **Muse Glimmer**, Apache 2.0 multimodal)
-  - Mistral
-- **Open weights now lead on some benchmarks**: DeepSeek V4 Pro ~96.4% SWE-bench Verified, licences diverging from MIT and Apache 2.0, serving capacity as the real limit
-- **Open-weight availability as a policy risk**: the July open letter, the Kimi K3 distillation accusation, threatened sanctions
+- How the market is organized: closed-weight labs, open-weight publishers, cloud platforms, routers
+- Tiers, release cadence, model retirement, and availability as a policy question
+- What differs between providers: a comparison checklist
+- Reasoning models: thinking tokens, effort settings, sampling parameters removed
+- Open-weight models: licenses, the 2026 quality parity, constraints, methods from open labs
 - API structure: common principles
-- Pricing comparison
-- **ARR figures on different accounting bases**: gross against net; OpenAI about $50B net (September) against Anthropic above $65B gross (July)
-- Choosing a model for different tasks
-- Tool Use / Function Calling
-- Reliability strategies
-- Integration via LangChain4j
-- Local models
-  - vLLM, Ollama, LocalAI
-  - PagedAttention, Speculative Decoding
-  - Quantization (INT8, INT4, GPTQ, AWQ)
-- **Long prompts change the rate**: GPT-6 above 272K, Haiku 5.5 above 100K, Grok above 200K; the ten-cent floor; measured cost per task
+- Pricing structure: output and input, caching, batch, long-prompt thresholds, cost per task
+- Prompt caching and batching mechanics
+- Choosing a model for a task
+- Tool use, function calling, and structured outputs
+- Reliability strategies: fallbacks, rate limits, retries, SLAs, capacity planning
+- Provider abstraction layers
+- Local models: self-hosting options and hardware sizing
 
 ### 01.6 [Integration Patterns](01_LLM_Fundamentals/06_Integration_Patterns.md)
 - Synchronous vs Asynchronous requests

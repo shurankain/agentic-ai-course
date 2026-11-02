@@ -261,7 +261,7 @@ Reasoning models (o3, Claude extended thinking, Gemini thinking) have changed th
 | Framework | Reasoning Model Support | Notes |
 |-----------|------------------------|-------|
 | **LangGraph** | Full - any model via LangChain integrations | Extended thinking tokens flow through the graph naturally; budget control at node level |
-| **OpenAI Agents SDK** | Native - o3/o4-mini with `reasoning_effort` | Built-in support; reasoning and tool calls interleave within agent runs |
+| **OpenAI Agents SDK** | Native: reasoning models with a `reasoning_effort` setting | Built-in support; reasoning and tool calls interleave within agent runs |
 | **CrewAI** | Via provider - works with any reasoning model | No special reasoning-aware features; model handles reasoning internally |
 | **Microsoft Agent Framework** | Azure OpenAI reasoning models supported | Integrates with Azure o-series deployments |
 | **Google ADK** | Native - Gemini with `thinkingBudget` | Deep integration with Gemini thinking capabilities |

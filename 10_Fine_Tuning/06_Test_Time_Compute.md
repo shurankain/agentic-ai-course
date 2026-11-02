@@ -30,7 +30,7 @@ Anthropic introduced extended thinking with Claude 3.7 Sonnet (February 2025), m
 
 **How it works:** The model generates explicit chain-of-thought in `<thinking>` blocks before producing the final answer. These thinking tokens are visible to the developer (though not always shown to end users by default).
 
-**API control:** The `budget_tokens` parameter sets the maximum number of thinking tokens the model can use. Higher budgets allow more thorough reasoning. Thinking tokens are billed as output tokens. That parameter belongs to the Claude 4 generation: the Claude 5 models default to adaptive thinking with an effort dial, and on Opus 5.5 thinking can no longer be disabled (Module 01, LLM Providers and APIs).
+**API control:** The `budget_tokens` parameter sets the maximum number of thinking tokens the model can use. Higher budgets allow more thorough reasoning. Thinking tokens are billed as output tokens. That parameter belongs to earlier Claude models: from Claude Opus 4.7 (April 2026) the API rejects `budget_tokens` with a 400 error, and the model decides how much to think under an effort setting.
 
 **Key differences from o1/o3:**
 - **Transparent thinking**: developers can see the full reasoning chain, aiding debugging and trust

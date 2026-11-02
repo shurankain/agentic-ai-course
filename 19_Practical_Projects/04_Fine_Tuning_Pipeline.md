@@ -78,7 +78,7 @@ Pick on four criteria rather than on a name, because the specific models turn ov
 
 **Around 2B to 3B** is for edge and mobile, where the model has to fit on the device. It fine-tunes fast and gives up real capability, so validate against your task before committing to the form factor.
 
-Check the current open-weight field in Module 01, LLM Providers and APIs before choosing, since that lesson tracks which releases lead and which of them carry custom licences rather than MIT or Apache 2.0. A model that cannot be used commercially is not a candidate no matter how it benchmarks.
+Check the current open-weight releases and their licenses on each publisher's model card before choosing, since the leading releases change every few months and some carry custom licenses instead of MIT or Apache 2.0 (Module 01, LLM Providers and APIs lists the criteria). A model that cannot be used commercially is not a candidate no matter how it benchmarks.
 
 ### LoRA Configuration
 
