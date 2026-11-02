@@ -14,49 +14,40 @@ Neural networks consist of matrix operations: matrix multiplications, convolutio
 
 The history begins with Kepler (2012), followed by Maxwell, Pascal, Volta. Volta (2017) became a turning point with the introduction of Tensor Cores: specialized modules for machine learning.
 
-**NVIDIA A100**: the industry workhorse. 80 GB HBM2e, 2 TB/s bandwidth. Third-generation Tensor Cores support TF32 and BFloat16, accelerating training without sacrificing accuracy.
+**NVIDIA A100** (2020): the industry workhorse of the first LLM wave. 80 GB HBM2e at about 2 TB/s. Third-generation Tensor Cores added TF32 and BFloat16, accelerating training without sacrificing accuracy.
 
-**NVIDIA H100** (Hopper architecture, announced 2022, GA 2023) raised the bar further. Fourth-generation Tensor Cores added FP8, a format that doubles performance. Transformer Engine dynamically selects the optimal precision for each layer. Fourth-generation NVLink provides 900 GB/s between GPUs.
+**NVIDIA H100** (Hopper architecture, announced 2022) raised the bar further. Fourth-generation Tensor Cores added FP8, which doubles peak math throughput over FP16. Transformer Engine selects the precision for each layer. Fourth-generation NVLink provides 900 GB/s between GPUs.
 
-**NVIDIA Grace Hopper (GH200)**: a CPU-GPU superchip combining the Grace ARM CPU with the H100 GPU via NVLink-C2C (900 GB/s CPU-GPU bandwidth). 624 GB unified memory (96 GB HBM3 + 528 GB LPDDR5X) with coherent memory access: the GPU can directly access CPU memory and vice versa without explicit copies. Designed for workloads that exceed GPU memory: very large models, large KV caches, data preprocessing pipelines. The unified memory model simplifies programming for memory-intensive AI workloads.
+**NVIDIA Grace Hopper (GH200)**: a CPU-GPU superchip combining the Grace ARM CPU with the H100 GPU via NVLink-C2C (900 GB/s CPU-GPU bandwidth). Up to 624 GB of fast memory in its HBM3e version (144 GB HBM3e plus 480 GB LPDDR5X), with coherent memory access: the GPU can directly access CPU memory and vice versa without explicit copies. Designed for workloads that exceed GPU memory: very large models, large KV caches, data preprocessing pipelines. The unified memory model simplifies programming for memory-intensive AI workloads.
 
-**NVIDIA Blackwell B200/GB200 (in production, 2025+)**: a generational leap:
-- **Fifth-generation Tensor Cores** with FP4 support, doubles throughput over FP8. This enables 4-bit inference at near-FP8 quality with proper calibration
-- **HBM3e memory**: 192 GB per GPU (vs H100's 80 GB), 8 TB/s bandwidth (vs 3.35 TB/s)
-- **Second-generation Transformer Engine**: dynamic per-layer precision selection now includes FP4, FP8, BF16
-- **Dual-GPU NVLink module**: two B200 GPUs connected as a single logical GPU with 384 GB aggregate HBM (192 GB per GPU) and 1.8 TB/s bisection bandwidth. This is the key innovation: models that previously required multi-GPU tensor parallelism now fit in a single module
-- **Fifth-generation NVLink**: 1.8 TB/s per GPU, NVLink Switch enabling up to 576 GPUs in a single NVLink domain
-- **GB200 NVL72**: a rack-scale system with 72 Blackwell GPUs interconnected as a single compute fabric for training trillion-parameter models
-- DeepSeek V3 was trained using FP8 on Hopper GPUs; Blackwell's FP4 enables even more aggressive quantization during training
+**NVIDIA Blackwell B200/GB200** (announced 2024):
+- Fifth-generation Tensor Cores with FP4 support, at twice the peak rate of FP8 on the same chip: 9 against 4.5 dense petaflops per B200, by NVIDIA's specification
+- Two dies, one GPU: a 10 TB/s chip-to-chip link joins two dies that software sees as a single GPU, with 192 GB of HBM3e at about 8 TB/s (against H100's 80 GB at 3.35 TB/s)
+- Second-generation Transformer Engine: per-layer precision selection now includes FP4
+- Fifth-generation NVLink: 1.8 TB/s per GPU
+- GB200 NVL72: a rack of 72 Blackwell GPUs and 36 Grace CPUs in one NVLink domain, so a single tensor-parallel group can span the whole rack instead of one server
+- DeepSeek V3 was trained in FP8 on Hopper GPUs, and by 2025 FP4 training recipes followed on Blackwell (Module 15, Quantization: Model Compression Without Quality Loss)
 
-**AMD MI300X (2024)**: AMD's competitive entry into AI accelerators:
-- 192 GB HBM3 memory (more than H100's 80 GB, competitive with B200's 192 GB)
+The Blackwell Ultra variant (GB300), announced in 2025, raised memory to 288 GB of HBM3e per GPU.
+
+**AMD Instinct MI300X** (launched December 2023): AMD's competitive entry into AI accelerators:
+- 192 GB HBM3 memory, more than twice H100's 80 GB
 - 5.3 TB/s memory bandwidth
 - CDNA 3 architecture with dedicated matrix cores
 - ROCm software stack (open-source alternative to CUDA)
-- Adopted by several cloud providers and AI labs for inference workloads where the large memory capacity enables serving larger models without multi-GPU setups
-- Key advantage: memory capacity per dollar is competitive with NVIDIA. This makes it attractive for inference-heavy deployments
-- Key limitation: the ROCm ecosystem is less mature than CUDA: fewer optimized libraries, less community support, and some framework features (Flash Attention, custom kernels) may lag behind
+- Adopted by several cloud providers and AI labs for inference, where the large memory lets a model run on fewer GPUs
+- Its advantage: memory capacity per GPU and per dollar, which matters most for memory-bound inference
+- Its limitation: ROCm has fewer optimized libraries and less community support than CUDA, and some kernels (attention variants, custom kernels) arrive later
 
-**AMD MI325X (Q4 2024)**: 256 GB HBM3e (vs MI300X's 192 GB), improved memory bandwidth. Drop-in replacement for MI300X in existing deployments.
+AMD has kept a yearly cadence since: the MI325X (2024) with 256 GB of HBM3e, the MI350 series (2025) with 288 GB and FP4 support, and an MI400 generation announced with 432 GB of HBM4.
 
-**AMD MI350 (Q3 2025)**: CDNA 4 architecture, significant compute uplift over MI300X. Positioned to compete directly with Blackwell B200.
+**Google TPUs** are the main accelerator line outside GPUs. Ironwood, the seventh generation, was announced in April 2025 as Google's first TPU designed for inference. In October 2025 Anthropic announced plans to use up to one million TPUs, as part of compute it described as spread over three platforms: Google TPUs, Amazon Trainium, and NVIDIA GPUs (Anthropic announcement, October 23, 2025).
 
-**NVIDIA Blackwell Ultra GB300 NVL72 (as of late May 2026):** The production-grade Blackwell Ultra configuration. Per-rack: **1.1 EXAFLOPS** FP4, 288 GB HBM3e per GPU, liquid cooling mandatory (1,400W TDP per GPU). NVIDIA projects 60,000 GB300 NVL72 racks shipping in 2026 (+129% YoY). Inference cost on Blackwell Ultra is projected at **$0.15/M tokens for Llama-3-70B class models**: a 3-5x reduction from H100-era pricing. NVIDIA Q1 FY27 revenue reached $81.6B (+85% YoY), with data center revenue at $75.2B.
+**China's accelerators.** For labs in China under US export controls, Huawei's Ascend line is the main domestic option at scale. Its software stack has the same gap as ROCm, fewer optimized libraries and a smaller developer community than CUDA, and Huawei publishes no shipment figures, so treat its roadmap as announced intent.
 
-**AMD MI400 / Helios (as of late May 2026)**: 432 GB HBM4, 40 PFLOPS FP4, 2.9 ExaFLOPS per rack. H2 2026 production. The first serious Blackwell competitor: MI400 offers more memory (432 GB vs 288 GB HBM3e) and competitive raw throughput in a rack-scale configuration. AMD's Helios platform (MI400 + custom interconnect) targets the same hyperscale training and inference market as NVL72.
+**Local inference.** Unified memory changes what a single machine can run. Apple Silicon shares one memory pool between CPU and GPU, so a laptop or desktop with enough memory holds models in the tens of billions of parameters, and Apple's MLX framework targets that memory model directly. The same idea reached PC hardware with ARM-based systems that pair a GPU with large unified memory.
 
-**NVIDIA Vera Rubin** (announced Computex, June 1, 2026; **in full production, with first customer deliveries due from August 2026** and hyperscaler integration through Q4). The next-generation platform after Blackwell. 50 PFLOPS FP4, 288 GB HBM4, 22 TB/s memory bandwidth, 10x performance-per-watt vs Grace Blackwell. NVLink 6 at 3.6 TB/s (2x Blackwell). TSMC 3nm process. Supply chain nearly 2x the size of the Grace Blackwell ramp based on what Jensen Huang called "outsized" AI demand. Assembly: 5 minutes per rack. 336B transistors on TSMC N3, paired with a Vera CPU carrying 88 Olympus ARM cores. Expected to generate $1T+ in orders through 2027.
-
-**Supply is the binding constraint, not demand.** TSMC N3 capacity likely caps 2026 Rubin output at 200,000 to 300,000 units. For capacity planning that means allocation, not purchase: the question is what share you can get rather than what you can afford, and it favours committing early over waiting for better pricing. NVIDIA's output is running at about 1,000 NVL72 racks per week across all customers (72,000 Blackwell GPUs a week), consistent with the 60,000-rack projection for 2026.
-
-**NVIDIA RTX Spark** (Computex 2026): the first ARM-based AI PC superchip. Grace CPU (20-core ARM, co-designed with MediaTek) + Blackwell RTX GPU (6,144 CUDA cores, fifth-gen Tensor Cores with FP4) connected via NVLink-C2C. Up to 128 GB unified LPDDR5X memory (300 GB/s bandwidth), 1 PFLOP of AI performance. Runs 120B+ parameter models locally. Ships fall 2026 in laptops and desktops from ASUS, Dell, HP, Lenovo, Microsoft Surface, and MSI. A three-generation roadmap: Spark (Blackwell, 2026), Vera Rubin Spark (2028), Rosa Feynman Spark (2030). This positions NVIDIA to compete directly in the consumer PC market, not just data centers.
-
-**Google TPU v7 Ironwood (as of late May 2026):** Google's latest custom AI accelerator. Anthropic is deploying over 1 million Ironwood chips (exceeding 1 GW of compute capacity) exclusively for Claude inference and training in 2026: the largest single-customer TPU deployment announced to date. TPU v7 competes with Blackwell Ultra on training throughput while offering Google's proprietary interconnect advantages for large-scale distributed training.
-
-**Huawei Ascend ramp-up (as of late June 2026):** China's primary GPU alternative to NVIDIA. Ascend 910C production target: ~600,000 units (2x 2025 volume). The 950PR was scheduled for Q1 2026 and the 950DT for Q4, with **Atlas 950 SuperPoD** (8,192 chips) also targeted at Q4. Huawei publishes no shipment figures, so read the whole roadmap as announced intent rather than confirmed availability. NVIDIA/SK hynix signed a multiyear memory co-development partnership (June 17) spanning Vera Rubin, RTX Spark, and Jetson Thor, deepening the NVIDIA supply chain advantage that Huawei cannot match. The Ascend ecosystem remains constrained by the ROCm-like software gap: fewer optimized libraries, limited framework support, and smaller developer community compared to CUDA. However, for Chinese AI labs operating under US export controls, Ascend is the only viable option at scale.
-
-**Apple Silicon and local inference (as of late May 2026):** Ollama 0.19 introduced an MLX preview, marking a full transition to Apple's MLX framework on Apple Silicon (minimum 32 GB unified memory required). On M5 Max: 1,851 tok/s prefill and 134 tok/s decode on Qwen3.5-35B-A3B int4: a +57% prefill and +93% decode improvement over the previous Metal backend. This makes Apple Silicon competitive for local inference of 30B+ parameter models, relevant for on-device agent deployments and development workflows.
+**Reading a new generation.** Each generation so far has added a lower-precision format that doubles peak math (FP16, then FP8, then FP4), grown memory capacity and bandwidth, and widened the NVLink domain from a server toward a rack. Vendor peak figures usually quote the lowest precision and often structured sparsity, so compare dense figures at the precision you will actually run. For inference, memory capacity and bandwidth per dollar decide more than peak FLOPS, because decode is memory-bound (Module 17, Production Inference Architecture). Size hardware from the vendor's current dense specifications, and treat an announced product as unavailable until it ships in volume.
 
 ### Anatomy of a Streaming Multiprocessor
 
@@ -185,19 +176,19 @@ Gradient accumulation allows emulating a large batch size: gradients are accumul
 
 ## The Frontier Labs Started Building Their Own Silicon
 
-Through 2025 the accelerator question was which NVIDIA part to buy, with AMD as the alternative. During 2026 every major lab moved to designing its own, and the pattern is consistent enough to plan around.
+Through 2025 the accelerator question was which NVIDIA part to buy, with AMD as the alternative. During 2026 the largest AI companies moved toward designing their own, as Google had done with TPUs years earlier, and the pattern is consistent enough to plan around.
 
-OpenAI revealed **Jalapeño** with Broadcom on June 24, 2026, an inference-only accelerator designed end to end in roughly nine months with help from OpenAI's own models, targeted for deployment by the end of 2026. Anthropic entered early talks with Samsung on custom inference silicon, against compute costs reported around $1.25B per month. AMD acquired **Taalas** on August 6, 2026, which designs inference silicon around a model's dataflow rather than as a general-purpose array, and announced its **Helios** rack-scale system plus a Cerebras partnership that splits inference across both vendors' hardware.
+OpenAI revealed **Jalapeño** with Broadcom on June 24, 2026, an inference-only accelerator designed end to end in roughly nine months with help from OpenAI's own models. AMD acquired **Taalas** on August 6, 2026, a company that designs inference silicon around a model's dataflow rather than as a general-purpose array.
 
 Notice what all of these target: **inference, not training**. Training remains general-purpose work where flexibility matters and the hardware must survive whatever architecture comes next. Inference at scale is the opposite: a stable, repeated workload against a known model family, which is exactly the condition under which specialized silicon beats general silicon.
 
-By October the pattern had moved from announcements to deployment plans. Microsoft said its third-generation **Maia 300** will become the primary inference system across its products, with production deployments from 2027 at multi-gigawatt scale and a claimed 40% more tokens per megawatt than leading GPU systems, every figure its own and none independently tested. OpenAI claimed in late August that its first inference chip beats Blackwell on performance per watt. The split is now explicit at the largest buyers: train on Nvidia and AMD, infer on your own silicon.
+By October 2026 the pattern had moved from announcements to deployment plans. Microsoft said its third-generation **Maia 300** would become the primary inference system across its products, claiming 40% more tokens per megawatt than leading GPU systems, and OpenAI claimed in late August that its first inference chip beat Blackwell on performance per watt. Both figures were the vendors' own and untested. At the largest buyers the split had become explicit: train on general-purpose GPUs, serve on silicon built for inference.
 
 The procurement consequence is a trade rather than a win. Purpose-built inference hardware buys latency and energy efficiency, and costs you lock-in, re-certification when the weights change, and a slower path to adopting a new model. If your model changes quarterly, the specialization has nothing to amortize against.
 
 ### Memory became the constraint
 
-The scarce resource shifted during 2026, and it is no longer compute. AI data centers are projected to absorb roughly **70% of global memory output** in 2026 as Samsung, SK Hynix, and Micron redirect wafers toward high-bandwidth memory for accelerators. DRAM went from about **$2.80 per GB in 2025 to roughly $12** across that shift. The three manufacturers face a US price-fixing class action over the reallocation, with the allegations unproven. The cost now passes through to finished systems. Nvidia told its largest customers in August that AI server prices would rise more than 15% for systems shipping from early 2027, Vera Rubin configurations included, citing memory, and Micron warned in October that shortages may tighten through 2028, with most of its 2027 capacity already sold.
+During 2026 the scarce resource shifted from compute to memory. As Samsung, SK Hynix, and Micron moved wafers toward high-bandwidth memory for accelerators, DRAM went from about **$2.80 per GB in 2025 to roughly $12**, and the cost passed through to finished systems: in August 2026 Nvidia told its largest customers that AI server prices would rise more than 15%, citing memory.
 
 Two consequences for anyone sizing infrastructure. Memory-bound decisions that looked marginal at 2025 prices now dominate: the quantization and KV-cache techniques in this module buy real money rather than headroom. And a build-versus-rent calculation done before 2026 is stale, because the hardware line item moved while the API prices in Module 01 fell.
 
@@ -211,8 +202,8 @@ Two consequences for anyone sizing infrastructure. Memory-bound decisions that l
 
 **Model architecture affects hardware efficiency.** Transformers map well onto GPUs. Architectural decisions directly impact hardware utilization. MoE models benefit from large memory (B200's 192 GB, MI300X's 192 GB) for hosting all experts.
 
-**The GPU landscape is no longer NVIDIA-only.** AMD MI300X offers competitive memory capacity and bandwidth. Grace Hopper's unified memory simplifies large-model workloads. Blackwell's dual-GPU modules change the multi-GPU boundary. Choose hardware based on workload: training favors NVIDIA (CUDA ecosystem maturity), inference can benefit from AMD's memory advantage.
+**Accelerators are no longer NVIDIA-only.** AMD's MI300X line competes on memory capacity and bandwidth, Google's TPUs on scale, and the largest buyers now design inference chips of their own. Grace Hopper's unified memory simplifies large-model workloads, and Blackwell's rack-scale NVLink domain moves the multi-GPU boundary from the server to the rack. Choose hardware by workload: training favors NVIDIA's CUDA maturity, and memory-bound inference rewards memory capacity per dollar wherever it comes from.
 
-**Energy is becoming a constraint, not just a cost.** A single NVL72 rack draws ~120 kW. Data centers are projected to consume ~1,000 TWh by 2026 (IEA). Hyperscalers are procuring nuclear (SMR pipeline: 25 to 45 GW in 16 months) and geothermal to power AI infrastructure. Performance-per-watt (Vera Rubin: 10x over Grace Blackwell) is now an accelerator selection criterion alongside raw throughput. See Module 18, Enterprise AI Adoption for the full energy landscape.
+**Energy is a constraint as well as a cost.** A GB200 NVL72 rack draws about 120 kW, so power and cooling limit where a deployment can go, and performance per watt is an accelerator selection criterion alongside raw throughput. Treat a vendor's per-watt claim for a new generation as the vendor's until it is measured on your workload.
 
 **Profiling reveals real bottlenecks.** Only profiling shows the true picture. torch.profiler and Nsight are essential tools.

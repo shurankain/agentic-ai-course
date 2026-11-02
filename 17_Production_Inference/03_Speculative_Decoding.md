@@ -159,7 +159,7 @@ Monitoring: the `/metrics` endpoint exports the `vllm:spec_decode_num_draft_toke
 
 Mathematical precision: output is identical to the target model, not an approximation.
 
-Draft model selection is critical: acceptance rate determines speedup. EAGLE-2 leads with context-aware dynamic trees and ~3-4x speedup.
+Draft model selection is critical: acceptance rate determines speedup. EAGLE-2's context-aware dynamic trees topped Spec-Bench in 2024 at about 3-4x on coding tasks; newer head-based methods followed, so measure acceptance on your own workload.
 
 Draftless methods (Jacobi, lookahead decoding) eliminate the draft model entirely. Token recycling reuses rejected tokens as free draft candidates.
 

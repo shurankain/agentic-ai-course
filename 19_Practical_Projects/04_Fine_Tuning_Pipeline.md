@@ -22,7 +22,7 @@ Five sequential phases:
 
 **EVALUATION**: Metrics (perplexity, ROUGE, BERTScore), Human Eval (expert assessment), A/B Testing (comparison with baseline).
 
-**DEPLOYMENT**: Model Registry (versioning), Serving Infra (vLLM/TGI), Monitoring & Alerts (latency, throughput, quality drift).
+**DEPLOYMENT**: Model Registry (versioning), Serving Infra (vLLM/SGLang), Monitoring & Alerts (latency, throughput, quality drift).
 
 ## Data Collection
 
@@ -142,7 +142,7 @@ Version control: each version (customer-support-v1, v2) contains adapter_config.
 
 ### Serving Infrastructure
 
-vLLM (high-performance, PagedAttention), TGI (HuggingFace solution), OpenAI-compatible API (drop-in replacement). For LoRA: serve base + adapter or merge before serving.
+vLLM (high-performance, PagedAttention), SGLang (prefix caching for multi-turn and agent workloads), OpenAI-compatible API (drop-in replacement). For LoRA: serve base + adapter or merge before serving.
 
 ### Monitoring
 

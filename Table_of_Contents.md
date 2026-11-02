@@ -1355,13 +1355,11 @@
   - Hardware acceleration of matrix operations
   - Mixed precision computation
 - Memory coalescing and bandwidth optimization
-- **Vera Rubin in full production** (Computex June 1, 2026); **RTX Spark** ARM AI PC (128GB, 1 PFLOP)
-- **Supply, not demand, is the constraint**: TSMC N3 caps 2026 Rubin output at 200-300K units
-- **Frontier labs building their own silicon**: OpenAI Jalapeño with Broadcom, AMD acquiring Taalas, Anthropic in talks with Samsung
-- **Memory became the binding cost**: ~70% of global output to AI data centers, DRAM $2.80 to ~$12 per GB
-- **Energy constraint**: ~1,000 TWh data centers by 2026, SMR pipeline 25 to 45 GW
+- Accelerator generations as history: A100 to Blackwell, AMD Instinct, Google TPUs, and how to read a new generation
+- Frontier labs building their own inference silicon (2026): OpenAI with Broadcom, Microsoft Maia, AMD acquiring Taalas
+- Memory became the binding cost in 2026: DRAM from about $2.80 to roughly $12 per GB
+- Energy and performance per watt as selection criteria
 - GPU operation profiling
-- **Memory cost passes through**: server prices up 15%+ for early-2027 shipments; Micron shortage into 2028; Maia 300 and the train-on-Nvidia, infer-on-your-own split
 
 ### 15.2 [Flash Attention](15_GPU_Architecture/02_Flash_Attention.md)
 - The quadratic complexity problem of attention
@@ -1371,7 +1369,7 @@
   - Online softmax: processing without materialization
   - Recomputation in the backward pass
 - Memory savings: up to 20x at 4K sequence length
-- Flash Attention 2 and 3: evolution of optimizations
+- Flash Attention 2, 3, and 4: each version rewritten for a hardware generation
 - Integration with PyTorch and Hugging Face
 - Practical benchmarks
 
@@ -1415,6 +1413,7 @@
 - Quantization-Aware Training (QAT)
   - Fake quantization during training
   - When QAT is better than PTQ
+- FP4 formats: MXFP4 and NVFP4, and their move to production in 2025-2026
 - Trade-offs: Quality vs Speed vs Memory
 - Practical application with vLLM and llama.cpp
 
@@ -1489,7 +1488,8 @@
   - Decode: token generation
 - KV-cache: mechanics and size calculation
 - Latency vs Throughput trade-offs
-- **Latency sold as a product tier**: Ultrafast preview (GPT-5.6 Sol on Cerebras, ~750 tok/s, no SLA)
+- Latency sold as a product tier (OpenAI's Ultrafast preview, August 2026)
+- Disaggregated serving: when splitting prefill and decode pays
 - Batching strategies
 - GPU characteristics for inference
 
@@ -1503,7 +1503,7 @@
   - Preemption strategies
 - Prefix Caching: KV-cache reuse
 - Tensor Parallelism in vLLM
-- **v0.32 and the version scheme**: releases every two weeks, `CUDA_VISIBLE_DEVICES` no longer set internally since v0.24, minor bumps can break, no v1.0 pending
+- Release cadence: pin exact versions, since a minor release can change behavior
 - Practical vLLM deployment
 
 ### 17.3 [Speculative Decoding](17_Production_Inference/03_Speculative_Decoding.md)
@@ -1525,6 +1525,7 @@
   - FP32, FP16, BF16
   - INT8, INT4
   - FP8 (Hopper/Blackwell)
+  - FP4 (Blackwell): MXFP4 and NVFP4
 - Post-Training Quantization (PTQ)
 - Quantization-Aware Training (QAT)
 - GPTQ: precise 4-bit quantization
@@ -1547,6 +1548,7 @@
 - **Serving MoE Models** (tensor parallelism, expert offloading, MLA KV-cache)
 - Cost monitoring and budgeting
 - TCO calculation
+- Two measurements pulling apart: cost per task falling about 47% a quarter, H100 rental up 28% in a year (2026)
 
 ### 17.6 [Long Context Inference](17_Production_Inference/06_Long_Context_Inference.md)
 - The long context problem
@@ -1569,25 +1571,20 @@
   - Cost/latency analysis
   - "Lost in the Middle" problem
   - Hybrid approaches
-- **Long context in the price list**: per-request thresholds that step cost up mid-session; vLLM bi-directional KV transfer
+- Long context in the price list: per-request thresholds that step cost up mid-session; vLLM bi-directional KV transfer
 
 ### 17.7 [SGLang and Alternatives](17_Production_Inference/07_SGLang_and_Alternatives.md)
-- SGLang: the next step after vLLM
+- Features that decide: prefix caching, constrained decoding, speculative decoding, quantized formats, disaggregation, hardware support
+- SGLang
   - Frontend Language for LLM Programs
   - RadixAttention: KV-cache as a radix tree
-  - Up to 3x throughput for chatbots
-- Inference engine comparison
-  - vLLM: PagedAttention reference (v0.23, DiffusionGemma, Model Runner V2, multi-tier KV cache offloading)
-  - SGLang: structured generation + RadixAttention
-  - TensorRT-LLM: maximum NVIDIA performance
-  - Text Generation Inference (TGI): HuggingFace production
-  - **Cloudflare Infire**: Rust-based, up to 7% faster than vLLM 0.10 on H100 NVL
+  - Up to 6.4x throughput on shared-prefix and structured workloads (SGLang paper)
+- TensorRT-LLM: peak NVIDIA performance, on a PyTorch backend since 2025
+- Consolidation, 2025-2026: TGI in maintenance mode, TensorRT-LLM engine path removed, Dynamo succeeding Triton; Cloudflare Infire
 - Decision Framework: when to choose what
-- SGLang Language Features
-  - Primitives: gen, select, fork, join
-  - Constrained decoding
-- Practical deployment
-- **vLLM v0.31 and v0.32**: admission control, generic parser, a choice-and-score endpoint; serving-stack security after the LMCache CVE
+- Benchmarking: what a published result must carry
+- Disaggregated serving frameworks and when to disaggregate
+- Practical deployment: admission control, fallback, serving-stack security after the LMCache CVE
 
 ---
 

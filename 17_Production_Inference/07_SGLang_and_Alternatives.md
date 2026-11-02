@@ -1,10 +1,19 @@
 # SGLang and vLLM Alternatives
 
-vLLM is the de facto standard, but not the only option. Alternatives offer significant advantages depending on the use case:
+vLLM is a common starting point among open-source serving engines, but not the only option, and the engines borrow each other's best ideas quickly enough that a feature list ages within months. Choose an engine by the features your workload needs and check each candidate against them. The engines named in this lesson are examples of design choices, and the field consolidates: two of the engines this course once recommended changed course during 2025 and 2026, as the section on consolidation below records.
 
-- **SGLang:** Up to 3x throughput for chatbots via RadixAttention
-- **TensorRT-LLM:** Maximum performance on NVIDIA GPUs
-- **Text Generation Inference (TGI):** Production-ready from Hugging Face
+## Features That Decide
+
+Two features are universal: every major engine keeps the KV cache in fixed-size blocks (paged attention) and adds and removes requests at every step (continuous batching). The rest separate the engines.
+
+| Feature | What it does | When it decides the choice |
+|---------|--------------|----------------------------|
+| Prefix caching | Reuses the KV cache of a shared prefix across requests; vLLM matches whole KV blocks by hash, SGLang matches at token granularity in a radix tree | Shared system prompts, multi-turn chat, agents that resend their history |
+| Constrained decoding | Masks every token that would break a grammar or JSON schema | Structured output at volume; it guarantees syntax, and the values can still be wrong |
+| Speculative decoding | A cheap draft proposes tokens that the target model verifies in one pass | Latency-bound work at low batch sizes (Module 17, Speculative Decoding) |
+| Quantized formats | FP8 and FP4 weights and KV caches, INT4 weight-only schemes | Memory-bound serving; check which formats your hardware runs natively |
+| Disaggregated prefill and decode | Separate GPU pools per phase, with the KV cache transferred between them | Large deployments with strict latency targets and long prompts |
+| Hardware support | NVIDIA, AMD, TPU, CPU, Apple Silicon | First, whenever you cannot choose the hardware |
 
 ## SGLang
 
@@ -13,122 +22,85 @@ Focus on RadixAttention (KV-cache caching on a prefix tree) and Constrained Deco
 
 **RadixAttention:**
 
-Problem: chatbots and multi-turn applications share common prefixes (system prompt, conversation history, few-shot examples). vLLM uses hash-based prefix caching, it searches for an exact match.
+Problem: chatbots and multi-turn applications share common prefixes (system prompt, conversation history, few-shot examples). vLLM's automatic prefix caching hashes each full KV block together with everything before it, so it reuses a shared prefix in whole blocks.
 
 SGLang organizes cached prefixes in a radix tree (prefix tree). The root is the system prompt, branches are conversations, and from each, turns. On a new request, the system finds the longest matching prefix in O(L), reusing its entire KV-cache. Stale branches are evicted via LRU.
 
-Advantage: efficient handling of many users with a shared system prompt or parallel conversation branches. Up to 3x throughput for multi-turn conversations.
+Advantage: efficient handling of many users with a shared system prompt or parallel conversation branches. The SGLang paper reports up to 6.4x the throughput of the systems it compared against, on workloads such as agent control, few-shot benchmarks, JSON decoding, retrieval pipelines, and multi-turn chat, where requests share prefixes or follow structured programs (Zheng et al., "SGLang: Efficient Execution of Structured Language Model Programs", NeurIPS 2024, arXiv 2312.07104). Workloads without shared prefixes gain far less.
 
 **Constrained Decoding:**
 
 Structured output generation (JSON, XML, code) from a schema. You describe the structure in code: "generate a name until newline", "age as digits only via regex", "category from a list A/B/C". SGLang translates this into a finite state machine with logit masking on GPU. Batch processing without significant overhead.
 
-Practice: critical for production systems that require guaranteed correct format: data extraction, valid JSON for APIs, code with specific syntax. Correct result on the first attempt without retry.
+Practice: useful for production systems that need valid format every time: data extraction, valid JSON for APIs, code with specific syntax. The output parses on the first attempt without a retry, while the values inside it still need validation.
 
 **Comparison with vLLM:**
-- Prefix Caching: vLLM hash-based, SGLang radix tree (better for chatbots)
-- Constrained Decoding: vLLM supports JSON mode and guided decoding (via outlines), SGLang full regex/CFG with GPU-accelerated FSM
-- Throughput chat: SGLang up to 3x
-- Throughput batch: comparable
-- Maturity: both production-ready; vLLM has broader adoption, SGLang (v0.5.9+) has matured and matches vLLM in stability
+- Prefix caching: vLLM by hashed blocks, SGLang by radix tree at token granularity (better for chatbots and agents with branching histories)
+- Constrained decoding: both support JSON schemas, regular expressions, and grammars; compare their speed on your own schemas
+- Throughput: depends on prefix sharing; the gap is largest for multi-turn and structured workloads and small for one-off batch jobs
+- Maturity: both are widely deployed in production
 
 **When to choose:**
-Ideal: chatbots with long history, applications with frequent similar prefixes, structured output (JSON, code), multi-turn agents. Less suitable: one-off batch, very short prompts, maximum stability required.
+Ideal: chatbots with long history, applications with frequent similar prefixes, structured output (JSON, code), multi-turn agents. Less suitable: one-off batch jobs and very short prompts, where there is little to reuse.
 
 ## TensorRT-LLM
 
 **Philosophy:**
-Maximum performance through custom CUDA kernels, graph compilation, hardware-specific optimizations.
+Maximum performance on NVIDIA GPUs through custom CUDA kernels and hardware-specific optimizations.
 
 **Architecture:**
-The model undergoes conversion into a TensorRT Engine with quantization (FP8/INT8), kernel fusion, and memory optimizations applied. The result is a highly optimized engine file for specific NVIDIA hardware.
+Until 2025 a model was compiled ahead of time into a TensorRT engine file for specific NVIDIA hardware, with quantization and kernel fusion applied during the build. Release 1.0 (September 2025) made a PyTorch-based backend the default, and release 1.2 (March 2026) removed the TensorRT engine path and its separate build step, so Hugging Face checkpoints now load directly (TensorRT-LLM release notes and migration guide).
 
 **Optimizations:**
 
 Inflight Batching: analogous to continuous batching with low-level GPU resource control.
 
-FP8 on Hopper/Blackwell: native FP8 tensor core support. Doubles throughput vs FP16 with minimal quality loss.
+FP8 and FP4 on Hopper and Blackwell: native Tensor Core support for low-precision formats, with FP8 doubling peak throughput over FP16 and FP4 doubling it again on Blackwell.
 
 Custom Attention Kernels: specialized CUDA kernels for fused multi-head attention: Flash Attention + paged KV-cache. Optimized at the GPU register level.
 
 **Triton Inference Server:**
-Production-grade platform from NVIDIA. Accepts requests, routes them to the TensorRT-LLM backend, and loads the engine file. Adds dynamic batching, model versioning, ensemble pipelines, and monitoring.
+Production-grade serving platform from NVIDIA. Accepts requests, routes them to backends such as TensorRT-LLM, and adds dynamic batching, model versioning, ensemble pipelines, and monitoring. In March 2025 NVIDIA introduced Dynamo, which it described as Triton's successor for distributed LLM serving (below); Triton remains in use for other model types.
 
 **Comparison with vLLM:**
-- Max Performance: TensorRT-LLM better by 5-20%
-- Setup Complexity: vLLM simple, TensorRT complex
-- Model Conversion: vLLM not required, TensorRT required
-- Flexibility: vLLM high, TensorRT limited
-- FP8: vLLM via parameter, TensorRT native
-
-**Simplification in 2025:** TensorRT-LLM has progressively improved its developer experience. The high-level Python `LLM` API (introduced in late 2024, stabilized in 2025) reduces the model conversion and deployment process from dozens of steps to a few lines of code, with automatic quantization and engine building. The API now explicitly labels stable vs. Unstable components. This makes it clearer what is production-ready. While still more complex than vLLM, the gap has narrowed.
+- Peak performance on NVIDIA hardware: often ahead in vendor benchmarks; the gap depends on model, precision, and batch size, so measure it
+- Setup: more configuration than vLLM, though the removal of the engine-build step narrowed the difference
+- Flexibility: vLLM covers more model architectures and more hardware vendors
+- Hardware: TensorRT-LLM runs on NVIDIA GPUs only
 
 **When to choose:**
-Ideal: maximum performance is critical, NVIDIA GPUs (especially Hopper+), stable production model, cost optimization at scale. Less suitable: rapid prototyping, frequent model changes, limited DevOps resources.
+Ideal: a stable model on NVIDIA GPUs (especially Hopper and later), where peak throughput and cost at scale justify the extra engineering. Less suitable: rapid prototyping, frequent model changes, mixed hardware, limited DevOps resources.
 
-## Text Generation Inference (TGI)
+## Consolidation, 2025-2026
 
-**Philosophy:**
-Production-ready serving focused on deployment simplicity, integration with the HF ecosystem, and enterprise features.
+The engine field narrowed and converged during 2025 and 2026, and three changes show the pattern:
 
-**Features:**
+- Hugging Face put Text Generation Inference (TGI) into maintenance mode in December 2025, pointing users to vLLM, SGLang, llama.cpp, and MLX, and later archived the repository (TGI repository README).
+- TensorRT-LLM moved from compiled engines to a PyTorch backend and removed the engine path in March 2026.
+- NVIDIA introduced Dynamo in March 2025 as the successor to Triton for distributed LLM serving.
 
-Tensor Parallelism: automatic distribution via --num-shard. Llama-2-70B on 4 GPUs: --num-shard 4.
+Some operators also built their own engines for control. Cloudflare described Infire, an inference engine written in Rust, in August 2025: it built its own because existing engines were not efficient enough across its distributed network, and it reported GPU utilization above 80% with lower CPU overhead than vLLM (Cloudflare blog, "How we built the most efficient inference engine for Cloudflare's network", August 27, 2025). For most teams the maintained open-source engines remain the practical choice.
 
-Quantization: bitsandbytes (4/8-bit), GPTQ, AWQ built in.
-
-Speculation: full speculative decoding support, Medusa multi-head, N-gram speculation.
-
-API: simple Python client for connecting, sending a prompt, and receiving results. Synchronous, asynchronous generation, and streaming.
-
-**Comparison with vLLM:**
-- HF Integration: vLLM good, TGI native
-- Throughput: vLLM higher, TGI good
-- Enterprise Features: vLLM basic, TGI more
-- Documentation: vLLM good, TGI excellent
-- Medusa: vLLM limited, TGI full
-
-**When to choose:**
-Ideal: already in the HF ecosystem, enterprise features needed, team familiar with HF, Medusa speculation.
-
-## Comparison Table
-
-Rated 1 to 5, where 5 is the best of these four for that dimension rather than an absolute score.
-
-| Feature | vLLM | SGLang | TensorRT-LLM | TGI |
-|---------|------|--------|--------------|-----|
-| Throughput, batch | 5 | 4 | 5 | 4 |
-| Throughput, chat | 4 | 5 | 4 | 3 |
-| Latency | 4 | 4 | 5 | 4 |
-| Ease of use | 5 | 4 | 2 | 5 |
-| Constrained generation | 3 | 5 | 2 | 3 |
-| Model support | 5 | 4 | 3 | 5 |
-| FP8 support | 3 | 3 | 5 | 3 |
-| Maturity | 5 | 4 | 4 | 5 |
+The habit that keeps an engine choice reversible: talk to the engine through the OpenAI-compatible HTTP API that vLLM, SGLang, TensorRT-LLM, and llama.cpp all expose, and keep prompts, chat templates, and cache-friendly prompt layout in your own code.
 
 ## Decision Framework
 
-**Step 1:** Multi-turn chatbot or agent? Use **SGLang** (RadixAttention).
+**Step 1:** Start from the hardware you can get and the model you must serve. An engine that does not support both is out.
 
-**Step 2:** Maximum performance is critical? Use **TensorRT-LLM** (especially Hopper FP8).
+**Step 2:** Multi-turn chat or agents that resend long shared prefixes? Favor fine-grained prefix caching, as in SGLang.
 
-**Step 3:** Need structured output? Use **SGLang** (constrained decoding).
+**Step 3:** Heavy structured output? Compare constrained-decoding speed on your own schemas.
 
-**Step 4:** General use case? Use **vLLM** (universal, reliable).
+**Step 4:** A stable model on NVIDIA hardware where peak throughput pays for engineering time? Benchmark TensorRT-LLM against your current engine.
 
-**Quick Guide:**
-- General batch inference: vLLM
-- Chatbot / Multi-turn: SGLang
-- Maximum throughput, stable model: TensorRT-LLM
-- HF ecosystem, enterprise: TGI
-- Structured JSON output: SGLang
-- Quick prototype: vLLM or TGI
-- Hopper GPU, FP8: TensorRT-LLM
+**Step 5:** Otherwise, vLLM is a reasonable default with wide model and hardware coverage.
+
+Local and edge deployments decide by platform first: llama.cpp for CPUs and consumer GPUs, MLX on Apple Silicon.
 
 ## Migration Between Frameworks
 
 **vLLM to SGLang:**
-vLLM is imperative (LLM object, generate method). SGLang is declarative (backend endpoint, functions with @sgl.function, operators += and sgl.gen()).
+Most deployments talk to either engine through its OpenAI-compatible server, so a switch is mostly configuration: model path, parallelism, cache and quantization settings. The SGLang frontend language (functions decorated with `@sgl.function`, generation through `sgl.gen()`) matters only for programs written in it.
 
 **Pitfalls:**
 1. Model compatibility: check the compatibility table
@@ -147,48 +119,21 @@ vLLM is imperative (LLM object, generate method). SGLang is declarative (backend
 **Approach:**
 Production-like mode, standard benchmark_serving scripts, identical load parameters. Vary batch size, prompt length, measure sustained throughput.
 
-**Reference results Llama-2-7B A100** (historical baseline; current benchmarks typically use Llama-3-8B+ on H100):
-vLLM: 2,500 tok/s, TTFT 45ms, 14.2GB. SGLang single-turn: 2,400 tok/s, multi-turn: 4,200 tok/s. TensorRT-LLM: 2,900 tok/s, TTFT 38ms, less memory. TGI: slightly lower throughput, easier to use.
+Published engine comparisons age within months, since each release moves the numbers, and vendor benchmarks pick favorable settings. Treat them as evidence about one configuration. One dated example shows what such a report should carry: in May 2025 the SGLang team served DeepSeek V3 on 96 H100 GPUs with prefill-decode disaggregation and large-scale expert parallelism, reaching 52.3K input and 22.3K output tokens per second per node for 2,000-token inputs, and reported up to 5x the output throughput of plain tensor parallelism (LMSYS blog, May 5, 2025). The hardware, model, input length, and baseline are all stated, and each of them moves the result.
 
-On current hardware (H100, Llama-3-8B class models), SGLang achieves ~16,200 tok/s vs vLLM's ~12,500 tok/s, a **29% throughput advantage** in high-throughput scenarios (as of early 2026). On DeepSeek V3, SGLang delivers **3.1x faster inference** than vLLM. Prefill-decode disaggregation with large-scale expert parallelism reaches 52,300 input tok/sec and 22,300 output tok/sec per node across 96 H100 GPUs. SGLang now runs natively on TPU via the SGLang-Jax backend, and achieved **25x inference performance on NVIDIA GB300 NVL72** (February 2026). Disaggregated serving implementations across both vLLM and SGLang demonstrate up to 6.4x throughput improvements and 20x reduction in latency variance. This is now a production feature, not experimental.
+## Disaggregated Serving Frameworks
 
-**vLLM rapid release cycle (as of October 2026):** the current line is **v0.32.0**, released October 18 with 814 commits from 363 contributors, two weeks after v0.31.0. Three changes in that pair matter for production. v0.31 added admission-control flags, `--max-num-queued-reqs` and `--max-num-queued-tokens`, which let a server refuse work at the door instead of letting its queue grow without bound, and removed the need to pin `PYTHONHASHSEED` for KV-cache users. v0.32 added a generic tool-call and reasoning parser that reads a checkpoint's own response template, so a new model no longer needs a model-specific parser, and a served-by-default endpoint that answers choice and score questions, the open-source counterpart of the decision endpoints in Module 08, Structured Output Techniques. Check the release notes before relying on it; it is days old.
+**NVIDIA Dynamo**, introduced in March 2025, is a framework for distributed serving that separates prefill and decode onto different GPU pools. It adds a KV-cache-aware router, a library for moving KV caches between GPUs, and a planner that shifts GPUs between the pools as load changes, and it runs vLLM, SGLang, or TensorRT-LLM as the engine underneath.
 
-**v0.24.0** (August 2026) carried the breaking change most likely to bite a deployment upgrading from the summer: **vLLM no longer sets `CUDA_VISIBLE_DEVICES` internally**, and a new `device_ids` argument replaces it. Any deployment that relied on the old implicit behaviour to pin GPUs will bind differently after the upgrade, and the failure is silent rather than loud. Also new: online FP8 per-token-per-channel quantization, cgroup-aware KV cache sizing (so a container's memory limit is respected instead of the host's), and support for MiniMax-M3 and DiffusionGemma.
+Cold starts are the other cost such frameworks attack. Checkpoint and restore of a warmed-up inference process saves the GPU and CPU state and restores it on the same or another node instead of loading weights and compiling kernels from scratch. NVIDIA added this to Dynamo as a preview in June 2026 and reported a 21x faster start for one large model, a vendor figure for one setup.
 
-Read the version number correctly, because the numbering misleads people into waiting for a milestone that is not coming. Since v0.12.0, ordinary releases increment the **minor** version, so v0.32 is a routine release rather than a late beta, and there is no v1.0 pending. Pin exact versions and read the changelog per bump; the project's cadence means a minor number can carry a breaking change.
-
-**v0.23** (June 13, 2026: 408 commits, 200 contributors) added DiffusionGemma support (first diffusion LLM natively served), DeepSeek-V4 hardening, Model Runner V2 as default for Llama/Mistral, multi-tier KV cache offloading, a unified parser for reasoning and tool calls, and Transformers v5 compatibility. The earlier v0.18-v0.19 rapid cycle (late May) had added async scheduler on-by-default, gRPC serving, GPU NGram speculative decoding, FlexKV cache offload, and MLA optimizations for DeepSeek/Kimi models on Blackwell GPUs.
-
-**SGLang hardware expansion (as of late May 2026):** SGLang added support for GB300/B300 Blackwell Ultra systems, RTX PRO 6000 Blackwell workstation GPUs, and DGX Spark, extending its reach from cloud-scale inference to desktop development and edge deployment scenarios.
-
-## NVIDIA Dynamo: Disaggregated Serving Framework
-
-**NVIDIA Dynamo** (2026) is NVIDIA's answer to the disaggregated inference trend, a production framework that separates prefill and decode stages onto different hardware optimized for each workload. Prefill (compute-bound, processes the input prompt) runs on compute-optimized GPUs, while decode (memory-bandwidth-bound, generates tokens one at a time) runs on memory-optimized GPUs or specialized hardware.
-
-Dynamo complements the Amazon+Cerebras disaggregated approach (AWS Trainium for prefill + Cerebras WSE-3 for decode) but keeps the entire pipeline on NVIDIA hardware. Combined with Blackwell GPUs, Dynamo enables 4-10x cost-per-token reduction compared to H100-era monolithic serving.
-
-**Dynamo Snapshot** (June 5, 2026): CRIU + cuda-checkpoint based checkpoint/restore for single-GPU inference on Kubernetes. Serializes full GPU + CPU state, restores on the same or different node. KV cache unmapping reduces checkpoint size from ~190 GiB to ~6 GiB (Qwen3-0.6B on B200). Result: **21x startup reduction** for gpt-oss-120b (under 5 seconds with 8 striped NVMe SSDs). Eliminates cold-start latency for autoscaled inference pods. Currently limited to vLLM workers in preview; no multi-GPU TP validation yet.
-
-**SGLang DFlash + Spec V2** (June 15, 2026): Spec V2 is now the default speculative decoding engine in SGLang. Combined with DFlash (Z Lab), it achieves **>4.3x baseline throughput** and 1.5x throughput vs MTP at concurrency 1 on HumanEval. New DFlash model for Qwen 3.5 397B-A17B outperforms both baseline and native MTP. Tree drafting across triton, FA3, MLA, and aiter backends.
-
-**Practical impact:** Disaggregated serving is now production-standard across both vLLM and SGLang. The benchmarks above (6.4x throughput, 20x latency variance reduction) reflect disaggregated deployments. For new production deployments on Blackwell hardware, disaggregated prefill-decode should be the default architecture.
-
-## Cloudflare Infire: Rust-Based Inference
-
-**Cloudflare Infire** (as of late May 2026) is the first major production-grade Rust-based LLM inference engine. Cloudflare built Infire from scratch, motivated by "lack of control in the Python-based vLLM stack": Python's GIL, garbage collection pauses, and difficulty debugging production issues at scale drove the decision to rewrite in Rust.
-
-**Performance:** Up to 7% faster than vLLM 0.10 on H100 NVL benchmarks, with lower CPU overhead. The Rust implementation eliminates Python's GIL contention and provides deterministic memory management, resulting in more consistent latency under load.
-
-**Significance:** Infire represents a potential inflection point for inference infrastructure. While vLLM and SGLang dominate the Python ecosystem, a production-validated Rust alternative opens the door for performance-critical deployments where Python's overhead is unacceptable. Cloudflare runs Infire in production for their Workers AI platform, serving millions of inference requests.
-
-**Trade-offs:** The Rust ecosystem for ML is less mature: fewer model implementations, smaller contributor community, and steeper development curve. For most teams, vLLM or SGLang remain the pragmatic choice. Infire is most relevant for hyperscale operators who need maximum control over the inference stack.
+**When to disaggregate.** Split prefill and decode when strict time-to-first-token and per-token latency targets meet long prompts at scale, the conditions under which the published studies found large gains (Module 17, Production Inference Architecture). A deployment of a few GPUs serving short prompts gains little, and it pays for the KV-cache transfer and a second pool to operate.
 
 ## Test-Time Compute: Quality vs Cost
 
-A counterintuitive finding from 2026 production deployments: longer chain-of-thought does **not** guarantee better answers. Correct solutions are often **shorter** than incorrect ones, the model spends more tokens when it is uncertain or going down a wrong path.
+Longer chain-of-thought does **not** guarantee better answers. In a study of reasoning models, shorter chains sampled for the same question were more likely to be correct than longer ones, up to 34.5% more accurate than the longest chain sampled (Hassid et al., "Don't Overthink it. Preferring Shorter Thinking Chains for Improved LLM Reasoning", arXiv 2505.17813, 2025). One reading is that a model spends more tokens when it is uncertain or going down a wrong path. Harder questions still drew longer chains on average.
 
-This has direct implications for agent loops: use `reasoning_effort` (OpenAI) or `budget_tokens` (Anthropic) as quality controls as well as cost controls. Low reasoning effort on routine steps (tool call formatting, simple decisions), high reasoning only on complex decisions (architectural choices, ambiguous requirements).
+This has direct implications for agent loops: use the provider's reasoning-effort or thinking-budget setting as a quality control as well as a cost control. Low reasoning effort on routine steps (tool call formatting, simple decisions), high reasoning only on complex decisions (architectural choices, ambiguous requirements).
 
 **Reasoning for verification, not generation:** A cost-effective pattern: use a cheap, fast model to generate candidate responses, then use a reasoning model to **verify** the best one. Verification is cheaper than generation because the reasoning model works with a concrete answer rather than an open-ended problem. This mirrors the Architect/Editor pattern from coding agents (see Module 03, Code Generation Agents).
 
@@ -200,22 +145,27 @@ Prometheus endpoints with request/token counters, latency histograms, queue dept
 **Scaling:**
 Kubernetes HorizontalPodAutoscaler with custom metrics (llm_queue_depth). Queue depth >10: add pods. Account for cold start (minutes): aggressive scale-up, conservative scale-down.
 
+**Admission control:**
+Cap the queue by request count and by queued tokens, so an overloaded server refuses new work at the door instead of raising latency for everyone already waiting. vLLM added such limits in October 2026; any engine can be fronted by a gateway that enforces them.
+
 **Fallback:**
 Primary service (SGLang) with a short timeout (5s), then fallback to backup (vLLM) with increased timeout, then last resort external API (OpenAI, Anthropic). High availability at reasonable cost.
 
 **Security of the serving stack:**
-The engine is rarely the only component, and the add-ons carry their own risk. In October 2026 JFrog disclosed CVE-2026-105192, an unauthenticated remote-code-execution flaw rated CVSS 9.8 in the multiprocess mode of LMCache, a KV-cache layer commonly paired with vLLM, with no fixed version at disclosure. Three habits limit the damage of the next one: inventory every component in the serving path, including the add-ons around the engine; keep cache and control endpoints off any network a client can reach; and pin and track each component's version the same way the engine is pinned, since a two-week release cadence applies to the ecosystem as well. Check the LMCache advisory for a fix before deploying it.
+The engine is rarely the only component, and the add-ons carry their own risk. In October 2026 JFrog disclosed CVE-2026-105192, an unauthenticated remote-code-execution flaw rated CVSS 9.8 in the multiprocess mode of LMCache, a KV-cache layer commonly paired with vLLM, with no fixed version at disclosure. Three habits limit the damage of the next one: inventory every component in the serving path, including the add-ons around the engine; keep cache and control endpoints off any network a client can reach; and pin and track each component's version the same way the engine is pinned, since the add-ons release as fast as the engines do.
 
 With production infrastructure understood: from GPU architecture to inference serving: Module 18 addresses the governance, regulatory, and organizational constraints that shape how these systems are deployed in enterprises.
 
 ## Key Takeaways
 
-1. **SGLang's RadixAttention** organizes cached prefixes in a radix tree. This enables efficient KV-cache reuse across multi-turn conversations: up to 3x throughput for chatbots and agent loops with shared system prompts.
+1. **Choose an engine by the features your workload needs.** Paged KV cache and continuous batching are universal; prefix-cache granularity, constrained decoding, quantized formats, disaggregation, and hardware support separate the engines.
 
-2. **TensorRT-LLM delivers maximum single-GPU throughput** (5-20% over vLLM) through custom CUDA kernels and graph compilation, at the cost of higher operational complexity and a required model conversion step.
+2. **SGLang's RadixAttention** matches cached prefixes at token granularity in a radix tree. Its paper reports up to 6.4x the throughput of the systems it compared against on workloads with shared prefixes and structured output, and much less without them.
 
-3. **Decision framework: vLLM for general purpose, SGLang for multi-turn agents, TRT-LLM for maximum throughput.** Start with vLLM as the default; switch to SGLang when multi-turn prefix reuse or constrained decoding matters; switch to TRT-LLM only when peak performance justifies the operational overhead.
+3. **TensorRT-LLM targets peak performance on NVIDIA GPUs.** Since 2025 it runs on a PyTorch backend and loads checkpoints directly. Benchmark it against your current engine on your own model, since published gaps depend on model, precision, and batch size.
 
-4. **NVIDIA Dynamo separates prefill and decode** onto hardware optimized for each workload. Combined with Blackwell GPUs, disaggregated serving enables 4-10x cost-per-token reduction and is now the default architecture for new production deployments.
+4. **The field consolidates.** TGI entered maintenance mode in December 2025 and TensorRT-LLM dropped its engine-build path in March 2026. Reach the engine through its OpenAI-compatible API so a switch stays a configuration change.
 
-5. **Production infrastructure requires Prometheus monitoring, HPA scaling on queue depth, and multi-service fallback.** Queue depth growth signals the need to scale; a primary-backup-API fallback chain (SGLang with 5s timeout, vLLM backup, external API last resort) provides high availability at reasonable cost.
+5. **Disaggregate prefill and decode when strict latency targets and long prompts meet scale.** A small deployment with short prompts gains little and pays for the KV-cache transfer.
+
+6. **Production infrastructure requires monitoring, autoscaling on queue depth, admission control, a fallback chain, and an inventory of every component in the serving path.** A primary-backup-API fallback chain (SGLang with 5s timeout, vLLM backup, external API last resort) provides high availability at reasonable cost.

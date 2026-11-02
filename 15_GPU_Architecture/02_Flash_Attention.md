@@ -186,17 +186,13 @@ Standard Flash Attention is optimized for the prefill phase (long Q sequence). D
 
 **FlashDecoding++ (2024)** further optimizes the reduction step with a unified maximum for partial softmax, eliminating synchronization overhead.
 
-### Blackwell Adaptation (B200/GB200)
+### FlashAttention-4 and Blackwell
 
-NVIDIA Blackwell (B200, GB200) introduces new capabilities relevant to Flash Attention:
+Each GPU generation has needed its own rewrite of the attention kernel, because the hardware does not scale evenly. From H100 to B200, dense BF16 Tensor Core throughput rose from about 1 to 2.25 petaflops, while the units that compute exponentials and the shared-memory bandwidth stayed about the same. The softmax and the data movement that FA3 hid behind the matrix multiplications became the bottleneck.
 
-**FP4 Tensor Cores:** Blackwell adds native FP4 compute at 2x the throughput of FP8. Flash Attention kernels will need adaptation for FP4 attention: initial work shows FP4 KV cache with FP8 queries provides a good quality-performance trade-off.
+FlashAttention-4, presented by Tri Dao at Hot Chips in August 2025 and published in March 2026 (Zadouri et al., "FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling", arXiv 2603.05451), answered with four changes: a cheaper approximation of the exponential, a softmax that rescales only when the running maximum grows enough to threaten numerical stability, deeper pipelining across Blackwell's asynchronous matrix instructions, and a tile scheduler that evens out the load from causal masks and variable sequence lengths. The paper reports up to 1.3x the speed of NVIDIA's cuDNN 9.13 attention on B200 in BF16, about 71% of peak, with the largest gains at sequence lengths of 4K and above.
 
-**Fifth-generation NVLink (1.8 TB/s):** Enables faster cross-GPU attention for sequence parallelism. Ring Attention and Ulysses-style sequence splitting benefit directly from the bandwidth increase.
-
-**192 GB HBM3e at 8 TB/s:** Higher bandwidth means the IO-awareness calculus shifts: more operations become compute-bound rather than memory-bound. Block sizes for FA may need retuning for optimal performance on Blackwell.
-
-**Expected FA impact on Blackwell:** FA3 principles (warp specialization, async data movement) carry forward, but kernel implementations will be rewritten to exploit Blackwell-specific instructions and the wider memory bus. Community work on Blackwell-optimized FA kernels was underway through early 2026.
+The pattern outlasts the kernel. When one unit's throughput grows faster than the others, the bottleneck moves, and the algorithm gets redesigned around the new one, which is why each FlashAttention version is tied to a hardware generation.
 
 ---
 
@@ -229,7 +225,7 @@ Flash Attention uses these WMMA instructions for the matrix multiplications QxK 
 - Turing (T4) 2018: 65 TFLOPS, FP16, INT8, INT4
 - Ampere (A100) 2020: 312 TFLOPS, FP16, BF16, TF32, INT8
 - Hopper (H100) 2022: 989 TFLOPS, FP8, FP16, BF16, TF32, INT8
-- Blackwell (B200) 2024: ~2500 FP8 TFLOPS, adds FP4, doubles throughput over FP8
+- Blackwell (B200) 2024: about 2,250 dense FP16 TFLOPS, adds FP4 at twice the FP8 rate
 
 Each generation expanded format support and increased performance. The H100 reaches 1,979 dense TFLOPS in FP8, about two petaflops on a single GPU. Blackwell's FP4 support enables 4-bit inference at near-FP8 quality with proper calibration.
 
@@ -329,7 +325,7 @@ The Transformers library automatically uses Flash Attention when available. When
 
 ### vLLM and Inference Engines
 
-All modern inference engines (vLLM, TensorRT-LLM, TGI) use Flash Attention by default. This is critical for production: memory savings allow serving more concurrent requests, and speedup reduces latency.
+Serving engines such as vLLM, SGLang, and TensorRT-LLM use Flash Attention or kernels built on the same tiling idea by default. This is critical for production: memory savings allow serving more concurrent requests, and speedup reduces latency.
 
 ## When Flash Attention Does Not Help
 

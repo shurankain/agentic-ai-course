@@ -342,20 +342,21 @@ A 70B model in 4-bit (~35GB) fits on a single GPU, eliminating tensor parallelis
 
 ---
 
-## Frontier Quantization Methods (2024-2025)
+## Lower-Precision Formats and Methods
 
-### FP4 on Blackwell
+### FP4 Formats: MXFP4 and NVFP4
 
-NVIDIA Blackwell (B200/GB200) introduces native FP4 (4-bit floating point) Tensor Cores, a hardware-level shift from integer to floating-point 4-bit computation.
+FP4 stores each value in four bits as E2M1 (2 exponent bits, 1 mantissa bit), which leaves only 8 magnitudes per sign. That is far too coarse on its own, so both FP4 formats in use attach a shared scale to each small block of values:
 
-**FP4 format:** E2M1 (2 exponent bits, 1 mantissa bit) with microscaling (block-level scale factors). Only 8 distinct values per element, but floating-point semantics preserve relative magnitudes better than INT4.
+- MXFP4, from the Open Compute Project's microscaling (MX) specification, scales blocks of 32 values with an 8-bit power-of-two scale (E8M0), about 4.25 bits per value in all.
+- NVFP4, NVIDIA's format, scales blocks of 16 values with an FP8 (E4M3) scale and adds one FP32 scale per tensor. The smaller block and the finer scale fit each block's range more tightly, at about 4.5 bits per value.
 
 **FP4 vs INT4:**
 - INT4: uniform quantization levels, optimal for symmetric distributions
 - FP4: non-uniform levels (denser near zero), better for the naturally bell-curved weight distributions of LLMs
-- FP4 on Blackwell achieves 2x the throughput of FP8. This makes it 4x faster than FP16
+- On GPUs with FP4 Tensor Cores (NVIDIA Blackwell, AMD MI350), FP4 math runs at twice the FP8 rate, while weight-only INT4 methods dequantize to 16 bits before the multiplication
 
-**Practical implications:** FP4 on Blackwell provides INT4-level compression with FP8-level quality. Early benchmarks show FP4 models matching INT4 GPTQ quality while running at hardware-native speed (no dequantization overhead). This may make GPTQ/AWQ less necessary on Blackwell hardware.
+**FP4 in production.** FP4 moved from a hardware feature to production in 2025 and 2026. OpenAI released its gpt-oss open-weight models in August 2025 with the mixture-of-experts weights, over 90% of the parameters, in MXFP4, which let the 120B model fit on one 80 GB GPU (gpt-oss model card, August 5, 2025). Serving engines added FP4 KV caches for Blackwell GPUs. And NVIDIA trained a 12B model on 10 trillion tokens in NVFP4, reaching 62.58% on MMLU-Pro against 62.62% for the same model trained in FP8; the recipe needed random Hadamard transforms, stochastic rounding, and some layers kept at higher precision (NVIDIA, "Pretraining Large Language Models with NVFP4", arXiv 2509.25149, September 2025). On hardware without FP4 support, weight-only INT4 methods such as GPTQ and AWQ remain the route.
 
 ### KV-Cache Quantization
 
@@ -426,7 +427,7 @@ Knowing this matters for one reason: the scale is per group, so a single large o
 
 ### Practical Recommendations for Method Selection
 
-**For production GPU inference**: use GPTQ or AWQ with 4-bit precision. The choice between them is usually determined by compatibility with the inference engine (vLLM supports both, TGI works better with AWQ, exllama2 is optimized for GPTQ). Quality is comparable. Calibration data is critical: use 256-512 examples from your actual data distribution, not generic Wikipedia texts.
+**For production GPU inference**: use GPTQ or AWQ with 4-bit precision. The choice between them is usually determined by compatibility with the inference engine (vLLM and SGLang support both, and exllama-family runtimes are built around GPTQ-style weights). Quality is comparable. Calibration data is critical: use 256-512 examples from your actual data distribution, not generic Wikipedia texts.
 
 **For CPU/edge inference**: GGUF format via llama.cpp. Start with Q4_K_M; if quality is insufficient, move to Q5_K_M. The advantage: memory mapping allows running large models on limited RAM systems.
 
@@ -458,7 +459,7 @@ For deployment-oriented guidance: hardware decision frameworks, serving framewor
 
 8. **KV-cache quantization is a high-impact production optimization**. INT8/FP8 KV-cache doubles concurrent users or context length with minimal quality loss.
 
-9. **FP4 on Blackwell is the next frontier**. Native hardware FP4 provides INT4 compression with better quality and no dequantization overhead. May reduce the need for GPTQ/AWQ on new hardware.
+9. **FP4 reached production in 2025 and 2026**. Block-scaled FP4 formats (MXFP4 with 32-value blocks, NVFP4 with 16) shipped in open-weight checkpoints and serving engines, and an NVFP4 pretraining run came within 0.04 MMLU-Pro points of its FP8 twin. On hardware without FP4 support, GPTQ and AWQ remain the standard.
 
 10. **Quantization enables democratization**. Thanks to 4-bit quantization, 70B models are accessible for running on consumer GPUs.
 

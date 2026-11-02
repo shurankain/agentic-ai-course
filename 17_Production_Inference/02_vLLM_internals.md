@@ -2,7 +2,7 @@
 
 ## Why vLLM Became the Standard
 
-vLLM (UC Berkeley, 2023) solved the problem of inefficient memory usage through PagedAttention: an algorithm inspired by OS virtual memory. Result: 2-4x throughput increase. The V1 engine (alpha January 2025, default since v0.8.0) brought major architectural improvements; V0 is deprecated. As of October 2026, vLLM is at **v0.32** (October 18), and it now ships roughly every two weeks: v0.28 on August 26, v0.29 on September 9, v0.30 on September 22, v0.31 on October 5. At that cadence a deployment can fall eight minor versions behind in a quarter, so pin exact versions and read each changelog before bumping. The breaking change most likely to bite a deployment upgrading from the summer arrived in v0.24: vLLM no longer sets `CUDA_VISIBLE_DEVICES` internally, a new `device_ids` argument replaces it, and a deployment relying on the old implicit behaviour will bind GPUs differently after upgrading. Regular releases have incremented the minor version since v0.12.0, so there is no v1.0 pending. Module 17, SGLang and Alternatives summarizes what the recent releases added. The preceding **v0.23** (June 13, 2026: 408 commits, 200 contributors) added: DiffusionGemma support (first diffusion LLM natively served), DeepSeek-V4 hardening, Model Runner V2 as default for Llama/Mistral dense models, multi-tier KV cache offloading, unified parser for reasoning + tool-call, and Transformers v5 compatibility.
+vLLM (UC Berkeley, 2023) solved the problem of inefficient memory usage through PagedAttention: an algorithm inspired by OS virtual memory. The vLLM paper reports 2-4x the throughput of FasterTransformer and Orca at the same latency, with larger gains for longer sequences, larger models, and more complex decoding (Kwon et al., SOSP 2023, arXiv 2309.06180). In 2025 the project replaced its engine core with a rewrite, V1, which became the default and retired the original. vLLM ships a release every few weeks, and a minor release can change behavior: in August 2026, release 0.24 stopped setting `CUDA_VISIBLE_DEVICES` internally, so deployments that relied on it bound GPUs differently after upgrading, with no error to flag it. Pin exact versions, read each changelog before upgrading, and test the upgrade on a staging deployment.
 
 Advantages:
 - Memory efficiency through fragmentation elimination
@@ -53,7 +53,7 @@ The scheduler balances memory management (whether there are enough blocks, wheth
 
 Chunked prefill splits long prompts into parts to reduce processing time variance.
 
-**Disaggregated prefill/decode:** An established best practice in modern inference engines. Prefill (processing the prompt) and decode (generating tokens) have fundamentally different compute characteristics: prefill is compute-bound (parallel processing of many tokens), while decode is memory-bandwidth-bound (sequential token generation). Disaggregated serving separates them onto different GPU pools, each optimized for its workload. Prefill GPUs maximize throughput with large batch sizes; decode GPUs maximize memory efficiency with continuous batching. Communication between pools transfers KV-cache state. Early implementations improved throughput by 30-60% over co-located prefill/decode, and mature ones report up to 6.4x (see below).
+**Disaggregated prefill/decode:** Prefill (processing the prompt) and decode (generating tokens) have different compute characteristics: prefill is compute-bound (parallel processing of many tokens), while decode is memory-bandwidth-bound (sequential token generation). Disaggregated serving separates them onto different GPU pools, each sized for its workload. Prefill GPUs maximize throughput with large batch sizes; decode GPUs maximize memory efficiency with continuous batching. Communication between pools transfers KV-cache state. Module 17, Production Inference Architecture covers when the split pays and what the published studies measured.
 
 ## Tensor Parallelism
 
@@ -94,7 +94,7 @@ python -m vllm.entrypoints.openai.api_server with model and port parameters.
 
 The gpu-memory-utilization parameter controls the reservation for KV-cache. max-model-len determines allocation planning: a smaller value allows more requests.
 
-## vLLM V1 Engine Architecture (2025)
+## vLLM V1 Engine Architecture
 
 vLLM has undergone a major internal rewrite with the V1 engine, designed to support the expanding requirements of modern LLM serving.
 
@@ -103,7 +103,7 @@ vLLM has undergone a major internal rewrite with the V1 engine, designed to supp
 vLLM V1 natively supports multi-modal models, serving models that accept images, audio, and video alongside text:
 - **Image inputs** are preprocessed, tokenized (via the model's vision encoder), and managed alongside text tokens in the KV-cache
 - **Variable-length visual tokens**: different images produce different numbers of visual tokens, requiring dynamic memory management (PagedAttention handles this naturally)
-- Supported models include LLaVA, Llama 4 (native multimodal), Qwen-VL, InternVL, and others
+- Supported models span the major open vision-language families; the project's model list gives the current set
 - The OpenAI-compatible API accepts image URLs or base64-encoded images in the messages format
 
 ### LoRA Serving
@@ -134,23 +134,19 @@ The V1 engine brings significant architectural improvements:
 ## Alternatives
 
 **SGLang (LMSYS):**
-RadixAttention: prefix caching on a radix tree instead of a hash. Finds the longest matching prefix, allows partial reuse. Up to 3x improvement in chatbots. Python DSL for constrained generation.
+RadixAttention keeps cached prefixes in a radix tree and matches them at token granularity, where vLLM's hash-based cache matches whole KV blocks. Python DSL for constrained generation.
 
 **TensorRT-LLM (NVIDIA):**
-Maximum performance through deep kernel optimization. Difficult to configure, but best latency for single requests. Enterprise deployments.
+Deep kernel optimization for NVIDIA GPUs. It once required compiling each model into a TensorRT engine; it moved to a PyTorch backend in 2025 and loads Hugging Face checkpoints directly (Module 17, Quantization: Memory vs Quality).
 
 **llama.cpp:**
-Edge and local deployments. GGML quantization for extreme compression. Simple setup, low requirements. Popular for local AI.
+Edge and local deployments. GGUF quantization for extreme compression. Simple setup, low requirements. Popular for local AI.
 
-**Choosing:**
-- High-volume API serving: vLLM
-- Chatbots with prefix reuse: SGLang
-- Maximum performance on NVIDIA: TensorRT-LLM
-- Local/edge: llama.cpp
+**Choosing:** decide by the features the workload needs, meaning prefix-cache behavior, structured output, quantized formats, disaggregated prefill and decode, speculative decoding, and hardware support, and check each engine against them; Module 17, SGLang and vLLM Alternatives lists them. Local and edge deployments decide by platform first: llama.cpp, or MLX on Apple Silicon.
 
 ## Key Takeaways
 
-PagedAttention solves memory fragmentation through the OS virtual memory concept. 2-4x increase in concurrent requests.
+PagedAttention solves memory fragmentation through the OS virtual memory concept. The vLLM paper measured 2-4x the throughput of earlier systems at the same latency.
 
 Continuous batching eliminates GPU idle time through dynamic batch management at the iteration level. 2-3x throughput improvement.
 
@@ -162,4 +158,4 @@ Production-ready out of the box with an OpenAI-compatible API.
 
 vLLM V1 extends capabilities: multi-modal serving (images, audio, video), multi-LoRA serving (hundreds of fine-tuned variants on shared base), disaggregated prefill/decode, structured output enforcement, and speculative decoding integration.
 
-**Disaggregated serving maturity (as of early 2026):** What was initially a 30-60% throughput gain has matured. Across both vLLM and SGLang, disaggregated prefill-decode implementations now demonstrate **up to 6.4x throughput improvements and 20x reduction in latency variance**. The technique is no longer experimental. It is a production feature that most high-throughput deployments should evaluate. The core insight remains: prefill is compute-bound (benefits from high-FLOPS GPUs), while decode is memory-bandwidth-bound (benefits from high-bandwidth memory). Running them on separate, appropriately configured GPU pools eliminates the resource contention that degrades both phases when they share hardware.
+Disaggregated prefill and decode puts the two phases on separately sized GPU pools, which removes the contention that degrades both when they share hardware. Published studies (DistServe, Splitwise) show large gains under strict latency targets at scale, and a small deployment with short prompts gains little and pays for moving the KV cache.

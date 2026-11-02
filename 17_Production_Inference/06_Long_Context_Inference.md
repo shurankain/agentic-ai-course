@@ -2,7 +2,7 @@
 
 ## The Problem
 
-Modern LLMs strive for enormous contexts: every Claude 5.5 tier at 1M, GPT-6 at 1.05M, Gemini 3.8 Flash and Gemini 4 Argon at 1M, Llama 4 Scout up to 10M (as of October 2026). The problem: classical attention is quadratic in complexity.
+Context windows grew from a few thousand tokens in 2022 to around a million for frontier models by 2026, and Meta advertised ten million for Llama 4 Scout in April 2025. The problem: classical attention is quadratic in complexity.
 
 For a sequence of length N:
 - Time: O(N²) operations
@@ -83,7 +83,7 @@ For an interactive product this is the number that hurts. A 4-second time to fir
 
 A well-documented phenomenon: information placed in the middle of a long context is retrieved less accurately than information at the beginning or end. The model "forgets" the middle, even though it is technically within the context window.
 
-**What happens.** In experiments with 20+ documents, models successfully find information in the first 5 and last 5 positions but show significant accuracy degradation for documents in positions 6-15. This is not a hard cutoff but a gradient: accuracy drops by 10-25% for middle positions compared to beginning/end positions. The effect is stronger with longer contexts and weaker with shorter ones. Flash Attention and architectural improvements have reduced but not eliminated this effect.
+**What happens.** In experiments with 20+ documents, models successfully find information in the first 5 and last 5 positions but show significant accuracy degradation for documents in positions 6-15. The drop is a gradient with no hard cutoff: accuracy falls by 10-25% for middle positions compared to beginning/end positions. The effect is stronger with longer contexts and weaker with shorter ones. Flash Attention does not change it: it computes exact attention, so it alters speed and memory use and leaves the model's outputs as they were. How strongly a given model shows the effect depends on its training, which is why the test below is worth running.
 
 **Mitigation strategies.** Strategic information placement: put the most important information at the beginning and end of the context, not the middle. For RAG systems, this means placing the highest-relevance retrieved documents first and last in the context, with lower-relevance documents in the middle. Recursive summarization: for very long documents, summarize sections independently, then summarize the summaries, creating a hierarchical compression that preserves key information at every level. Context compression: use a smaller model to extract the essential information from a long document, then feed the compressed version to the main model. This trades one cheap LLM call for a shorter context on the expensive model. Chunked processing: process the long document in segments, extract relevant information from each segment independently, then combine the extracted information for final reasoning. This eliminates the lost-in-the-middle effect entirely but loses cross-segment relationships.
 
@@ -97,7 +97,7 @@ No pipeline complexity, full context for reasoning, no information loss from chu
 **RAG, when to use:**
 Scales to terabytes, cheaper (only relevant chunks), updatable, explainability. Works for massive corpora, frequent updates, cost-sensitivity, source attribution (see Module 06, RAG Basics for the full RAG pipeline).
 
-**Cost comparison for a concrete scenario.** Processing a 200-page technical manual (approximately 80K tokens) to answer user questions. Long context approach: $0.20 per query (80K input tokens at $2.50/MTok). RAG approach: $0.005 per query (2K retrieved tokens). At 1,000 queries/day: long context costs $200/day, RAG costs $5/day: a 40x difference. The trade-off: RAG requires an indexing pipeline (one-time setup cost) and may miss cross-document relationships. Long context provides better reasoning quality but at dramatically higher per-query cost.
+**Cost comparison for a concrete scenario.** Processing a 200-page technical manual (approximately 80K tokens) to answer user questions. Long context approach: $0.20 per query (80K input tokens at an illustrative $2.50/MTok). RAG approach: $0.005 per query (2K retrieved tokens). At 1,000 queries/day: long context costs $200/day, RAG costs $5/day: a 40x difference. The trade-off: RAG requires an indexing pipeline (one-time setup cost) and may miss cross-document relationships. Long context provides better reasoning quality but at dramatically higher per-query cost.
 
 **Hybrid:**
 Retrieve top-k documents, concatenate into a long context, model reasons over the combined input. RAG scalability + long context quality. This is the emerging best practice: use RAG to narrow 1M tokens to 10-30K relevant tokens, then use long context for reasoning over the retrieved set.
@@ -134,7 +134,7 @@ This is what narrows the gap with RAG. The 40x cost difference in the comparison
 
 ## Long Context in the Price List
 
-Providers now price the length itself, which turns a context strategy into a cost decision with thresholds. OpenAI bills GPT-6 requests above 272K input tokens at twice the input rate and one and a half times the output rate, for the whole request. Claude Haiku 5.5 moves from $0.10 to $0.50 per million input tokens above 100K, and Grok doubles above 200K (as of October 2026). An agent that accumulates history can cross one of those lines partway through a session, and the cost per turn steps up rather than growing smoothly. Budget against the threshold, and compact before reaching it when the task allows.
+Some providers price the length itself, which turns a context strategy into a cost decision with thresholds: past a stated input length, the whole request is billed at a higher rate. In October 2026, for example, OpenAI billed GPT-6 requests above 272K input tokens at twice the input rate and one and a half times the output rate, and Anthropic's Haiku 5.5 changed rate above 100K input tokens. An agent that accumulates history can cross such a line partway through a session, and the cost per turn steps up rather than growing smoothly. Read the current thresholds from the provider's pricing page, budget against them, and compact before reaching one when the task allows.
 
 The serving side moved too. vLLM's bi-directional KV-cache transfer, described by the project in October 2026, cut time to first token by up to 3.3x on long multi-turn prompts by moving cached state between instances instead of recomputing it. It is the self-hosted counterpart of prompt caching above: in both cases the saving comes from not paying prefill twice for the same prefix.
 

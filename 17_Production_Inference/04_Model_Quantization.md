@@ -60,7 +60,7 @@ Perplexity increase FP16 to INT4: ~2-3%. On most tasks, <1% accuracy drop.
 Low: text generation, classification, simple Q&A. Medium: summarization, translation, complex reasoning. High: mathematical reasoning, code generation, precise factual recall. For high-sensitivity tasks, INT8/FP8 is recommended over INT4.
 
 **Hardware considerations:**
-Consumer GPUs (RTX): INT4 lets a 32B model fit on a 24GB card at roughly 30-40 tok/s; a 70B INT4 model (35 GB) needs two cards or a 48GB workstation GPU. Datacenter (A100/H100): FP8 on H100 offers the best balance, INT8 on A100 is mature and stable. Blackwell (B200/GB200): native FP4 support enables 4-bit inference with minimal quality loss and ~2x throughput improvement over H100 FP8.
+Consumer GPUs (RTX): INT4 lets a 32B model fit on a 24GB card at roughly 30-40 tok/s; a 70B INT4 model (35 GB) needs two cards or a 48GB workstation GPU. Datacenter (A100/H100): FP8 on H100 offers the best balance, INT8 on A100 is mature and stable. Blackwell-generation GPUs (B200, GB200): native FP4 Tensor Cores run 4-bit math at twice their own FP8 rate (see FP4 below).
 
 ## Practical Selection
 
@@ -83,24 +83,24 @@ Local/Edge: GGUF Q4_K_M via llama.cpp for CPU/consumer hardware.
 ## vLLM and TensorRT-LLM
 
 **vLLM:**
-The quantization parameter at load time: "awq", "gptq", "fp8" (H100+). Automatically uses optimized kernels. Pre-quantized models from HuggingFace (TheBloke). FP8 is applied dynamically to FP16 models.
+The quantization parameter at load time: "awq", "gptq", "fp8" (H100+). Automatically uses optimized kernels. Loads pre-quantized checkpoints from Hugging Face. FP8 is applied dynamically to FP16 models.
 
 **TensorRT-LLM:**
-Maximum performance through deep CUDA integration. Checkpoint conversion with specified precision (weight-only INT8, INT8 KV cache, FP8, SmoothQuant). Compilation of an optimized engine via trtllm-build.
+NVIDIA's engine for its own GPUs, with quantized formats from weight-only INT4 and INT8 through FP8 and FP4, quantized KV caches, and SmoothQuant. The workflow changed under it: TensorRT-LLM made a PyTorch-based backend its default in release 1.0 (September 2025), and release 1.2 (March 2026) removed the older path that compiled a separate TensorRT engine with trtllm-build, so Hugging Face checkpoints now load directly (TensorRT-LLM release notes and migration guide).
 
-## FP4: Next-Generation Quantization (2025)
+## FP4 in Deployment
 
-**FP4 on Blackwell (B200/GB200):** NVIDIA Blackwell introduces native FP4 Tensor Cores: 4-bit floating point with hardware acceleration. FP4 (E2M1 with microscaling) provides 2x throughput over FP8 and 4x over FP16.
+**FP4 on Blackwell (B200/GB200):** NVIDIA Blackwell added native FP4 Tensor Cores: 4-bit floating point (E2M1) with a shared scale per small block of values, at twice the FP8 rate and four times FP16. Two block formats are in use, MXFP4 (32-value blocks, power-of-two scales) and NVFP4 (16-value blocks, FP8 scales); Module 15, Quantization: Model Compression Without Quality Loss defines both.
 
-**FP4 vs INT4:** FP4 uses non-uniform quantization levels (denser near zero), better matching LLM weight distributions. Early benchmarks show FP4 matching INT4 GPTQ quality while running at native hardware speed, no dequantization overhead.
+**FP4 vs INT4:** FP4 uses non-uniform quantization levels (denser near zero), better matching LLM weight distributions. When weights and activations are both in FP4, the multiplication itself runs in 4 bits on FP4 Tensor Cores; weight-only schemes, INT4 or FP4, dequantize to 16 bits first.
 
-**Impact on deployment:** FP4 on Blackwell may reduce the need for software-based quantization methods (GPTQ, AWQ). The hardware handles 4-bit inference natively, simplifying the deployment pipeline.
+**From feature to production.** By 2026 FP4 was in production use: OpenAI shipped its gpt-oss open-weight models in August 2025 with their mixture-of-experts weights in MXFP4, serving engines offered FP4 KV caches on Blackwell, and NVIDIA's NVFP4 recipe trained a 12B model on 10 trillion tokens to within 0.04 MMLU-Pro points of an FP8 run (arXiv 2509.25149). On GPUs without FP4 support, GPTQ and AWQ remain the route to 4 bits.
 
 ## KV-Cache Quantization
 
 KV-cache memory scales with batch_size x sequence_length x num_layers x hidden_dim. For production serving with many concurrent users and long contexts, the KV-cache often exceeds model weight memory.
 
-**INT8 KV-cache:** 2x compression with negligible quality impact. Supported in vLLM (`--kv-cache-dtype int8`) and TensorRT-LLM. Per-token quantization with per-head scales.
+**INT8 KV-cache:** 2x compression with negligible quality impact. Serving engines offer it as a KV-cache data type, with per-token quantization and per-head scales.
 
 **FP8 KV-cache:** Preferred on H100+. Native hardware support means no dequantization penalty during attention computation. vLLM supports this via `--kv-cache-dtype fp8`.
 
@@ -138,7 +138,7 @@ GGUF IQ (Importance Quantization) methods in llama.cpp go beyond standard k-quan
 
 INT4 enables consumer deployment, 70B on a single GPU thanks to 4x compression.
 
-FP8 is the standard on H100 with native support and minimal quality loss. FP4 on Blackwell is the next step, native hardware 4-bit at 2x FP8 throughput.
+FP8 is the standard on H100 with native support and minimal quality loss. Block-scaled FP4 on Blackwell runs at twice the FP8 rate and reached production in 2025 and 2026, in open-weight checkpoints, KV caches, and pretraining.
 
 KV-cache quantization (INT8/FP8) doubles concurrent users or context length, one of the highest-ROI production optimizations.
 
@@ -148,4 +148,4 @@ GGUF IQ methods push the frontier to 2-bit quantization for consumer hardware. I
 
 Test on your task: sensitivity varies, benchmark on your use cases.
 
-Tools are mature, vLLM, TensorRT-LLM make quantization straightforward.
+Tools are mature: vLLM, SGLang, and TensorRT-LLM load quantized checkpoints directly.

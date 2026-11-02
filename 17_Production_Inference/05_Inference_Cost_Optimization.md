@@ -2,24 +2,17 @@
 
 ## LLM Inference Economics
 
-Inference requires significant expenditure. A single GPT-6 Sol request with long context costs several cents, and a long GPT-6 Astra request costs dollars. At millions of requests per day, costs reach hundreds of thousands of dollars per month.
+Inference is a large recurring expense. A single long-context request to a mid-tier hosted model can cost several cents, and one to a frontier model can cost dollars. At millions of requests per day, costs reach hundreds of thousands of dollars per month.
 
 **Cost Structure:**
 
-GPU compute is the primary expense. Cloud service prices (approximate, vary by provider and region, as of August 2026):
-- T4: $0.50-1.00/hour
-- L4: $0.70-1.20/hour
-- A100 40GB: $2.50-4.00/hour
-- A100 80GB: $3.50-5.00/hour
-- H100: $4.50-8.00/hour
-- H200: $6.00-10.00/hour
-- B200 (Blackwell): $8.00-12.00/hour (in production, available from major cloud providers)
+GPU compute is the primary expense. Rental prices rank by generation and memory: newer GPUs with more memory rent for more per hour, older generations get cheaper as successors arrive, and hyperscalers charge more than dedicated GPU clouds for the same card. Read current hourly rates from the providers' price pages when you build a model, and compare GPUs by cost per token on your own workload, since a faster card can cost more per hour and less per token.
 
-Llama 70B on A100-80GB: ~$0.001-0.002 per 1000 tokens. At 100M tokens per day: $3000-6000 per month (compute only).
+The conversion from an hourly price to a per-token cost is simple arithmetic. Divide the hourly price by the tokens the GPU produces in an hour at your batch size. At an illustrative $4 per GPU-hour and 1,000 tokens per second of aggregate throughput, a GPU produces 3.6M tokens an hour, about $0.0011 per 1,000 tokens; at 100M tokens per day that is roughly $3,300 a month of compute.
 
 Memory limits model size and batch size. Networking in multi-GPU adds 10-20%. Storage negligible.
 
-**Treat these hourly rates as the least stable line in your model.** Memory, not silicon, became the binding cost during 2026: DRAM went from about $2.80 per GB to roughly $12 as AI data centers absorbed the bulk of global output, and Microsoft attributed $25B of its CapEx increase to memory and component prices alone. Accelerator rental prices lag that move rather than escaping it. Two practical consequences. A twelve-month cost projection built on today's rates needs a sensitivity band rather than a point estimate, and any optimization that cuts memory footprint, meaning quantization, KV-cache compression, and paged attention, now buys more than it did when memory was cheap. Module 15, GPU Architecture covers the supply picture.
+**Treat hourly rates as the least stable line in your model.** During 2026 memory became the binding cost: DRAM went from about $2.80 per GB to roughly $12 as AI data centers absorbed the bulk of global output, and Microsoft attributed $25B of its CapEx increase to memory and component prices alone. Accelerator rental prices lag that move rather than escaping it. Two practical consequences. A twelve-month cost projection built on today's rates needs a sensitivity band rather than a point estimate, and any optimization that cuts memory footprint, meaning quantization, KV-cache compression, and paged attention, now buys more than it did when memory was cheap. Module 15, GPU Architecture covers the shift to memory as the scarce input.
 
 **Metrics:**
 
@@ -105,9 +98,9 @@ Cursor's production router, published in August 2026, is the most detailed publi
 
 Do not overpay. Match GPU to workload.
 
-Llama 7B: T4 (20-30 tok/s, $0.50/hr) or L4 (40-60 tok/s, $1.00/hr) perfectly adequate. A100 ($3.50/hr) overkill.
+Llama 7B: a T4 (20-30 tok/s) or L4 (40-60 tok/s) is perfectly adequate. An A100 is overkill.
 
-Llama 70B: A100-40GB will not fit. A100-80GB 1 GPU (8-12 tok/s, $5/hr) with quantization. H100 1 GPU (15-20 tok/s, $7/hr) better price/performance.
+Llama 70B: an A100-40GB will not fit. One A100-80GB (8-12 tok/s) works with quantization, and one H100 (15-20 tok/s) is faster; whether it is cheaper per token depends on the rental gap between the two at the time you buy.
 
 Anti-patterns: 7B on H100 (10x overpaying), A100-80GB instead of A100-40GB for models <40GB, multi-GPU without tensor parallelism.
 
@@ -279,6 +272,6 @@ Think about trade-offs: spot (cost vs availability), cascading (cost vs quality)
 
 Prompt caching is free optimization for API users: structure prompts with static prefix for automatic 50-90% input cost reduction on multi-turn agent sessions.
 
-**Hardware cost trajectory (as of mid-June 2026):** Inference costs have fallen approximately 280x over two years (early 2024 to early 2026), and the decline continues: **$0.06/1K tokens (early 2025) to $0.006/1K tokens (mid-2026) = 10x in 18 months**. Read the 280x with its endpoints attached, because a multiplier that large is comparing a frontier model at the start of the window against a much smaller model of comparable usefulness at the end of it. The 10x figure is the more transferable one, since it tracks a narrower quality band over a shorter period. The combination of Blackwell hardware (~1,000 NVL72 racks/week across NVIDIA's customers), optimized serving stacks, and open-source MoE models drives an additional **4-10x reduction**. The economic center of gravity is shifting from training to inference: hyperscalers now evaluate accelerators on cost/million tokens and revenue/watt, not peak FLOPS. The Jevons Paradox applies: as per-unit costs fall, total usage rises proportionally: overall spending often remains flat or grows.
+**Two measurements that pull in opposite directions.** The price of a fixed capability falls fast: Epoch AI found the cost per task of reaching a given benchmark score falling about 47% per quarter since 2023, measured across five benchmarks (Epoch AI, "The plunging price of thought", September 22, 2026). The hardware does not follow: a tracker of 39 providers put the median on-demand H100 rental at $3.83 per GPU-hour in the week of October 26, 2026, up 28% in twelve months (GetDeploying GPU price trends), and indexes built from other provider sets or from completed trades put the level lower. Both can be true at once: the per-task figure improves with every cheaper model that reaches a given score, while the price of a given chip follows its supply. For a self-hosted plan, budget the GPU-hour as a cost that can rise, and the cost per task as one that falls only if you keep moving to cheaper models and better serving software.
 
-**Disaggregated inference alliances:** Amazon and Cerebras formed a "disaggregated inference" partnership (March 2026): AWS Trainium handles prefill, Cerebras WSE-3 handles decode, achieving 5x token throughput versus H100. This is a direct challenge to NVIDIA's memory monopoly. NVIDIA responded with **Dynamo**, a disaggregated serving framework that separates prefill and decode onto optimal hardware. Disaggregated serving is now a production-standard approach, not experimental (see SGLang and Alternatives for benchmarks).
+The Jevons paradox applies: as per-unit costs fall, usage grows, and total spending often stays flat or rises.
