@@ -157,7 +157,7 @@ Most conversational agents are reactive. They wait for the user to speak. Proact
 
 How do you know if your conversational AI is working well? Subjective impressions are unreliable. Metrics provide objective measurement.
 
-**Resolution rate**: the percentage of conversations where the user's issue was resolved without escalation to a human. Target: 70-85% for customer service (higher means the agent handles only trivial cases; lower means it is not useful enough). Track qualified resolution rate, exclude conversations where the user abandoned before stating a problem.
+**Resolution rate**: the percentage of conversations where the user's issue was resolved without escalation to a human. Target: 70-85% for customer service (higher means the agent handles only trivial cases; lower means it is not useful enough). Track qualified resolution rate, exclude conversations where the user abandoned before stating a problem. Vendors define resolution differently: Intercom, for example, counts an "assumed resolution" when the customer leaves after the AI agent's answer without asking for more help. Compare rates only under one definition, preferably one that checks whether the customer came back about the same issue.
 
 **Average turns to resolution**: fewer turns means a more efficient agent. But very low turn counts may indicate the agent is cutting conversations short rather than solving problems. Benchmark: 3-5 turns for simple tasks (FAQ, status check), 8-15 turns for complex tasks (troubleshooting, multi-step booking).
 

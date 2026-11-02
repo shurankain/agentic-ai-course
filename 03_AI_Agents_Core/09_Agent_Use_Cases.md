@@ -12,22 +12,22 @@ Understanding agent capabilities helps you correctly identify areas for adoption
 
 ### Maturity vs Potential
 
-Not all agent applications are at the same maturity level. Some already generate billions of dollars in revenue; others remain promising prototypes. Understanding this distinction is essential when planning projects. The table below maps each major category to its current maturity level, key players, and market indicators to help prioritize where to invest.
+Not all agent applications are at the same maturity level. Some are mature products with large revenue; others remain promising prototypes. The distinction matters when planning projects. The table below maps each major category to its maturity, example companies, and what decides success in it.
 
-| Category | Maturity | Example Companies | Market Size |
+| Category | Maturity | Example Companies | What Decides Success |
 |-----------|----------|------------------|-------------|
 | **Coding Agents** | Production | Cursor, GitHub Copilot, Claude Code, Devin | IDE and terminal agents (Claude Code, Codex CLI, Antigravity) work alongside the developer; asynchronous agents work alone and return a pull request |
-| **Agentic RAG** | Production | Perplexity, Glean, You.com | $9B Perplexity valuation, 22M+ users (as of mid-2025) |
-| **Workflow Automation** | Production | n8n, Make, Zapier AI | 200K+ businesses |
-| **Voice Agents** | Production | ElevenLabs, VAPI, Retell | 75ms latency achieved |
-| **Computer Use Agents** | Beta | Anthropic, ChatGPT agent (formerly Operator) | Active development |
-| **Browser Automation** | Production | Browser Use, Stagehand, Playwright MCP | 50-78K+ stars Browser Use (as of early 2026) |
+| **Agentic RAG** | Production | Perplexity, Glean, You.com | Retrieval and source ranking across many sources, with cited answers |
+| **Workflow Automation** | Production | n8n, Make, Zapier AI | Well-defined business processes with clear inputs and outputs |
+| **Voice Agents** | Production | ElevenLabs, VAPI, Retell | Latency and interruption handling (Module 09, Voice and Multimodality) |
+| **Computer Use Agents** | Early | Anthropic, ChatGPT agent (formerly Operator) | Reliability over long tasks, which still limits unattended use |
+| **Browser Automation** | Production | Browser Use, Stagehand, Playwright MCP | Combining DOM access with vision for reliability on web tasks |
 | **Automated Research** | Production | AutoResearch (Karpathy), custom agents | Universal optimization pattern |
-| **Deep Research** | Production | Gemini Deep Research, OpenAI, OWL | OWL 69.09% on GAIA (#1 open-source, Apache 2.0) |
+| **Deep Research** | Production | Gemini Deep Research, OpenAI, OWL | Multi-step search and synthesis into a cited report |
 | **Code Review** | Production | CodeRabbit, Sourcery, custom | Integrated into CI/CD |
 | **Data Analysis** | Production | Julius AI, Code Interpreter | Natural language to SQL/viz |
 | **Internal Employee** | Production | Glean, custom RAG agents | Corporate knowledge + tools |
-| **No-Code/Low-Code Builders** | Production | n8n, Dify, Lovable, Bolt.new | n8n 194K+ stars, Dify $180M valuation, Lovable $100M ARR (as of late June 2026) |
+| **No-Code/Low-Code Builders** | Production | n8n, Dify, Lovable, Bolt.new | Workflows or whole apps generated from descriptions; generated code needs security review |
 
 ---
 
@@ -87,7 +87,7 @@ Classic RAG (Retrieval-Augmented Generation) is a simple pipeline: find relevant
 
 ### Key Players
 
-**Perplexity**: the category flagship valued at $9B with 22 million users (as of mid-2025). Combines web search with LLM reasoning. Transparently displays sources.
+**Perplexity**: a consumer answer engine that combines web search with LLM reasoning and transparently displays sources.
 
 **Glean**: enterprise search with AI. Indexes a company's internal systems (Confluence, Slack, email) and answers employee questions.
 
@@ -326,9 +326,9 @@ A rapidly growing segment that allows non-developers (and developers seeking rap
 
 A parallel trend: platforms that generate full applications (not just agent workflows) from natural language descriptions.
 
-**Lovable**: $100M ARR in 8 months (fastest-growing European startup ever, as of early 2026). Generates clean React code from descriptions. $20/month. No built-in database: relies on Supabase for persistence.
+**Lovable**: generates React applications from descriptions. No built-in database: relies on Supabase for persistence.
 
-**Bolt.new**: $40M ARR in 6 months. Built on WebContainer technology (Node.js running in the browser). Token-based pricing (10M tokens/month). Supports multiple frameworks (Next.js, Remix, Astro, SvelteKit).
+**Bolt.new**: built on WebContainer technology (Node.js running in the browser), with token-based pricing. Supports multiple frameworks (Next.js, Remix, Astro, SvelteKit).
 
 **v0** (Vercel): evolved from a component generator to a full-stack platform with built-in databases and integrated deployment. Uses shadcn/ui as the default component library.
 

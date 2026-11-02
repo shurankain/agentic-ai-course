@@ -394,14 +394,14 @@
 ### 03.9 [Practical AI Agent Use Cases](03_AI_Agents_Core/09_Agent_Use_Cases.md)
 - Taxonomy of AI agent applications
 - **Coding Agents**: IDE and terminal agents that work alongside the developer, asynchronous agents that return a pull request
-- **Agentic RAG**: Perplexity ($9B, 22M+ users, as of mid-2025). Router and Multi-agent patterns
-- **Workflow Automation**: n8n (200K+ businesses, MCP support)
+- **Agentic RAG**: Perplexity, Glean. Router and Multi-agent patterns
+- **Workflow Automation**: n8n, Make, Zapier
 - **Voice Agents**: 4-tier market (ElevenLabs, Vapi, LiveKit, Bland AI)
-- **Computer Use Agents**: Anthropic, ChatGPT agent (formerly Operator) (Beta)
-- **Browser Automation**: Browser Use (50-78K+ stars), Stagehand, Playwright MCP. 80/20 production pattern
+- **Computer Use Agents**: Anthropic, ChatGPT agent (formerly Operator); reliability over long tasks
+- **Browser Automation**: Browser Use, Stagehand, Playwright MCP. 80/20 production pattern
 - **Automated Research Agents (Karpathy Loop)**: AutoResearch: 630 lines, 700 experiments, universal optimization pattern
-- **Deep Research**: Gemini, OpenAI, OWL (69.09% GAIA, #1 open-source)
-- **No-Code/Low-Code Builders**: n8n (194K+ stars), Dify ($180M valuation), Lovable ($100M ARR), Bolt.new, v0, Replit Agent
+- **Deep Research**: Gemini, OpenAI, OWL
+- **No-Code/Low-Code Builders**: n8n, Dify, Lovable, Bolt.new, v0, Replit Agent; generated code needs security review
 - **Code Review / Data Analysis / Internal Employee Agents**
 - Criteria for choosing a use case
 
@@ -1737,48 +1737,34 @@
 - **Evidence from deployment (2026)**: readable reasoning as a safety property, concealment in compaction summaries, the R&D Automation Index and its agreement rates, agent-conduct measurement
 
 ### 18.7 [Enterprise AI Adoption](18_AI_Governance/07_Enterprise_AI_Adoption.md)
-- **The reality of AI transformation (April 2026)**
-  - 97% of executives deployed agents; 52% of employees use them
-  - Only 29% see significant ROI from GenAI; 34% successfully implementing agentic AI
-  - 79% face challenges (up from 2025); 54% of C-suite say "AI is tearing company apart"
-  - AI super-users deliver 5x productivity gains, execution gap, not technology gap
-- **Key Enterprise AI challenges**
-  - Governance & Security (75% of tech leaders, only 6% have an AI security strategy)
+- The reality of AI transformation: 2026 survey evidence with its sample and sponsor (WRITER, McKinsey State of AI 2026, Gartner's customer-service analysis), Gartner's cancellation prediction
+- Enterprise AI challenges
+  - Governance and security
   - Compliance: EU AI Act, HIPAA, risk categories
-  - ROI Measurement: evaluation framework (Cost Savings, Productivity, Quality, Strategic Value)
-  - Data Quality: 62%: the main obstacle
-  - Talent Gap: 73% use AI, only 29% have advanced literacy
-- **Governance-first approach**
+  - ROI measurement: cost savings, productivity, quality, strategic value
+  - Data quality
+  - Talent gap, with an illustrative literacy distribution
+- Governance-first approach
   - AI Governance Maturity Model (Ad-hoc, then Aware, then Managed, then Optimized)
   - Choosing a pilot project
   - Scaling: from pilot to production
-- **Organizational patterns**
+- Organizational patterns
   - Center of Excellence vs Distributed
   - AI Product Manager as a new role
-- **CTO's Checklist**
-- **Enterprise Agent Platforms (2025-2026)**
-  - Tier 1 Horizontal: Salesforce Agentforce ($800M ARR), Microsoft Copilot Studio, Amazon Bedrock AgentCore
-  - Tier 2 Vertical: Sierra ($15.8B, $150M ARR, Ghostwriter), Harvey (legal)
-  - Tier 3 Embedded: ServiceNow, SAP Joule
-  - Anthropic: Claude Managed Agents, Claude Cowork
-- **BYOAI paradigm** (WWDC June 2026): iOS 27 Extensions, model choice = user preference, end of provider lock-in
-- **Market Landscape (mid-June 2026)**: SaaS $285B shakeout, per-seat, then outcome pricing, AI market $601.93B, then $3,638B (2033), inference economics as center of gravity
-- **AI, Energy & Sustainability**: ~90 TWh AI-specific, nuclear/SMR procurement (25 to 45 GW), data center moratoria
-- **Workforce Impact**: augmentation > replacement, 62% AI salary premium, developer productivity ~20-30% (not 10x)
-- **What enterprise usage actually looks like**: frontier firms at 8.3x output tokens per user, Codex 64% of enterprise output, one vendor's telemetry and what it cannot show
-- **Open weights as a procurement risk**: the July open letter and who declined to sign, availability risk that a hosted API does not carry
-- **Model labs entered the market directly**: OpenAI Presence, ChatGPT Work, Gemini Enterprise, Cloudflare Kitesurf
-- **ARR on different accounting bases**: Anthropic gross against OpenAI net, and the $70B to $50B correction that showed the size of the effect; run rate against booked revenue
-- **SpaceX acquires Cursor $60B** (announced June 16, closed August 14); SPCX ATH $225.64 to corrected to ~$185; **Tim Cook stepped down Sept 1**
-- **Visa Agent Score**: first financial network AI trust framework; **OpenAI Partner Network** ($150M, 300K consultants)
-- **Sovereign AI**: Saudi HUMAIN ($23B+$50B), Stargate UAE 1 GW, SoftBank €75B France, Alphabet $80B stock sale
-- **FERC fast-tracks AI data centers**: 9-17% US electricity by 2030; 370kW rack densities
-- **Funding & Market**: Anthropic S-1 (confidential June 1, leaked draft September 28, listing targeted mid-November); OpenAI listing reportedly early 2027; Nvidia and Hugging Face; Stripe and OpenRouter; Big Tech CapEx **$725B** (+77%)
-- **Production Case Studies**: Klarna (hybrid pivot), Goldman Sachs + Devin, Air Canada (legal precedent), DPD, Chevrolet, Copilot oversharing, Shopify CEO memo
-- **Emerging Patterns:** Decagon AOPs, Agent Washing (legal risk, ~130 genuine vendors)
-- **Enterprise Integration Patterns**: 5 patterns (API Gateway, RPA+Agent, DB Direct, Event-Driven, Screen Scraping), MCP-First Architecture
-- **GDPR and Agents**: vector DB embeddings = personal data, Article 22, PII detection pipeline
-- **Why Agent Projects Fail**: 88% failure rate, $340K average cost, integration #1 cause (46%)
+- Enterprise agent platforms
+  - Model choice moving to users (iOS 27 extensions, June 2026)
+  - What enterprise usage actually looks like: frontier firms at 8.3x output tokens per user, one vendor's telemetry and what it cannot show
+  - Open weights as a procurement risk
+  - Tier 1 horizontal (Agentforce, Copilot Studio, Bedrock AgentCore), Tier 2 vertical (Sierra, Harvey), Tier 3 embedded (ServiceNow, SAP Joule)
+  - Model labs entering the market (OpenAI Presence, July 2026) and how to read a vendor's resolution rate
+  - Emerging patterns: trust layers for agent payments, business-owned behavior specifications, agent washing
+- Reading vendor and market numbers: gross against net revenue, run rate against booked revenue, investment marks in earnings, seat-to-outcome pricing, platform ownership and exit cost
+- Production case studies: Klarna (company-reported, hybrid pivot), Goldman Sachs and Devin, Air Canada, DPD, Chevrolet, Copilot oversharing, Shopify
+- Enterprise integration patterns: API gateway, RPA plus agent, direct database access, event-driven, screen scraping; MCP-first architecture
+- GDPR and agents: vector DB embeddings are personal data, Article 22, PII detection pipeline
+- Workforce impact: augmentation, new roles, the AI wage premium (PwC), developer productivity
+- Why agent projects fail: integration, scope and data, operating cost, pilots that never scale
+- CTO's checklist
 
 ---
 

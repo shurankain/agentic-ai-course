@@ -189,7 +189,7 @@ Theory and practice diverge in multi-agent adoption. The LangChain "State of Age
 
 **Where single-agent dominates:** FAQ/support chatbots, document analysis, data extraction, code generation, content creation. These are the bulk of production deployments, and a single capable agent with tools handles them well.
 
-**Enterprise platforms reinforce single-agent patterns.** Salesforce Agentforce ($800M ARR) primarily deploys single-agent workflows with deterministic orchestration. Amazon Bedrock AgentCore provides multi-agent capability but most customers use single agents. The market is telling us something: multi-agent is powerful but rarely necessary.
+**Enterprise platforms reinforce single-agent patterns.** Salesforce Agentforce primarily deploys single-agent workflows with deterministic orchestration. Amazon Bedrock AgentCore provides multi-agent capability but most customers use single agents. The market is telling us something: multi-agent is powerful but rarely necessary.
 
 ---
 

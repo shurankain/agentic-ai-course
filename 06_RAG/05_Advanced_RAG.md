@@ -30,9 +30,9 @@ Choosing an architecture is a trade-off between complexity and capability. Start
 
 ## Agentic RAG
 
-### The 2026 Baseline for Complex Queries
+### Agentic RAG for Complex Queries
 
-By early 2026, agentic RAG is no longer an advanced option. It is the **production baseline for complex queries**. On multi-hop questions requiring information synthesis from multiple sources, agentic RAG improved accuracy from approximately 34% (static RAG) to 78% (as of early 2026). This is the difference between a system that works sometimes and a system that works most of the time.
+Agentic RAG is aimed at **complex queries**. On multi-hop questions that need information synthesized from several sources, a single retrieve-then-generate pass often misses evidence that a refined second search would find, and agentic RAG closes that gap by letting the model plan, retrieve again, and check what it has gathered. The gain depends on the question mix, the corpus, and the evaluation set, so measure it on your own multi-hop questions before paying for the extra model calls.
 
 Traditional RAG is passive: receive a query, find documents, generate an answer. Agentic RAG transforms the system into an active researcher capable of planning, iterating, and adapting. The agent analyzes the question and determines a search strategy. It decomposes complex questions into parts. When information is insufficient, it refines the query and searches again. When data is contradictory, it seeks additional sources for resolution.
 
@@ -48,7 +48,7 @@ What distinguishes a true agentic RAG system from a pipeline with a few extra st
 4. **Long-term memory**: historical knowledge: what queries have been seen before, what retrieval strategies worked, user preferences. See Module 03, Memory Systems.
 5. **Evaluation and refinement loop**: the agent assesses whether retrieved context is sufficient and relevant before generating an answer. If not, it iterates. This fifth component is what creates the accuracy jump: the system does not assume that retrieval always works.
 
-Basic RAG (components 1-2 only) handles simple single-hop queries well. Adding components 3-5 is what enables the 34% to 78% improvement on complex queries, and is what makes the system genuinely agentic.
+Basic RAG (components 1-2 only) handles simple single-hop queries well. Adding components 3-5 is what makes the system genuinely agentic, and it is where the gains on complex, multi-hop queries come from.
 
 ### Planning and Reasoning
 

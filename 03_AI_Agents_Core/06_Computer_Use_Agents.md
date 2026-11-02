@@ -358,7 +358,7 @@ The computer use landscape has expanded beyond Claude's initial launch, with mul
 
 Claude Computer Use has evolved through several generations. The initial October 2024 launch demonstrated the concept with Claude 3.5 Sonnet (14.9% OSWorld). Through 2025, improvements in the underlying models (Claude Sonnet 4, Claude Opus 4, and then the 4.6 generation) and the computer use infrastructure pushed scores to 61.4%. In February 2026, Anthropic acquired **Vercept**, a computer vision startup, to accelerate Computer Use capabilities.
 
-**Claude for Chrome**: a browser extension providing computer use capabilities directly in the browser, without requiring a full desktop environment. Optimized for web workflows with access to the DOM and accessibility tree alongside visual understanding.
+**Claude in Chrome** (previewed in August 2025 as Claude for Chrome): a browser extension providing computer use capabilities directly in the browser, without requiring a full desktop environment. Optimized for web workflows with access to the DOM and accessibility tree alongside visual understanding. Browser agents also show how short a product's life can be: OpenAI launched ChatGPT Atlas, a standalone browser with a built-in agent, in October 2025, and it stopped working on August 9, 2026, when OpenAI folded its browser-agent features into ChatGPT and Codex.
 
 **Cowork**: Anthropic's hosted computer use environment where Claude operates in a managed virtual machine accessible via the web. Users can watch Claude work in real-time, intervene when needed, and take over at any point. Designed for supervised workflows like research, data entry, and application testing.
 
@@ -381,7 +381,7 @@ Multiple platforms now compete in the computer use space, each targeting differe
 | Platform | Environment | Strengths | Model |
 |----------|-------------|-----------|-------|
 | Claude Computer Use | Full desktop | Most capable general-purpose, 83.9% OSWorld 2.1 offline subset (Sonnet 5.5) | Claude Sonnet 5.5 / Opus 5.5 |
-| Claude for Chrome | Browser only | Low-latency web tasks | Claude |
+| Claude in Chrome | Browser only | Low-latency web tasks | Claude |
 | Cowork | Hosted VM | Supervised workflows, real-time observation | Claude |
 | Nova Act | Browser only | Deterministic replay, AWS integration | Amazon Nova |
 | Project Mariner | Desktop/Browser | Long visual context | Gemini |
@@ -460,7 +460,7 @@ Choosing between computer use agents and traditional automation tools involves t
 
 4. **Multiple platforms now compete**: Claude Computer Use (most capable), Cowork (hosted/supervised), Nova Act (AWS/web), Browser Use (open source), Project Mariner (Gemini)
 
-5. **Browser-specific agents** (Browser Use, Nova Act, Claude for Chrome) offer better reliability for web tasks by combining visual and DOM-based approaches
+5. **Browser-specific agents** (Browser Use, Nova Act, Claude in Chrome) offer better reliability for web tasks by combining visual and DOM-based approaches
 
 6. **Prompt injection through UI**: remains a critical attack vector as these agents become more capable
 

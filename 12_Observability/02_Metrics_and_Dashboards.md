@@ -58,7 +58,7 @@ Compliance Rate, how well responses adhere to instructions: format, constraints,
 
 Cost per Conversation shows the real cost of serving a single user, including API calls, infrastructure, retrieval, and overhead.
 
-Resolution Rate: the proportion of requests handled without escalation. For chatbots, this is tied to staff cost savings. It is important to track the qualitative Resolution Rate, when the user is genuinely satisfied.
+Resolution Rate: the proportion of requests handled without escalation. For chatbots, this is tied to staff cost savings. It is important to track the qualitative Resolution Rate, when the user is genuinely satisfied. Vendors count a resolution differently, some treating a customer who leaves without asking for more help as resolved, so state the definition next to the number and compare platforms only under one definition.
 
 User Satisfaction (CSAT, NPS): direct feedback. Correlation with technical metrics helps understand which improvements matter.
 
