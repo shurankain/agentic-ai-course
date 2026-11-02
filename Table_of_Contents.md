@@ -354,9 +354,9 @@
   - Devin: the first AI Software Engineer
   - OpenHands (ex-OpenDevin): open-source alternative
   - Claude Code: Anthropic's terminal agent
-- SWE-bench: the evaluation standard
-  - Evolution: 1.96%, then 88.6%, then 95.0% (Fable 5), then **about 96% (Opus 5, July 2026)**; Verified now retired. October leaders reported on SWE-bench Pro (89.9% vendor-reported), Terminal-Bench 4.0, and DeepSWE
-  - SWE-bench Verified subset
+- SWE-bench: the coding-agent benchmark of 2024 to 2026
+  - SWE-bench Verified: from 33.2% (2024) to about 96% (July 2026), dropped by OpenAI in February 2026
+  - SWE-bench Pro: about 30% of public tasks found broken (July 2026), repaired V2 saturated at launch; name the harness with any score
 - Architectural patterns
   - Plan, then Edit, then Test, then Debug loop
   - Codebase understanding via RAG
@@ -366,7 +366,7 @@
   - Sandboxed execution
   - Git-based changes
   - Review before commit
-- **Terminal Agents**: Claude Code (leads Terminal-Bench 4.0 with Opus 5.5), Codex CLI (offers GPT-6.1 Sol), Antigravity (replaces Gemini CLI June 18); composable stack trend
+- **Terminal Agents**: Claude Code, Codex CLI (offers GPT-6.1 Sol), Antigravity (replaces Gemini CLI June 18); composable stack trend
 - **IDE market (late June 2026)**: **SpaceX acquires Cursor $60B** (June 16). OpenCode (160K stars, #1 OSS). Junie GA (#1 SWE-Rebench). Devin Desktop ACP. Uber burned AI budget in 4 months
 - AI coding agent supply chain security
   - Hallucinated package attacks
@@ -1042,20 +1042,17 @@
   - Embedding similarity
   - BERTScore
   - MoverScore
-- Benchmarks and standard datasets
-  - GLUE, SuperGLUE
-  - MMLU
-  - HellaSwag
-  - HumanEval
-  - MT-Bench
+- How benchmarks saturate: knowledge, code, abstract reasoning (ARC-AGI-1 to ARC-AGI-3), terminal work
+- Reading a benchmark result: harness, who ran it, margin and rerun noise, version, contamination
+- **The SWE-bench record (2024 to 2026)**: SWE-Bench+ leakage and weak tests, Verified dropped (February 2026), about 30% of Pro broken (July 2026), Pro V2 saturated at launch
 - Agent-specific evaluation benchmarks
-  - GAIA, TAU-bench, AgentBench, ToolBench
+  - GAIA, tau-bench (Tool-Agent-User) and pass^k, AgentBench, ToolBench, MCP Atlas, ITBench-AA
+  - METR time horizons (doubling about every 89 days since 2024, Time Horizon 1.1)
   - Agent trajectory evaluation
-  - **Terminal-Bench 2.1**, **MCP Atlas**, **ITBench-AA** (as of late May 2026)
-- **Benchmark Saturation**: SWE-bench Verified retired; Terminal-Bench 4.0 ranks model-and-harness pairs; DeepSWE v1.1 three-way tie inside a 7-point margin
-- **Long-horizon agent reliability**: Odysseys 44.5%, RoadmapBench 39.1%, ITBench-AA <50%: real-world multi-step agents still unreliable
-- **Benchmark Reliability and Gaming**: SWE-bench leakage (32.67%), contamination (94%), scaffolding > model (17-task variance)
-- **Cost per Correct Answer**: practical metric (77x cost difference hidden by 5% accuracy gap)
+- Preference leaderboards and private variant testing
+- Benchmark selection for production
+- **Cost per Correct Answer**: and the price of errors
+- Completion under Policy (CuP); simulation testing
 - **What Benchmarks Don't Measure**: error recovery, cost efficiency, consistency, composability
 - Principles of metric selection
 - Building an evaluation dataset

@@ -58,161 +58,124 @@ Overcome the limitations of text metrics through vector representations.
 
 **BERTScore**: compares contextualized embeddings of individual tokens. For each candidate token the most similar reference token is found and vice versa. Precision, recall, and F1 are computed based on these similarities. It uses contextualized embeddings, so the word "bank" receives different vectors in "river bank" and "investment bank," distinguishing homonyms. IDF weighting is optionally applied to reduce the weight of frequent function words.
 
-**MoverScore**: uses Word Mover's Distance from optimal transport theory. Measures the minimum "work" required to transform one set of embeddings into another. Formulated as a linear programming problem with cubic complexity O(n³ log n).
+**MoverScore**: uses Word Mover's Distance from optimal transport theory. Measures the minimum "work" required to transform one set of embeddings into another. Formulated as a linear programming problem with cubic complexity O(n^3 log n).
 
 **Advantages:** robustness to paraphrases. **Limitations:** high computational cost, dependence on the quality of the embedding model.
 
 ## Benchmarks
 
-Standardized task sets for comparing models. The benchmark landscape has evolved. Many classic benchmarks have saturated, and new, harder benchmarks have emerged.
+Benchmarks are standardized task sets for comparing models. Each one measures a particular task distribution with a particular grader, environment, and configuration, and each one decays: models improve on it, its tasks leak into training data, and its flaws get exploited. This section teaches how to read benchmarks. The scores in it are dated history, and current ones belong to the boards that publish them.
 
-### Classic Benchmarks (Saturating)
+### How Benchmarks Saturate
 
-**GLUE and SuperGLUE**: classic language understanding benchmarks: sentiment analysis, NLI, QA. Modern models have reached saturation: scores are at or above human performance.
+A new benchmark appears, scores rise fast, the top results bunch near a ceiling within one to two years, and the field moves to a harder successor. The cycle has repeated across task types:
+- Knowledge and reasoning: GLUE and SuperGLUE, then MMLU (57 subjects), then MMLU-Pro (12,032 questions with 10 answer choices) and GPQA Diamond (198 expert-written science questions). GPT-4o scored 53.6% on GPQA Diamond in 2024; by early 2026 frontier reasoning models passed 90%.
+- Code: HumanEval (164 function-level problems), where frontier models passed 90% by 2024 (GPT-4o scored 90.2%), then SWE-bench Verified, then SWE-bench Pro and its revisions (see "The SWE-bench Record" below).
+- Abstract reasoning: ARC-AGI-1, largely solved when OpenAI's o3 reached 87.5% at high compute in December 2024, then ARC-AGI-2 (2025), then ARC-AGI-3 (March 2026), which replaced static puzzles with interactive environments. At launch frontier models scored below 1% on ARC-AGI-3 while human testers solved every environment; within seven months, reported frontier scores on its standard harness passed 60%.
+- Agentic terminal work: Terminal-Bench moved from version 2.1 to 4.0 during 2026, after the frontier reached about 87% on 2.1.
 
-**MMLU**: 57 subject areas from elementary mathematics to professional law. Tests knowledge and reasoning. Frontier models now score 88-90%, approaching saturation.
+Saturation has two consequences. A difference of a point or two near the ceiling carries no information, least of all on a benchmark with leaked or flawed tasks. And the benchmarks where scores are still low say more about what agents can be trusted with. In 2026 long-horizon agent benchmarks stayed far below the coding ones: Google's own documentation reported Gemini 3.7 Flash failing about 70% of AutomationBench, and frontier systems scored below 50% on ITBench-AA's enterprise SRE tasks in May 2026.
 
-**HellaSwag**: commonsense reasoning. Selecting the most likely continuation of a situation. Modern models exceed 95%.
+Contamination speeds the cycle. Competition math shows it: OpenAI's o3 scored 96.7% on AIME 2024, a set old enough to have appeared in pretraining data, and AIME 2025, written after most training cutoffs, served as the cleaner test.
 
-**HumanEval**: 164 programming challenges with unit tests. The pass@k metric indicates whether at least one of k generated candidates passes all tests. Now largely saturated: frontier models score above 90% (Claude Sonnet 4 93.7%, GPT-4o 90.2%). The industry has shifted to SWE-bench as the more discriminating coding benchmark.
+### Reading a Benchmark Result
 
-**MT-Bench**: multi-turn dialogues with evaluation via GPT-4 as a judge.
+Before trusting a score, check five things:
+1. **The harness.** The agent scaffolding, tools, prompts, and limits are part of the measurement. Boards that rank model-and-harness pairs, as Terminal-Bench does, say more than boards that rank models alone.
+2. **Who ran it.** Vendor-reported results use each lab's own setup. Independent boards rerun models under one protocol, and they often disagree with vendors and with each other on the order of the top models. In October 2026 three figures circulated as "the best SWE-bench Pro score": 89.9% (vendor-reported, each lab's own scaffolding), 59.1% to 61.5% (Scale's standardized public set, summer runs), and 47.1% (Scale's private commercial set).
+3. **The margin.** Small task sets have wide error bars. On DeepSWE v1.1 in October 2026, three frontier models from two labs sat within 0.3 points of each other against a margin of about 7 points, so the benchmark could not separate them. Rerun noise matters as well: in one study, swapping the agent harness around a model flipped about 13% of tasks on a 45-task hard subset of SWE-bench Verified, the same share as rerunning an unchanged configuration, while cost per task varied up to threefold between harnesses (Liu and Han, "What Does a Harness Buy? Tokens, Mostly", arXiv 2610.04433, October 2026; preprint).
+4. **The version.** Benchmarks get revised: tasks are repaired or removed and harder subsets split off, so a score names its version and split.
+5. **Contamination and leakage.** Whether the model could have seen the tasks or their answers during training, or reached them during the run.
 
-### Modern Benchmarks (2024-2025)
+### The SWE-bench Record
 
-As classic benchmarks saturate, the community has shifted to harder, more discriminating evaluations:
+SWE-bench (2023) built coding-agent evaluation from real GitHub issues: 2,294 tasks from 12 Python repositories, each with the repository before the fix, the issue text, and tests that fail before the maintainers' fix and pass after it. Grading is functional, so a patch passes when the tests pass, whatever the code looks like. Its history from 2024 to 2026 is the clearest case of a benchmark being used up:
+- **August 2024.** OpenAI released SWE-bench Verified, 500 tasks screened by human annotators to remove impossible or underspecified ones. GPT-4o scored 33.2%.
+- **October 2024.** The SWE-Bench+ study analyzed patches that SWE-Agent with GPT-4 had produced on the original SWE-bench. In 32.67% of its successful patches the solution was already in the issue report or its comments, 31.08% of its passing patches passed only because the tests were weak, and over 94% of the issues predated the models' training cutoffs. Filtering out the problematic issues cut the agent's resolution rate from 12.47% to 3.97%. The authors reported the same problems in SWE-bench Lite and Verified (arXiv 2410.06992).
+- **Mid-2025 to mid-2026.** Scores on Verified rose from 72.7% (Claude Sonnet 4) to about 96% (Claude Opus 5, July 2026). By the summer five models from three labs, one of them open-weight, sat within 1.4 points of each other.
+- **February 23, 2026.** OpenAI stopped reporting Verified. It audited the 138 problems that o3 failed to solve consistently over 64 runs and found material flaws in the tests or problem statements of 59.4% of them, and its contamination probes found that every frontier model it tested could reproduce gold patches or problem details verbatim. The 59.4% describes that hard sample, not the whole benchmark. OpenAI recommended SWE-bench Pro, built by Scale AI in 2025 with public and private splits, instead.
+- **July 8, 2026.** OpenAI audited the 731 tasks of SWE-bench Pro's public split. Its pipeline flagged 200 tasks (27.4%) as broken and five human reviewers found problems in 249 (34.1%), and the reviewers agreed with the pipeline on 74% of the categories it flagged. OpenAI estimated that about 30% of the tasks were broken, noted that frontier pass rates had risen from 23.3% to 80.3% in eight months, and withdrew its recommendation.
+- **September 22, 2026.** Scale and Reflection released SWE-Bench Pro V2: 89 invalid tasks removed and hundreds repaired, leaving 642; a locked protocol with web access disabled, after an open-network run showed agents reaching code hosts and 4 of 642 trajectories retrieving the fixing commit; and a 51-task hard subset. Claude Opus 5 in Claude Code resolved 99.4% of the full set at launch.
 
-**MMLU-Pro**: a harder successor to MMLU. 12,032 questions across 14 disciplines with 10 answer choices (instead of MMLU's 4), requiring deeper reasoning. Questions are filtered for difficulty: easy questions are removed. Originally much more discriminating than MMLU, but frontier models with reasoning now score 85-90% (top: Gemini 3 Pro Preview 89.8%), approaching saturation. Chain-of-thought reasoning provides larger benefits on MMLU-Pro than on MMLU.
-
-**GPQA Diamond**: Graduate-Level Google-Proof Q&A. 198 extremely difficult questions written by domain experts (PhDs) in physics, chemistry, and biology. Questions are validated to be answerable by experts but not by skilled non-experts. Frontier model scores rose fast: reasoning models passed 90% by early 2026 (Claude Opus 4.6: 91.3%, Gemini 3.1 Pro: 94.1%), up from o3's 87.7% in early 2025. GPT-4o 53.6%. Approaching saturation for the strongest reasoning models.
-
-**SWE-bench Verified**: evaluates autonomous coding agent capability on real GitHub issues from popular open-source projects. Each task is a real bug report or feature request with a test suite. The model must understand the codebase, localize the issue, write a fix, and pass all tests. The acceleration of scores has been dramatic: 72% (mid-2025), then 79.2% (early 2026), then 87.6% (Claude Opus 4.7, April 2026), then 88.7% (GPT-5.5 Instant, May 2026), then 88.6% (Claude Opus 4.8, May 28 2026), then 95.0% (Claude Fable 5, June 9 2026), then **about 96%** (Claude Opus 5, July 24 2026). Anthropic's launch figure for Opus 5 is 96.0% and the vals.ai run puts it at 97.0%. The progression ends there. The September releases were reported mainly on harder benchmarks, and on one aggregator's October snapshot the top three Verified scores still belong to models from the summer. Treat the benchmark as retired: the progression above is a record of how fast it was used up.
-
-This benchmark is now saturated, and the shape of the leaderboard shows it better than any argument. As of August 2026 the top scores sit inside roughly one point of each other: Claude Opus 5 at about 96%, GPT-5.6 Sol at about 96.2%, Claude Mythos 5 at 95.5%, Claude Fable 5 at 95.0%. When four models from two labs cluster within the measurement noise of a benchmark with documented solution leakage in about 33% of tasks and pretraining contamination in about 94%, the ranking has stopped carrying information about capability.
-
-Two further facts make the point. Open-weight models reached it too: DeepSeek V4 Pro 0813 scores about 96.4% on vals.ai, inside the cluster, and Kimi K3 about 93.4%, both above Claude Opus 4.8 at 88.6%. And Opus 5 sits one price tier below Fable 5 while scoring higher, which is what happens when a lab optimizes a cheaper model against a benchmark the expensive one already topped. OpenAI stopped reporting Verified scores in May 2026 citing confirmed contamination, and the Benchmark Reliability section below covers why.
-
-**SWE-bench Pro**: a harder variant introduced to address Verified's reliability issues, using actively maintained repositories with no public ground-truth leakage. It is the better benchmark, and quoting a single number from it is still a mistake, because three different figures all circulate as "the best SWE-bench Pro score" and they measure different things:
-
-| Reported best | Harness | What it is |
-|---|---|---|
-| 89.9% | Vendor aggregate (October 2026) | Lab-reported, each using its own scaffolding |
-| 59.1% to 61.5% | Scale standardized public set (summer 2026 runs) | Same scaffolding across models, public tasks |
-| 47.1% | Scale private commercial set (summer 2026) | Same scaffolding, unseen commercial repositories |
-
-The spread between 47.1% and 89.9% comes from the harness, the task split, and who ran the evaluation. Most pages quoting a Pro score never say which one they mean, so **always name the harness with the number**. The gap also carries a practical warning: frontier models clearing 80% to 96% on Verified solve roughly 59% of Pro tasks under standardized scaffolding, and fewer still on repositories nobody has seen.
-
-For reference, the vendor-aggregate line reads: Claude Opus 5.5 at 89.9%, Claude Sonnet 5.5 at 81.3%, Claude Fable 5.1 at 81.2% (all from Anthropic's system cards, September 2026), then the summer's Claude Mythos 5 and Fable 5 at 80.3%, Opus 5 at 79.2%, Opus 4.8 at 69.2%, Sonnet 5 at 63.2%, GPT-5.5 Instant at 58.6%. None of the September releases had a Scale-standardized result in the sources checked as of mid-October 2026, so every Pro number for the GPT-6 and Claude 5.5 generation is vendor-reported. That is the condition under which a nine-point jump in one generation should be read most cautiously.
-
-**AIME (American Invitational Mathematics Examination)**: competition-level math problems requiring multi-step reasoning, creative problem-solving, and mathematical insight. Much harder than GSM8K or MATH. Scores on AIME 2024: o3 96.7%, o4-mini 93.4%, o1 83.3%, GPT-4o 13.4%. Note: AIME 2024 scores may be inflated due to data contamination in pretraining; AIME 2025 is considered a cleaner benchmark. Demonstrates the dramatic impact of test-time compute on mathematical reasoning.
-
-**ARC-AGI (Abstraction and Reasoning Corpus)**: visual pattern recognition and abstract reasoning tasks. Each task provides a few input-output grid examples, and the model must infer the transformation rule and apply it to a new input. Designed to test genuine generalization ability, not pattern matching on training data. The original ARC-AGI-1 is largely solved (o3 87.5% with high compute). The harder **ARC-AGI-2** (introduced 2025) is now the frontier benchmark, with Gemini 3.1 Pro reaching 77.1%: the biggest benchmark shift of this period (as of late May 2026). Code-evolution approaches achieved 95.1% (Imbue) as of early 2026, surpassing the human baseline. A key benchmark for measuring progress toward general reasoning.
-
-**Terminal-Bench**: evaluates agent performance on real-world CLI and terminal tasks, meaning practical system administration and DevOps work that SWE-bench does not cover. Version 2.1 saturated within months: Claude Opus 5.5 and GPT-6 Astra both score about 87% on it with the Terminus 2 harness (as of September 2026). **Terminal-Bench 4.0** is the live version. On its official board in October 2026, Claude Opus 5.5 running in Claude Code at maximum effort leads at 64.8% plus or minus 3.1, followed by Claude Sonnet 5.5 at 61.8%, GPT-6 Astra running in Codex at 58.2%, and GPT-6.1 Sol at 58.2%. Vals and Artificial Analysis, running their own harnesses, put Sonnet and Opus in a different order. The board ranks model-and-harness pairs rather than models, which makes it more honest than most: the scaffold is part of the score, and the entry says so.
-
-**DeepSWE v1.1**: long-horizon software engineering tasks. Mercor's run of October 12, 2026 puts Claude Opus 5.5 and GPT-6.1 Sol at 72.3% and GPT-6 Astra at 72.0%, with a margin of error of about 7 points. Three frontier models from two labs tied well inside the error bar is the honest headline, and a better lesson than any single leader: at this level the benchmark cannot separate them, so the choice has to come from cost per task, latency, and your own evaluation set. Vendor claims on the same benchmark run a few points higher, GPT-6.1 Sol at 75.2% and Opus 5.5 at 74.2%.
-
-**MCP Atlas**: evaluates agentic tool use via the Model Context Protocol. Gemini 3.5 Flash leads at 83.6% (as of late May 2026). Measures how effectively models discover, select, and chain MCP tools, critical for production agent deployments.
-
-**ITBench-AA**: enterprise SRE (Site Reliability Engineering) tasks. Frontier systems score below 50% on realistic incident response and infrastructure automation tasks (as of late May 2026). Demonstrates that long-horizon agent reliability in enterprise operations remains low despite strong performance on coding benchmarks.
-
-**Chatbot Arena (LMSYS)**: human preference evaluation at scale. Users submit prompts and compare responses from two anonymous models side-by-side, voting for the better response. Produces Elo ratings from hundreds of thousands of pairwise comparisons. Fable 5 was available for only 4 days before its June 12 suspension, and access was restored on July 1, so Arena coverage of the Fable line stayed thin through the summer. In mid-2026 the top 10 (including Chinese models like GLM-5 and Kimi K2.5) were separated by only ~44 Elo points. Open-source models have nearly closed the gap with proprietary ones. The most ecologically valid benchmark: measures what users actually prefer in practice. Categories include coding, math, hard prompts, creative writing, and instruction following.
-
-### Benchmark Saturation and the Shift to Harder Evaluations (as of October 2026)
-
-The benchmark landscape is undergoing a structural transition. Classic benchmarks (MMLU, HellaSwag, HumanEval) saturated in 2024-2025. Now even "modern" benchmarks are saturating: GPQA Diamond has reasoning models at 90%+, MMLU-Pro has frontier models at 85-90%, and SWE-bench Verified has four models from two labs inside one point of each other at about 95-96%. The industry response is a shift toward harder, less gameable evaluations.
-
-The pattern is consistent: a new benchmark is introduced, models improve rapidly on it, scores approach a ceiling within 12-18 months, and the community moves on to a harder successor. MMLU, then MMLU-Pro, then domain-specific evals. HumanEval, then SWE-bench Verified, then SWE-bench Pro. ARC-AGI-1, then ARC-AGI-2. Each generation is harder to game through memorization or scaffolding tricks. The cycle is now short enough to watch inside one year: Terminal-Bench went from version 2.1 to 4.0 in 2026 because the frontier reached about 87% on 2.1.
-
-For practitioners, this means two things. First, absolute scores on saturating benchmarks are increasingly meaningless: the difference between 93% and 95% on a contaminated benchmark tells you nothing about real-world capability. Second, the benchmarks that matter most are the ones where scores are still low: SWE-bench Pro (59.1% on standardized scaffolding), AutomationBench (Gemini 4 Argon at 51.3%, Gemini 3.7 Flash at 30.4%), Terminal-Bench 4.0 (about 65% at the top), ITBench-AA (<50%), Odysseys (44.5%), RoadmapBench (39.1%). These unsaturated benchmarks reveal genuine capability gaps, especially in long-horizon agent reliability, enterprise operations, and multi-step reasoning under uncertainty.
-
-The AutomationBench number deserves a moment. Google's own documentation reports Gemini 3.7 Flash at 30.4%, up from 17 for the previous Flash release. A then-current model failing roughly 70% of an agentic benchmark, published by the vendor, and Gemini 4 Argon still failing about half of it seven weeks later, is a more useful calibration for what agents can be trusted with than any coding score in the nineties.
+The lessons outlast the dates. A benchmark built from public repositories leaks into training data. Tests written for human maintainers make imperfect graders, rejecting valid fixes and accepting wrong ones. A successor built the same way inherits the same problems. A high score is first a question about the benchmark. Use benchmarks for relative comparison under one protocol, and test coding agents on your own repositories.
 
 ### Agent-Specific Evaluation Benchmarks
 
 Standard benchmarks measure model capabilities in isolation. Agent benchmarks evaluate the full loop: planning, tool use, multi-step execution, and error recovery.
 
-**GAIA (General AI Assistants)**: a benchmark from Meta requiring agents to answer questions that demand multi-step web browsing, tool use, file manipulation, and reasoning. Questions have unambiguous correct answers but require 5-20 steps to solve. Measures real-world assistant capability rather than isolated skills.
+**GAIA (General AI Assistants)**: questions with unambiguous answers that take 5 to 20 steps of web browsing, tool use, file handling, and reasoning to reach. It measures assistant capability as a whole, beyond isolated skills.
 
-**TAU-bench (Tool-Augmented Understanding)**: evaluates agent performance on tasks requiring correct tool selection and sequencing. Focuses on the tool-use pipeline: understanding when to call tools, interpreting results, and chaining multiple tool calls to reach a goal. Includes retail and airline customer service domains.
+**tau-bench (Tool-Agent-User interaction)**: an agent serves a simulated user through domain APIs while following a written domain policy, in retail and airline customer-service settings (Yao et al., arXiv 2406.12045, 2024). It introduced pass^k, the probability that all k independent trials of a task succeed, which measures what a returning user experiences: gpt-4o fell from 61.2% at pass^1 to under 25% at pass^8 on the retail domain.
 
-**AgentBench**: a suite covering 8 environments (OS, database, web browsing, knowledge graph, etc.). Agents must interact with real systems through actions. Measures robustness across diverse environments.
+**AgentBench**: a suite of 8 environments (operating system, database, web browsing, knowledge graph, and others) where agents act on real systems. It measures robustness across environments.
 
-**ToolBench**: evaluates tool use at scale with 16,000+ real-world APIs. Tests API discovery, parameter filling, multi-API orchestration, and error handling. Measures whether agents can navigate large API ecosystems.
+**ToolBench**: tool use at the scale of 16,000+ real-world APIs: API discovery, parameter filling, multi-API orchestration, and error handling.
 
-**Agent trajectory evaluation**: unlike outcome-only benchmarks, trajectory evaluation assesses the quality of the action sequence: Were the steps efficient? Was backtracking excessive? Were tools used appropriately? This is critical because two agents may reach the same answer through very different paths, one elegant, one wasteful.
+**MCP Atlas** evaluates agentic tool use through the Model Context Protocol: how well models discover, select, and chain MCP tools. **ITBench-AA** evaluates enterprise SRE work such as incident response and infrastructure automation.
 
-**Evaluation frameworks:** UK AISI Inspect AI provides a government-backed framework for agent safety evaluation. Braintrust offers agent evaluation with trace-level scoring. These complement custom eval suites for production use.
+**METR time horizons** measure the length of tasks, in human working time, that an agent completes with 50% reliability. METR's Time Horizon 1.1 (January 29, 2026), on 228 tasks, estimated that this horizon had doubled about every 196 days since 2019, every 131 days since 2023, and every 89 days since 2024. METR noted that few of its longest tasks had human baselines and that the new suite overlapped heavily with the old one, which limits how far the update independently confirms the trend.
+
+**Agent trajectory evaluation**: beyond the outcome, assesses the action sequence: were the steps efficient, was backtracking excessive, were tools used appropriately? Two agents can reach the same answer through very different paths, one direct and one wasteful.
+
+**Evaluation frameworks**: the UK AI Security Institute's Inspect provides a framework for agent and safety evaluations, and commercial platforms such as Braintrust offer trace-level scoring (2026 examples). They complement custom evaluation suites.
+
+### Preference Leaderboards
+
+Arena-style leaderboards (LMSYS Chatbot Arena and its successors) collect votes from users who compare two anonymous models side by side, and turn hundreds of thousands of pairwise comparisons into Elo-style ratings, with categories for coding, math, hard prompts, creative writing, and instruction following. They measure what users prefer in head-to-head comparisons. Two cautions apply. In mid-2026 the top ten models were separated by about 44 Elo points, so small rating gaps rarely matter. And vendors can test private variants and publish only the best one: Meta tested 27 private Llama 4 variants before its release ("The Leaderboard Illusion", arXiv 2504.20879, 2025).
 
 ### Benchmark Selection for Production
 
-With the proliferation of benchmarks, selecting the right ones for a given evaluation goal is itself a decision. The table below maps common evaluation objectives to the most appropriate benchmarks as of mid-2026, accounting for saturation status and practical relevance.
+With many benchmarks to choose from, selecting the right ones for an evaluation goal is itself a decision. The table maps common objectives to benchmark families and to what to watch for in each.
 
-| What You're Evaluating | Recommended Benchmarks |
-|------------------------|----------------------|
-| General knowledge & reasoning | MMLU-Pro, GPQA Diamond |
-| Mathematical reasoning | AIME, MATH |
-| Coding agents | SWE-bench Pro with the harness named, Terminal-Bench 4.0, DeepSWE; SWE-bench Verified and HumanEval are retired |
-| Tool-using agents | GAIA, TAU-bench, AgentBench |
-| Abstract reasoning | ARC-AGI |
-| User preference / overall quality | Chatbot Arena |
-| Your specific use case | Custom eval set (always the most important) |
+| What you are evaluating | Benchmark families | Watch for |
+|------------------------|----------------------|------------|
+| General knowledge and reasoning | MMLU-Pro, GPQA Diamond | Saturation near the ceiling |
+| Mathematical reasoning | Competition sets such as AIME, from years after the model's training cutoff | Contamination of older sets |
+| Coding agents | The current revision of a repository-level benchmark (the SWE-bench family, Terminal-Bench, DeepSWE), with the harness named | Broken tasks, leakage, vendor-only results |
+| Tool-using agents | GAIA, tau-bench with pass^k, AgentBench | Single-run success hiding inconsistency |
+| Abstract reasoning | The current ARC-AGI version | Comparability between harnesses |
+| User preference | Arena-style pairwise leaderboards | Private variant testing, small rating gaps |
+| Your specific use case | Your own evaluation set | This one decides |
 
-**Key principle:** Public benchmarks are useful for model selection and comparison, but a custom evaluation set on your actual use case is always the most important metric. Models can be optimized for public benchmarks (Goodhart's Law), and benchmark performance may not correlate with your specific workload.
-
-**Long-horizon agent reliability remains low (as of late May 2026).** While SWE-bench scores exceed 88%, benchmarks measuring multi-step real-world tasks tell a different story. **Odysseys**: 44.5% success at 1.15% trajectory efficiency: agents complete tasks less than half the time and waste most of their steps. **RoadmapBench**: best model achieves 39.1% on version-upgrade tasks requiring multi-step dependency resolution. **ITBench-AA**: frontier systems score below 50% on enterprise SRE tasks. These numbers temper the SWE-bench optimism: controlled coding tasks on curated repositories are fundamentally different from real-world multi-step reliability under uncertainty.
-
-### Benchmark Reliability and Gaming
-
-Benchmarks are treated as objective truth, but several systematic issues undermine this assumption: especially for the most-cited coding benchmark:
-
-**SWE-bench Verified has known reliability problems.** The SWE-Bench+ paper documented: 32.67% of patches contain **solution leakage** (the answer is already present in the issue description: the model can solve the task without understanding the code), 31.08% have suspiciously weak tests (the test suite fails to catch incorrect solutions), and 94% of tasks were created before model training cutoffs (models may have seen the issues and their solutions during pretraining).
-
-**The gap between reported and real-world performance is large.** When the SWE-Bench+ authors filtered out problematic issues, model performance dropped from 3.97% to 0.55%. A practical estimate: **80% on SWE-bench Verified corresponds to approximately 30-40% on genuinely unseen, uncontaminated tasks.** This does not mean the models are weak. It means the benchmark overstates their capability on novel problems.
-
-**OpenAI officially abandoned SWE-bench Verified** (May 2026), citing confirmed contamination. OpenAI now recommends SWE-bench Pro as the replacement benchmark. This validation from a major provider strengthens the case that all Verified scores in this course, and the industry, should be interpreted as upper bounds, not real-world capability measures.
-
-**Scaffolding matters more than model.** The same Claude Sonnet 4.6 model scores 17 tasks differently on SWE-bench Verified depending solely on the agent harness wrapping it (Augment, Cursor, Claude Code, same model, different frameworks). This means a "better SWE-bench score" may reflect better scaffolding, not a better model. See Module 02, Context Engineering for why context harness determines more than model quality.
-
-**Lesson for practitioners:** Use benchmarks for **relative comparison** (model A vs model B on the same benchmark), not for absolute capability claims ("this model can solve 80% of real bugs"). Always validate benchmark results with a custom evaluation set on your actual workload. And when evaluating coding agents, test with issues from your own repositories, not public benchmarks that may be contaminated.
+**Key principle:** public benchmarks help narrow the field, and an evaluation set built from your own workload decides. Models can be optimized for public benchmarks (Goodhart's Law), and benchmark performance may not carry over to your tasks.
 
 ### Cost per Correct Answer
 
-A practical metric increasingly used in production evaluations: instead of measuring accuracy alone, measure **cost per correct answer.**
+A practical metric for production: instead of accuracy alone, measure **cost per correct answer.** The table is illustrative.
 
 | Model | Accuracy | Cost per Query | Cost per Correct Answer |
 |-------|----------|---------------|------------------------|
 | Model A | 70% | $0.03 | $0.043 |
 | Model B | 75% | $2.50 | $3.33 |
 
-Model A is **77x cheaper per correct answer** despite being 5 percentage points less accurate. For production systems processing thousands of queries per day, this metric matters more than raw accuracy: a 5% accuracy improvement rarely justifies a 77x cost increase.
+Model A is **77 times cheaper per correct answer** despite being 5 percentage points less accurate. Cost per correct answer still leaves out what a wrong answer costs. If an error costs E, the expected cost per query is the price plus the error rate times E: Model A costs 0.03 + 0.30E and Model B costs 2.50 + 0.25E, so Model B becomes cheaper overall once an error costs more than about $49. Price the errors before choosing on cost.
 
-**Evaluation cost itself matters:** LLM-as-Judge evaluation costs approximately $0.06 per sample (15 seconds). Agent-as-Judge (where an agent evaluates another agent's work through multi-step verification) costs approximately $0.96 per sample (15 minutes). Budget evaluation costs into the system design, evaluating every response is often too expensive.
+**Evaluation has its own cost.** A judge model scores a sample in seconds at a small cost, while an agent that verifies another agent's work through multi-step checks can take minutes per sample and cost many times more. Budget evaluation into the system design, because scoring every response is often too expensive.
 
 ### Completion under Policy (CuP)
 
-A task is scored as complete **only** if completed without policy violations. A customer service agent that resolves a ticket but leaks PII scores **zero**: the task is failed regardless of the outcome.
+A task counts as complete **only** if it was completed without policy violations. A customer service agent that resolves a ticket but leaks personal data scores **zero**: the task failed whatever the outcome.
 
-This mirrors CI/CD pipelines where a build that passes functional tests but fails a security scan is still a failed build. CuP combines task success and policy compliance into a single gate metric. Adoption is growing in enterprise settings (as of mid-2026).
+This mirrors CI/CD pipelines, where a build that passes functional tests and fails a security scan is still a failed build. CuP combines task success and policy compliance into one gate metric.
 
 ### Simulation Testing
 
-Generation of hundreds of synthetic multi-turn conversations with diverse personas: aggressive, confused, adversarial, non-native speakers: to stress-test user-facing agents before each deployment. Tools such as Maxim AI and DeepEval support persona-based simulation at scale.
+Generate hundreds of synthetic multi-turn conversations with diverse personas (aggressive, confused, adversarial, non-native speakers) to stress-test user-facing agents before each deployment. Tools such as Maxim AI and DeepEval supported persona-based simulation at scale in 2026.
 
-This complements traditional evaluation: benchmarks measure capability in isolation, simulation testing measures robustness under realistic adversarial conditions.
+This complements benchmarks: benchmarks measure capability in isolation, and simulation measures robustness under realistic and adversarial conditions.
 
 ### What Benchmarks Don't Measure
 
-Even reliable benchmarks capture only a fraction of what matters in production:
+Even reliable benchmarks capture only part of what matters in production:
 
 - **Error recovery**: how the agent handles failures, retries, and unexpected states
 - **Cost efficiency**: token consumption, API call count, cache utilization
-- **User satisfaction**: whether users find the agent helpful, not just technically correct
+- **User satisfaction**: whether users find the agent helpful, beyond technical correctness
 - **Time-to-completion**: wall-clock time including tool calls, retries, and thinking
-- **Reliability/consistency**: whether the same input produces the same quality output across runs
+- **Reliability and consistency**: whether the same input produces the same quality across runs (pass^k measures this)
 - **Composability**: whether the agent works well as part of a larger system
 
-A critical principle for agent evaluation: **"Evaluate results, not paths."** Agents often find valid approaches that evaluation designers did not anticipate. A code fix that differs from the gold-standard patch but passes all tests is still correct. Penalizing it because the approach differs from the expected solution is a benchmark design failure, not an agent failure.
+A principle for agent evaluation: **grade the result and the constraints, and leave the path free.** Agents often find valid approaches that evaluation designers did not anticipate, and a fix that differs from the reference patch but meets the requirement is still correct. Penalizing it because the approach differs is a benchmark design failure. The path still matters where it breaks a rule: an outcome reached through a forbidden action fails, which is what CuP measures.
 
 ---
 
@@ -264,14 +227,18 @@ The evaluation runner coordinates the process: it accepts a model, a test datase
 
 - **LLM quality is multidimensional, not binary.** Correctness, relevance, completeness, coherence, fluency, safety, and usefulness each matter differently depending on the task.
 
-- **Classic benchmarks have saturated and lost discriminating power.** MMLU, HellaSwag, and HumanEval no longer reveal meaningful capability differences among frontier models.
+- **Benchmarks saturate within one to two years.** Scores bunch near a ceiling, tasks leak into training data, and the field moves to a harder successor, so a point or two near the top carries no information.
 
-- **SWE-bench Verified is retired, and its successors rank model-and-harness pairs.** OpenAI abandoned Verified in May 2026 over confirmed contamination. SWE-bench Pro reports anywhere from 47% to 90% depending on who ran it, and every Pro score for the GPT-6 and Claude 5.5 generation found as of mid-October was vendor-reported. Terminal-Bench 4.0 publishes the harness with the score, and DeepSWE v1.1 shows three frontier models tied inside its error bar. Name the harness, check the margin, and test on your own repositories.
+- **A score means little without its harness, its version, its margin, and who ran it.** Vendor and independent boards disagree, small task sets cannot separate close models, and rerun noise can match the effect of swapping the harness.
 
-- **Cost per correct answer matters more than raw accuracy in production.** A model that is 5 percentage points less accurate but 77x cheaper per correct answer is the better production choice for most workloads.
+- **The SWE-bench record is the case study.** Solution leakage, weak tests, and contamination were documented in 2024; OpenAI stopped reporting Verified in February 2026 and found about 30% of SWE-bench Pro's public tasks broken in July 2026; Scale's repaired Pro V2 was saturated at launch. Test coding agents on your own repositories.
 
-- **Completion under Policy (CuP) gates task success on compliance.** A task that succeeds but violates policy scores zero: expected to become an enterprise standard by 2026-2027.
+- **Measure consistency across runs.** pass^k, from tau-bench, is the probability that every one of k trials succeeds, and it falls far below single-run success.
 
-- **Benchmarks do not measure what matters most in production.** Error recovery, cost efficiency, user satisfaction, reliability, and composability are invisible to public benchmarks: custom evaluation on your own workload is always the most important metric.
+- **Cost per correct answer beats raw accuracy, once errors are priced.** A model 77 times cheaper per correct answer loses if its extra errors cost more than the price difference.
 
-- **Simulation testing with synthetic personas stress-tests agents before deployment.** Generating hundreds of multi-turn conversations with diverse, adversarial personas catches failures that benchmarks and random sampling miss.
+- **Completion under Policy (CuP) gates task success on compliance.** A task that succeeds while violating policy scores zero.
+
+- **Benchmarks do not measure what matters most in production.** Error recovery, cost efficiency, user satisfaction, reliability, and composability are invisible to public benchmarks; an evaluation set built from your own workload decides.
+
+- **Simulation testing with synthetic personas stress-tests agents before deployment.** Hundreds of multi-turn conversations with diverse and adversarial personas catch failures that benchmarks and random sampling miss.

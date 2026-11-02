@@ -114,8 +114,8 @@ The IDE agent market has expanded beyond the original Copilot/Cursor duopoly. As
 | **Cline** | Full transparency, BYOK | 5M+ VS Code installs | Plan/Act modes, total visibility into agent actions |
 | **Kiro** (Amazon, May 7) | Spec-first IDE replacing Q Developer | Requirements, then design, then tasks, then code. Claude/Bedrock | Free/$19 Pro/**$100 Pro Max**. Kiro CLI V3 early access. Q Developer EOL April 2027 |
 | **OpenCode** | #1 open-source coding agent. 160K+ stars, 7.5M MAU | MIT, 75+ model providers, LSP integration | Terminal TUI, desktop app, IDE extension. Air-gapped deployment. Model-agnostic |
-| **Junie** (JetBrains, GA June 17) | Agentic debugging (drives IDE debugger autonomously) | #1 SWE-Rebench 61.6% (72.7% pass@5) | IntelliJ, WebStorm, PyCharm + CLI. Model-agnostic. Structured planning before coding |
-| **Augment Code** | Context Engine over full codebase | #1 on SWE-Bench Pro | Works as MCP server enriching other tools |
+| **Junie** (JetBrains, GA June 17) | Agentic debugging (drives IDE debugger autonomously) | IDE debugger and run configurations | IntelliJ, WebStorm, PyCharm + CLI. Model-agnostic. Structured planning before coding |
+| **Augment Code** | Context Engine over full codebase | Index of the whole codebase | Works as MCP server enriching other tools |
 | **Trae** (ByteDance) | Free frontier model access | GPT and Claude models included | **Privacy warning:** extensive telemetry, 5-year data retention, no opt-out |
 
 **Devin Desktop** (formerly Windsurf, rebranded June 2, 2026):
@@ -166,7 +166,7 @@ Cognition introduced Devin (March 2024) as the "first AI software engineer," mar
 
 **SWE-bench Results:**
 - Devin at launch (March 2024): 13.86%: a breakthrough at announcement time
-- By late 2025, Claude-based agents surpassed 72% on SWE-bench Verified
+- By mid-2025, Claude-based agents passed 72% on SWE-bench Verified
 
 **Context:** Devin pioneered the category but faced scrutiny over marketing claims. The initial 13.86% SWE-bench score, impressive at launch, was quickly surpassed by open-source alternatives and model-native coding agents. Devin's value proposition shifted toward being an "AI teammate" that works asynchronously on tasks via Slack integration, rather than competing purely on benchmark scores.
 
@@ -215,7 +215,7 @@ Four of those items are worth reading as agent-architecture patterns rather than
 - **MCP extensibility**: connects to any MCP server, giving it access to databases, APIs, and custom tools beyond file/terminal operations
 - **Spec-driven development**: excels at implementing features from detailed specifications. This makes it effective for the "write spec becomes agent implements" workflow pattern
 
-**SWE-bench performance:** Claude Code achieved 72.7% on SWE-bench Verified with Claude Sonnet 4 (mid-2025). Later Claude models pushed the figure to 88.6% (Claude Opus 4.8, May 2026) and about 96% (Opus 5, July 2026), after which the benchmark was retired.
+**SWE-bench performance:** Claude Code achieved 72.7% on SWE-bench Verified with Claude Sonnet 4 (mid-2025). Later Claude models pushed the figure to 88.6% (Claude Opus 4.8, May 2026) and about 96% (Opus 5, July 2026), on a benchmark OpenAI had stopped reporting in February 2026 because of flawed tests and contamination.
 
 ### OpenAI Codex (2025)
 
@@ -260,13 +260,13 @@ Codeium rebranded to Windsurf in late 2024, pivoting from autocomplete to an age
 ### SWE-bench: Real GitHub Issues
 
 **What it is:**
-- 2,294 real issues from popular Python repos
+- 2,294 real issues from 12 popular Python repositories
 - Requires: understanding the issue, finding the code, fixing it, passing tests
-- Gold standard for coding agents
+- The standard coding-agent benchmark from 2024 to 2026, used up by mid-2026
 
 #### SWE-bench Evaluation Methodology
 
-SWE-bench uses a rigorous methodology that makes it a valuable benchmark:
+SWE-bench's methodology:
 
 **1. Data Collection:** From popular Python projects (Django, Flask, Requests, Scikit-learn, Matplotlib, Pandas), issues are selected that have associated PRs (ground truth fix), pass tests (fix is correct), and have a failing test (reproducibility). Final dataset: 2,294 tasks.
 
@@ -274,45 +274,17 @@ SWE-bench uses a rigorous methodology that makes it a valuable benchmark:
 
 **3. Evaluation Process:** The agent receives issue + repo snapshot, generates a patch (code changes), the patch is applied to the snapshot, repository tests are run, evaluation: do the failing tests pass?
 
-The key point: evaluation is **functional**, not textual. The agent does not need to reproduce the exact human patch. It is sufficient for the tests to pass. This is fairer than comparison with a reference solution.
+The key point: evaluation is **functional**, not textual. The agent does not need to reproduce the exact human patch. It is sufficient for the tests to pass. This is fairer than comparison with a reference solution, and it makes the tests the weak point: tests that miss the requirement accept wrong patches, as the record below shows.
 
 **4. Factors that make SWE-bench challenging:** Multi-file changes (often need to modify several files), understanding the codebase (finding relevant code among thousands of files), domain knowledge (understanding library specifics), test isolation (must not break other tests).
 
-**SWE-bench Verified (2024):**
-Curated subset with verified solutions (500 tasks, manually verified):
-
-| Model/Agent | Score | Date |
-|-------------|-------|------|
-| **Claude Opus 5** | **about 96%** | July 2026 (96.0% vendor, 97.0% vals.ai) |
-| **GPT-5.6 Sol** | **about 96.2%** | July 2026 |
-| **DeepSeek V4 Pro 0813** | **about 96.4%** | August 2026 (open weights, vals.ai) |
-| Claude Mythos 5 | 95.5% | June 2026 (restricted access) |
-| **Claude Fable 5** | **95.0%** | June 2026 (Mythos-class, independently confirmed) |
-| Claude Mythos Preview | 93.9% | April 2026 (restricted access) |
-| Kimi K3 | about 93.4% | July 2026 (open weights, custom license) |
-| GPT-5.5 Instant | 88.7% | May 2026 |
-| Claude Opus 4.8 | 88.6% | May 2026 |
-| Claude Opus 4.7 | 87.6% | April 2026 |
-| GPT-5.3-Codex | 85.0% | 2026 |
-| **DeepSeek V4** | **80.6%** | April 2026 (open weights, MIT) |
-| Claude Opus 4.6 Thinking | 79.2% | Early 2026 |
-| Mistral Medium 3.5 | 77.6% | May 2026 |
-| GPT-5.2 | 75.4% | Early 2026 |
-| Claude Sonnet 4 (*retired June 15*) | 72.7% | Mid-2025 |
-| Claude Opus 4 (*retired June 15*) | 72.0% | Mid-2025 |
-| OpenAI o1 | 48.9% | 2024 |
-| GPT-4o | 33.2% | 2024 |
-| Devin (launch) | 13.86% | 2024 |
-
-*Note:* The acceleration ran 13.86% (2024), then 72% (mid-2025), then 79.2% (early 2026), then 87.6% (April 2026), then 88.6-88.7% (late May 2026), then 95.0% (Fable 5, June 2026), then about 96% (Opus 5, July 2026). It has now stopped mattering. The top five entries span 1.4 points and include an open-weight model, with a second open-weight model three points behind, on a benchmark with documented solution leakage in about a third of tasks. OpenAI stopped reporting Verified scores in May 2026 citing confirmed contamination.
-
-Read the table as a record of when a benchmark died, not as a ranking. Module 11 covers what replaced it, including why a SWE-bench Pro score means nothing without naming the harness that produced it.
+**SWE-bench Verified (2024)** is a curated subset of 500 tasks that OpenAI had human annotators screen for impossible or underspecified problems. Scores rose from 33.2% (GPT-4o, 2024) to 72.7% (Claude Sonnet 4, mid-2025) to about 96% (Claude Opus 5, July 2026), and by the summer of 2026 five models from three labs, one of them open-weight, sat within 1.4 points of each other. By then OpenAI had stopped reporting the benchmark (February 23, 2026), after finding flawed tests or problem statements in most of the hard problems it audited and finding that frontier models could reproduce gold patches verbatim. Read the progression as a record of how fast a benchmark is used up, and see Module 11, Metrics and Benchmarks for the full record.
 
 ### SWE-bench Pro (2025)
 
-A more realistic version: harder than Verified, less data contamination, multi-file changes required, integration testing. It uses actively maintained repositories with no public ground-truth leakage.
+Scale AI built SWE-bench Pro in 2025 to be harder than Verified: larger multi-file changes, more diverse repositories, and public and private (commercial) splits. It went through the same cycle in a year. OpenAI recommended it in February 2026, then audited its public split in July and found about 30% of the tasks broken. Scale's revised V2 (September 2026) removed 89 invalid tasks, repaired hundreds, and locked network access, and a frontier agent resolved 99.4% of it at launch.
 
-One rule when quoting it. Three numbers circulate as the best Pro score, and they differ by more than 40 points because they come from different harnesses: 89.9% on vendor-reported aggregates where each lab uses its own scaffolding (Opus 5.5, October 2026), 59.1% to 61.5% on Scale's standardized public set from the summer, and 47.1% on Scale's private commercial set. Name the harness or the number is meaningless. Module 11 has the full breakdown, and it covers Terminal-Bench 4.0 and DeepSWE, which have taken over as the benchmarks labs lead with.
+One rule when quoting any coding benchmark: name the harness. In October 2026 three figures circulated as "the best SWE-bench Pro score" and differed by more than 40 points: 89.9% from vendor-reported runs with each lab's own scaffolding, 59.1% to 61.5% on Scale's standardized public set, and 47.1% on Scale's private commercial set.
 
 ### HumanEval: Basic Coding
 
@@ -321,10 +293,7 @@ One rule when quoting it. Three numbers circulate as the best Pro score, and the
 - Function-level generation
 - Automated test verification
 
-**Results (2025):**
-- GPT-4o: 90.2%
-- Claude Sonnet 4: 93.7%
-- o3: 96.7%
+**Results:** frontier models passed 90% by 2024 (GPT-4o scored 90.2%).
 
 **Limitations:**
 - Tasks are too simple: frontier models have nearly saturated this benchmark
@@ -552,7 +521,7 @@ A distinct category emerged in 2025-2026: agents that operate directly in the te
 
 **Why terminal agents?** IDE agents are constrained by the editor paradigm. They operate on files the user has open. Terminal agents operate on entire repositories: they can read any file, run any command, execute tests, install dependencies, interact with Git, and iterate autonomously. This makes them closer to "agentic engineering" (Karpathy's term for the successor to vibe coding) than to autocomplete.
 
-**Claude Code** (Anthropic): the leading terminal agent on Terminal-Bench 4.0 as of October 2026, where Claude Opus 5.5 running in it scores 64.8% at maximum effort against 58.2% for GPT-6 Astra in Codex. Runs on the Claude 5.5 models, with **Claude Fable 5.1** available on Max and Team Premium plans for multi-day agentic sessions. 1M token context (GA March 2026), 128K output. Key features: Agent Teams (multiple Claude Code instances coordinating on a task), `/loop` (cron-like mechanism for recurring tasks), `/goal` command (goal-oriented execution), `claude agents` dashboard for managing multiple background sessions, compaction (automatic context summarization for infinite-length sessions), MCP extensibility. Opus 4.8 fast mode is 3x cheaper than previous models. $1B+ ARR within six months of availability: one of the fastest B2B product launches in enterprise software history. Average developer cost ~$6/day. At the Code with Claude conference (May 6, 2026), Anthropic announced **Dreaming** (background self-optimization between sessions), **Outcomes** (goal-oriented execution until success criteria are met), and the Claude Code Desktop redesign with Agent View.
+**Claude Code** (Anthropic): Anthropic's terminal agent. Runs on the Claude 5.5 models, with **Claude Fable 5.1** available on Max and Team Premium plans for multi-day agentic sessions. 1M token context (GA March 2026), 128K output. Key features: Agent Teams (multiple Claude Code instances coordinating on a task), `/loop` (cron-like mechanism for recurring tasks), `/goal` command (goal-oriented execution), `claude agents` dashboard for managing multiple background sessions, compaction (automatic context summarization for infinite-length sessions), MCP extensibility. Opus 4.8 fast mode is 3x cheaper than previous models. $1B+ ARR within six months of availability: one of the fastest B2B product launches in enterprise software history. Average developer cost ~$6/day. At the Code with Claude conference (May 6, 2026), Anthropic announced **Dreaming** (background self-optimization between sessions), **Outcomes** (goal-oriented execution until success criteria are met), and the Claude Code Desktop redesign with Agent View.
 
 **Codex CLI** (OpenAI): open-source terminal agent written in Rust. Full-screen terminal UI, multimodal inputs (screenshots, diagrams, Figma mockups), offering GPT-6.1 Sol since September 29, 2026 (originally GPT-5.6, with GPT-5.5 for Pro subscribers). **5M weekly active users** (June 2026, up from 4M). Codex expanded beyond coding to knowledge work (June 2, 2026): data analysis (+110% WoW), research (+37%), reports/spreadsheets (+36%). Non-developer users now 20% and growing 3x faster than developers. Role-specific plugins for banking, sales, and other verticals. Included in existing ChatGPT subscriptions (20M+ paying users get access at no additional cost). Represents OpenAI's bet on distribution, bundling agent capability with the consumer platform. **Codex subagents GA (May 2026):** manager-worker model with up to 8 parallel agents. Multi-day automations (persistent execution across sessions), Codex Mobile (May 14) for remote monitoring and approval, **Goal Mode GA** for goal-oriented autonomous execution. Token-based billing (as of late May 2026).
 
@@ -621,9 +590,9 @@ This creates a new **"Orchestrator" role** distinct from the traditional "Coder"
 
 1. **IDE tools (Copilot, Cursor, Devin Desktop) augment the developer**: agent modes now enable multi-file autonomous editing alongside traditional autocomplete
 
-2. **Autonomous agents (Claude Code, Codex, OpenHands) solve tasks end-to-end** on the tasks these benchmarks contain. Verified scores of 95-96% say more about the benchmark than about the agents: under standardized scaffolding on unseen repositories the same class of system solves closer to half
+2. **Autonomous agents (Claude Code, Codex, OpenHands) solve tasks end-to-end** on the tasks benchmarks contain. Scores in the nineties on SWE-bench Verified said more about the benchmark than about the agents: on Scale's private commercial set in mid-2026 the same class of system solved fewer than half of the tasks
 
-3. **SWE-bench Verified is retired**: five models finished within 1.4 points at 95.0-96.4%, one of them open-weight. **SWE-bench Pro**, Terminal-Bench 4.0, and DeepSWE replaced it, and a Pro score is only meaningful with its harness named, since the reported best ranges from 47.1% to 89.9% depending on who ran it
+3. **Coding benchmarks are used up within a year or two**: SWE-bench Verified saturated by mid-2026, and SWE-bench Pro, its successor, was found about 30% broken and saturated again after repair. A coding score means something only with its harness, its version, and who ran it named, and your own repositories decide
 
 4. **Context management is critical**: the agent must understand the codebase, not just the current file
 

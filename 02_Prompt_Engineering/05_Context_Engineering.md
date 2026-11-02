@@ -4,7 +4,7 @@
 
 In 2025, Andrej Karpathy proposed the term **Context Engineering**, which was quickly adopted by the industry as a more accurate description of working with LLMs. Harrison Chase (CEO of LangChain) formalized the shift further: "When agents mess up, they mess up because they don't have the right context; when they succeed, they succeed because they have the right context."
 
-The new name tracks a real shift in where failures come from. Research shows that **70% of LLM application errors stem from incomplete, irrelevant, or poorly structured context, not from model limitations.** The same Claude Sonnet 4.6 model differs by 17 tasks on SWE-bench Verified depending solely on the scaffolding and context harness wrapping it. Investing in better context engineering yields more improvement than upgrading the model.
+The new name tracks a shift in where failures come from. Many agent failures trace to what the model was given: missing facts, irrelevant documents, stale state, badly ordered instructions. The harness around a model matters too, and its effect has to be measured against rerun noise: in one 2026 study, swapping the harness around the same model flipped about as many tasks as rerunning an unchanged configuration, while cost per task varied up to threefold (Module 11, Metrics and Benchmarks).
 
 ### Why Context, not Prompt?
 
