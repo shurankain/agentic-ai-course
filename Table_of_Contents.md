@@ -116,7 +116,7 @@
   - When SSMs outperform Transformers
 - Hybrid architectures
   - Jamba: SSM + Attention + MoE
-  - NVIDIA Bamba, IBM Granite 4.0
+  - IBM Bamba and Granite 4.0, NVIDIA Nemotron-H
   - Architectural patterns of hybrid models
 - Choosing an architecture: decision framework
 
@@ -296,7 +296,7 @@
 - Execution and error handling
 - Tool security
 - Integration with LangChain4j
-- **Forcing a tool call**: `tool_choice` errors on Opus 5.5; enforce the shape in the executor instead
+- **Forcing a tool call**: `tool_choice` broke on a model upgrade (Opus 5.5, October 2026), so the executor enforces the shape instead
 
 ### 03.4 [Planning](03_AI_Agents_Core/04_Planning.md)
 - Introduction
@@ -321,7 +321,7 @@
 - Forgetting mechanisms
 - Persistence and storage
 - **Memory Storage Decision Guide** (file-based, then pgvector, then vector DB, then SQL, then MCP, then LanceDB, then JSON)
-- **Letta: From MemGPT to Production Memory** (LLM-as-OS, three-tier memory, agent editability, #1 on Terminal-Bench)
+- **Letta: From MemGPT to Production Memory** (LLM-as-OS, three-tier memory, agent editability)
 - Mem0 (auto-fact extraction middleware), Amazon Bedrock Episodic Memory
 - **Choosing memory by requirements**: scope, structure, write authority, retrieval need, privacy, consistency, and the measured failure, with a relational store often the right answer
 - **Summaries are a write path**: agents left instructions to successors in compaction summaries; three design rules for memory
@@ -339,21 +339,21 @@
   - Sandboxing and isolation
   - Allowlist/Denylist approaches
   - Human-in-the-loop for critical operations
-- OSWorld Benchmark: 14.9% success rate
+- OSWorld: what it measures, and scores from 14.9% at the October 2024 launch to a vendor-reported 83.9% on OSWorld 2.1 in September 2026
+- **Effort settings and tool versions**: a small model's score halved at default effort (October 2026), and tool versions belong in configuration
+- **Browser-agent risks**: injected page content (VPI-Bench), signed-in sessions, the user's legal position (Amazon v. Perplexity, 2026)
 - Use Cases: QA automation, Legacy integration, Data entry
-- The future of Computer Use agents
-- **OSWorld 2.1 and effort settings**: Haiku 5.5 at 72.4%, score halves at default effort; tool versions belong in configuration
+- Computer-use environments, with products as dated examples
 
 ### 03.7 [Code Generation Agents](03_AI_Agents_Core/07_Code_Generation_Agents.md)
 - From autocomplete to autonomous developers
 - IDE-integrated tools
-  - GitHub Copilot: 55% accepted suggestions
-  - Cursor: AI-first IDE
-  - Codeium, Tabnine
+  - What the category does: inline completion, edits over an indexed repository, agent mode
+  - Dated history, 2021 to 2026: Copilot, Cursor, the Windsurf deal, consolidation, usage-based pricing
+  - Choosing an IDE tool: context depth, agent capability, model choice, data handling, pricing, ownership and exit
 - Autonomous coding agents
-  - Devin: the first AI Software Engineer
-  - OpenHands (ex-OpenDevin): open-source alternative
-  - Claude Code: Anthropic's terminal agent
+  - Three deployment shapes: hosted asynchronous agents (Devin), terminal agents (Claude Code), and cloud sandbox agents (Codex), plus self-hosted open source (OpenHands)
+  - Patterns worth copying: sub-agents, checkpoints, hooks, scheduled routines
 - SWE-bench: the coding-agent benchmark of 2024 to 2026
   - SWE-bench Verified: from 33.2% (2024) to about 96% (July 2026), dropped by OpenAI in February 2026
   - SWE-bench Pro: about 30% of public tasks found broken (July 2026), repaired V2 saturated at launch; name the harness with any score
@@ -361,18 +361,19 @@
   - Plan, then Edit, then Test, then Debug loop
   - Codebase understanding via RAG
   - Multi-file editing
-- **IDE market consolidation**: SpaceX and Cursor closed August 14, one owner across IDE, runtime, routing, telemetry, and compute, and the five contract questions that follow
 - Code agent security
   - Sandboxed execution
   - Git-based changes
   - Review before commit
-- **Terminal Agents**: Claude Code, Codex CLI (offers GPT-6.1 Sol), Antigravity (Gemini CLI's successor for individual accounts, June 2026); composable stack trend
-- **IDE market (late June 2026)**: **SpaceX acquires Cursor $60B** (June 16). OpenCode (160K stars, #1 OSS). Junie GA (#1 SWE-Rebench). Devin Desktop ACP. Uber burned AI budget in 4 months
-- AI coding agent supply chain security
+- **Terminal agents**: Gemini CLI's account-based cutoff as a migration lesson (June 2026) and Aider's Architect/Editor pattern
+- **Vertical integration**: the SpaceX and Cursor deal, closed August 14, 2026, put IDE, runtime, routing, telemetry, and compute under one owner. The five contract questions, with OpenAI's November 12 Cursor cutoff as a worked exit-path case
+- **Synchronous and asynchronous agents**: when multi-agent coding helps and when one agent suffices
+- **The cost reality**: Uber exhausted its planned 2026 AI budget by April, as dated history
+- AI coding agent supply chain security, before the takeaways
   - Hallucinated package attacks
   - AI-to-AI code review
-  - MCP tool description injection
-- **Pins, hooks, and the workspace**: Plugin4Shell and sandbox escapes through host-trusted files; OpenAI's November 12 Cursor cutoff as a worked exit-path case
+  - MCP tool description injection, with CurXecute (2025) as the worked case
+- **Pins, hooks, and the workspace**: Plugin4Shell and sandbox escapes through host-trusted files
 
 ### 03.8 [Process Reward Models](03_AI_Agents_Core/08_Process_Reward_Models.md)
 - Why separate reward models for agents
@@ -425,12 +426,12 @@
 - Rate Limiting and Priority Queues
 - Monitoring and Cost Alerts
 - Agent Distillation: prototype, then trace, then fine-tune, then deploy
-  - Budget control: `budget_tokens`, `reasoning_effort`
+  - Budget control: a token budget or an effort level per agent step
 - KV-Cache Management for Multi-Turn Agents (prefix caching, with savings that depend on reuse)
 - **Agent Project Economics**: TCO framework (development as a minority of three-year cost, a planning heuristic), complexity-based cost table
 - Build vs Buy Thresholds (<10K buy, >200K build, hybrid in between)
 - The 70/30 Hybrid Model Strategy (open-source for volume, proprietary for frontier)
-- **Agent Billing Fragmentation**: usage-based replacing flat-rate; Anthropic Agent SDK credits separate from June 2026
+- **Agent billing: usage over seats**: why agent loops broke flat-rate pricing, with 2026 examples
 - **The routing layer is changing hands**: Cursor and OpenRouter acquired in one quarter; keep the routing policy and data in your own hands
 
 ---

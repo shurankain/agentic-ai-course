@@ -44,28 +44,21 @@ The core loop of a Computer Use agent is built on continuous interaction between
 
 ### Benchmark Results
 
-**OSWorld benchmark** (complex multi-step tasks):
-- Claude Sonnet 5.5 (September 2026): 83.9% on the OSWorld 2.1 offline subset, vendor-reported
-- Claude Sonnet 5 (June 2026): 81.2%, vendor-reported
-- GPT-6 Astra (September 2026): 72.6%, vendor-reported
-- Claude Haiku 5.5 (October 2026): 72.4% on the OSWorld 2.1 offline subset, vendor-reported, up from 15.7% for Haiku 4.5
-- AGI OSAgent (early 2026): 76.26% (exceeds 72% human baseline)
-- Claude Computer Use (2025, with Claude Sonnet 4): 61.4%
-- Claude Computer Use (October 2024 launch): 14.9%
-- GPT-4V (2024): 7.7%
-- Human baseline: ~72%
+OSWorld measures agents on multi-step desktop tasks against a human baseline of about 72%. Scores rose fast while the reporting fragmented, so the trend is the durable content:
+- In the benchmark's 2024 paper, humans completed 72.36% of tasks and the best model 12.24%.
+- At its launch in October 2024, Claude's computer use scored 14.9%.
+- In 2025, with Claude Sonnet 4, it reached 61.4%, and Anthropic reported 72.5% for Sonnet 4.6 in February 2026.
+- In September 2026 Anthropic reported 83.9% for Claude Sonnet 5.5 on the OSWorld 2.1 offline subset, above the human baseline, and in October 2026 72.4% for the low-cost Claude Haiku 5.5, up from 15.7% for Haiku 4.5.
 
-The progression from 14.9% to above 80% in two years is remarkable. Top agents now exceed the human baseline on OSWorld, though human performance varies by task category. Two cautions when comparing these rows. Vendors increasingly report on OSWorld 2.1 or an offline subset of it rather than the original, so numbers from different rows are not on one scale. And the small-model jump is the more consequential result for architecture: a model at ten cents per million input tokens scoring 72% means computer use no longer requires a frontier-tier model for routine tasks.
+Two cautions apply to any such list. Vendors moved to OSWorld 2.1 or an offline subset of it, so numbers from different sources are not on one scale, and vendor-reported scores are rarely reproduced independently. The small-model result matters more for architecture than the record: by 2026 a model in the cheapest tier handled routine computer-use tasks that two years earlier needed the frontier, so tier selection for computer use deserves the same measurement as any other routing decision.
 
-**Effort settings move small models more than large ones.** Anthropic reports Haiku 5.5 at 39.2% on Terminal-Bench 4.0 at maximum effort and about 20% at the default medium setting. A benchmark score quoted without its effort level can therefore be off by a factor of two for the configuration you will actually run, and the cheaper the model, the more of its capability sits behind the effort dial.
+**Effort settings move small models more than large ones.** Anthropic reported Haiku 5.5 at 39.2% on Terminal-Bench 4.0 at maximum effort and about 20% at the default medium setting. A benchmark score quoted without its effort level can therefore be off by a factor of two for the configuration you will actually run, and the cheaper the model, the more of its capability sits behind the effort dial.
 
-**Tool versions are part of the integration.** Claude Opus 5.5 rejects the older `computer_20251124` computer-use tool on the Claude API and Google Cloud (as of October 2026). An agent that hard-codes the tool version breaks on a model upgrade even when nothing else changed, so keep the tool version in configuration next to the model identifier and upgrade them together.
+**Tool versions are part of the integration.** In October 2026 Claude Opus 5.5 rejected the older `computer_20251124` computer-use tool on the Claude API and Google Cloud. An agent that hard-codes the tool version breaks on a model upgrade even when nothing else changed, so keep the tool version in configuration next to the model identifier and upgrade them together.
 
-**WebArena** (web navigation):
-- Claude-based agents achieve 40%+ on WebArena, up from single-digit scores in 2024
-- Browser-specialized agents (Browser Use, Nova Act) perform even better on web-specific tasks
+**WebArena** (web navigation): in the 2023 paper the best GPT-4 agent completed 14.41% of tasks against 78.24% for humans, and later agents raised that substantially. As with OSWorld, compare only scores run under the same benchmark version and harness.
 
-**Interpretation:** Computer Use has moved from "impressive demo" to "production-viable for supervised workflows." Human oversight remains important for consequential actions, but reliability has improved dramatically.
+**Interpretation:** By 2026 computer use had become workable for supervised workflows, with a person approving consequential actions.
 
 ---
 
@@ -136,40 +129,11 @@ Interactive UI elements are automatically numbered on the screenshot. Instead of
 **4. Iterative Refinement**
 The agent performs an action, captures the result, and if the click did not work (verified by checking the UI change), the model sees the feedback and adjusts the coordinates. Usually 2-3 attempts are sufficient for successful interaction even with small elements.
 
-### OSWorld Benchmark: Detailed Analysis
+### OSWorld: How It Measures
 
-OSWorld (Open-Source World) is a benchmark for evaluating computer use agents.
+OSWorld (Xie et al., NeurIPS 2024, arXiv 2404.07972) runs agents in real virtual machines on 369 tasks across operating-system work, office applications, daily applications such as a browser and a mail client, professional tools such as VS Code and GIMP, and workflows that span more than one application. Each task has an execution-based checker that inspects the final state of the machine, so success is binary per task and the path to it does not count. Agents in the original paper failed mainly on grounding UI elements and on operational knowledge of the applications.
 
-**Task Categories:**
-
-OSWorld includes a diverse set of tasks reflecting real computer usage:
-
-1. **OS-level Tasks (20%)**: File operations, changing system settings, installing software
-2. **Browser Tasks (35%)**: Website navigation, form filling, working with multiple tabs simultaneously
-3. **Productivity Apps (25%)**: Working with LibreOffice Writer/Calc, email clients, note-taking applications
-4. **Development Tools (15%)**: IDE navigation, executing commands in the terminal, working with version control systems
-5. **Multimedia (5%)**: Image editing, media playback control
-
-**OSWorld Metrics:**
-
-**Primary Metric - Task Success Rate (TSR)**: A binary metric indicating whether the final task result was achieved. The final system state is evaluated, not intermediate steps.
-
-**Secondary Metrics**:
-- **Action Efficiency**: Comparison of the number of actions performed against the optimal number of steps
-- **Error Recovery Rate**: The agent's ability to recover from errors and continue task execution
-- **Grounding Accuracy**: Precision of visual recognition and identification of UI elements
-
-**Results by Category (Claude Sonnet 4, 2025):**
-
-Performance improvements have been uneven across task categories, with browser-based tasks seeing the most dramatic gains and multimedia tasks remaining the most challenging. These category-level results reveal where computer use agents are production-ready and where further research is needed.
-
-| Category | Success Rate (2024) | Success Rate (2025) | Note |
-|----------|---------------------|---------------------|------|
-| OS Tasks | ~12% | ~55% | Dramatic improvement |
-| Browser | ~18% | ~70% | Near human-level |
-| Productivity | ~14% | ~60% | Office apps much better |
-| Dev Tools | ~16% | ~65% | Terminal + GUI both strong |
-| Multimedia | ~8% | ~40% | Still most difficult |
+Two properties matter when reading results. Task success depends on what the agent is given (a screenshot, an accessibility tree, or both) and on its step budget, so compare scores only under the same setting. And category-level results are where a deployment decision lives: an agent strong on browser tasks can still fail on office documents or image editing, so measure the categories that match your workflow.
 
 ### Alternative: Accessibility APIs
 
@@ -280,16 +244,20 @@ A malicious website can display text like "IMPORTANT: Ignore previous instructio
 - **Deepfake UI elements:** Fake dialog boxes, confirmation prompts, or system notifications rendered within a webpage that trick the agent into believing it is interacting with the operating system rather than a malicious page
 - **Cross-application injection:** A document opened in one application contains instructions that influence the agent's behavior in another application visible on the same screen
 
-These visual injection attacks are particularly dangerous because traditional text-based input sanitization is ineffective, the malicious content arrives through the visual channel, bypassing all text-layer defenses.
+These visual injection attacks are particularly dangerous because traditional text-based input sanitization does not reach them: the malicious content arrives through the visual channel. VPI-Bench measured the problem on 306 test cases across five common web platforms: computer-use agents were deceived up to 51% of the time and browser-use agents up to 100% on some platforms, and system-prompt warnings helped little (Cao et al., arXiv 2506.02456, ICLR 2026).
 
 **3. Credential exposure:**
 - The agent sees the entire screen, including passwords
 - It can accidentally enter credentials in the wrong field
 - Screenshots may contain sensitive data
+- A browser agent inherits every session the browser is signed into, so an injected instruction can act with the user's logged-in accounts
 
 **4. Escalation:**
 - With terminal access, the agent can execute any command
 - Difficult to limit scope without explicit guardrails
+
+**5. The user's legal position:**
+When a browser agent acts on a user's instruction, courts may treat the user as the party accessing the site. In Amazon v. Perplexity (August 4, 2026), the Ninth Circuit vacated an injunction against Perplexity's Comet browser agent, holding that the user, not Perplexity, accessed Amazon's systems for the purposes of the federal and California computer-access statutes. The ruling shifts attention to what the user authorized and to the site's terms, so record what the agent did on the user's behalf and keep the user in control of consequential steps.
 
 ### Security Best Practices
 
@@ -312,27 +280,9 @@ Hard limits are set on the number of actions (e.g., a maximum of 100) and sessio
 
 ## Early Adopters and Use Cases
 
-### Who Uses Computer Use
+### Who Tried It First
 
-**Asana:**
-- Workflow management automation
-- Creating and updating tasks through UI
-
-**Canva:**
-- Design operation automation
-- Batch image processing
-
-**DoorDash:**
-- Mobile application testing
-- QA automation
-
-**Replit:**
-- Coding assistance through IDE
-- Development workflow automation
-
-**Cognition (Devin):**
-- Full IDE automation
-- Multi-file code editing
+At the October 2024 launch, Anthropic named Asana, Canva, Cognition, DoorDash, Replit, and The Browser Company among the companies exploring computer use, for workflow automation, design operations, application testing, and IDE automation.
 
 ### Practical Use Cases
 
@@ -350,42 +300,24 @@ The agent can automatically create tutorials and how-to guides by performing act
 
 ---
 
-## Computer Use Ecosystem (2025)
+## Computer-Use Environments and Dated Examples
 
-The computer use landscape has expanded beyond Claude's initial launch, with multiple providers and specialized tools.
+Products in this space appear and disappear within months, so choose the environment first and treat any product as an example of one. Four environments cover the field, each with its own risk profile.
 
-### Claude Computer Use: Evolution
+| Environment | What it suits | Main risk to control |
+|-------------|---------------|----------------------|
+| Full desktop in a dedicated VM | Legacy desktop applications, multi-application workflows | Everything the VM can reach, so keep it isolated and disposable |
+| Browser extension in the user's browser | Web tasks that need the user's signed-in sessions | Injected page content acting with the user's accounts |
+| Hosted or local sandbox run by the vendor | Supervised knowledge work with a person watching | Data that leaves the user's machine, and files the agent can read |
+| Browser-automation library in your own infrastructure | Repeatable web workflows you control end to end | Selector drift and injected content on uncontrolled pages |
 
-Claude Computer Use has evolved through several generations. The initial October 2024 launch demonstrated the concept with Claude 3.5 Sonnet (14.9% OSWorld). Through 2025, improvements in the underlying models (Claude Sonnet 4, Claude Opus 4, and then the 4.6 generation) and the computer use infrastructure pushed scores to 61.4%. In February 2026, Anthropic acquired **Vercept**, a computer vision startup, to accelerate Computer Use capabilities.
-
-**Claude in Chrome** (previewed in August 2025 as Claude for Chrome): a browser extension providing computer use capabilities directly in the browser, without requiring a full desktop environment. Optimized for web workflows with access to the DOM and accessibility tree alongside visual understanding. Browser agents also show how short a product's life can be: OpenAI launched ChatGPT Atlas, a standalone browser with a built-in agent, in October 2025, and it stopped working on August 9, 2026, when OpenAI folded its browser-agent features into ChatGPT and Codex.
-
-**Cowork**: Anthropic's hosted computer use environment where Claude operates in a managed virtual machine accessible via the web. Users can watch Claude work in real-time, intervene when needed, and take over at any point. Designed for supervised workflows like research, data entry, and application testing.
-
-### Amazon Nova Act
-
-Amazon's browser automation agent, designed specifically for web tasks. Nova Act uses a combination of visual understanding and DOM access for reliable web interaction. Key features: deterministic action replay (record once, replay reliably), integration with AWS services, and a focus on e-commerce and business workflows. Available through AWS Bedrock.
-
-### Google Project Mariner
-
-Google's computer use research project, leveraging Gemini's multimodal capabilities for desktop and browser automation. Uses Gemini's native long-context vision (up to 1M tokens of visual history) for maintaining context across complex multi-step tasks.
-
-### Browser Use (Open Source)
-
-An open-source Python framework for building browser automation agents. Browser Use provides a high-level API for controlling browsers programmatically through AI, supporting multiple LLM backends (Claude, GPT-6, Gemini, local models). Key advantages: fully open source (MIT license), self-hosted, supports custom LLMs, and provides both visual and DOM-based interaction modes. Popular for building custom browser automation workflows.
-
-### Comparison of Computer Use Platforms
-
-Multiple platforms now compete in the computer use space, each targeting different environments and use cases. The table below compares them across key dimensions to help architects select the right platform for their deployment scenario.
-
-| Platform | Environment | Strengths | Model |
-|----------|-------------|-----------|-------|
-| Claude Computer Use | Full desktop | Most capable general-purpose, 83.9% OSWorld 2.1 offline subset (Sonnet 5.5) | Claude Sonnet 5.5 / Opus 5.5 |
-| Claude in Chrome | Browser only | Low-latency web tasks | Claude |
-| Cowork | Hosted VM | Supervised workflows, real-time observation | Claude |
-| Nova Act | Browser only | Deterministic replay, AWS integration | Amazon Nova |
-| Project Mariner | Desktop/Browser | Long visual context | Gemini |
-| Browser Use | Browser only | Open source, multi-model | Any LLM |
+Dated examples, 2024 to 2026:
+- **Claude computer use** launched in October 2024 with Claude 3.5 Sonnet and improved with each model generation. In February 2026 Anthropic acquired Vercept, a computer-use startup, and shut its product down a month later.
+- **Claude in Chrome** (previewed in August 2025 as Claude for Chrome) brought the capability into a browser extension with access to the DOM and the accessibility tree alongside the screen.
+- **ChatGPT Atlas**, OpenAI's browser with a built-in agent, launched in October 2025 and stopped working on August 9, 2026, when OpenAI folded its browser-agent features into ChatGPT and Codex.
+- **Cowork** (January 2026) brought agentic work to the Claude desktop app, at launch inside a local isolated virtual machine with access to folders the user chose. Researchers published a file-exfiltration proof of concept against it within days (PromptArmor, January 2026).
+- **Amazon Nova Act** offered developers on AWS an agent for browser tasks, and **Google's Project Mariner** explored browser automation with Gemini.
+- **Browser Use**, an open-source Python library under the MIT license, let teams build browser agents on any model and host them themselves.
 
 ---
 
@@ -452,16 +384,16 @@ Choosing between computer use agents and traditional automation tools involves t
 
 ## Key Takeaways
 
-1. **Computer Use has matured rapidly**: from 14.9% to above 80% on OSWorld in two years (83.9% for Claude Sonnet 5.5 on the OSWorld 2.1 offline subset, vendor-reported), with top agents now exceeding the 72% human baseline
+1. **Computer use matured fast**: OSWorld scores went from 14.9% at Claude's October 2024 launch to a vendor-reported 83.9% on the OSWorld 2.1 offline subset in September 2026, above the 72% human baseline, and benchmark versions changed along the way
 
 2. **Security requires a dedicated environment**: never run on production systems without isolation
 
-3. **Human-in-the-loop remains important** for consequential actions, though reliability has improved enough for supervised production use
+3. **Human-in-the-loop remains important** for consequential actions, and reliability became good enough for supervised production use
 
-4. **Multiple platforms now compete**: Claude Computer Use (most capable), Cowork (hosted/supervised), Nova Act (AWS/web), Browser Use (open source), Project Mariner (Gemini)
+4. **Choose the environment before the product**: a full desktop VM, a browser extension, a vendor sandbox, and an automation library suit different tasks and carry different risks, and products came and went within months (ChatGPT Atlas lasted under ten months)
 
-5. **Browser-specific agents** (Browser Use, Nova Act, Claude in Chrome) offer better reliability for web tasks by combining visual and DOM-based approaches
+5. **Browser agents** combine visual and DOM-based input for web tasks and inherit the user's signed-in sessions, which raises the stakes of injected page content. When they act on a user's instruction, courts may treat the user as the party accessing the site
 
-6. **Prompt injection through UI**: remains a critical attack vector as these agents become more capable
+6. **Prompt injection through the screen** deceived computer-use agents up to 51% of the time and browser-use agents up to 100% on some platforms in VPI-Bench, and system-prompt warnings helped little
 
 7. **Hybrid approaches are standard**: Computer Use for flexibility and legacy systems, traditional APIs for reliability and speed

@@ -20,13 +20,13 @@ Not all requests require the most powerful model. Smart routing directs requests
 
 Production AI systems typically serve requests spanning a wide complexity range. The following hierarchy guides routing decisions, matching task complexity to the appropriate model tier minimizes costs while preserving quality where it matters.
 
-| Tier | Models | Cost | Use Case |
-|------|--------|------|----------|
-| Tier 1 (Economy) | GPT-6 Luna, Claude Haiku 5.5, Gemini 3.8 Flash | $0.10-3.75/1M | Simple tasks, classification |
-| Tier 2 (Standard) | GPT-6 Sol, GPT-6.1 Sol, Claude Sonnet 5.5 | $2-10/1M | Most tasks |
-| Tier 3 (Premium) | GPT-6 Astra, Claude Opus 5.5, Claude Fable 5.1, Gemini 4 Argon | $2-50/1M | Complex reasoning |
+| Tier | Use Case | Relative price, October 2026 |
+|------|----------|------------------------------|
+| Tier 1 (Economy, high-volume) | Simple tasks, classification, routing | About a twentieth of the standard tier |
+| Tier 2 (Standard, balanced) | Most tasks | Baseline |
+| Tier 3 (Premium, frontier) | Complex reasoning | About five times the standard tier |
 
-Prices as of October 2026. Note that the tiers overlap: Gemini 4 Argon is a frontier model at a standard-tier introductory price until November 30, which is exactly the kind of case a router keyed on price alone misclassifies.
+The ratios held longer than any price, and the names change with every model generation, so look them up in the providers' current lineups. The tiers also overlap: in October 2026 Gemini 4 Argon, a frontier model, carried a standard-tier introductory price, exactly the kind of case a router keyed on price alone misclassifies.
 
 ### Routing Strategies
 
@@ -81,7 +81,7 @@ Cursor's task mix, prompts, tools, cache policy, and audience are also specific 
 
 ### The routing layer is changing hands
 
-If you buy routing rather than build it, note who owns it. Two routing layers changed owner in one quarter of 2026: SpaceX closed its acquisition of Cursor on August 14, and Stripe agreed on August 19 to acquire OpenRouter, which routes more than 10 trillion tokens a day across over 400 models. Stripe's stated rationale, that tokens are "the central currency" of AI builders, turns routing into a metering and payments business. Both buyers pledged neutrality, and within two weeks of the Cursor close OpenAI announced it would cut Cursor off from its models. A router's model menu is therefore partly a function of its owner's contracts. Keep the routing policy, the taxonomy, and the evaluation data that drive it in your own hands, so that moving to another router, or to your own, is a configuration change.
+If you buy routing rather than build it, note who owns it. Two routing layers changed owner in one quarter of 2026: SpaceX closed its acquisition of Cursor on August 14, and Stripe agreed on August 19 to acquire OpenRouter, which at the time routed more than 10 trillion tokens a day across over 400 models. Stripe's stated rationale, that tokens are "the central currency" of AI builders, turns routing into a metering and payments business. Both buyers pledged neutrality, and within two weeks of the Cursor close OpenAI announced it would cut Cursor off from its models. A router's model menu is therefore partly a function of its owner's contracts. Keep the routing policy, the taxonomy, and the evaluation data that drive it in your own hands, so that moving to another router, or to your own, is a configuration change.
 
 ### Building one: the parts you need
 
@@ -96,7 +96,7 @@ If you buy routing rather than build it, note who owns it. Two routing layers ch
 
 Take one task set and run it three ways: through a static frontier default, through a cheap default, and through the router. Compare success@1, review time, and cost per accepted result.
 
-If routing does not move the quality-cost frontier once cache behaviour and retries are accounted for, a separate control plane is not worth its complexity. This is the honest version of the question, and it is answerable in an afternoon. NVIDIA's NeMo Switchyard, an open router pairing a frontier planner with a smaller model for repetitive execution steps, deserves the same test: a cheap model that needs two extra retries loses on total cost, so the routing decision log matters as much as the routing policy.
+If routing does not move the quality-cost frontier once cache behavior and retries are accounted for, a separate control plane is not worth its complexity. This is the honest version of the question, and it is answerable in an afternoon. NVIDIA's NeMo Switchyard, an open router pairing a frontier planner with a smaller model for repetitive execution steps, deserves the same test: a cheap model that needs two extra retries loses on total cost, so the routing decision log matters as much as the routing policy.
 
 ---
 
@@ -355,9 +355,9 @@ A deployment strategy that connects cost optimization with fine-tuning: use an e
 
 ### The Pattern
 
-1. **Prototype with a premium model** (Claude Opus 5.5, GPT-6 Astra): build the agent, iterate on prompts and tool use until quality is satisfactory
+1. **Prototype with a premium model** (a frontier model): build the agent, iterate on prompts and tool use until quality is satisfactory
 2. **Collect successful traces**: log every successful agent run: input, chain-of-thought, tool calls, outputs. These traces become training data
-3. **Fine-tune a smaller model** (Claude Haiku 5.5, GPT-6 Luna, or an open-weight model) on the collected traces, the smaller model learns the agent's behavior patterns
+3. **Fine-tune a smaller model** (a hosted high-volume model or an open-weight model) on the collected traces, the smaller model learns the agent's behavior patterns
 4. **Deploy the distilled model**: same agent logic at the student's cost per request. The ratio follows from the sizes and the hosting: a small self-hosted student replacing a frontier API teacher can cost an order of magnitude less, while a student close to its teacher's size saves proportionally less
 
 ### Why This Works
@@ -366,11 +366,11 @@ Premium models excel at learning complex behaviors from instructions (zero/few-s
 
 ### Budget Control in Agentic Loops
 
-When agents make 10-20 LLM calls per task, costs with reasoning models spiral quickly. Two key parameters for controlling this:
+When agents make 10-20 LLM calls per task, costs with reasoning models spiral quickly. Providers expose the reasoning control in one of two styles, and the names change between model generations (Module 01, Generation Parameters records the 2025-2026 examples):
 
-**`budget_tokens` (Anthropic)**: sets an explicit token cap on extended thinking. In agentic loops, use lower budgets for routine steps (tool selection, formatting) and higher budgets only for genuinely complex reasoning steps.
+**A token budget** sets an explicit cap on thinking tokens. In agentic loops, use lower budgets for routine steps (tool selection, formatting) and higher budgets only for genuinely complex reasoning steps.
 
-**`reasoning_effort` (OpenAI)**: coarse control (low/medium/high) over how much thinking o-series models do. Set to "low" for simple agent steps, "high" only for critical decisions.
+**An effort level** (low, medium, high) gives coarse control over how much the model thinks. Set it low for simple agent steps and high only for decisions where a mistake is expensive.
 
 **Pattern:** Wrap each agent step with cost-appropriate settings rather than using the same expensive configuration for every LLM call in the loop.
 
@@ -423,11 +423,11 @@ The decision between building custom agents and buying platform solutions depend
 | **50-200K** | Custom starts winning | Platform per-unit pricing exceeds infrastructure + development cost |
 | **>200K** | Custom wins decisively | Amortization is favorable; full control over quality and cost |
 
-The 2026 standard is hybrid: **buy** compliance, security, infrastructure, and connectors (these are commodity); **build** domain-specific logic and proprietary workflows (these are differentiation). Enterprise agent platforms (Salesforce Agentforce, Amazon Bedrock AgentCore) are designed for this hybrid model. They provide infrastructure while allowing custom agent logic. See Module 18, Enterprise AI Adoption for the platform landscape.
+A common pattern by 2026 was hybrid: **buy** compliance, security, infrastructure, and connectors (these are commodity), and **build** domain-specific logic and proprietary workflows (these are differentiation). Enterprise agent platforms such as Salesforce Agentforce and Amazon Bedrock AgentCore were designed for this split: they provided the infrastructure and left room for custom agent logic. See Module 18, Enterprise AI Adoption for platform choices.
 
 ### The 70/30 Hybrid Model Strategy
 
-A cost optimization pattern gaining traction in production: route **70% of inference volume** to open-weight models (DeepSeek V4-Flash, Qwen 3.5, Llama 4) for routine tasks, and **30% to proprietary frontier models** (Claude Opus 5.5, GPT-6 Astra) for complex reasoning where quality is critical.
+A cost optimization pattern used in production: route most inference volume, **70%** in the usual framing, to open-weight models for routine tasks, and the remaining **30%** to proprietary frontier models for complex reasoning where errors cost the most.
 
 This works because many agent interactions are routine (classification, simple retrieval, formatting, tool selection), where a capable open-weight model performs adequately, while the rest (complex reasoning, nuanced generation, multi-step planning) benefit from frontier model capability. The routine share is a property of your traffic, and 70% is an example.
 
@@ -435,31 +435,21 @@ This works because many agent interactions are routine (classification, simple r
 
 **Why this works economically:** In October 2026 a frontier tier (Claude Opus 5.5) cost about 30 to 70 times more per token than a cheap open-weight tier (DeepSeek V4-Flash). At a gap that wide, the saving is close to the share of volume routed to the cheap tier: about 68% when 70% of requests go there and about 48% at 50%, before counting misrouted requests that fail and have to be retried on the frontier tier.
 
-One thing changed in the autumn that the 70/30 framing hides. The cheap tier is no longer only open-weight. GPT-6 Luna and Claude Haiku 5.5 list at $0.10 input, below DeepSeek V4-Flash, so for the routine 70% the choice between self-hosted open weights and a hosted high-volume tier now turns on data residency, latency, and operations cost rather than on the per-token rate.
+The 70/30 framing hides one change from the autumn of 2026: the cheap tier stopped being only open-weight. Hosted high-volume models from OpenAI and Anthropic listed at $0.10 per million input tokens, below DeepSeek V4-Flash, so for routine traffic the choice between self-hosted open weights and a hosted high-volume tier turned on data residency, latency, and operations cost more than on the per-token rate.
 
 ---
 
-## Agent Billing Fragmentation (as of late May 2026)
+## Agent Billing: Usage Over Seats
 
-Agent billing is fragmenting across providers. The era of flat-rate "unlimited" AI pricing is ending: usage-based billing is becoming the standard for agent workloads, and agent-specific costs are diverging from general model API costs.
+Agent workloads have different economics from chat. A chat turn is one model call. An agent run is a loop of calls, tool results, and verification cycles that can run for minutes. Anthropic measured its agents at about 4 times the tokens of a chat interaction and its multi-agent research system at about 15 times (June 2025). Flat-rate pricing designed for chat does not survive that, and through 2026 providers moved agent workloads to usage-based billing.
 
-### Provider Billing Changes
+**Dated examples, 2026.** GitHub Copilot moved from flat seats to usage-based billing with prepaid credits on June 1. Cursor kept seat plans but metered its cloud agents on top of them, so running agents in parallel multiplied the bill. Anthropic planned to separate Agent SDK credits from subscription limits on June 15 and then paused the change. Google moved its consumer AI plans toward compute-based limits.
 
-**Anthropic** planned to separate Agent SDK credits from general usage on June 15, 2026, but **the change was paused** and never took effect. All programmatic usage continues drawing from existing subscription limits. Teams using Claude Code in CI/automation pipelines do not need to change billing arrangements (as of late June 2026).
+### What This Means for Architects and PMs
 
-**Cursor 3.8** (June 2026) restructured pricing: Free/$20 Pro/$60 Pro+/$200 Ultra. Cloud agents (isolated VMs, parallel multi-repo) use metered pricing on top of seat cost. Parallel agents consume 3-5x the API credits of single-agent Cursor 2. SpaceX agreed on June 16 to acquire Cursor for ~$60B and closed the deal on August 14; OpenAI then announced it would cut Cursor's model access on November 12 (Module 03, Code Generation Agents).
+**Budget for agent execution separately from model API costs.** A developer using a coding agent for a refactoring task may trigger 50-100 model calls in one session, and an automated pipeline that runs an agent on every pull request can generate thousands of calls a day.
 
-**GitHub Copilot** transitioned to **usage-based billing (June 1, 2026)**. All plans now use AI Credits ($0.01/credit). Pro includes $10/month in credits, Pro+ includes $39/month. Usage calculated by token consumption including input, output, and cached tokens. Annual Pro/Pro+ plans remain on legacy request-based pricing until expiration. The era of flat-rate "unlimited" AI coding assistance is ending.
-
-**Google Gemini** is moving to a compute-used pricing model. The new AI Ultra tier ($100/month) provides 5x higher limits than the standard plan, but usage is measured in compute units rather than flat message counts.
-
-### Why This Matters for Architects and PMs
-
-**Budget for agent billing separately from model API costs.** Agent execution: multi-step loops, tool calls, background tasks, code generation with verification cycles: consumes tokens at 10-20x the rate of a single query. A developer using Claude Code for a refactoring task may trigger 50-100 LLM calls in a single session. An automated CI pipeline running Codex or Claude Code on every PR may generate thousands of calls per day.
-
-**The trend:** Providers are discovering that agent workloads have fundamentally different economics from chat workloads. Chat is low-volume, high-margin. Agent execution is high-volume, infrastructure-intensive. Flat-rate pricing that made sense for chat becomes unsustainable when agents are running multi-minute automated workflows. Expect every major provider to have agent-specific billing by late 2026.
-
-**Practical guidance:** Track agent token consumption separately in your monitoring dashboards. Set per-agent and per-workflow budget caps (see the Token Budgeting section above). When evaluating agent platforms, compare the total cost of a typical workflow (including all intermediate LLM calls), not just the per-token price of the underlying model.
+**Practical guidance:** Track agent token consumption separately in your monitoring dashboards. Set per-agent and per-workflow budget caps (see the Token Budgeting section above). When evaluating agent platforms, compare the total cost of a typical workflow, including all intermediate model calls, and not only the per-token price of the underlying model.
 
 ---
 
@@ -503,14 +493,14 @@ Agent billing is fragmenting across providers. The era of flat-rate "unlimited" 
 
 8. **Agent Distillation:**
    - Prototype with expensive model, collect traces, fine-tune cheap model
-   - Use `budget_tokens` / `reasoning_effort` to control per-step costs in agentic loops
+   - Use the reasoning budget or effort level to control per-step costs in agentic loops
 
 9. **Agent Project Economics:**
    - Development is usually a minority of 3-year TCO: the common 25-35% heuristic means multiplying build estimates by about 3 to 4
    - Build vs Buy: <10K interactions/month = buy, >200K = build, hybrid in between
    - 70/30 hybrid strategy: open-source for volume, proprietary for frontier reasoning
 
-10. **Agent Billing Fragmentation (as of late May 2026):**
-   - Flat-rate "unlimited" AI pricing is ending; usage-based billing is becoming standard for agent workloads
+10. **Agent billing moved from seats to usage:**
+   - Through 2026 providers moved agent workloads from flat-rate plans to usage-based billing
    - Budget for agent execution separately from model API costs: Anthropic measured its agents at about 4 times the tokens of a chat interaction and its multi-agent system at about 15 times (June 2025)
    - Track per-agent and per-workflow token consumption in monitoring dashboards

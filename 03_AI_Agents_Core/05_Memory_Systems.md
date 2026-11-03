@@ -122,7 +122,7 @@ Choosing the right storage backend depends on scale, access patterns, and infras
 
 ## Letta: From MemGPT Concept to Production Memory
 
-The MemGPT concept described above was influential but saw limited direct adoption. **Letta** (15K+ GitHub stars, as of early 2026) is its production evolution, a platform that takes the core ideas (self-directed memory, tiered storage, tool-based operations) and makes them work at scale.
+The MemGPT concept described above was influential but saw limited direct adoption. **Letta** is its production evolution, a platform that takes the core ideas (self-directed memory, tiered storage, tool-based operations) and makes them work at scale.
 
 **The LLM-as-Operating-System paradigm:** Letta treats the LLM as a CPU managing its own memory hierarchy. Three tiers of memory map to hardware analogy: **Core Memory** (always loaded in prompt, analogous to CPU registers), **Recall Memory** (searchable conversation history, analogous to RAM), and **Archival Memory** (large-scale vector-indexed storage, analogous to disk). The agent accesses all three tiers through explicit tool calls.
 
@@ -130,13 +130,11 @@ The MemGPT concept described above was influential but saw limited direct adopti
 
 **Core Memory** consists of named blocks (persona, human, goals, preferences) that are version-controlled. The agent modifies these blocks as it learns. For example, after discovering a user prefers concise answers, the agent updates its "human" block. This update persists across sessions and influences all future interactions.
 
-**Production validation:** Letta-based agents ranked #1 among open-source agents on Terminal-Bench and #4 overall (as of early 2026), a measurable result for self-directed memory.
-
 **Letta Code** (launched February 2026) is a coding agent built on Letta's memory architecture. Its distinguishing feature is the **Skill Library**: the agent saves learned coding patterns as `.md` files (Markdown skill descriptions) and reuses them in future tasks. This is a practical implementation of Karpathy's LLM-as-OS concept: the agent builds its own knowledge base through experience, without model retraining. The three-tier memory (Core Memory in context, Recall Memory as searchable history, Archival Memory as long-term vector-indexed storage) provides the foundation for this learning loop.
 
 **Alternative approaches to agent memory:**
 
-**Mem0** (47K+ GitHub stars as of mid-June 2026) takes a different path, middleware for automatic fact extraction combining vector, graph, and key-value storage. Instead of the agent managing its own memory, Mem0 intercepts conversations and automatically extracts facts, preferences, and patterns. This is simpler to integrate (plug-and-play) but gives the agent less control over what gets remembered. **Zep** is built around a temporal knowledge graph. In its own paper it scored 71.2% on LongMemEval with gpt-4o, against 60.2% for the whole conversation placed in context (Rasmussen et al., arXiv 2501.13956, January 2025). By 2026 vendors including Mastra and Mem0 self-reported above 90% on the same benchmark, each with its own answer model and judge, so the scores do not rank architectures. LongMemEval tests five abilities of chat-assistant memory, namely information extraction, multi-session reasoning, temporal reasoning, knowledge updates, and abstention (Wu et al., ICLR 2025), and a score speaks to those abilities on chat histories.
+**Mem0** takes a different path, middleware for automatic fact extraction combining vector, graph, and key-value storage. Instead of the agent managing its own memory, Mem0 intercepts conversations and automatically extracts facts, preferences, and patterns. This is simpler to integrate (plug-and-play) but gives the agent less control over what gets remembered. **Zep** is built around a temporal knowledge graph. In its own paper it scored 71.2% on LongMemEval with gpt-4o, against 60.2% for the whole conversation placed in context (Rasmussen et al., arXiv 2501.13956, January 2025). By 2026 vendors including Mastra and Mem0 self-reported above 90% on the same benchmark, each with its own answer model and judge, so the scores do not rank architectures. LongMemEval tests five abilities of chat-assistant memory, namely information extraction, multi-session reasoning, temporal reasoning, knowledge updates, and abstention (Wu et al., ICLR 2025), and a score speaks to those abilities on chat histories.
 
 **Amazon Bedrock AgentCore** introduces **episodic memory**, agents remember specific situations, decisions, and outcomes (not just facts). When a similar situation arises, the agent can recall how it handled it before. This goes beyond semantic memory (knowing facts) to experiential memory (knowing what worked).
 
@@ -144,7 +142,7 @@ The three approaches represent different points on the automation-control spectr
 
 **A common hybrid pattern:** Many systems combine a small stack of complementary stores: **vector memory** for fast fuzzy recall (semantic search over facts and preferences), **an episodic buffer** for short-term coherence (maintaining context within the current task), and **a graph** for entity-heavy queries (navigating relationships between people, products, concepts). The agent routes between them based on query type: a factoid question hits the vector store, a "what happened last time?" question hits the episodic buffer, and a "how is X connected to Y?" question hits the graph. Whether the extra stores pay for their complexity depends on the queries the system actually receives. A single store that answers them is the simpler design.
 
-**Dreaming: offline memory optimization (May 2026).** Anthropic announced Dreaming at the Code with Claude conference (May 6, 2026): a background process where agents analyze past sessions, find patterns, and rewrite their memory between runs. This is effectively "sleep" for AI agents: processing experience and self-optimizing offline. Dreaming represents the first implementation of continual learning for production agents without model retraining: the agent improves through memory reorganization, not weight updates. Combined with Outcomes (goal-oriented execution that iterates until success criteria are met), this shifts agents from instruction-following to result-achieving.
+**Offline memory consolidation.** In May 2026 Anthropic previewed a feature called Dreaming for its managed agents: a scheduled job reviews past sessions and memory stores, merges duplicates, drops stale entries, and writes the result to a separate memory store that people can audit, with no change to the model's weights. Consolidation of this kind is learning through memory without training, and it inherits the write-path risks described below, since what an agent writes for its future self is model output.
 
 ---
 
@@ -254,7 +252,7 @@ However, decay should not be uniform for all memory types. Semantic facts (gener
 
 **Vector DBs** (Pinecone, Weaviate, Milvus, Qdrant): specialized for ANN search, scale to millions of items. Cost: additional infrastructure, paid SaaS, complex metadata filtering. For production with 100k+ items.
 
-**PostgreSQL + pgvector**: a hybrid: ACID transactions, complex queries, plus vector search. Unifying memory in a single database. Widely adopted (pgvector has 15K+ GitHub stars (as of early 2026)) and often the simplest production choice when PostgreSQL is already in the stack. Performance is adequate for most workloads up to ~100K-500K vectors with HNSW indexes.
+**PostgreSQL + pgvector**: a hybrid: ACID transactions, complex queries, plus vector search. Unifying memory in a single database. Widely adopted and often the simplest production choice when PostgreSQL is already in the stack. Performance is adequate for most workloads up to ~100K-500K vectors with HNSW indexes.
 
 **LanceDB**: an embedded vector database (no server). Stores data in Lance columnar format, supports hybrid search (vector + full-text), and runs in-process. Ideal for desktop agents, edge deployment, and local-first applications where running a database server is impractical.
 
@@ -333,6 +331,6 @@ This pattern represents the evolution from framework-specific memory implementat
 
 7. **File-based memory and MCP standardize production patterns**. Claude Code's CLAUDE.md pattern works for developer tools at modest scale; MCP exposes memory as resources (read) and tools (write) for backend-agnostic, composable memory across agents.
 
-8. **Dreaming (Anthropic, 2026) enables offline memory optimization**: agents analyze past sessions and self-improve between runs, the first continual learning approach for production agents without model retraining.
+8. **Offline consolidation lets agents improve through memory without retraining**: a scheduled job reviews past sessions and rewrites memory, as Anthropic's Dreaming preview did in 2026, and its output deserves the scrutiny of any other model-written text.
 
 9. **Choose memory from requirements**. Scope, structure, write authority, retrieval need, privacy, consistency, and a measured failure decide the design, and a relational store is often enough. Memory benchmark scores are self-reported under different models and judges and do not rank architectures.

@@ -27,19 +27,14 @@ The history of context windows is a story of rapid growth. The table below trace
 | Model | Year | Context Window |
 |--------|-----|------------------|
 | GPT-2 | 2019 | 1,024 tokens |
-| GPT-3 | 2020 | 4,096 tokens |
+| GPT-3 | 2020 | 2,048 tokens |
 | GPT-3.5 | 2022 | 4K / 16K tokens |
 | GPT-4 | 2023 | 8K / 32K / 128K tokens |
 | Claude 2 | 2023 | 100,000 tokens |
 | Claude 3 | 2024 | 200,000 tokens |
 | Gemini 1.5 | 2024 | 1,000,000+ tokens |
-| GPT-5 | 2025 | 128K-1M tokens |
-| Claude 4.6 / 4.7 | 2026 | 200K (1M available) |
-| GPT-5.6 | 2026 | 128K-1M tokens |
-| Claude 5.5 family (Opus, Sonnet, Haiku) | 2026 | 1,000,000 tokens |
-| GPT-6 | 2026 | 1,050,000 tokens |
-| Gemini 2.5 Pro | 2025 | 1,000,000 tokens |
 | Llama 4 Scout | 2025 | 10,000,000 tokens |
+| Frontier models of OpenAI, Anthropic, and Google | 2026 | about 1,000,000 tokens |
 
 What do these numbers mean in practice? 4,000 tokens is roughly 8 pages of text or 3,000 words. Enough for a short conversation, but not enough for analyzing a long document.
 
@@ -130,7 +125,7 @@ This has practical implications for prompt design and RAG systems. If you load 2
 
 **Explicit citations.** Instruct the model to cite specific document IDs or section numbers when answering. This forces attention to all provided documents, partially mitigating the middle-neglect effect. When the model must justify its answer with references, it scans the context more thoroughly.
 
-**Frontier model improvements.** Models with the latest architectures (Gemini 3.8 Flash, the Claude 5.5 family, and GPT-6 with 1M-token contexts) have reduced but not eliminated this effect (as of October 2026). Testing on your specific workload remains essential: do not assume that a larger context window automatically solves the problem.
+**Model improvements.** Newer long-context models have reduced the effect without eliminating it, and the size of the reduction differs between models. Test on your specific workload: a larger context window does not solve the problem by itself.
 
 ---
 
@@ -166,7 +161,7 @@ Modern long-context models (Claude, Gemini) use combinations of these techniques
 
 ### How 1M+ Context Is Achieved: Ring Attention and Sequence Parallelism
 
-Gemini 2.5 Pro, Gemini 3 Flash, and other models with million-token contexts use advanced distributed computing techniques:
+Training and serving million-token contexts rely on distributed techniques such as:
 
 **Ring Attention** (2023): Distributes attention computation across multiple GPUs organized in a "ring." Imagine four GPUs connected in a cycle: the first is linked to the second, the second to the third, the third to the fourth, and the fourth loops back to the first. Each GPU holds only a portion of the KV-cache and its own portion of Query requests. During computation, KV data blocks are sequentially passed around the ring from one GPU to the next. This allows each processor to compute attention with all tokens in the sequence. This is like a relay race: each runner passes the baton to the next, and all participants contribute to achieving the common goal. The technology enables processing sequences that physically do not fit in the memory of a single GPU.
 
@@ -234,7 +229,7 @@ A smarter approach: instead of deleting old messages, compress them into a brief
 
 Count the history first and return it untouched when it already fits, since summarizing a conversation that fits costs a call and buys nothing. When it does not fit, compute how many tokens to free and add a buffer of around 500, because the summary itself occupies space and a summary that exactly fills the gap leaves you over budget again.
 
-Split at that boundary: the oldest messages go to the summarizer, the rest stay verbatim. Render the old ones as "role: content" lines, ask for two or three sentences, and put the result back as a system message at the head of the list, labelled as a summary of earlier conversation. Placing it at the head matters, since a summary buried mid-history reads to the model as something that happened at that point in time.
+Split at that boundary: the oldest messages go to the summarizer, the rest stay verbatim. Render the old ones as "role: content" lines, ask for two or three sentences, and put the result back as a system message at the head of the list, labeled as a summary of earlier conversation. Placing it at the head matters, since a summary buried mid-history reads to the model as something that happened at that point in time.
 
 The summary takes far fewer tokens but preserves key information. Recent messages remain in full. This gives context for the current query. The cost is one extra model call on the turn where compression triggers, which shows up as a latency spike rather than a steady tax.
 

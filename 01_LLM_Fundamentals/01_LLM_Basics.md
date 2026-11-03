@@ -70,7 +70,7 @@ Standard Multi-Head Attention has a significant drawback: each head requires sep
 | GQA-8  | 32          | 8        | 25%      | ~Baseline |
 | MQA    | 32          | 1        | 3%       | Slightly lower |
 
-GQA is the standard attention mechanism for production models. Llama 2 70B, Llama 3, Mistral, Mixtral: all use GQA. Note that frontier models in 2025-2026 increasingly use Mixture of Experts (MoE) architectures (DeepSeek V3, Llama 4, Qwen 3), but GQA remains the standard attention mechanism within each expert.
+GQA became a common attention design in open models: Llama 2 70B, Llama 3, Mistral, and Mixtral all use it. Mixture of Experts (MoE), which many 2025-2026 frontier models adopted, changes the feed-forward layers and leaves attention as a separate choice. DeepSeek's models, for example, pair MoE with Multi-head Latent Attention (Module 01, Context Windows).
 
 ### Causal Attention: No Peeking into the Future
 
@@ -133,15 +133,13 @@ Modern models often use more advanced techniques. **RoPE (Rotary Position Embedd
 
 Modern LLMs are staggering in their scale. The table below compares key architectural parameters across generations of frontier models. Disclosure shrank over time, from fully published dense architectures (GPT-3) to Mixture-of-Experts designs where at most total and active parameter counts are public. Understanding these numbers helps calibrate expectations about memory requirements, inference cost, and the practical feasibility of self-hosting.
 
-| Model | Parameters | Layers | Dimension | Attention Heads |
+| Model (year) | Parameters | Layers | Dimension | Attention Heads |
 |-------|-----------|--------|-----------|-----------------|
-| GPT-3 | 175B | 96 | 12288 | 96 |
-| GPT-4 | ~1.7T (estimated MoE) | - | - | - |
-| GPT-5 | undisclosed (MoE) | - | - | - |
-| Claude Opus 4.7 | undisclosed | - | - | - |
-| Gemini 2.5 Pro | undisclosed (MoE) | - | - | - |
-| Llama 4 Maverick | 400B (17B active, 128 experts) | - | - | - |
-| DeepSeek V3 | 671B (37B active) | 61 | 7168 | 128 |
+| GPT-3 (2020) | 175B | 96 | 12288 | 96 |
+| GPT-4 (2023) | undisclosed; ~1.7T MoE in unconfirmed estimates | - | - | - |
+| DeepSeek V3 (2024) | 671B (37B active) | 61 | 7168 | 128 |
+| Llama 4 Maverick (2025) | 400B (17B active, 128 experts) | - | - | - |
+| Closed frontier models, 2025-2026 | undisclosed | - | - | - |
 
 Simply increasing model size does not guarantee improved quality. There are "scaling laws" that determine the optimal ratio between model size, data volume, and compute budget. A model with fewer parameters trained on more data can outperform a much larger model that was insufficiently trained.
 

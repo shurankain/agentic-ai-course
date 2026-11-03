@@ -273,7 +273,7 @@ Sometimes a plan needs refinement not because of errors but because new informat
 
 ### Reasoning Models and Planning
 
-Reasoning models (o3, Claude with extended thinking) shift the planning landscape. These models can perform multi-step planning, contingency analysis, and replanning internally within a single generation pass, tasks that previously required explicit Plan-and-Execute frameworks.
+Reasoning models change how much planning has to be built around the model. These models can perform multi-step planning, contingency analysis, and replanning internally within a single generation pass, tasks that previously required explicit Plan-and-Execute frameworks.
 
 **What changes:** For moderate-complexity tasks (5-10 steps), a reasoning model can generate and adapt a plan within its thinking phase, eliminating the need for a separate planning agent or LangGraph state machine. The model naturally handles the "plan, then encounter obstacle, then replan" cycle inside its reasoning tokens.
 

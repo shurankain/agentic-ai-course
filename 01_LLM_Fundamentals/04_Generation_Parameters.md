@@ -265,20 +265,13 @@ Reasoning models (OpenAI's o-series from 2024, Claude with extended thinking, Ge
 
 **Temperature constraints:**
 
-Reasoning models do not honor sampling controls the way standard models do. OpenAI's o-series models (o1, o3, o4-mini) ran at a fixed temperature of 1, with no user control over sampling. Anthropic went further: from Claude Opus 4.7 (April 2026), a non-default `temperature`, `top_p`, or `top_k` returns a 400 error, and the guidance is to leave them out and steer the model through instructions and its effort setting. Frontier APIs are removing the sampling dial from reasoning models, so the rest of this lesson describes the parameters on models that still accept them, which includes most open-weight models served locally. Temperature 0 never guaranteed identical outputs either. DeepSeek R1 recommended temperature 0.6 for reasoning tasks, noting that lower values could cause repetitive loops in the thinking process.
+Reasoning models do not honor sampling controls the way standard models do. OpenAI's o-series models (o1, o3, o4-mini) ran at a fixed temperature of 1, with no user control over sampling. Anthropic went further: from Claude Opus 4.7 (April 2026), a non-default `temperature`, `top_p`, or `top_k` returned a 400 error, and the guidance was to leave them out and steer the model through instructions and its effort setting. Frontier APIs have been removing the sampling dial from reasoning models, so the rest of this lesson describes the parameters on models that still accept them, which includes most open-weight models served locally. Temperature 0 never guaranteed identical outputs either. DeepSeek R1 recommended temperature 0.6 for reasoning tasks, noting that lower values could cause repetitive loops in the thinking process.
 
 **Thinking budget parameter:**
 
-A parameter specific to reasoning models, controlling how much compute the model spends on reasoning before producing a final answer. Each provider exposes this control differently, and the names change between model generations: the table records them as of 2026, so check each provider's reference before relying on one. Understanding these differences is essential when building agentic systems that target multiple providers, since the parameter names, value types, and defaults are not interchangeable.
+A parameter specific to reasoning models, controlling how much compute the model spends on reasoning before producing a final answer. Providers expose it in one of two styles, a token budget or an effort level, and the names change between model generations. In 2025 and 2026, for example, OpenAI used `reasoning_effort` with `low`, `medium`, and `high`. Anthropic moved from a `budget_tokens` value inside the `thinking` block to effort levels, and from Claude Opus 4.7 its API rejected `budget_tokens`. Google moved from `thinkingBudget` on Gemini 2.5 to `thinkingLevel` on Gemini 3. DeepSeek's 2025 models switched thinking on or off with no effort level, and its V4 models in 2026 accepted a `reasoning_effort` value. Names, value types, and defaults are not interchangeable, so systems that target more than one provider should wrap the control in their own abstraction and map it per provider, checking each provider's current reference.
 
-| Provider | Parameter | Values | Default |
-|----------|-----------|--------|---------|
-| **OpenAI** | `reasoning_effort` | `low`, `medium`, `high` | `medium` |
-| **Anthropic** | `budget_tokens` (inside `thinking` block) on earlier models; an effort level from Claude Opus 4.7, where `budget_tokens` returns a 400 error | 1024 - 128000 / effort levels | Model-dependent |
-| **Google** | `thinkingBudget` (Gemini 2.5); `thinkingLevel` (Gemini 3) | 0 - 24576 / `low`, `medium`, `high` | Dynamic |
-| **DeepSeek** | N/A (not exposed) | - | Internal |
-
-`reasoning_effort: "low"` or a small `budget_tokens` value produces faster, cheaper responses with less thorough reasoning: suitable for simple tasks. `reasoning_effort: "high"` or a large `budget_tokens` enables deep multi-step reasoning, necessary for complex math, code, and analysis tasks.
+A low effort level or a small token budget produces faster, cheaper responses with less thorough reasoning, suitable for simple tasks. A high effort level or a large budget enables deep multi-step reasoning for complex math, code, and analysis tasks.
 
 **Practical implications:** For agentic systems, the thinking budget is a new optimization lever. Simple tool-selection decisions need minimal reasoning budget, while complex planning steps benefit from maximum budget. This creates a new dimension of cost-latency-quality trade-off beyond traditional temperature tuning.
 
@@ -390,6 +383,6 @@ Generation parameters affect quality and economics:
 
 5. **Different stages of agent operation require different settings**. Tool selection: temperature=0, user response: temperature=0.7.
 
-6. **Reasoning models override standard parameters**. o-series forces temperature=1, Claude extended thinking fixes temperature for the thinking phase. A new `thinking budget` parameter (reasoning_effort, budget_tokens) controls the depth of reasoning: a new cost-latency-quality lever.
+6. **Reasoning models override standard parameters**. Providers have fixed temperature for reasoning models or rejected sampling parameters outright, and a reasoning control, a token budget or an effort level depending on the provider and generation, sets the depth of reasoning as a cost-latency-quality lever. Wrap it in your own abstraction, since the names change.
 
 7. **Experimentation is essential**. Optimal parameters depend on the specific model, task, and user expectations.

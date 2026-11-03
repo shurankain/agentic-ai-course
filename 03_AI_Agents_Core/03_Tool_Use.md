@@ -241,13 +241,13 @@ This approach requires feedback mechanisms: how does the system know the selecti
 
 ### Forcing a Tool Call
 
-Most APIs let you force the model to call a particular tool, through a `tool_choice` setting or its equivalent. It is the obvious way to guarantee structured output or to make a step deterministic, and it is less portable than it looks. On Claude Opus 5.5, forced tool use returns an error, and thinking can no longer be disabled (as of October 2026). Code that pinned `tool_choice` to a specific tool on an earlier model breaks on upgrade, before any prompt or schema changes.
+Most APIs let you force the model to call a particular tool, through a `tool_choice` setting or its equivalent. It is the obvious way to guarantee structured output or to make a step deterministic, and it is less portable than it looks. On Claude Opus 5.5, for example, forced tool use returned an error and thinking could no longer be disabled (October 2026), so code that pinned `tool_choice` to a specific tool on an earlier model broke on upgrade before any prompt or schema change. Check forced-tool behavior on every model upgrade.
 
 Two habits avoid the problem. Make the tool the only reasonable choice through its description and the instructions rather than through a flag, and validate the response shape in the executor regardless. And if a step must produce a typed result with no reasoning around it, use a structured-output mode or a dedicated decision endpoint for that step, rather than forcing a tool call on a reasoning model.
 
 ### Parallel Tool Calls: When You Can and When You Cannot
 
-Modern LLM APIs (GPT-6, Claude, Gemini) support **parallel tool calls**: the model can generate multiple tool calls in a single response. This speeds up execution but requires understanding dependencies.
+Major LLM APIs support **parallel tool calls**: the model can generate multiple tool calls in a single response. This speeds up execution but requires understanding dependencies.
 
 **Types of dependencies between tools:**
 
@@ -411,9 +411,9 @@ Integration with Spring Boot is especially convenient: tools can be Spring beans
 
 ## Model Context Protocol (MCP): Standardized Tool Interface
 
-MCP is the industry standard for agent tool integration (as of mid-2026). It follows a client-server architecture where an MCP Host (IDE, CLI, custom app) connects through MCP Clients to MCP Servers that expose three primitives: **Tools** (executable functions), **Resources** (readable data), and **Prompts** (reusable templates). Transport runs over stdio (local) or Streamable HTTP (remote).
+MCP became the common standard for agent tool integration. It follows a client-server architecture where an MCP Host (IDE, CLI, custom app) connects through MCP Clients to MCP Servers that expose three primitives: **Tools** (executable functions), **Resources** (readable data), and **Prompts** (reusable templates). Transport runs over stdio (local) or Streamable HTTP (remote).
 
-MCP solves the fragmentation problem: before MCP, every framework defined tools differently. An MCP server built once works with every MCP-compatible host: Claude Code, Cursor, VS Code, JetBrains IDEs, and custom agents. As of mid-June 2026: 97M+ monthly SDK downloads, 9,400+ verified servers, 28% of Fortune 500 deploying MCP servers.
+MCP solves the fragmentation problem: before MCP, every framework defined tools differently. An MCP server built once works with every MCP-compatible host, from coding tools and IDEs to custom agents.
 
 **Security:** Tool descriptions from untrusted MCP servers are a prompt injection vector. Apply trust levels (first-party, verified, unverified) and OAuth 2.1 with PKCE for credential delegation. See Module 14, Agent Security for details.
 
@@ -441,7 +441,7 @@ Reasoning models (o1, o3, o4-mini, Claude extended thinking, DeepSeek R1) introd
 
 **Reasoning-integrated tool use:** The model plans multiple tool calls as part of a single extended reasoning chain. It reasons about which tools to call, in what order, how to combine results: all within the thinking phase before producing any output.
 
-OpenAI's o3 and o4-mini can interleave tool calls within their chain-of-thought reasoning. The model might: reason about the problem, then call a search tool, then reason about the results, then call a calculator, then reason about the combined information, then produce a final answer: all as a single integrated reasoning trace.
+From April 2025, OpenAI's o3 and o4-mini interleaved tool calls within their chain-of-thought reasoning. The model might: reason about the problem, then call a search tool, then reason about the results, then call a calculator, then reason about the combined information, then produce a final answer: all as a single integrated reasoning trace.
 
 ### Implications for Tool Design
 
@@ -479,7 +479,7 @@ Reasoning models benefit from **descriptive tool schemas**: detailed parameter d
 
 7. **Error handling must be graceful**. Retries, alternative tools, strategy adaptation: the agent must be able to handle failures.
 
-8. **MCP is the standard for tool integration (2025)**. Build tools as MCP servers for cross-framework compatibility. Be aware of security implications: tool descriptions from untrusted servers are an attack vector.
+8. **MCP became the standard for tool integration**. Build tools as MCP servers for cross-framework compatibility. Be aware of security implications: tool descriptions from untrusted servers are an attack vector.
 
 9. **Reasoning models change tool use patterns**. Tool-integrated reasoning enables planning and execution within a single thinking chain, reducing the need for explicit orchestration frameworks.
 

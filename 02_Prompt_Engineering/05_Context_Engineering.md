@@ -209,7 +209,7 @@ The hierarchy implies a management strategy: Level 1 is stable and cacheable (id
 
 ## Self-Directed Context Engineering
 
-The most significant trend in 2026 context engineering is the shift from static pipelines to **self-directed context management**, where the agent itself decides what to see, what to retrieve, what to summarize, and what to evict.
+Through 2025 and 2026, context engineering shifted from static pipelines toward **self-directed context management**, where the agent itself decides what to see, what to retrieve, what to summarize, and what to evict.
 
 In traditional RAG, the context assembly pipeline is fixed: query, then embed, then retrieve, then inject into prompt. The same pipeline runs for every query regardless of what the agent actually needs. Self-directed context engineering gives the agent control over its own context.
 
@@ -324,10 +324,10 @@ The two approaches are complementary: LLM Wiki for curated, synthesis-heavy know
 
 3. **Lost-in-the-Middle:** LLMs attend to context beginnings and ends better than middles. Place critical instructions at the start, repeat constraints at the end. This worsens with context length.
 
-4. **Self-directed context engineering** is the 2026 trend: agents managing their own context (Letta's agent-editable memory, Claude Code's compaction, Agent Teams). The agent is becoming its own context engineer.
+4. **Self-directed context engineering**: agents increasingly manage their own context through agent-editable memory, automatic compaction, and subagents with their own windows. What an agent writes into its future context is a write path to check (Module 03, Memory Systems).
 
 5. **Token budget management** is mandatory for production agents. Just-in-time tool loading (about 89% fewer tokens in one vendor example), a context budget for tool descriptions (about 10% is a common starting point), semantic filtering for dynamic context selection.
 
 6. **LLM Wiki is the anti-RAG pattern** for curated, synthesis-heavy knowledge bases. RAG wins for large corpora and real-time data. Both are complementary.
 
-7. **MCP is the industry-standard context engineering protocol.** 97M+ monthly downloads, 9,400+ verified servers, 28% F500 deployed (as of mid-June 2026). WSCI maps directly to MCP primitives.
+7. **MCP became the common protocol for connecting agents to tools and context.** WSCI maps directly to MCP primitives.

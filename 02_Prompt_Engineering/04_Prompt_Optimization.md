@@ -87,10 +87,10 @@ Consider a concrete scenario. You have a customer support agent and want to test
 
 ### Token Economics
 
-Every token costs money. At scale this is critical:
+Every token costs money, and at scale the sums grow large, as an illustrative calculation with round prices shows:
 - 1,000 tokens per prompt x 1M requests per day = 1B tokens per day
-- At $2 per 1M input tokens (Claude Sonnet 5.5 or GPT-6 Sol, as of October 2026) = $2,000 per day = $60,000 per month
-- On a high-volume tier such as GPT-6 Luna or Claude Haiku 5.5 ($0.10 per 1M) = $100 per day
+- At $2 per 1M input tokens, that is $2,000 per day, $60,000 per month
+- On a high-volume tier priced at a twentieth of that ($0.10 per 1M), it is $100 per day
 
 Reducing the prompt by 30% yields proportional savings regardless of model tier.
 
@@ -214,7 +214,7 @@ DSPy from Stanford NLP reimagines working with prompts: instead of manually writ
 
 **Why Manual Prompting Does Not Scale**
 
-Traditional prompting suffers from several problems: Brittleness (small changes radically alter results), Non-composability (difficult to combine prompts into pipelines), Model-specificity (a prompt optimized for GPT-6 may perform poorly on Claude), No systematic improvement (iterations are based on intuition, not data).
+Traditional prompting suffers from four problems: brittleness (small changes radically alter results), non-composability (prompts are hard to combine into pipelines), model-specificity (a prompt optimized for one model family may perform poorly on another), and no systematic improvement (iterations follow intuition and skip measurement).
 
 DSPy addresses this through a **declarative approach**: you describe *what* needs to be done, and the system determines *how*.
 

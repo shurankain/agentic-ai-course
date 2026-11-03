@@ -116,7 +116,7 @@ In 2022, OpenAI introduced **tiktoken**: a new tokenization library written in R
 |----------------|---------------|----------|
 | Language | C++ | Rust |
 | Speed | No published head-to-head | 3-6x faster than Hugging Face's GPT-2 tokenizer (OpenAI's README) |
-| Models | Llama, T5 | GPT-5.6, GPT-5.5, o3, o4-mini |
+| Used by (examples) | T5, Llama 1 and 2 | OpenAI's GPT models; Llama 3 adopted a tiktoken-based tokenizer |
 | Algorithms | BPE, Unigram | Byte-level BPE |
 
 For working with OpenAI models, use tiktoken. For Llama and open-source models, use SentencePiece or their specific tokenizers via HuggingFace Transformers.
@@ -309,7 +309,7 @@ Count two things separately: a single text, and a whole message chain including 
 
 Real-world systems often need to estimate request cost before execution. For this, heuristics based on text language are used. English text is estimated as character length divided by 4. Russian: by 2.5. Chinese and Japanese: by 1.5. Program code typically falls in between with a coefficient of about 3.
 
-**Cost calculation** accounts for both input and output tokens, since providers price them differently. For example, GPT-6 Sol and Claude Sonnet 5.5 both cost $2 per 1M input tokens and $10 per 1M output (as of October 2026). Frontier tiers such as GPT-6 Astra and Claude Fable 5.1 cost five times that; high-volume tiers such as GPT-6 Luna and Claude Haiku 5.5, both at $0.10/$0.50, cost a twentieth. Multiplying token counts by prices and summing yields a realistic cost estimate.
+**Cost calculation** accounts for both input and output tokens, since providers price them differently. In October 2026, for example, output tokens cost five times input tokens on the balanced tiers of the two largest providers, their frontier tiers cost about five times the balanced tier, and their high-volume tiers about a twentieth of it. The ratios move more slowly than the prices, so multiply your token counts by the current rate card.
 
 ### When the Tokenizer Changes Under You
 

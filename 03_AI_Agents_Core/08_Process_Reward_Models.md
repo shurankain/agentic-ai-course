@@ -133,7 +133,7 @@ OpenAI in "Let's Verify Step by Step" (2023) used a three-level evaluation schem
 - Expert review for disagreements
 - Calibration sessions for consistency
 
-**Synthetic labeling** is automatic annotation using a strong model. GPT-6 or Claude evaluate solution steps. This is cheaper but introduces the teacher model's bias.
+**Synthetic labeling** is automatic annotation using a strong model, which evaluates solution steps. This is cheaper but introduces the teacher model's bias.
 
 **Synthetic labeling variants:**
 
@@ -205,13 +205,13 @@ PRM can be viewed as an explicit, separate model for what o1-style models do imp
 
 ### Reasoning Models and PRM Training (2024-2025)
 
-The release of o3, o4-mini, and DeepSeek R1 in 2024-2025 confirmed the central role of process-level reward signals in training reasoning models.
+Reasoning models released in 2024 and 2025 complicated the case for process rewards in training. OpenAI did not disclose how its o-series models were trained, and DeepSeek's R1 report described training without any learned process reward model.
 
-**DeepSeek R1 and GRPO:** DeepSeek R1 demonstrated that Group Relative Policy Optimization (GRPO), which compares multiple reasoning trajectories and rewards those leading to correct outcomes, functions as an implicit form of process reward. The R1-Zero experiment showed that reasoning behaviors (self-verification, backtracking, exploration) emerge purely from outcome-based RL, but the group comparison mechanism provides denser signal than simple ORM. This blurs the boundary between ORM and PRM: GRPO uses outcome rewards but applies them at a trajectory level. This gives richer credit assignment than single-score ORM.
+**DeepSeek R1 and GRPO:** DeepSeek trained R1-Zero with rule-based outcome rewards, accuracy checked by rules or a compiler plus a format reward, and with Group Relative Policy Optimization (GRPO), which scores each sampled answer against the others in its group instead of against a learned value model. It used no neural outcome or process reward model, because those invited reward hacking at scale, and its report lists process reward models among its unsuccessful attempts: fine-grained steps are hard to define, step correctness is hard to judge, and a model-based PRM gets hacked. Reasoning behaviors such as self-verification and backtracking still emerged from outcome-based RL. The same report notes that PRMs do help to rerank candidate answers and to guide search at inference time (DeepSeek-AI, arXiv 2501.12948, January 2025).
 
-**o3 and tool-use integration:** OpenAI's o3 model integrates tool use (code execution, web search) directly into the reasoning chain. This creates a new dimension for process reward: not just "is this reasoning step correct?" but "was this tool call well-chosen and well-timed?" Training models to evaluate tool-use decisions within reasoning chains requires PRM-like signals that understand both logical correctness and tool appropriateness.
+**o3 and tool-use integration:** OpenAI's o3 (2025) integrated tool use (code execution, web search) into the reasoning chain. That adds a question for process evaluation, whether a tool call was well chosen and well timed, alongside whether a reasoning step was correct. Judging tool-use decisions inside reasoning chains would need signals that understand both logical correctness and tool appropriateness.
 
-**Programmatic verification as PRM:** For domains with verifiable outcomes (math, code, logic), programmatic verifiers serve as automated process reward signals. Instead of training a neural PRM, the system executes the code or checks the proof at each step. DeepSeek R1's training pipeline uses execution-based verification for code and math tasks: the reward signal is dense (per-problem) and perfectly accurate (no reward model bias). This is effectively a "perfect PRM" for verifiable domains.
+**Programmatic verification:** For domains with verifiable outcomes (math, code, logic), programmatic verifiers supply rewards without a learned model: DeepSeek R1 checked math answers by rules and code with a compiler and tests. That signal is per problem, an outcome reward, and it is only as good as the checks behind it, since weak tests reward wrong code. Where steps can be checked mechanically, such as proof steps in a formal language, a verifier can act as a process reward without the hacking risk of a learned model.
 
 **Practical decision framework:**
 
@@ -420,8 +420,8 @@ This creates a flywheel effect: better PRM, then better search, then better data
 
 6. **PRM is a natural extension of RLHF.** The same principles of preference learning are applied at the level of individual reasoning steps.
 
-7. **O1-style reasoning uses implicit PRM.** DeepSeek R1's GRPO provides trajectory-level process signals. o3 integrates tool-use evaluation into the reasoning chain.
+7. **Strong reasoning models were trained without learned PRMs.** DeepSeek R1 used rule-based outcome rewards with GRPO and listed PRMs among its unsuccessful attempts, so process rewards earn their keep mainly in verification, reranking, and search at inference time.
 
-8. **Programmatic verifiers are "perfect PRMs" for verifiable domains.** Code execution, math checking, and proof verification provide dense, unbiased reward signals, replacing neural PRMs where possible.
+8. **Programmatic verifiers replace learned reward models where checks exist.** Rule checks, code execution, and formal proof checking give rewards a model cannot flatter, and they are only as good as the checks behind them.
 
 9. **PRM calibration is critical.** Uncalibrated scores harm search and complicate interpretation of results.

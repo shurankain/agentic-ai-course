@@ -365,17 +365,17 @@ Test-time compute (TTC) emerged in 2024 with OpenAI o1 and is now an established
 
 **Traditional scaling:** Model quality was determined by three factors, number of parameters N, data volume D, and compute during training C_train. Formula: Quality = f(N, D, C_train). Inference was simply applying the model, with no additional "thinking."
 
-**Test-time scaling:** Quality now also depends on compute during inference C_inference. Formula: Quality = f(N, D, C_train, C_inference). The model can "think longer" on complex tasks, generating intermediate reasoning, testing hypotheses, correcting errors. This is no longer experimental. It is the default for complex tasks.
+**Test-time scaling:** Quality now also depends on compute during inference C_inference. Formula: Quality = f(N, D, C_train, C_inference). The model can "think longer" on complex tasks, generating intermediate reasoning, testing hypotheses, correcting errors. By 2025 it was the default approach for complex tasks.
 
-**All major providers now offer TTC:**
-- **OpenAI o3** (January 2025 GA) and **o4-mini** (April 2025): `reasoning_effort` parameter (low/medium/high). o3 achieves 96.7% on AIME 2024, 87.7% on GPQA Diamond
-- **Claude extended thinking** (2024-2025): transparent `<thinking>` blocks with `budget_tokens` for fine-grained control. Claude Opus 4.6 / 4.7 / 4.8 with extended thinking competes with o3 on reasoning benchmarks
-- **Gemini thinking** (2025): `thinkingBudget` parameter. Gemini 2.5/3 Pro with thinking uses 1M+ token context for reasoning
-- **DeepSeek-R1** (January 2025): open-weight reasoning model achieving o1-level performance at lower cost, trained via GRPO
+**How the major providers introduced it (2024-2025):**
+- **OpenAI**: o1 (September 2024), then o3-mini (January 2025) and o3 and o4-mini (April 2025), with a `reasoning_effort` setting. OpenAI's December 2024 preview of o3 reported 96.7% on AIME 2024 and 87.7% on GPQA Diamond
+- **Anthropic**: extended thinking from Claude 3.7 Sonnet (February 2025), with visible thinking blocks and a `budget_tokens` control that later Claude models replaced with effort levels
+- **Google**: thinking modes on Gemini 2.5 (2025), with a `thinkingBudget` parameter
+- **DeepSeek-R1** (January 2025): an open-weight reasoning model reported at o1-level performance on math and code, trained with GRPO
 
 ### Train-Time vs Test-Time Compute Trade-off
 
-This dimension of optimization is now well-understood and actively exploited in production.
+Providers expose this choice per request.
 
 **Formalizing the trade-off:** Total compute now equals C_train (one-time) plus C_inference multiplied by N_requests. The key innovation: C_inference is now a variable that can be chosen for each request.
 
@@ -387,16 +387,16 @@ The table below maps the four main compute allocation strategies against their t
 
 | Strategy | C_train | C_inference | Use Case | Example |
 |-----------|---------|-------------|----------|--------|
-| Traditional LLM | High | Fixed (low) | General tasks | GPT-6 Sol, Claude Sonnet 5.5 |
-| Reasoning model | Medium | Variable (high) | Reasoning tasks | o3, Claude extended thinking |
-| Small + TTC | Low | Very high | Quality-critical | o4-mini, R1-distill-7B |
+| Traditional LLM | High | Fixed (low) | General tasks | A standard chat model |
+| Reasoning model | Medium | Variable (high) | Reasoning tasks | A model with a thinking mode |
+| Small + TTC | Low | Very high | Quality-critical | A small distilled reasoning model |
 | Large + minimal | Very high | Low | Latency-critical | Large model, instant responses |
 
 **When test-time compute is economically advantageous:**
 
 Condition: Cost_TTC must be less than Cost_larger_model. This holds with: low request volume (not billions of requests per day), variable task complexity (some requests are simple, some complex: compute can be allocated adaptively), quality prioritized over latency, ability to "think" asynchronously (the user is willing to wait).
 
-**Smaller models + TTC vs larger models:** o4-mini with sufficient reasoning outperforms GPT-4o on math and coding at a fraction of the cost. DeepSeek R1-distill-7B competes with much larger standard models. This democratizes reasoning capabilities: even small models can achieve strong reasoning with sufficient TTC.
+**Smaller models + TTC vs larger models:** In 2025, o4-mini outscored GPT-4o on math and coding benchmarks at a lower per-token price, and DeepSeek's R1-distilled 7B model outscored GPT-4o on AIME 2024 and MATH-500 (R1 report). Small models with enough test-time compute can reach strong reasoning on such tasks.
 
 **Architectural implications:**
 
@@ -424,7 +424,7 @@ DeepSeek's R1 models demonstrated that reasoning capabilities can emerge from pu
 
 ### Implications for System Architecture
 
-**Reasoning models can be smaller:** It is not necessary to train a gigantic model for reasoning tasks. A small model with effective test-time compute can outperform a large model with minimal thinking. o4-mini competes with much larger models. DeepSeek R1-distill-7B demonstrates strong reasoning at minimal cost.
+**Reasoning models can be smaller:** It is not necessary to train a gigantic model for reasoning tasks. A small model with effective test-time compute can outperform a large model with minimal thinking. Small distilled reasoning models such as DeepSeek's R1-distilled 7B (2025) outscored much larger standard models on math benchmarks.
 
 **Adaptive compute by task type:** Different tasks require radically different inference budgets. The architecture should determine the task type and allocate corresponding compute. Classification: 1x, summarization: 2-5x, reasoning: 10-100x. Budget control APIs (`reasoning_effort`, `budget_tokens`, `thinkingBudget`) enable per-request optimization.
 
@@ -442,7 +442,7 @@ DeepSeek's R1 models demonstrated that reasoning capabilities can emerge from pu
 
 **Overtraining is economically justified for inference efficiency**: if your model will handle billions of requests, it is worth overpaying on training to get a smaller, faster model. Inference cost dominates for high-volume services. LLaMA 2 7B was overtrained 14x relative to Chinchilla optimal precisely for this reason.
 
-**Test-time compute is an established scaling dimension**: all major providers now offer reasoning models (o3, o4-mini, Claude extended thinking, Gemini thinking, DeepSeek V4 reasoning mode). GRPO (pioneered in DeepSeek R1) demonstrated that reasoning can emerge from pure RL. Distillation enables efficient transfer of reasoning capabilities to smaller models. Budget control APIs enable per-request cost-quality optimization.
+**Test-time compute is an established scaling dimension**: by 2025 every major provider offered reasoning models. GRPO (pioneered in DeepSeek R1) demonstrated that reasoning can emerge from pure RL. Distillation enables efficient transfer of reasoning capabilities to smaller models. Budget control APIs enable per-request cost-quality optimization.
 
 **Scaling is not universal**: there are tasks where simply increasing the model is ineffective: factual knowledge after the cut-off date, exact retrieval from memory, domain-specific knowledge without corresponding data. For these cases, specialized solutions are needed (RAG, fine-tuning, external tools).
 

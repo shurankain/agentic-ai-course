@@ -2,7 +2,7 @@
 
 In the early 2010s cloud computing looked the way the LLM market looks now: a handful of large vendors, each with its own API, pricing scheme, and service guarantees, and a steady stream of new offerings. Choosing among them meant weighing quality, cost, latency, reliability, and compliance, and building so that a better offer could be adopted without a rewrite. The same discipline applies to language models, with one difference: models are replaced far faster than cloud services ever were.
 
-This lesson teaches what stays true as models change: how the market is organized, what differs between providers, how reasoning models change the API, how cost is structured, how to choose a model for a task, and how to build for reliability. It deliberately contains no model catalogue and no price list. A catalogue written today is out of date within weeks, and a model given an outdated price list applies it with confidence. Current models, prices, and limits live on the providers' own pages; the habit to build is reading them there and recording the date.
+This lesson teaches what stays true as models change: how the market is organized, what differs between providers, how reasoning models change the API, how cost is structured, how to choose a model for a task, and how to build for reliability. It deliberately contains no model catalog and no price list. A catalog written today is out of date within weeks, and a model given an outdated price list applies it with confidence. Current models, prices, and limits live on the providers' own pages; the habit to build is reading them there and recording the date.
 
 ---
 
@@ -56,7 +56,7 @@ Reasoning models produce **thinking tokens**, an internal chain of reasoning, be
 **Thinking tokens:**
 - Usually hidden or summarized for the user, and billed as output tokens
 - On hard queries they can make up most of the output
-- Controlled by an effort level or a token budget, depending on the provider and the model generation. Anthropic, for example, moved from a token budget to an effort setting, and from Claude Opus 4.7 (April 2026) its API rejects the old budget parameter
+- Controlled by an effort level or a token budget, depending on the provider and the model generation. Anthropic, for example, moved from a token budget to an effort setting, and from Claude Opus 4.7 (April 2026) its API rejected the old budget parameter
 
 **Sampling parameters:**
 - Reasoning models ignore or reject sampling controls. OpenAI's o-series models ran at a fixed temperature, and from Claude Opus 4.7 onward a non-default `temperature`, `top_p`, or `top_k` returns a 400 error. Leave these parameters out of requests to reasoning models and steer behavior through instructions and the effort setting. Module 01, Generation Parameters explains what the parameters do on models that still accept them.
@@ -254,7 +254,7 @@ A model is chosen for a task, measured on that task, and replaced when a cheaper
 
 | Task | Start with | Measure | Move up when |
 |---|---|---|---|
-| Classification, extraction, routing | High-volume tier, low effort | Accuracy and schema validity on a labelled sample | Errors on the sample exceed what the task tolerates |
+| Classification, extraction, routing | High-volume tier, low effort | Accuracy and schema validity on a labeled sample | Errors on the sample exceed what the task tolerates |
 | Long documents | A model whose quality holds at the lengths you need | Questions that depend on details deep in the document; the price above long-prompt thresholds | Quality drops before the window is full; then retrieve or split the input (Module 06, RAG Basics) |
 | Code generation and agentic coding | Balanced tier, run in your own agent harness | Task success on your repository, review effort, cost per accepted change | Failures cluster on tasks that need deeper reasoning; the harness moves results as much as the model does (Module 11, Metrics and Benchmarks) |
 | Complex reasoning and planning | Balanced or frontier tier with higher effort | Accuracy against cost and latency per task | The cheaper setting fails on a measured share of cases |
@@ -411,11 +411,11 @@ These figures cover weights only. The KV cache, activations, runtime buffers, an
 
 1. **Choose a tier for the task before choosing a vendor.** Every major lab sells frontier, balanced, and high-volume tiers, and in October 2026 the price spread between the top and bottom tiers reached a hundred times.
 
-2. **Model catalogues and prices expire within weeks.** Keep model identifiers and rates in configuration, read current facts on the providers' own pages, and record the date you read them.
+2. **Model catalogs and prices expire within weeks.** Keep model identifiers and rates in configuration, read current facts on the providers' own pages, and record the date you read them.
 
 3. **Models retire on schedules and can be withdrawn for policy reasons.** Pin dated identifiers, watch deprecation pages, and keep a tested fallback that supports the same features as the primary.
 
-4. **Reasoning is now a mode with an effort setting.** Thinking tokens are billed as output, and reasoning models ignore or reject sampling parameters such as temperature.
+4. **Reasoning became a mode with an effort setting.** Thinking tokens are billed as output, and reasoning models ignore or reject sampling parameters such as temperature.
 
 5. **Cost has a stable structure.** Output costs more than input, cached input less, batch about half; long prompts can cross price thresholds; tokenizers and reasoning habits make per-token prices a poor guide to cost per task.
 

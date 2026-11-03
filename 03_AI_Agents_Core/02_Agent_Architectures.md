@@ -8,7 +8,7 @@ This chapter covers the evolution of AI agent architectures: from simple reactiv
 
 Simon Willison's definition has become the industry standard for its precision: **"An LLM agent runs tools in a loop to achieve a goal."** LLM, tools, loop, goal. Everything else is implementation detail. The architectures below are different strategies for how that loop operates.
 
-A useful framing for why these architectures matter comes from Karpathy's **Software 1.0 / 2.0 / 3.0** taxonomy (2026): Software 1.0 is code written by humans. Software 2.0 is neural network weights: trained, not written. Software 3.0 is agent-orchestrated software: assembled by agents under human direction. Agent architectures are the engineering discipline of Software 3.0: they determine how agents plan, reason, and act when assembling solutions.
+A useful framing for why these architectures matter comes from Karpathy's **Software 1.0 / 2.0 / 3.0** taxonomy (talk at Y Combinator's AI Startup School, June 2025): Software 1.0 is code written by humans. Software 2.0 is neural network weights, trained instead of written. Software 3.0 is natural-language prompts that program LLMs. Agent architectures carry that idea past a single call: they determine how agents plan, reason, and act when assembling solutions.
 
 ---
 
@@ -53,15 +53,15 @@ These patterns are not mutually exclusive: production agents typically combine s
 
 ### Validated Academic Patterns
 
-The most influential research papers that shaped modern architectures are listed below. Each paper introduced a pattern that has been adopted by production agent frameworks, and several have been combined into hybrid architectures that power today's coding agents and research systems.
+The most influential research papers that shaped modern architectures are listed below. Each paper introduced a pattern that production agent frameworks adopted, and coding agents and research systems combine these patterns into hybrid architectures.
 
-| Pattern | Authors (Year) | Key Idea | Citations (as of mid-2025) |
-|---------|----------------|----------|-----------|
-| **ReAct** | Yao et al. (2022) | Interleaving reasoning and actions | 5000+ |
-| **Plan-and-Execute** | Wang et al. | Separating planning from execution | 500+ |
-| **Self-Refine** | Madaan et al. (2023) | Iterative improvement through self-feedback | 2500+ |
-| **Reflexion** | Shinn et al. (2023) | Verbal reinforcement through self-reflection | 2000+ |
-| **Tree of Thoughts** | Yao et al. (2023) | Exploration of alternative reasoning paths | 3000+ |
+| Pattern | Authors (Year) | Key Idea |
+|---------|----------------|----------|
+| **ReAct** | Yao et al. (2022) | Interleaving reasoning and actions |
+| **Plan-and-Execute** | Wang et al. (2023) | Separating planning from execution |
+| **Self-Refine** | Madaan et al. (2023) | Iterative improvement through self-feedback |
+| **Reflexion** | Shinn et al. (2023) | Verbal reinforcement through self-reflection |
+| **Tree of Thoughts** | Yao et al. (2023) | Exploration of alternative reasoning paths |
 
 Each of these patterns is examined in detail below.
 
@@ -427,7 +427,7 @@ The decision of whether to use a reasoning model's built-in search or an explici
 
 | Scenario | Recommended Approach | Why |
 |----------|---------------------|-----|
-| Complex reasoning, single question | o3 / Claude extended thinking | Built-in search is sufficient; lower orchestration overhead |
+| Complex reasoning, single question | A reasoning model with a thinking mode | Built-in search is sufficient; lower orchestration overhead |
 | Multi-step task with external tools | ReAct with a reasoning model | Tool calls need real execution; reasoning improves tool selection |
 | Long-running task, many tools, human oversight | Plan-and-Execute | Explicit plan provides checkpointing and auditability |
 | Exploration with verifiable outcomes | Explicit ToT/MCTS + PRM | Full control over search with custom evaluation functions |
@@ -477,7 +477,7 @@ The progression defines three levels:
 
 Teams that skip to Level 3 prematurely often discover that most of their use cases could have been solved at Level 1 or 2, at lower cost and with better reliability. Start at the lowest level that works. Escalate only when you have evidence that the current level is insufficient.
 
-**Single agent sufficiency (2026 update):** Reasoning models (o3, o4-mini, Claude with extended thinking) have internalized much of the multi-step reasoning that previously required multi-agent orchestration. Multi-agent systems multiply cost: Anthropic measured its multi-agent research system at about 15 times the tokens of a chat interaction, against about 4 times for a single agent (June 13, 2025). They also add latency and failure modes. The 2026 trend: deterministic orchestration (Level 2 workflows) for control flow, with LLM reasoning for bounded decisions within each step. **Decision rule:** prototype with a single agent using a reasoning model first. Move to multi-agent only when clear capability boundaries justify the cost: for example, when different steps require fundamentally different tool sets, models, or security contexts.
+**Single agent sufficiency:** Reasoning models have internalized much of the multi-step reasoning that previously required multi-agent orchestration. Multi-agent systems multiply cost: Anthropic measured its multi-agent research system at about 15 times the tokens of a chat interaction, against about 4 times for a single agent (June 13, 2025). They also add latency and failure modes. A common pattern by 2026: deterministic orchestration (Level 2 workflows) for control flow, with LLM reasoning for bounded decisions within each step. **Decision rule:** prototype with a single agent using a reasoning model first. Move to multi-agent only when clear capability boundaries justify the cost: for example, when different steps require fundamentally different tool sets, models, or security contexts.
 
 ---
 
@@ -704,15 +704,15 @@ A dangerous command can be pushed into stricter isolation than a safe one. Under
 
 And the model can change independently of the execution layer. That is the part that matters architecturally: **the model plane and the execution plane have different release cadences**, and coupling them means a model swap becomes an infrastructure change.
 
-Cloudflare published the surrounding cycle as an Agent Development Lifecycle covering build, test, observe, replay, and govern. The name is vendor terminology and not a standard, so do not adopt it as one. The composition is sound for a reason worth stating: agent behaviour depends on the model version, the prompt, the tools, external state, permissions, and the order actions happened in. Reproducing a failure therefore means reproducing the whole run, not the prompt. A bug report that contains only the prompt is not a bug report.
+Cloudflare published the surrounding cycle as an Agent Development Lifecycle covering build, test, observe, replay, and govern. The name is vendor terminology and not a standard, so do not adopt it as one. The composition is sound for a reason worth stating: agent behavior depends on the model version, the prompt, the tools, external state, permissions, and the order actions happened in. Reproducing a failure therefore means reproducing the whole run, not the prompt. A bug report that contains only the prompt is not a bug report.
 
 ### The layer became a product
 
-Within two months of the August releases, the execution plane was being sold and published as a component in its own right. DeepSeek's DSec paper describes the infrastructure it trains agents on: four sandbox backends, function call, container, microVM, and full VM, behind one interface, running more than 380,000 sandboxes concurrently. That is the per-operation choice of isolation described above, at training scale. Microsoft Execution Containers and Nvidia's OpenShell put the same choice into the operating system and the data-centre fabric; Module 14, Agent Security covers both.
+Within two months of the August releases, the execution plane was being sold and published as a component in its own right. DeepSeek's DSec paper describes the infrastructure it trains agents on: four sandbox backends, function call, container, microVM, and full VM, behind one interface, running more than 380,000 sandboxes concurrently. That is the per-operation choice of isolation described above, at training scale. Microsoft Execution Containers and Nvidia's OpenShell put the same choice into the operating system and the data-center fabric; Module 14, Agent Security covers both.
 
-OpenAI went further and sold the harness itself. Its **Agents API**, in public beta from September 10, 2026, runs the harness behind Codex as a service, modelled as four objects: an Agent (model, tools, MCP servers), an Environment (the sandbox), a Session (durable, potentially days long), and Events (the streamed output). Context compaction runs per agent and per subagent, subagents run in parallel, and the sandbox can be OpenAI-hosted, a third party's, or absent. There is no fee beyond tokens and sandbox time. Two limits shape where it fits: data residency is US-only, and zero data retention is not supported.
+OpenAI went further and sold the harness itself. Its **Agents API**, which entered public beta on September 10, 2026, ran the harness behind Codex as a service, modeled as four objects: an Agent (model, tools, MCP servers), an Environment (the sandbox), a Session (durable, potentially days long), and Events (the streamed output). Context compaction ran per agent and per subagent, subagents ran in parallel, and the sandbox could be OpenAI-hosted, a third party's, or absent. At launch it charged nothing beyond tokens and sandbox time, data residency was US-only, and zero data retention was not supported, limits that decided where it could fit.
 
-OpenAI's **Dots**, shown at DevDay on September 29, are the consumer-facing end of the same idea: named, persistent agents on GPT-6 Astra, each with its own cloud machine, reachable from Slack and Teams, and within days able to drive local desktops as well. The architectural point is that the agent's runtime now outlives any conversation with it, which moves session state, identity, and cost control from the application into the platform.
+OpenAI's **Dots**, shown at DevDay on September 29, 2026, were the consumer-facing end of the same idea: named, persistent agents, each with its own cloud machine, reachable from Slack and Teams, and within days able to drive local desktops as well. The architectural point is that the agent's runtime outlives any conversation with it, which moves session state, identity, and cost control from the application into the platform.
 
 ### Training inside the harness that runs production
 

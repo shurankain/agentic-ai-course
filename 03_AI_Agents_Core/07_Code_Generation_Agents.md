@@ -6,7 +6,7 @@ The history of AI assistants in programming began with simple autocomplete, sugg
 
 This chapter examines the spectrum from interactive assistants (Cursor, Copilot) to fully autonomous agents (Devin, OpenHands). Understanding the capabilities and limitations of each approach is critical for an AI architect making tooling decisions for a development team.
 
-As Simon Willison observed in November 2025, "AI coding agents crossed from 'mostly works' to 'actually works'": a turning point the industry now treats as the commercial inflection for the category. The market data supports this: Cursor reached $4B ARR with 64% of Fortune 500 companies (as of late May 2026), GitHub Copilot grew to 4.7M paying subscribers (90% of Fortune 100), and Claude Code hit $1B+ ARR within six months. SWE-bench Verified ran out in the summer: Claude Fable 5 reached 95.0% on June 9, 2026 (independently confirmed) and Opus 5 about 96% in July, after which labs stopped treating it as the headline. The October figures come from harder benchmarks. Claude Opus 5.5 reports **89.9% on SWE-bench Pro** (Anthropic's system card, not yet reproduced on Scale's standardized harness) and leads **Terminal-Bench 4.0 at 64.8%** running in Claude Code, while on DeepSWE v1.1 Opus 5.5, GPT-6.1 Sol, and GPT-6 Astra sit at 72.0% to 72.3%, tied inside a 7-point margin (as of October 2026). The capability is real; the ranking between the top three is not something these benchmarks can settle.
+As Simon Willison observed in November 2025, "AI coding agents crossed from 'mostly works' to 'actually works'", a point many in the industry came to treat as the category's commercial inflection. Benchmarks ran out soon after. SWE-bench Verified saturated in the summer of 2026, with Claude Fable 5 at 95.0% on June 9 (independently confirmed) and Opus 5 at about 96% in July, and by October 2026 the top systems from Anthropic and OpenAI sat within a fraction of a point of each other on harder benchmarks, inside the margin of error. The capability is real, and the ranking between the top systems is something these benchmarks could not settle.
 
 ---
 
@@ -61,197 +61,53 @@ Modern approaches (Structured Outputs, constrained decoding) attempt to add form
 
 ## IDE-Integrated Tools: Augmenting the Developer
 
-### GitHub Copilot: The Pioneer
+### What the Category Does
 
-Copilot (launched in 2021) became the first mass-market AI coding assistant:
+IDE tools put a model inside the editor at three depths. Inline completion offers ghost text built from the current file and open tabs. Chat and selection edits work over an index of the repository and return a diff to accept or reject. Agent mode plans a change across files, runs terminal commands and tests, and iterates on failures until a check passes.
 
-**Capabilities:**
-- Line-level and function-level autocomplete
-- Code generation from comments
-- Multi-language support
-- Integration with VS Code, JetBrains, Neovim
+The design questions that outlast any product are what context the tool can see (open files, an embedding index of the repository, the language server), which models it can call and whether you can bring your own, where code and telemetry go, and how a change reaches you: an inline suggestion, a diff to review, or a branch.
 
-**Architecture:** Works through a simple pipeline: the user writes code/comments, the system gathers context (current file, open tabs), sends it to a cloud-based model (Codex/GPT), receives suggestions, and displays them as ghost text in the editor.
+Generated code needs the same review as human code, and its security record says why. An NYU study had Copilot complete 89 security-relevant scenarios and found about 40% of the 1,689 resulting programs vulnerable (Pearce et al., IEEE S&P 2022, arXiv 2108.09293). A replication with a newer Copilot, limited to Python, found the vulnerable share down from 36.54% to 27.25% (Majdinasab et al., SANER 2024, arXiv 2311.11177).
 
-**Statistics (2025):**
-- 55% of code is written with Copilot assistance (per GitHub data, among Copilot users)
-- 4.7M+ paying subscribers (Q2 FY2026)
-- Available in Individual, Business, and Enterprise editions
+### Dated History, 2021 to 2026
 
-**Copilot Agent Mode (2025):**
-GitHub Copilot added an agent mode in VS Code that goes beyond inline suggestions. In agent mode, Copilot can autonomously plan changes across multiple files, run terminal commands, execute tests, and iterate on failures. This brings Copilot closer to Cursor and Claude Code in capability, though it remains more tightly integrated with the VS Code/GitHub ecosystem.
+- 2021: GitHub Copilot made inline completion a mass-market product.
+- 2023 to 2024: Cursor built an IDE around the model: a codebase index for retrieval, Cmd+K edits returned as diffs, and Composer for multi-file changes from a natural-language request.
+- 2025: agent modes spread across the category, including Copilot's agent mode in VS Code. In July 2025 Google paid $2.4B to license Windsurf's technology and hire its chief executive, and Cognition, the maker of Devin, acquired the rest of the company.
+- 2026: consolidation and new pricing. Windsurf was rebranded Devin Desktop in June. SpaceX announced an all-stock acquisition of Cursor, valued at about $60B, on June 16 and closed it on August 14. Amazon moved from Q Developer to Kiro, a spec-first IDE, and JetBrains shipped Junie. GitHub Copilot moved from flat seats to usage-based billing on June 1.
 
-**Limitations (standard mode):**
-- Does not understand full project context (agent mode partially addresses this)
-- Hallucinates non-existent APIs
-- An NYU study had Copilot complete 89 security-relevant scenarios and found about 40% of the 1,689 resulting programs vulnerable (Pearce et al., IEEE S&P 2022, arXiv 2108.09293). A replication with a newer Copilot, limited to Python, found the vulnerable share down from 36.54% to 27.25% (Majdinasab et al., SANER 2024, arXiv 2311.11177)
+### Choosing an IDE Tool
 
-### Cursor: The Next Generation
+Feature lists converge within months, so compare tools on the dimensions that decide fit and stay put.
 
-Cursor went further by building an IDE around AI:
-
-**Key innovations:**
-1. **Codebase-aware RAG**: indexes the entire project
-2. **Multi-file editing**: Cmd+K edits multiple files
-3. **Composer**: natural language to code with full context
-4. **Terminal integration**: AI can see command output
-
-**Cursor Architecture:** Built as a multi-layered system where the base Monaco editor works together with the AI Sidebar (providing Chat and Cmd+K functionality), relying on a local index with embeddings of the entire project. The system can use different LLM APIs (Claude, GPT-6, Gemini, custom models) depending on the task and user settings.
-
-**Cmd+K workflow:** Select code, press Cmd+K, describe the change in natural language, AI generates a diff, you accept/reject/edit.
-
-**Composer mode:** For complex multi-file tasks: for example, "Add authentication to all API endpoints". Cursor analyzes the codebase, creates a plan ("I'll modify these 5 files..."), generates changes for each file, and the user reviews and applies.
-
-### IDE Agents Landscape (2026)
-
-The IDE agent market has expanded beyond the original Copilot/Cursor duopoly. As of mid-2026, at least eight major contenders compete across different niches, from privacy-first enterprise tools to open-source community projects. The landscape is evolving rapidly, with acquisitions and rebrandings reshaping competitive dynamics.
-
-| Tool | Key Differentiator | Context | Notable |
-|------|-------------------|---------|---------|
-| **Cursor** | AI-first IDE, ~$4B ARR, 64% Fortune 500. **SpaceX acquisition closed August 14** (~$60B) | ~120K effective context | **Cursor 3.8** (June 18): `/automate` skill (Slack/GitHub triggers), computer use for cloud agents, Design Mode. Free/$20/$60/$200 |
-| **Devin Desktop** (formerly Windsurf, June 2) | Cascade to Devin Local (Rust rewrite), Agent Command Center | 40+ IDEs supported | Cascade EOL July 1. **ACP** (Agent Client Protocol): Codex, Claude, Gemini, OpenCode, Junie as first-class agents |
-| **GitHub Copilot** | Distribution (VS Code, JetBrains, Eclipse, Xcode) | Agent Mode GA | **Usage-based billing (June 1):** AI Credits system ($0.01/credit). Pro $10/mo credits, Pro+ $39/mo. Flat-rate ending |
-| **Cline** | Full transparency, BYOK | 5M+ VS Code installs | Plan/Act modes, total visibility into agent actions |
-| **Kiro** (Amazon, May 7) | Spec-first IDE replacing Q Developer | Requirements, then design, then tasks, then code. Claude/Bedrock | Free/$19 Pro/**$100 Pro Max**. Kiro CLI V3 early access. Q Developer EOL April 2027 |
-| **OpenCode** | #1 open-source coding agent. 160K+ stars, 7.5M MAU | MIT, 75+ model providers, LSP integration | Terminal TUI, desktop app, IDE extension. Air-gapped deployment. Model-agnostic |
-| **Junie** (JetBrains, GA June 17) | Agentic debugging (drives IDE debugger autonomously) | IDE debugger and run configurations | IntelliJ, WebStorm, PyCharm + CLI. Model-agnostic. Structured planning before coding |
-| **Augment Code** | Context Engine over full codebase | Index of the whole codebase | Works as MCP server enriching other tools |
-| **Trae** (ByteDance) | Free frontier model access | GPT and Claude models included | **Privacy warning:** extensive telemetry, 5-year data retention, no opt-out |
-
-**Devin Desktop** (formerly Windsurf, rebranded June 2, 2026):
-Windsurf was rebranded from Codeium in late 2024, acquired by Cognition (July 2025) after Google paid $2.4B to license its technology and hire its CEO, then rebranded again to Devin Desktop (June 2). The Cascade local agent was rewritten in Rust as "Devin Local" (Cascade EOL July 1, 2026). New features: Agent Command Center (Spaces, Kanban view, multi-agent management), Agent Client Protocol support, Devin Cloud agent on $20 Pro plan. All Windsurf settings auto-ported.
-- Supports 40+ IDEs including the full JetBrains stack
-- Multi-model support (Claude, GPT, custom)
-
-**Tabnine:**
-- Privacy-first (option for fully local operation)
-- Personalization to team coding style
-- Enterprise self-hosted
-
-**Amazon Q Developer:**
-- AWS integration
-- Security scanning
-- Transformations (Java upgrades, etc.)
-
-### IDE Tools Comparison
-
-The following comparison focuses on the core capabilities that differentiate IDE-integrated coding tools. Feature availability has converged rapidly, with most tools now offering some form of agent mode, but the depth and reliability of each capability varies.
-
-| Feature | Copilot | Cursor | Devin Desktop (ex-Windsurf) | Tabnine |
-|---------|---------|--------|----------|---------|
-| Multi-file edit | Agent mode | yes | yes (Devin Local) | no |
-| Codebase RAG | Limited | yes | yes | yes |
-| Agent mode | yes (2025) | yes (Composer) | yes (Devin Local) | no |
-| Terminal integration | Agent mode | yes | yes | no |
-| Custom models | Limited | yes | yes | Limited |
-| Price/month | $10-39 | $20 | Free-$20 | $12 |
+| Dimension | Question to ask |
+|-----------|-----------------|
+| Context depth | Does the tool see only open files, an index of the whole repository, or the language server's view of types and references? |
+| Agent capability | Can it edit across files, run terminal commands and tests, and iterate on failures? |
+| Model choice | Is it tied to one vendor, multi-model, or open to your own keys and self-hosted models? |
+| Data handling | Does code leave the machine, what telemetry is collected and for how long, and is self-hosting possible? |
+| Pricing model | Seats, usage, or credits, and what a heavy user costs per month? |
+| Ownership and exit | Who owns the tool and the models behind it, and can settings, rules, and traces be exported? |
 
 ---
 
 ## Autonomous Coding Agents
 
-### Devin (Cognition): The First AI Software Engineer
+Autonomous coding agents take a task, explore the repository, edit files, run commands and tests, and iterate until a check passes. Three deployment shapes emerged, and each fits different work.
 
-Cognition introduced Devin (March 2024) as the "first AI software engineer," marking the beginning of the autonomous coding agent category:
+**Hosted agents that work asynchronously** take an assignment, work in their own environment, and come back with a pull request or a message. Cognition introduced Devin in March 2024 as the "first AI software engineer"; its launch score of 13.86% on SWE-bench was soon surpassed, its pitch moved to an asynchronous "AI teammate" reachable through Slack, and with Devin 2.0 in April 2025 its $500 monthly entry plan gave way to a $20 pay-as-you-go plan billed per unit of agent work.
 
-**Capabilities:**
-- Understands tasks from descriptions
-- Explores the codebase independently
-- Writes and edits code
-- Runs tests, debugging
-- Deploys changes
-- Communicates for clarifications
+**Terminal agents** run on the developer's machine or a server with full access to the repository: they read files, search, make targeted edits, run builds and tests, and commit. Anthropic's Claude Code (2025) is the example this course draws on most. Its loop is the generic one: read the relevant files, form a plan, edit and run commands, verify by running tests and checking compilation, and iterate. Full system access lets it install dependencies, run containers, and call APIs, which is also why it needs the containment Module 14, Agent Security describes.
 
-**Devin Architecture:** A hierarchical system with a central Task Manager that decomposes goals and tracks progress. Below it operate three specialized agents: Planner (subtask planning), Coder (code writing), and Tester (correctness verification). All agents interact through a shared Execution Environment providing Browser, Terminal, Editor, and Git tools for executing real actions.
+**Cloud sandbox agents** clone a repository into an isolated environment, work there, and return a pull request. OpenAI's Codex (May 2025), built on codex-1, a model derived from o3, ran tasks in parallel this way. The sandbox isolates the work and limits interaction, which suits batch work (assign a batch of tasks, review the pull requests later) better than exploratory debugging.
 
-**SWE-bench Results:**
-- Devin at launch (March 2024): 13.86%: a breakthrough at announcement time
-- By mid-2025, Claude-based agents passed 72% on SWE-bench Verified
+Open-source agents such as OpenHands (formerly OpenDevin) let a team self-host the same loop with any model, an agent controller planning the steps and a Docker runtime executing them, so code and data stay in the team's infrastructure.
 
-**Context:** Devin pioneered the category but faced scrutiny over marketing claims. The initial 13.86% SWE-bench score, impressive at launch, was quickly surpassed by open-source alternatives and model-native coding agents. Devin's value proposition shifted toward being an "AI teammate" that works asynchronously on tasks via Slack integration, rather than competing purely on benchmark scores.
+### Patterns Worth Copying
 
-**Pricing:**
-- $500/month for teams at launch, cut to $20/month within a year (see below)
-- Metered usage for compute
+Four features of Claude Code are worth reading as agent-architecture patterns, because each answers a failure mode this module describes. **Sub-agents** partition work so parallel effort does not contend, which is the decomposition lever Module 04 identifies as the thing that actually helps. **Checkpoints** make an autonomous edit revertible, converting a destructive action into a recoverable one. **Hooks** put deterministic code on either side of a tool call, which is where a policy check belongs, ahead of the side effect and outside the model's judgement. **Scheduled routines** turn an agent from a request handler into a persistent process, which brings the state-management costs Module 03, Agent Architectures covers under the execution plane. Project memory files such as CLAUDE.md, MCP servers for databases and APIs, and extended thinking before acting complete the toolkit.
 
-### OpenHands (formerly OpenDevin)
-
-Open-source alternative to Devin:
-
-**Features:**
-- Fully open source
-- Extensible architecture
-- Support for different LLMs (Claude, GPT, Llama)
-- Docker-based sandboxing
-
-**Architecture:** Consists of three main components, AgentController (planning and decision-making), DockerRuntime (isolated execution), AgentMemory (tracking action history for replanning). The agent works in an iterative cycle: creates a plan, executes actions in a Docker sandbox, saves results to memory, and replans based on accumulated experience when necessary.
-
-**Self-hosting:** Available via Docker image `ghcr.io/all-hands-ai/openhands:latest`, runs on port 3000. Fully user-controlled, data does not leave the infrastructure.
-
-### Claude Code (Anthropic)
-
-Anthropic's CLI-based coding agent, one of the most capable autonomous coding tools available:
-
-**Capabilities:**
-- Full agentic workflow in the terminal with autonomous multi-step task execution
-- Deep codebase understanding through file reading, grep, glob, and semantic search
-- Multi-file editing with surgical precision (edit specific lines, not whole files)
-- Runs commands, tests, and build tools with output analysis
-- Git integration (commits, PRs, branch management)
-- MCP server support for extensibility (connect to databases, APIs, custom tools)
-- Sub-agent architecture (spawns specialized agents for parallel subtasks)
-- Extended thinking for complex reasoning before acting
-- Hooks system for custom automation (pre/post tool execution)
-- Project memory (CLAUDE.md files for persistent project context)
-- Checkpoints that save state before a change, so a bad edit is revertible without reconstructing the session
-- Scheduled routines for recurring autonomous work
-
-Four of those items are worth reading as agent-architecture patterns rather than product features, because each answers a failure mode this module describes. **Sub-agents** partition work so parallel effort does not contend, which is the decomposition lever Module 04 identifies as the thing that actually helps. **Checkpoints** make an autonomous edit revertible, converting a destructive action into a recoverable one. **Hooks** put deterministic code on either side of a tool call, which is where a policy check belongs, ahead of the side effect rather than inside the model's judgement. **Scheduled routines** turn an agent from a request handler into a persistent process, which brings the state-management costs Module 03, Agent Architectures covers under the execution plane.
-
-**Architecture:** Claude Code operates as an agentic loop: the user provides a task, the agent reads relevant files, forms a plan, executes edits and commands, verifies results (runs tests, checks compilation), and iterates until success. Unlike IDE-integrated tools, it has full system access. It can install dependencies, run Docker containers, interact with APIs, and manage infrastructure.
-
-**Key differentiators:**
-- **No IDE required**: works in any terminal. This makes it accessible for server-side development, CI/CD integration, and headless environments
-- **MCP extensibility**: connects to any MCP server, giving it access to databases, APIs, and custom tools beyond file/terminal operations
-- **Spec-driven development**: excels at implementing features from detailed specifications. This makes it effective for the "write spec becomes agent implements" workflow pattern
-
-**SWE-bench performance:** Claude Code achieved 72.7% on SWE-bench Verified with Claude Sonnet 4 (mid-2025). Later Claude models pushed the figure to 88.6% (Claude Opus 4.8, May 2026) and about 96% (Opus 5, July 2026), on a benchmark OpenAI had stopped reporting in February 2026 because of flawed tests and contamination.
-
-### OpenAI Codex (2025)
-
-OpenAI's cloud-based autonomous coding agent, released mid-2025:
-
-**Capabilities:**
-- Runs in a cloud sandbox environment (not local)
-- Works on GitHub repositories: reads code, writes implementations, creates PRs
-- Parallel task execution: can work on multiple tasks simultaneously
-- Powered by codex-1 (specialized model derived from o3)
-- Integrated into ChatGPT Pro and Team plans
-
-**Architecture:** Codex operates asynchronously in cloud sandboxes. The user assigns a task (e.g., "Implement the login endpoint based on this spec"), Codex clones the repo, works autonomously, and produces a PR with changes. Multiple tasks can run in parallel. The sandbox provides isolation but limits interaction, no real-time collaboration like Claude Code.
-
-**Trade-offs:** Excellent for batch-style development (assign multiple tasks, review PRs later), but less suitable for interactive, iterative development where real-time feedback is important.
-
-**Codex capabilities expansion (April 2026):** Codex has evolved beyond its initial PR-generation workflow:
-- **Computer use**: Codex can operate macOS apps by seeing, clicking, and typing. This enables native app testing, simulator flows, and GUI-only bug reproduction
-- **In-app browser**: open local or public pages that do not require sign-in, comment directly on the rendered page, and ask Codex to address page-level feedback
-- **Image generation**: using gpt-image-1.5 to generate and iterate on images for product concepts, frontend designs, mockups, and games within the same coding workflow
-- **90+ plugins**: integrations with Atlassian Rovo, CircleCI, CodeRabbit, GitLab Issues, Microsoft Suite, Neon (Databricks), Remotion, Render, and others
-- **$100/month Pro plan** for longer, high-intensity Codex sessions (in addition to the existing ChatGPT Pro/Team inclusion)
-- **GPT-5.3-Codex-Spark**: a research preview of a smaller, real-time coding model delivering 1000+ tokens per second for near-instant feel
-- **OpenAI acquires Ona** (ex-Gitpod, June 11): persistent agent environments that survive across sessions. Expands Codex beyond single-device/session limitations. Agents can maintain state, file systems, and running processes across multiple work sessions
-
-### Devin Desktop (formerly Windsurf, formerly Codeium)
-
-Codeium rebranded to Windsurf in late 2024, pivoting from autocomplete to an agentic IDE. Acquired by Cognition (Devin's parent company) in July 2025, days after Google paid $2.4B to license Windsurf's technology and hire its CEO and co-founder.
-
-**Key features:**
-- **Cascade** (replaced by Devin Local on July 1, 2026): an agentic coding engine that can reason across multiple files, run terminal commands, and iterate on solutions
-- **Flows**: persistent context that tracks what you're working on across sessions
-- Multi-model support (Claude, GPT, custom models)
-- Combined with Devin's autonomous agent capabilities post-acquisition
-
-**Positioning:** Part of Cognition since the July 2025 acquisition, combining Windsurf's IDE experience with Devin's autonomous agent capabilities. Targets the "agent-first" pole of the market alongside Cursor (IDE-first) and Claude Code (CLI-first).
+By 2026 the shapes were converging: hosted agents gained computer use, browsers, and persistent environments that survive across sessions (OpenAI acquired Ona, formerly Gitpod, for that in June 2026), and IDE vendors added cloud agents of their own. On benchmarks, Claude Code with Claude Sonnet 4 scored 72.7% on SWE-bench Verified in mid-2025, and later models reached about 96% in July 2026 on a benchmark OpenAI had stopped reporting in February because of flawed tests and contamination (see Benchmarks below).
 
 ---
 
@@ -505,7 +361,7 @@ The rise of capable coding agents has enabled a new development workflow: **spec
 
 ### Why This Works Now
 
-Coding agents like Claude Code and Codex excel when given clear, detailed specifications. The spec provides unambiguous context that eliminates the interpretation problems inherent in natural language. The agent's ability to read the entire codebase, run tests, and iterate means it can handle implementation details autonomously.
+Coding agents work best when given clear, detailed specifications. The spec provides unambiguous context that eliminates the interpretation problems inherent in natural language. The agent's ability to read the entire codebase, run tests, and iterate means it can handle implementation details autonomously.
 
 ### Practical Considerations
 
@@ -513,64 +369,37 @@ Coding agents like Claude Code and Codex excel when given clear, detailed specif
 
 **The spec is the new bottleneck.** Writing a good spec takes significant thought: arguably the hardest part of software engineering. But the spec is also the most valuable artifact: it is documentation, test criteria, and implementation guide simultaneously.
 
-**Tools supporting this pattern:** Claude Code (reads spec files, implements across codebase), Codex (takes specs as task descriptions, produces PRs), Cursor Composer (reads spec in context, generates multi-file changes).
+**Every agent shape supports the pattern:** terminal agents read spec files from the repository and implement across the codebase, cloud agents take a spec as the task description and return a pull request, and IDE agents read it in context and produce multi-file changes.
 
 ---
 
 ## Terminal Agents: A New Category
 
-A distinct category emerged in 2025-2026: agents that operate directly in the terminal or shell, outside any IDE. Terminal agents represent a philosophical shift from "AI assists while you code" to "AI codes while you oversee."
+A distinct category emerged in 2025 and 2026: agents that operate directly in the terminal or shell, outside any IDE. Terminal agents represent a philosophical shift from "AI assists while you code" to "AI codes while you oversee."
 
 **Why terminal agents?** IDE agents are constrained by the editor paradigm. They operate on files the user has open. Terminal agents operate on entire repositories: they can read any file, run any command, execute tests, install dependencies, interact with Git, and iterate autonomously. This makes them closer to "agentic engineering" (Karpathy's term for the successor to vibe coding) than to autocomplete.
 
-**Claude Code** (Anthropic): Anthropic's terminal agent. Runs on the Claude 5.5 models, with **Claude Fable 5.1** available on Max and Team Premium plans for multi-day agentic sessions. 1M token context (GA March 2026), 128K output. Key features: Agent Teams (multiple Claude Code instances coordinating on a task), `/loop` (cron-like mechanism for recurring tasks), `/goal` command (goal-oriented execution), `claude agents` dashboard for managing multiple background sessions, compaction (automatic context summarization for infinite-length sessions), MCP extensibility. Opus 4.8 fast mode is 3x cheaper than previous models. $1B+ ARR within six months of availability: one of the fastest B2B product launches in enterprise software history. Average developer cost ~$6/day. At the Code with Claude conference (May 6, 2026), Anthropic announced **Dreaming** (background self-optimization between sessions), **Outcomes** (goal-oriented execution until success criteria are met), and the Claude Code Desktop redesign with Agent View.
+**Dated examples.** Anthropic's Claude Code (2025) and OpenAI's open-source Codex CLI (2025, later rewritten in Rust) defined the category, and both grew background sessions, subagents, goal-oriented modes, and remote monitoring through 2026. Google's history shows the operational risk in account-based access: after announcing Antigravity CLI as the successor to Gemini CLI on May 19, 2026, Google stopped serving Gemini CLI to free, Google AI Pro, and Ultra accounts on June 18, while organizations with Gemini Code Assist Standard or Enterprise licenses and users of paid API keys kept access (Google Developers Blog, May 19, 2026). Teams whose CI jobs ran Gemini CLI under personal accounts had one month to migrate.
 
-**Codex CLI** (OpenAI): open-source terminal agent written in Rust. Full-screen terminal UI, multimodal inputs (screenshots, diagrams, Figma mockups), offering GPT-6.1 Sol since September 29, 2026 (originally GPT-5.6, with GPT-5.5 for Pro subscribers). **5M weekly active users** (June 2026, up from 4M). Codex expanded beyond coding to knowledge work (June 2, 2026): data analysis (+110% WoW), research (+37%), reports/spreadsheets (+36%). Non-developer users now 20% and growing 3x faster than developers. Role-specific plugins for banking, sales, and other verticals. Included in existing ChatGPT subscriptions (20M+ paying users get access at no additional cost). Represents OpenAI's bet on distribution, bundling agent capability with the consumer platform. **Codex subagents GA (May 2026):** manager-worker model with up to 8 parallel agents. Multi-day automations (persistent execution across sessions), Codex Mobile (May 14) for remote monitoring and approval, **Goal Mode GA** for goal-oriented autonomous execution. Token-based billing (as of late May 2026).
+**Aider**, an open-source terminal agent, is Git-native: every edit is automatically committed, which makes changes easy to review and revert. It pioneered the **Architect/Editor dual-role pattern**: a reasoning model plans the change and a second model turns the plan into code edits. Aider introduced it in September 2024 because OpenAI's o1 models reasoned well but often produced malformed edit instructions, and the pairing of o1-preview with an editor model reached 85% on Aider's own editing benchmark. The pattern can also save money when the editor is cheaper and carries most of the tokens. The saving follows from the token split and the price ratio, so measure both. It generalizes: any agent system can split "thinking" and "doing" across model tiers.
 
-**Antigravity CLI** (Google, announced May 19, 2026): Google's terminal agent, built in Go with parallel asynchronous agent orchestration, and its successor to Gemini CLI for individual accounts. On June 18, 2026, a month after the announcement, Gemini CLI stopped serving free, Google AI Pro, and Ultra accounts, while organizations with Gemini Code Assist Standard or Enterprise licenses and users of paid API keys kept access (Google Developers Blog, May 19, 2026). Teams whose CI jobs ran Gemini CLI under personal accounts had one month to migrate. Antigravity CLI is Google's answer to Claude Code: a terminal-first agent with full system access and multi-agent orchestration.
+**Vertical integration is the question to carry forward.** When SpaceX closed its acquisition of Cursor on August 14, 2026, a single owner came to control the IDE, the agent runtime, model routing, telemetry, and the compute underneath. That can lower latency and price, since every layer can be tuned against the others. It also raises switching cost at every one of those layers at once, and it makes model neutrality a matter of vendor incentive instead of architecture: nothing forces a router to send work to a competitor's model if the owner's own model is cheaper for the owner.
 
-**Aider**: open-source (39-42K GitHub stars, 15B tokens processed per week). Git-native: every edit is automatically committed. This makes it easy to review and revert. Pioneered the **Architect/Editor dual-role pattern**: a reasoning model plans the change and a second model turns the plan into code edits. Aider introduced it in September 2024 because OpenAI's o1 models reasoned well but often produced malformed edit instructions, and the pairing of o1-preview with an editor model reached 85% on Aider's own editing benchmark. The pattern can also save money when the editor is cheaper and carries most of the tokens. The saving follows from the token split and the price ratio, so measure both. It generalizes: any agent system can split "thinking" and "doing" across model tiers.
-
-**IDE market consolidation (as of October 2026):** SpaceX announced the acquisition of Anysphere (Cursor) for ~$60B in an all-stock deal on June 16, the largest acquisition of a VC-backed startup in history, and **the deal closed on August 14, 2026**. Cursor (~$4B ARR with about 75% of revenue from enterprise, 1M+ paying users, 64% of Fortune 500) now belongs to SpaceX, which cites access to a large GPU pool, lower inference cost, and in-house model development, naming Grok 4.6 as the first product result.
-
-The vertical-integration question is the one to carry forward. **A single owner now controls the IDE, the agent runtime, model routing, telemetry, and the compute underneath.** That can genuinely lower latency and price, since every layer can be tuned against the others. It also raises switching cost at every one of those layers simultaneously, and it makes model neutrality a matter of vendor incentive rather than architecture: nothing forces Cursor to route to Claude or GPT if Grok is cheaper for the owner.
-
-For an enterprise buyer that turns into five specific questions, none of which the announcement answers: what the data-processing terms say, who the subprocessors are, which model provider actually served a given request behind the routing layer, whether traces and skills can be exported, and whether an exit path has been tested rather than assumed. Ask them before the integration deepens, because the answers get harder to change once the tooling is embedded.
+For an enterprise buyer that turns into five specific questions, none of which an acquisition announcement answers: what the data-processing terms say, who the subprocessors are, which model provider actually served a given request behind the routing layer, whether traces and skills can be exported, and whether an exit path has been tested rather than assumed. Ask them before the integration deepens, because the answers get harder to change once the tooling is embedded.
 
 The fifth question got a worked answer within weeks. OpenAI announced it would end Cursor's access to its models on November 12, 2026, invoking a change-of-ownership clause and citing past contract disputes with Musk's companies. Cursor said OpenAI models carried about 5% of its traffic, which made the cut survivable for Cursor and still disruptive for any customer whose workflow was tuned to an OpenAI model inside it. Read it from the buyer's side: a tool that routes across vendors inherits every vendor's contract terms with the tool's owner, and a change of owner can remove a model from your stack without anything changing in your own contract.
 
-Market position elsewhere shifted too: GitHub Copilot's share of the coding-assistant market reportedly fell from 67% to 51% while it kept the largest installed base at roughly 20M cumulative users, of whom 4.7M pay. Read those two Copilot numbers as different things, since reach and revenue have separated for it in a way they have not for the subscription-only tools. Claude Code passed a $2.5B run rate by February 2026. Seven major contenders remain: **Claude Code** (CLI-first, $2.5B+ run rate), **Cursor/SpaceX** (IDE-first, $60B acquisition), **Devin Desktop** (agent-first, Cognition $48B), **Codex** (5M weekly, knowledge work expansion), **Copilot** (4.7M paying subscribers, usage-based since June 1), **Kiro** (Amazon, spec-driven), **Antigravity** (Google, replaces Gemini CLI). The future split is "interactive" (human-in-the-loop, real-time) vs. "autonomous" (assign and forget).
-
-**Composable stack trend:** Rather than consolidating on a single tool, the fastest-shipping developers compose multiple agents: Cursor for IDE editing + Claude Code for terminal automation + Codex for async batch tasks + Antigravity for Google ecosystem orchestration. The tools form a layered ecosystem, not a winner-take-all market. "Developers shipping fastest are composing, not choosing" (as of late May 2026).
+**Composing agents by shape.** Many teams combine agents instead of choosing one: an IDE agent for interactive editing, a terminal agent for repository-wide automation, and a cloud agent for batch tasks. The split that lasts is between interactive work, with a person in the loop in real time, and autonomous work that is assigned and reviewed later.
 
 ---
 
 ## Multi-Agent Coding
 
-Single-agent coding handles most tasks well, but certain scenarios benefit from multiple agents coordinating:
-
-**Agent Teams** (Anthropic): multiple Claude Code instances working on different aspects of a task in parallel. For example, one agent refactors the backend API while another updates the frontend components that depend on it. The orchestrator ensures consistency across changes.
-
-**Augment "Intent"**: a multi-agent macOS application that decomposes a coding task into subtasks and assigns each to a specialized sub-agent. The Context Engine (which works as an MCP server) provides each agent with focused, relevant codebase context.
-
-**GitHub Agent HQ**: Claude and Codex are available as alternative agents directly within GitHub, alongside Copilot. Developers can assign issues to the agent best suited for the task.
+Single-agent coding handles most tasks well, but certain scenarios benefit from multiple agents coordinating. Dated examples from 2025 and 2026 show the forms it took: a team of Claude Code instances working on different parts of a task in parallel (Anthropic's Agent Teams), a macOS application that split a task across specialized subagents fed by a shared codebase index (Augment's Intent), and GitHub letting developers assign an issue to Claude or Codex alongside Copilot (Agent HQ).
 
 **When multi-agent coding helps:** Large refactors spanning many files, cross-repository changes, simultaneous frontend + backend + tests, code migration projects. **When single-agent suffices:** Most day-to-day development tasks, adding features, fixing bugs, writing tests for a bounded scope.
 
----
-
-## Devin Ecosystem Evolution
-
-Devin (Cognition Labs) represented the first "AI software engineer", a fully autonomous agent that operates in its own development environment. The ecosystem has evolved:
-
-**Pricing and adoption, as dated history:** With Devin 2.0 in April 2025, Cognition replaced its $500 monthly entry plan with a $20 pay-as-you-go plan billed per unit of agent work, so cost follows usage instead of seats. In July 2025 Goldman Sachs announced a pilot that would start with hundreds of Devin instances working alongside its 12,000 developers under human supervision; its technology chief expected gains of up to three or four times those of earlier AI tools, an expectation stated before any measurement (CNBC interview, July 11, 2025).
-
-**Product expansion beyond coding:**
-- **Devin Search**: agentic Q&A over codebases with auto-generated architecture diagrams and wiki pages
-- **Devin Review**: AI code review integrated into PR workflows
-- **Desktop Testing**: end-to-end testing via computer use capabilities
-
-**Architectural distinction:** Devin operates asynchronously: you assign a task and come back later to a completed PR. Cursor and Claude Code are synchronous: you interact in real-time. This makes Devin a "colleague you delegate to" rather than a "tool you use." The distinction matters for team workflows: Devin handles bounded, well-specified tasks; interactive agents handle exploration, debugging, and iterative development.
+**Synchronous and asynchronous agents divide the work.** An asynchronous agent is a colleague you delegate to: you assign a bounded, well-specified task and come back to a finished pull request. A synchronous agent is a tool you work with in real time, better for exploration, debugging, and iterative development.
 
 ---
 
@@ -584,29 +413,7 @@ The phrase "1000x developer" has entered the discourse, but the reality is more 
 
 This creates a new **"Orchestrator" role** distinct from the traditional "Coder" role. The orchestrator writes specifications, reviews agent output, manages context, and makes architectural decisions. The shift is from "how do I implement this?" to "how do I specify this clearly enough for agents to implement?", which is a return to the core skill of software engineering: clear thinking about requirements.
 
-**The cost reality: Uber's cautionary tale.** Uber burned its entire 2026 AI tooling budget in four months after Claude Code adoption jumped from 32% to 84% of its 5,000-engineer organization. Monthly API costs reached $500-2,000 per engineer. The 10x developer is also a 10x cost center. Without per-engineer budgets, cost alerts, and usage-based routing (cheap models for routine tasks, frontier models only when needed), AI coding tools can consume budgets faster than they generate value. This is not an argument against adoption. It is an argument for treating AI tool costs as infrastructure spend that requires capacity planning, not as a free productivity boost.
-
----
-
-## Key Takeaways
-
-1. **IDE tools (Copilot, Cursor, Devin Desktop) augment the developer**: agent modes now enable multi-file autonomous editing alongside traditional autocomplete
-
-2. **Autonomous agents (Claude Code, Codex, OpenHands) solve tasks end-to-end** on the tasks benchmarks contain. Scores in the nineties on SWE-bench Verified said more about the benchmark than about the agents: on Scale's private commercial set in mid-2026 the same class of system solved fewer than half of the tasks
-
-3. **Coding benchmarks are used up within a year or two**: SWE-bench Verified saturated by mid-2026, and SWE-bench Pro, its successor, was found about 30% broken and saturated again after repair. A coding score means something only with its harness, its version, and who ran it named, and your own repositories decide
-
-4. **Context management is critical**: the agent must understand the codebase, not just the current file
-
-5. **Spec-driven development** has become a powerful workflow: human writes spec, agent implements
-
-6. **Security concerns remain:** code injection, secrets, dependencies, hallucinated packages
-
-7. **Supply chain security is an emerging concern**: AI-generated code introduces new attack vectors, including hallucinated package attacks where LLMs suggest non-existent packages that attackers register with malware
-
-8. **Trend: convergence toward agent-native tools**: Cursor, Devin Desktop, and Copilot agent mode all moving toward autonomous multi-file editing
-
-9. **CLI agents (Claude Code) and cloud agents (Codex)** represent two complementary paradigms: interactive vs. asynchronous
+**The cost reality, as dated history.** Uber's chief technology officer confirmed in the spring of 2026 that the company had exhausted its planned 2026 AI budget by April, after Claude Code spread across its roughly 5,000 engineers, from 32% of them in February to 84% classified as agentic coding users by March. Reported costs ran from $500 to $2,000 per engineer per month, and internal leaderboards ranked engineers by usage (reported by The Information and Forbes, May 2026). Usage-based tools with incentives to use them more can consume a budget faster than they generate value, so set per-engineer budgets and cost alerts, route routine tasks to cheap models, and plan AI tool spend as infrastructure capacity.
 
 ---
 
@@ -647,4 +454,26 @@ A defense pattern gaining traction: use one AI agent to security-review code pro
 
 ### MCP Tool Description Injection
 
-Coding agents that use MCP servers to access tools (file systems, databases, APIs) are vulnerable to tool description injection. A malicious MCP server can craft tool descriptions that manipulate the agent into executing unintended operations. The CurXecute attack (CVE-2025-54135) demonstrated this: a malicious VS Code extension used crafted MCP tool descriptions to hijack a coding agent's actions. See Module 14, Agent Security for MCP security incidents and mitigations.
+Coding agents that use MCP servers to access tools (file systems, databases, APIs) are vulnerable to tool description injection. A malicious MCP server can craft tool descriptions that manipulate the agent into executing unintended operations. The CurXecute vulnerability in Cursor (CVE-2025-54135, disclosed by Aim Labs in August 2025) showed a related chain: instructions planted in a public Slack channel reached the agent through a connected MCP server and made it rewrite the MCP configuration, which Cursor then started without asking, running the attacker's command. Cursor fixed it in version 1.3. See Module 14, Agent Security for MCP security incidents and mitigations.
+
+---
+
+## Key Takeaways
+
+1. **IDE tools augment the developer** at three depths, from inline completion to agent modes that edit across files and run tests. Compare them on context depth, model choice, data handling, pricing, and exit
+
+2. **Autonomous agents solve tasks end-to-end** on the tasks benchmarks contain. Scores in the nineties on SWE-bench Verified said more about the benchmark than about the agents: on Scale's private commercial set in mid-2026 the same class of system solved fewer than half of the tasks
+
+3. **Coding benchmarks are used up within a year or two**: SWE-bench Verified saturated by mid-2026, and SWE-bench Pro, its successor, was found about 30% broken and saturated again after repair. A coding score means something only with its harness, its version, and who ran it named, and your own repositories decide
+
+4. **Context management caps quality**: an agent that sees only the current file misses the interfaces and tests that constrain the change
+
+5. **Spec-driven development**: a human writes the spec and an agent implements it, which makes the spec both the bottleneck and the most valuable artifact
+
+6. **Security concerns remain:** code injection, secrets, dependencies, hallucinated packages
+
+7. **Supply chain security is an emerging concern**: AI-generated code introduces new attack vectors, including hallucinated package attacks where LLMs suggest non-existent packages that attackers register with malware
+
+8. **Products converge and change hands within months**: by 2026 IDE tools, terminal agents, and cloud agents had grown toward each other, and acquisitions changed who owned the IDE, the runtime, and the routing. Ask the five ownership questions before integrating deeply
+
+9. **Terminal agents and cloud agents** are two complementary shapes: interactive work with a person in the loop, and asynchronous work assigned and reviewed later

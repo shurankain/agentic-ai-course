@@ -20,7 +20,7 @@ This is fundamentally inefficient. The human brain does not work this way: when 
 
 In response to these limitations, the research community pursued two fundamentally different paths:
 
-**The first path: sparse computation (MoE):** If the entire model is not needed for every request, create multiple specialized "experts" and dynamically select the relevant ones. This idea is not new: the first MoE models appeared in 1991. But only in 2023-2024, with Mixtral and GPT-4, did MoE prove its viability. By 2025, MoE became the dominant architecture for frontier models: DeepSeek V3/R1 (671B total, 37B active), Llama 4 Scout/Maverick, Qwen 3 235B, and GPT-5 all use MoE.
+**The first path: sparse computation (MoE):** If the entire model is not needed for every request, create multiple specialized "experts" and dynamically select the relevant ones. This idea is not new: the first MoE models appeared in 1991. But only in 2023-2024, with Mixtral and GPT-4, did MoE prove its viability. By 2025 MoE had become the common design for open frontier models: DeepSeek V3 and R1 (671B total, 37B active), Llama 4 Scout and Maverick, and Qwen 3 235B all used it, while the labs behind closed models disclosed little about their architectures.
 
 **The second path: alternative sequence processing (SSM):** If attention with quadratic complexity is the bottleneck, replace it with a mechanism that has linear complexity. State Space Models borrow ideas from control theory: instead of storing the entire history, compress it into a fixed-size state that updates with each new token. Mamba (December 2023) demonstrated that this approach can compete with Transformers.
 
@@ -58,7 +58,7 @@ MoE is not a new idea. The concept appeared in 1991, long before the deep learni
 
 **Inference infrastructure:** Efficient MoE deployment requires expert parallelism, placing different experts on different GPUs. This differs from standard tensor parallelism and requires all-to-all communication patterns. Frameworks like DeepSpeed and Megatron-LM developed efficient support for this in 2023-2024.
 
-**Production validation:** Before Mixtral (December 2023), there was no widely available open-source MoE model demonstrating production-ready quality. Mixtral opened the door, and by 2025, MoE is the default for frontier models. DeepSeek V3 (December 2024) proved that MoE + architectural innovations can match GPT-4o quality at $5.5M training cost. Llama 4 (April 2025) demonstrated MoE with native multimodal early fusion and 10M token context (Scout variant). Every major frontier model now uses some form of sparse computation.
+**Production validation:** Before Mixtral (December 2023), there was no widely available open-source MoE model demonstrating production-ready quality. Mixtral opened the door, and by 2025 MoE was the default for open frontier models. DeepSeek V3 (December 2024) showed that MoE with architectural innovations could match GPT-4o on many benchmarks, for a final training run its report priced at $5.576M at an assumed $2 per GPU-hour. Llama 4 (April 2025) demonstrated MoE with native multimodal early fusion and a 10M token context (Scout variant).
 
 ### MoE Architecture: How It Works
 
@@ -117,7 +117,7 @@ The self-attention mechanism computes relationships between all pairs of tokens:
 
 Memory is only part of the problem: even with Flash Attention, which optimizes memory access patterns, the computational complexity remains O(n²).
 
-**Why is this critical?** Because the context window has become a competitive advantage. Gemini 3.8 Flash and Gemini 4 Argon with 1M tokens, every Claude 5.5 tier and GPT-6 with about 1M, Llama 4 Scout with 10M: long context has shifted from a desirable feature to a necessity for enterprise use cases. But quadratic complexity makes this prohibitively expensive with classic attention.
+The context window became a competitive advantage. By 2026 frontier models from the major labs offered windows of about 1M tokens and Llama 4 Scout 10M, and long context had become a requirement for many enterprise use cases. But quadratic complexity makes this prohibitively expensive with classic attention.
 
 **Attempts to solve through attention modifications** proceeded in parallel: Sparse Attention (process not all token pairs), Linear Attention (approximate softmax), Flash Attention (optimize memory access). All of these improved constants but did not change the fundamental O(n²) complexity.
 
@@ -244,7 +244,7 @@ AI21 Labs introduced Jamba (March 2024), the first production-ready hybrid model
 - 256K token context with a smaller memory footprint than a pure Transformer
 - Quality comparable to Mixtral 8x7B
 
-**Why this matters:** Jamba proved that hybrid architectures work in production. It paved the way for NVIDIA Bamba (optimized for TensorRT-LLM) and IBM Granite 4.0 (enterprise focus with compliance features).
+**Why this matters:** Jamba proved that hybrid architectures work in production. It paved the way for IBM's Bamba and Granite 4.0 and NVIDIA's Nemotron-H.
 
 ### Architectural Patterns of Hybrid Models
 
@@ -364,17 +364,17 @@ Two readings matter here. Mixtral carries 47B of weights and runs at the speed o
 
 Measure this yourself before believing any of it. Run a warm-up pass so CUDA kernel initialization does not land inside the first timing, call `torch.cuda.synchronize()` on both sides of the measurement since kernel launches are asynchronous and an unsynchronized timer measures the launch rather than the work, and test at the context length you actually serve. Benchmarks published at 2K context tell you nothing about a 32K workload.
 
-### Architecture Landscape in 2025: Confirmed Trends
+### Architecture Trends Through 2025
 
-**MoE is the dominant frontier architecture:** What was a prediction is now reality. DeepSeek V3/R1 (671B total, 37B active), Llama 4 Scout and Maverick, Qwen 3 235B, Gemini 2.5 Pro, and GPT-5 all use MoE. At scales >100B parameters, dense inference is economically impractical. MoE is no longer experimental. It is the default.
+**MoE became the common frontier architecture:** DeepSeek V3 and R1 (671B total, 37B active), Llama 4 Scout and Maverick, and Qwen 3 235B all used it, and Google described Gemini 2.5 as a sparse MoE; OpenAI did not disclose GPT-5's architecture. Above about 100B parameters, the cost of dense inference pushed open releases toward MoE.
 
-**Llama 4 architecture (April 2025)** deserves special attention. Meta's Llama 4 introduced MoE with native multimodal early fusion: images, text, and video are tokenized into a shared space from the start, not bolted on via adapters. **Scout** (109B total, 17B active, 16 experts) achieves a 10M token context window through an interleaved attention pattern. **Maverick** (400B total, 17B active, 128 experts) targets quality-competitive performance with GPT-4o and Claude Sonnet 4. The MoE routing uses a shared expert (always active) plus routed experts, similar to DeepSeek's approach.
+**Llama 4 architecture (April 2025)** deserves special attention. Meta's Llama 4 introduced MoE with native multimodal early fusion: text and vision tokens share one backbone from the start of pre-training, where Llama 3.2 had attached vision through adapter layers. **Scout** (109B total, 17B active, 16 experts) achieves a 10M token context window through an interleaved attention pattern. **Maverick** (400B total, 17B active, 128 experts) was reported by Meta to beat GPT-4o and Gemini 2.0 Flash on a range of benchmarks, a launch marred by Meta's use of an unreleased experimental variant on the LMArena leaderboard. The MoE routing uses a shared expert (always active) plus routed experts, similar to DeepSeek's approach.
 
-**SSMs found their niche but did not replace Transformers:** Mamba-2 (May 2024) proved SSM-attention duality and improved GPU utilization 2-8x. RWKV-6 added adaptive forgetting. But pure SSMs have not surpassed Transformers on broad benchmarks. The practical outcome: SSMs excel at long context and edge deployment, but the main event is hybrid architectures.
+**SSMs found their niche but did not replace Transformers:** Mamba-2 (May 2024) established SSM-attention duality, with a core layer 2-8x faster than Mamba-1's. RWKV-6 added adaptive forgetting. Pure SSMs did not surpass Transformers on broad benchmarks. The practical outcome: SSMs excel at long context and edge deployment, but the main event is hybrid architectures.
 
-**Hybrid architectures are the practical path:** Jamba proved the concept in early 2024. By 2025, hybrid designs are mainstream: NVIDIA Bamba (optimized for TensorRT-LLM), IBM Granite 4.0, Google's Griffin and Hawk models. The typical pattern is SSM layers for efficiency with periodic attention layers for retrieval precision.
+**Hybrid architectures became the practical path:** Jamba proved the concept in early 2024. By 2025 hybrid designs were widespread: IBM's Bamba and Granite 4.0, NVIDIA's Nemotron-H, and Google's Griffin and Hawk models. The typical pattern is SSM layers for efficiency with periodic attention layers for retrieval precision.
 
-**Hardware co-evolution is real:** NVIDIA Blackwell GPUs (2024) and the H200 are optimized for sparse computation patterns. FP8 mixed-precision training, which the DeepSeek-V3 report validated at the scale of a 671B model, doubles peak tensor-core throughput over BF16 on Hopper GPUs. The hardware-software co-design cycle is accelerating.
+**Hardware co-evolved with these designs:** NVIDIA's Hopper and Blackwell generations added FP8 and then FP4 tensor-core formats that low-precision training and inference rely on. FP8 mixed-precision training, which the DeepSeek-V3 report validated at the scale of a 671B model, doubles peak tensor-core throughput over BF16 on Hopper GPUs.
 
 ---
 

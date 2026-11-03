@@ -192,7 +192,7 @@ RWKV-6 (2024) brought significant improvements over RWKV-5:
 
 By 2025, a clear consensus has emerged: **pure SSMs will not replace Transformers, but hybrid architectures are the practical future.**
 
-**Evidence:** No pure SSM has matched Transformer quality on broad benchmarks at scale. But hybrids (Jamba, Griffin, NVIDIA Bamba, IBM Granite 4.0) consistently demonstrate 70-90% of Transformer quality at lower compute cost on long sequences.
+**Evidence:** No pure SSM has matched Transformer quality on broad benchmarks at scale. But hybrids (Jamba, Griffin, IBM's Bamba and Granite 4.0, NVIDIA's Nemotron-H) consistently demonstrate 70-90% of Transformer quality at lower compute cost on long sequences.
 
 **Why pure SSMs fall short:** The fundamental limitation is fixed state size. No matter how sophisticated the selection mechanism, compressing an arbitrarily long history into a fixed-size state inevitably loses information. Periodic attention layers act as "checkpoints" that preserve critical information.
 

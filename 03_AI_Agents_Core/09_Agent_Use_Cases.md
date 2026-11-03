@@ -49,15 +49,15 @@ Coding agents have become the most successful category of AI agents, and this is
 
 **Cursor**: an AI-first IDE built on VS Code. Integrates full project context, supports multi-file editing, understands codebase structure. Has become the standard for many developers.
 
-**GitHub Copilot**: the category pioneer, integrated into most IDEs. Evolved from autocomplete to a full-featured agent with Copilot Workspace.
+**GitHub Copilot**: the category pioneer, integrated into most IDEs, which grew from autocomplete to an agent mode in the editor and a coding agent that works from GitHub issues.
 
 **Devin (Cognition)**: an autonomous software engineer that operates in its own development environment and can execute tasks end-to-end.
 
-**Roo Code (Roo Cline)**: an open-source alternative with 20K+ stars (as of early 2026). Runs in VS Code and supports LLMs.
+**Roo Code (Roo Cline)**: an open-source agent that runs in VS Code with the model of your choice.
 
-**Aider**: a CLI-based coding agent (39-42K stars, as of early 2026). Minimalist approach with good integration into existing workflows. Pioneered the Architect/Editor dual-role pattern.
+**Aider**: an open-source CLI coding agent with a minimalist, Git-native approach that pioneered the Architect/Editor dual-role pattern.
 
-**Developer cost reality (as of early 2026):** Code review agents cost $0.001-$2.00 per PR. Claude Code averages ~$6/day per developer. Cursor Auto mode adds $50-150/month above the subscription. Claude Code on API billing runs ~$120-180/month for active developers. BYOK tools (Cline, Aider) cost $30-100/month depending on model usage.
+**Developer cost reality:** per-developer spend on coding agents varies by an order of magnitude with the billing model (seats, usage, or your own API keys) and with how heavily people use them, so measure it in a pilot before a rollout. Module 03, Code Generation Agents tells how usage-based billing outran one company's budget in 2026.
 
 ### Architectural Patterns of Coding Agents
 
@@ -139,7 +139,7 @@ Voice agents long remained a "tomorrow's technology" due to high latency. A 2-3 
 
 **Speech-to-Text.** Whisper (OpenAI), Deepgram, AssemblyAI. Real-time transcription with low latency.
 
-**LLM Processing.** Fast models: Claude Haiku 5.5, GPT-6 Luna. Time-to-first-token is critical.
+**LLM Processing.** Fast, small models from the high-volume tier. Time-to-first-token is critical.
 
 **Text-to-Speech.** ElevenLabs, PlayHT, LMNT. High-quality synthesis with expression control.
 
@@ -171,9 +171,9 @@ Computer Use Agents interact with a computer the same way a human does: they see
 
 ### Key Players
 
-**Anthropic Computer Use**: the category pioneer. Claude can see screenshots and generate actions (clicks, text input). Available in beta since October 2024.
+**Anthropic Computer Use**: the category pioneer. Claude can see screenshots and generate actions (clicks, text input). It launched in beta in October 2024.
 
-**ChatGPT agent** (formerly OpenAI Operator, rebranded July 2025), OpenAI's browser automation capability, now integrated directly into ChatGPT rather than offered as a standalone product.
+**ChatGPT agent** (formerly OpenAI Operator, rebranded July 2025), OpenAI's browser automation capability, which OpenAI folded into ChatGPT instead of keeping a standalone product.
 
 ### Technical Challenges
 
@@ -205,7 +205,7 @@ Browser Automation Agents are a subcategory of Computer Use, specialized for web
 
 ### Key Players
 
-**Browser Use**: open-source (50-78K+ GitHub stars, as of early 2026). Full AI-reasoning on every browser step: the agent re-reasons on every action rather than caching selectors. Model-agnostic (OpenAI, Anthropic, Gemini, Ollama). Best for unpredictable pages and exploratory tasks.
+**Browser Use**: open source. Full AI reasoning on every browser step: the agent re-reasons on every action rather than caching selectors. Model-agnostic (OpenAI, Anthropic, Gemini, Ollama). Best for unpredictable pages and exploratory tasks.
 
 **Stagehand 2.0** (Browserbase): extends Playwright with three AI methods: `act()`, `extract()`, `observe()`. Deterministic-first philosophy: uses standard Playwright selectors when possible, falls back to AI only for dynamic elements. Key innovation: **auto-caching of selectors**: first run is expensive (AI figures out selectors), subsequent runs are near-free (cached selectors).
 
@@ -242,7 +242,7 @@ The agent autonomously modifies code or configuration, measures the result, and 
 
 AutoResearch represents a philosophical shift from "agents that help humans do research" to "agents that conduct research independently." The human role shifts from doing to directing, defining the metric, constraining the search space, and evaluating whether the discovered optimizations are genuinely useful or merely overfitting the metric.
 
-21K GitHub stars within weeks of release (as of April 2026). Vision: SETI@home-style distributed communities where AI agents conduct research across volunteer compute.
+Its stated vision is SETI@home-style distributed communities where AI agents conduct research on volunteer compute.
 
 ---
 
@@ -314,11 +314,11 @@ A rapidly growing segment that allows non-developers (and developers seeking rap
 
 ### Workflow Automation Platforms
 
-**n8n**: 194K+ GitHub stars (as of late June 2026), 400+ integrations, open-source with self-hosted option. n8n 2.0 (January 2026) added sandboxed execution, persistent agent memory, 70+ AI nodes, and full traceability for every reasoning step. The self-hosted option is critical for enterprise scenarios with data sovereignty requirements. Native MCP support connects agents to the growing MCP server ecosystem.
+**n8n**: an open-source workflow automation platform with hundreds of integrations and a self-hosted option. Its 2.0 release (January 2026) added sandboxed execution, persistent agent memory, and traces for each reasoning step. The self-hosted option is critical for enterprise scenarios with data sovereignty requirements. Native MCP support connects agents to the growing MCP server ecosystem.
 
-**Dify**: 93K+ GitHub stars, $30M raised at $180M valuation, 1.4M installations (as of early 2026). Drag-and-drop visual canvas for building agentic workflows with built-in RAG pipeline, model management, and observability. Self-hostable. Occupies the middle ground between pure no-code (Flowise) and full frameworks (LangGraph), visual building with code escape hatches.
+**Dify**: a drag-and-drop visual canvas for building agentic workflows with built-in RAG pipeline, model management, and observability. Self-hostable. Occupies the middle ground between pure no-code (Flowise) and full frameworks (LangGraph), visual building with code escape hatches.
 
-**Flowise**: 30K+ GitHub stars. A transparent LangChain visual builder where every chain node is visible and editable. Best for teams that want the visual metaphor but need to understand (and modify) the underlying LangChain constructs.
+**Flowise**: a transparent LangChain visual builder where every chain node is visible and editable. Best for teams that want the visual metaphor but need to understand (and modify) the underlying LangChain constructs.
 
 **Langflow**: visual canvas with a live chat pane for instant testing while building. Useful for rapid iteration: modify the graph, test immediately in the same window.
 
@@ -396,14 +396,4 @@ Exercise caution if:
 
 7. **Key selection criteria**: verifiability, tolerance to errors, feedback loop, ROI
 
-8. **"Start simple"**: begin with clearly scoped use cases and expand as experience accumulates
-
----
-
-## Related Materials
-
-- What Is an AI Agent
-- Agent Architectures
-- Coding Agents: Code Generation
-- Computer Use Agents
-- Module 06, Advanced RAG
+8. **"Start simple"**: begin with clearly scoped use cases and expand as experience accumulates. The deeper treatments are in Module 03, Code Generation Agents and Computer Use Agents, and Module 06, Advanced RAG
