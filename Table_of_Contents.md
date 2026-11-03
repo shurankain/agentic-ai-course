@@ -1587,14 +1587,20 @@
   - AI Office competence under the Omnibus; Article 50 code of practice and guidelines; the GPAI Code as a means of demonstrating compliance
 - Federal frontier-model bills as history: the Great American AI Act draft (June 2026) and the FRONTIER Act (July 2026)
 - **Illinois SB 315**: annual third-party audits for large frontier developers, effective January 2027, first audits from 2028
-- California AI Transparency Act, widened by SB 1000 (September 2026); SB 53 incident reporting
+- California AI Transparency Act, widened by SB 1000 (September 2026); SB 53 incident reporting; AB 1609 on customer-service chatbots (from January 2027)
+- **New York RAISE Act** as rewritten in March 2026: transparency reports and 72-hour incident reports from January 2027
 - State attorneys general sue OpenAI: Florida (June 2026), eight states (October 14, 2026), Texas (October 23, 2026)
 - German courts on training and memorization: GEMA v. OpenAI (2025), GEMA v. Suno (2026)
 - **Bartz v. Anthropic**: training ruled fair use and pirated library copies not, settled for $1.5B (final approval July 2026)
+- **Thomson Reuters v. ROSS** (Third Circuit, September 2026): training a competing non-generative tool was not fair use
+- **Amazon v. Perplexity** (Ninth Circuit, August 2026): on its record, the user accessed the site with the browser agent's help
 - **China**: agent implementation opinions (May 8, 2026, policy guidance) and Anthropomorphic AI Interaction Measures (in force July 15, 2026, minors protected)
 - **Fable 5 and Mythos 5 export controls** (June 12 to June 30, 2026): a model withdrawn overnight by a government order
+- **South Korea's AI Basic Act** (in force January 22, 2026) and **India's synthetic-content rules** (February 20, 2026)
+- **EN 18286**, the first harmonised standard (cited October 14, 2026), and the **Product Liability Directive** for software and AI (from December 9, 2026)
+- **Obligations by date**: each obligation with its law, whom it binds, and when it applies
 - International coordination: **International AI Safety Report 2026**, **Five Eyes agentic AI guidance** (April 2026), the UN Scientific Panel and Global Dialogue, WAICO (July 2026)
-- **Colorado AI Act** repealed and reenacted before it ever applied (SB 26-189), replacement effective January 1, 2027, scope narrowed to transparency
+- **Colorado AI Act** repealed and reenacted before it ever applied (SB 26-189): disclosure, adverse-outcome explanations, and human review from January 1, 2027, with enforcement paused by a stipulated order in X.AI v. Weiser
 - NIST AI Risk Management Framework
   - GOVERN, MAP, MEASURE, MANAGE
   - AI RMF Playbook
@@ -1616,6 +1622,7 @@
   - Strategic risks (competitive displacement)
 - NIST AI RMF: GOVERN, MAP, MEASURE, MANAGE
 - ISO/IEC 23894: AI Risk Management
+- ISO/IEC 42001 and 42006: a certifiable AI management system and its certification bodies, no AI Act presumption
 - Risk assessment methodology
   - AI System Inventory
   - Impact Assessment
@@ -1679,6 +1686,7 @@
   - AI Policy Framework (Use, Development, Operations, Risk)
   - Model Cards and Documentation
   - Model Lifecycle Management
+  - Certifying the framework: ISO/IEC 42001, and EN 18286 for the AI Act's quality management system
 - Approval Workflows
   - Risk-Based Tiering (Tier 1-4)
   - Stage-Gate Process

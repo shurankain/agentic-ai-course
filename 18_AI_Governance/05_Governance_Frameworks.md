@@ -168,6 +168,10 @@ AI models require lifecycle governance from ideation to retirement:
 - Replacement planning
 - Historical documentation
 
+### Certifying the Framework: ISO/IEC 42001
+
+The components above, an ethics board, a policy framework, documentation, and lifecycle management, are what ISO/IEC 42001:2023 calls an AI management system, and an organization can have one certified. Certification bodies follow ISO/IEC 42006:2025, which adds AI-specific requirements to the general rules for certifying management systems. A certificate is useful evidence for customers and auditors that the processes exist and are followed. Under the EU AI Act it carries no presumption of conformity by itself. A high-risk provider gets that for its quality management system from EN 18286, the harmonised standard written as a layer on 42001 or ISO 9001 (Regulatory Landscape in this module).
+
 ## Approval Workflows
 
 ### Risk-Based Tiering
@@ -382,6 +386,8 @@ Organizations preparing for compliance encounter recurring challenges:
 2. **Build documentation into the development process**: retrofitting it is far harder than building it in
 3. **Classify risk at design time**: before building, not after deploying
 4. **December 2027 is the high-risk deadline, and August 2, 2026 was the one that already passed.** Regulation (EU) 2026/1744 moved standalone high-risk (Annex III) to December 2, 2027 and product-embedded (Annex I) to August 2, 2028. What it did not move is Article 50 transparency and GPAI penalty powers, both enforceable since August 2, 2026 at up to 15 million euro or 3% of worldwide turnover. Plan for 2027, but check first whether you are already exposed on transparency
+5. **Build the quality management system to EN 18286 if you will be a high-risk provider.** It is the first harmonised standard under the AI Act, cited in the Official Journal on October 14, 2026, and the Commission says that applying it gives a presumption of conformity with the Article 17 requirements it covers. Start from an existing ISO 9001 or ISO/IEC 42001 system, since the standard maps onto both
+6. **Keep the records a product liability claim will ask for.** From December 9, 2026, Directive (EU) 2024/2853 treats software and AI as products, lets courts order evidence disclosed and presume a defect, and makes whoever substantially modifies a product its manufacturer. Update histories, logs, and the reason for each change are what a defendant will be asked to produce
 
 ## Implementation Notes
 
@@ -393,7 +399,7 @@ AI governance is a competitive advantage as well as a control function. Organiza
 
 Organizational models range from centralized (AI CoE) to federated (distributed with coordination) to hybrid (hub and spoke). The choice depends on organization size, regulatory environment, and AI maturity.
 
-Key framework components include an AI Ethics Board, a policy framework, model cards for documentation, and lifecycle management.
+Key framework components include an AI Ethics Board, a policy framework, model cards for documentation, and lifecycle management. Together they form what ISO/IEC 42001 calls an AI management system, which can be certified. Under the EU AI Act, the presumption of conformity for a high-risk provider's quality management system comes from EN 18286.
 
 Risk-based tiering directs appropriate oversight to appropriate cases. Low-risk use cases receive simplified approval, and high-risk ones get full Ethics Board review.
 

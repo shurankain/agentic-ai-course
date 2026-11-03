@@ -70,6 +70,12 @@ The international standard ISO/IEC 23894 (2023) provides guidelines for integrat
 
 **Stakeholder engagement**: those affected by an AI system should have a voice in its governance. This is especially important for AI systems that make decisions about people.
 
+### ISO/IEC 42001 and 42006: Management Systems and Their Certification
+
+ISO/IEC 23894 gives guidance, and ISO/IEC 42001:2023 is the standard an organization can be certified against. It sets requirements for an AI management system: the policy, roles, AI risk assessment, AI system impact assessment, controls, monitoring, and continual improvement an organization runs for its AI. It follows the same high-level structure as ISO 9001 and ISO/IEC 27001, so it can share processes with an existing quality or security management system, and its Annex A lists reference controls. ISO/IEC 42006:2025 sets requirements for the bodies that audit and certify against 42001, which is what makes certificates comparable across auditors.
+
+A 42001 certificate shows that a management system exists and is audited. It is not a presumption of conformity with the EU AI Act, which comes from harmonised standards cited in the Official Journal, such as EN 18286 for the quality management system of high-risk providers (Regulatory Landscape in this module).
+
 ### Industry-Specific Frameworks
 
 **Financial services** have developed the most mature practices thanks to strict regulatory oversight. SR 11-7 from the Federal Reserve establishes requirements for model risk management for US banks. EBA guidelines require European banks to provide special oversight for AI/ML models.
@@ -142,13 +148,15 @@ When working with AI vendors:
 
 ## Implementation Resources
 
-The NIST AI RMF Playbook and the ISO/IEC 23894 standard supply detailed controls for putting an AI risk framework into production. The concepts above, meaning risk scoring, continuous monitoring, and audit trails, are the specification such an implementation should follow.
+The NIST AI RMF Playbook, the ISO/IEC 23894 guidance, and the reference controls in Annex A of ISO/IEC 42001 supply detailed controls for putting an AI risk framework into production. The concepts above, meaning risk scoring, continuous monitoring, and audit trails, are the specification such an implementation should follow.
 
 ## Key Takeaways
 
 AI risks fundamentally differ from traditional IT risks. The stochastic nature of AI systems, emergent behaviors, and the ability to absorb biases from data require specialized approaches to risk management.
 
 The NIST AI RMF provides a framework with four functions: GOVERN, MAP, MEASURE, MANAGE. It emphasizes that AI governance is an enterprise-wide capability, not exclusively a technical function.
+
+ISO/IEC 23894 gives risk management guidance, ISO/IEC 42001 is the certifiable standard for an AI management system, and ISO/IEC 42006 governs the bodies that certify against it. None of them gives a presumption of conformity under the EU AI Act, which comes from harmonised standards such as EN 18286.
 
 The AI risk taxonomy covers technical (hallucinations, adversarial attacks, drift), ethical (bias, privacy), operational (vendor lock-in, cost unpredictability), and strategic (competitive displacement) categories.
 

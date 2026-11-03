@@ -257,7 +257,7 @@ These visual injection attacks are particularly dangerous because traditional te
 - Difficult to limit scope without explicit guardrails
 
 **5. The user's legal position:**
-When a browser agent acts on a user's instruction, courts may treat the user as the party accessing the site. In Amazon v. Perplexity (August 4, 2026), the Ninth Circuit vacated an injunction against Perplexity's Comet browser agent, holding that the user, not Perplexity, accessed Amazon's systems for the purposes of the federal and California computer-access statutes. The ruling shifts attention to what the user authorized and to the site's terms, so record what the agent did on the user's behalf and keep the user in control of consequential steps.
+When a browser agent acts on a user's instruction, courts may treat the user as the party accessing the site. In Amazon v. Perplexity (August 4, 2026), the Ninth Circuit vacated a preliminary injunction against Perplexity's Comet browser agent. On that record, with the agent running in the user's own browser and Perplexity's servers never contacting Amazon directly, the court held Amazon unlikely to show that Perplexity accessed its systems under the federal and California computer-access statutes: the agent was a tool, and the user accessed Amazon with its help. The court said it was creating no new rules for agentic AI, left other theories of liability open, and noted that a site can still regulate access through its terms. Who acted, on whose instruction, and from where are the facts a court examines, so record what the agent did on the user's behalf and keep the user in control of consequential steps (Module 18, Regulatory Landscape).
 
 ### Security Best Practices
 
