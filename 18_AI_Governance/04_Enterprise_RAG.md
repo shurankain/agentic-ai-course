@@ -218,6 +218,10 @@ RAG is particularly vulnerable to indirect prompt injection, malicious instructi
 
 **Human-in-the-loop**: for high-stakes queries, require human review before delivering the response.
 
+## Implementation Notes
+
+The multi-tenant RAG architecture, document-level access control, PII detection pipeline, and audit logging patterns described above provide the specification for production implementation. Key implementation decisions: use Microsoft Presidio for PII detection, implement ACL checks at query time (not indexing time) for flexibility, store audit events in an append-only log with cryptographic chaining, and apply the principle of "deny by default" for cross-tenant data access.
+
 ## Key Takeaways
 
 Enterprise RAG requires a fundamentally different approach than prototypes. Multi-tenancy, access control, and data governance are not "nice to have" but critical requirements.
@@ -231,7 +235,3 @@ Data governance includes classification, lineage tracking, retention policies, a
 Comprehensive audit logging is essential for compliance reporting and anomaly detection. Every query, access attempt, and admin action must be recorded.
 
 Security architecture follows the defense in depth principle: network isolation, application security, encryption, identity management. Prompt injection is a particular risk for RAG, requiring specialized defenses.
-
-## Implementation Notes
-
-The multi-tenant RAG architecture, document-level access control, PII detection pipeline, and audit logging patterns described above provide the specification for production implementation. Key implementation decisions: use Microsoft Presidio for PII detection, implement ACL checks at query time (not indexing time) for flexibility, store audit events in an append-only log with cryptographic chaining, and apply the principle of "deny by default" for cross-tenant data access.

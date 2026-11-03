@@ -32,7 +32,7 @@ The classic COMPAS study showed that the recidivism assessment algorithm erroneo
 
 **Single point of failure** arises from excessive dependence on a single AI provider or model. When the OpenAI API was unavailable for several hours in March 2023, thousands of applications worldwide stopped working. Market concentration around a few frontier models creates systemic risk for the entire industry.
 
-**Vendor lock-in** exacerbates the problem. An application built on GPT-4-specific features (vision, function calling, JSON mode) is difficult to migrate to Claude or Gemini. Fine-tuned models are tied to the provider's platform. Prompts optimized for one model often perform worse on others.
+**Vendor lock-in** exacerbates the problem. An application built on one provider's specific features, such as its vision input, function-calling format, or JSON mode, is difficult to migrate to another provider. Fine-tuned models are tied to the provider's platform. Prompts optimized for one model often perform worse on others.
 
 **Cost unpredictability** is a characteristic of token-based pricing. Unlike the fixed cost of traditional software, AI API expenses depend on usage patterns that are difficult to predict. A viral product can lead to a tenfold increase in AI costs within days.
 
@@ -140,6 +140,10 @@ When working with AI vendors:
 
 **Exit provisions**: the right to export data and models when switching vendors. Model portability is not yet standardized, which complicates exits.
 
+## Implementation Resources
+
+The NIST AI RMF Playbook and the ISO/IEC 23894 standard supply detailed controls for putting an AI risk framework into production. The concepts above, meaning risk scoring, continuous monitoring, and audit trails, are the specification such an implementation should follow.
+
 ## Key Takeaways
 
 AI risks fundamentally differ from traditional IT risks. The stochastic nature of AI systems, emergent behaviors, and the ability to absorb biases from data require specialized approaches to risk management.
@@ -151,7 +155,3 @@ The AI risk taxonomy covers technical (hallucinations, adversarial attacks, drif
 Mitigations should be multi-layered: technical (monitoring, HITL, ensembles), organizational (ethics boards, training, incident response), and contractual (SLAs, liability, exit provisions).
 
 Continuous monitoring is critically important for AI systems. Unlike traditional software that operates deterministically, AI models degrade over time and require constant observation.
-
-## Further Reading
-
-For production implementation of AI risk assessment frameworks, see the NIST AI RMF Playbook and ISO/IEC 23894 standard. The concepts above, meaning risk scoring, continuous monitoring, and audit trails, are the specification an implementation should follow; the Playbook supplies the detailed controls.

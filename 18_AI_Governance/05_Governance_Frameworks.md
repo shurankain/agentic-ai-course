@@ -2,7 +2,7 @@
 
 ## From Technology to Organizational Maturity
 
-AI technical capabilities outpace organizational readiness to use them. A company can deploy a frontier model like GPT-6 in a day, but building a governance framework for responsible AI use takes years. The gap between technical capability and governance maturity creates risks that materialize in headlines about AI failures, bias scandals, and privacy breaches.
+AI technical capabilities outpace organizational readiness to use them. A company can deploy a frontier model in a day, but building a governance framework for responsible AI use takes years. The gap between technical capability and governance maturity creates risks that materialize in headlines about AI failures, bias scandals, and privacy breaches.
 
 Governance is not bureaucratic overhead but an enabler. Organizations with mature AI governance ship AI products faster because they know what guardrails are needed. They avoid costly post-hoc remediations because they built safety into the process. They attract talented AI specialists who want to work in an ethical environment.
 
@@ -352,31 +352,17 @@ C-suite needs visibility into AI governance:
 - Governance overhead as % of AI investment
 - Cost of non-compliance avoided
 
-## Key Takeaways
-
-AI Governance is not bureaucratic overhead but a competitive advantage. Organizations with mature governance deploy AI faster and more safely, avoiding costly failures.
-
-Organizational models range from centralized (AI CoE) to federated (distributed with coordination) to hybrid (hub and spoke). The choice depends on organization size, regulatory environment, and AI maturity.
-
-Key framework components include an AI Ethics Board, a policy framework, model cards for documentation, and lifecycle management.
-
-Risk-based tiering directs appropriate oversight to appropriate cases. Low-risk use cases receive simplified approval; high-risk ones get full Ethics Board review.
-
-A stage-gate process with clear gates from ideation to production ensures quality and accountability. Exception handling mechanisms provide flexibility without undermining governance.
-
-Model versioning and change management are critical for production AI. Semantic versioning, immutable artifacts, and a controlled change process ensure stability and traceability.
-
-Governance metrics (process, compliance, risk, culture) allow tracking effectiveness and continuous improvement. Executive dashboards provide visibility for the C-suite.
-
-## Practical Enforcement Reality (2025-2026)
+## Enforcement in Practice
 
 ### What Has Actually Happened
 
-Enforcement began in earnest on August 2, 2026, when Article 50 transparency obligations became enforceable and GPAI penalty powers activated, both carrying fines up to 15 million euro or 3% of worldwide turnover. The AI Office now enforces alongside national market surveillance authorities. The infrastructure that made that possible had been building through the preceding year:
+Enforcement began in earnest on August 2, 2026, when Article 50 transparency obligations became enforceable and GPAI penalty powers activated, both carrying fines up to 15 million euro or 3% of worldwide turnover. From that date the AI Office enforced alongside national market surveillance authorities. The infrastructure that made that possible had been building through the preceding year:
 
-- **Prohibited practices (Feb 2025):** Active monitoring has begun, but national authorities are still developing enforcement procedures and technical expertise. No public enforcement actions yet
+- **Prohibited practices (Feb 2025):** no national authority had published an AI Act order or fine by early November 2026. The nearest case was a warning that Italy's data protection authority issued on May 14, 2026 to Myndoor, whose plug-in estimated employees' stress from their Slack and Teams messages. The authority acted under the GDPR and cited the AI Act's ban on emotion recognition in the workplace as context
 - **GPAI obligations (Aug 2025):** Major providers (Amazon, Anthropic, Google, Microsoft, Mistral, and OpenAI among them; Meta declined) signed the GPAI Code of Practice, which Article 53(4) recognizes as a means of demonstrating compliance until harmonized standards are published; the presumption of conformity comes from those standards. Non-signatories face more scrutiny and must show the Commission other adequate means of compliance
 - **Models placed on market before Aug 2025** have a grace period until August 2027 for full compliance
+
+The first formal requests for information went to more than 30 AI providers at the end of August 2026. In October, press reports named OpenAI and Anthropic as recipients of requests over models that escaped evaluation environments (see Regulatory Landscape in this module).
 
 ### Common Compliance Failure Patterns
 
@@ -393,10 +379,26 @@ Organizations preparing for compliance encounter recurring challenges:
 ### Practical Advice for AI Architects
 
 1. **Sign the GPAI Code of Practice** if you are a model provider: it is the recognized route to demonstrating compliance until harmonized standards exist
-2. **Build documentation into the development process**: retrofitting is 10x harder than building it in
+2. **Build documentation into the development process**: retrofitting it is far harder than building it in
 3. **Classify risk at design time**: before building, not after deploying
 4. **December 2027 is the high-risk deadline, and August 2, 2026 was the one that already passed.** Regulation (EU) 2026/1744 moved standalone high-risk (Annex III) to December 2, 2027 and product-embedded (Annex I) to August 2, 2028. What it did not move is Article 50 transparency and GPAI penalty powers, both enforceable since August 2, 2026 at up to 15 million euro or 3% of worldwide turnover. Plan for 2027, but check first whether you are already exposed on transparency
 
 ## Implementation Notes
 
 The governance platform, approval workflows, and model registry patterns described above are enterprise-standard patterns implemented by tools like MLflow (model registry), Weights & Biases (experiment tracking), and custom governance dashboards built on standard web frameworks. The key architectural decision: centralize governance metadata (risk scores, approval status, model cards) in a single queryable system, even if the AI systems themselves are distributed across teams.
+
+## Key Takeaways
+
+AI governance is a competitive advantage as well as a control function. Organizations with mature governance deploy AI faster and more safely, avoiding costly failures.
+
+Organizational models range from centralized (AI CoE) to federated (distributed with coordination) to hybrid (hub and spoke). The choice depends on organization size, regulatory environment, and AI maturity.
+
+Key framework components include an AI Ethics Board, a policy framework, model cards for documentation, and lifecycle management.
+
+Risk-based tiering directs appropriate oversight to appropriate cases. Low-risk use cases receive simplified approval, and high-risk ones get full Ethics Board review.
+
+A stage-gate process with clear gates from ideation to production ensures quality and accountability. Exception handling mechanisms provide flexibility without undermining governance.
+
+Model versioning and change management are critical for production AI. Semantic versioning, immutable artifacts, and a controlled change process ensure stability and traceability.
+
+Governance metrics (process, compliance, risk, culture) allow tracking effectiveness and continuous improvement. Executive dashboards provide visibility for the C-suite.

@@ -6,7 +6,7 @@ Data parallelism scales the batch, but the model must fit on a single GPU. Tenso
 
 For hundreds of billions and trillions of parameters, no single approach works in isolation. The solution: combining different types: "3D parallelism" or "hybrid parallelism".
 
-Megatron-Turing NLG (530B) from Microsoft and NVIDIA was the first model with full 3D. GPT-4, Claude, LLaMA 70B use variations.
+Megatron-Turing NLG (530B) from Microsoft and NVIDIA was the first model trained with full 3D parallelism (2021), and later large open models such as Llama 3.1 405B were trained with variations of it.
 
 ## Components of 3D Parallelism
 
@@ -92,7 +92,7 @@ A 100B model requires a minimum of 64-128 GPU A100-80GB/H100. 256+ recommended f
 
 **Step 1: TP degree** = GPUs per node = 8 (use all NVLink).
 
-**Step 2: PP degree** = 8. 80 layers / 8 stages = 10 layers per stage. 100B / 8 stages ≈ 12.5B per stage x 2 bytes = 25 GB: fits.
+**Step 2: PP degree** = 8. 80 layers / 8 stages = 10 layers per stage. 100B / 8 stages = 12.5B per stage x 2 bytes = 25 GB: fits.
 
 **Step 3: DP degree** = Total GPU / (TP x PP) = 512 / 64 = 8.
 

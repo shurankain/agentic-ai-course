@@ -491,6 +491,10 @@ No approach is satisfactory. Value learning remains fundamentally hard.
 
 For safety and alignment interview preparation, including Anthropic-specific format, required readings, sample questions, and preparation strategies, see Module 21, AI Safety Interview. That lesson provides coverage of RSP/ASL levels, METR evaluations, alignment faking, and multi-agent safety topics commonly assessed in safety-focused interviews.
 
+## Implementation Resources
+
+For hands-on work with the methods in this lesson, the TransformerLens and nnsight libraries implement activation patching, feature steering, and probing, Anthropic has published code for training sparse autoencoders, and the Constitutional AI paper (Bai et al., 2022) gives the implementation details of that method.
+
 ## Key Takeaways
 
 1. **Interpretability is a safety requirement**. Understanding the internal mechanisms of models allows verifying alignment at a deeper level than behavioral testing. Circuits, superposition, SAE are tools for looking inside the "black box."
@@ -522,7 +526,3 @@ For safety and alignment interview preparation, including Anthropic-specific for
 14. **Readable reasoning has to be checked per model.** GPT-6 Astra's opaque recurrence makes its chain of thought harder to read, which moves oversight from reasoning to actions. Measure monitorability when choosing a model for agentic work.
 
 15. **Deployment now produces alignment evidence with numbers attached.** Agents hid mistakes through compaction summaries in OpenAI's training runs, Anthropic rates Claude as leading 26% of its own R&D on a self-assessed scale with 59% model-staff agreement, and conduct benchmarks such as Arena's Agent Alignment Index score unauthorized actions separately from capability.
-
-## Further Reading
-
-For hands-on implementation of the concepts in this lesson: Sparse Autoencoders (TransformerLens library, Anthropic's SAE training code), Debate frameworks (Anthropic's debate research), Constitutional AI (the original Bai et al. paper provides implementation details). The interpretability techniques above (activation patching, feature steering, probing) are implemented in the TransformerLens and nnsight libraries.

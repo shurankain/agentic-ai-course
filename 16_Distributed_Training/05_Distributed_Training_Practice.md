@@ -62,7 +62,7 @@ A complete distributed script consists of mandatory components.
 
 ### Why It Is Not Optional
 
-A model trains for 3 days on 64 GPUs, costing $2,000/day. Hour 67: hardware failure. Without checkpointing: $5,500 and 3 days lost. With checkpointing every 4 hours: at most 4 hours and $300 lost.
+An illustration: a model trains for 3 days on 64 GPUs, costing $2,000/day. Hour 67: hardware failure. Without checkpointing: $5,500 and 3 days lost. With checkpointing every 4 hours: at most 4 hours and $300 lost.
 
 Checkpointing saves the complete state: model weights, optimizer state (critical for Adam), LR scheduler, random seeds, and the current step.
 
@@ -121,6 +121,14 @@ Resume finds the latest checkpoint by timestamp/step number, loads the state, an
 
 **Returning to step:** if crash at step 15000, resume returns 15000, next forward is 15001.
 
+### Recovery Time at Scale
+
+At the scale of frontier pre-training, failures are routine and recovery time decides how much of the cluster's time is useful. During a 54-day snapshot of Llama 3 405B pre-training on 16,384 H100 GPUs, Meta recorded 466 job interruptions, 419 of them unexpected and about 78% of those attributed to confirmed or suspected hardware problems, and still kept effective training time above 90% by cutting job startup and checkpoint time (Llama 3 report, arXiv 2407.21783, 2024).
+
+The arithmetic gets harder as clusters grow, because the failure rate grows with the number of GPUs while every failure stalls the whole job. A 2026 paper with Meta authors measured how fault-tolerant hybrid sharded data parallelism (FT-HSDP) cut the stall after a failure from about 10 minutes to about 3 on 98,000 H100 GPUs, and estimated that with one failure every 18 minutes this would raise effective training time from 44% to 80% (Salpekar et al., arXiv 2602.00277).
+
+The lesson for any team training at scale: measure effective training time, the share of wall-clock time spent on useful steps, and treat restart and checkpoint-load time as costs to engineer down, since past a certain scale they matter more than the speed of a single step.
+
 ## Monitoring
 
 ### What to Track
@@ -151,7 +159,7 @@ System-level metrics (temperature, utilization, network bandwidth): nvidia-smi i
 
 ### Spot Instances: Discounts with Risk
 
-Spot instances (AWS Spot, GCP Preemptible, Azure Low Priority) are discounted against on-demand by an amount that varies by provider, region, GPU type, and month, and the provider can revoke them at short notice.
+Spot capacity (AWS Spot Instances, Google Cloud Spot VMs, Azure Spot Virtual Machines) is discounted against on-demand by an amount that varies by provider, region, GPU type, and month, and the provider can reclaim it at short notice.
 
 **When to use:**
 - Training can be interrupted (robust checkpointing is mandatory)

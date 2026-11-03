@@ -2,9 +2,9 @@
 
 ## The Fundamental Problem of the Transformer
 
-Attention is a brilliant mechanism, but with a costly secret: each token must "look" at all previous tokens. This creates quadratic complexity O(n²) with respect to sequence length.
+Attention is a brilliant mechanism, but with a costly secret: each token must "look" at all previous tokens. This creates quadratic complexity O(n^2) with respect to sequence length.
 
-For short contexts this is not a problem. But for long documents, video, and genomic data, quadratic scaling becomes a killer. Doubling the context increases compute by 4x. A context of 1M tokens requires an attention matrix of 10¹² elements, terabytes of memory.
+For short contexts this is not a problem. But for long documents, video, and genomic data, quadratic scaling becomes a killer. Doubling the context increases compute by 4x. A context of 1M tokens requires an attention matrix of 10^12 elements, terabytes of memory.
 
 State Space Models offer a radically different approach: linear complexity O(n) through recurrent hidden state updates. Mamba, a modern SSM, achieves quality comparable to Transformer on many tasks at linear cost.
 
@@ -22,7 +22,7 @@ To work with sequences we discretize over time: h_k equals A_bar times h_{k-1} p
 
 Recurrent computation: To obtain y_n you only need h_{n-1} and x_n, O(N) operations regardless of history length.
 
-Convolutional computation: An SSM can be equivalently represented as a convolution where the output is the convolution of the input with a kernel K defined by the sequence CB, CAB, CA²B, and so on. The convolution is computed via FFT in O(n log n), subquadratic.
+Convolutional computation: An SSM can be equivalently represented as a convolution where the output is the convolution of the input with a kernel K defined by the sequence CB, CAB, CA^2B, and so on. The convolution is computed via FFT in O(n log n), subquadratic.
 
 Dual nature: An SSM can be used recurrently for inference (linear time, constant memory) or convolutionally for training (parallel across sequence). This is the "best of both worlds": parallel training like Transformer, efficient inference like RNN.
 
@@ -60,7 +60,7 @@ This allows the model to selectively decide what to remember: a large Delta valu
 
 Mamba Block architecture: The input token passes through two parallel processing branches. The first branch expands dimensionality via a linear projection, then applies a 1D convolution for local context, after which data is fed into the selective SSM module. The second branch also expands dimensionality via a separate linear projection and is a gating mechanism. Outputs from both branches are multiplied element-wise. This allows the model to selectively pass information. A final linear projection returns the dimensionality to the original size, and the result is added to the input via a residual connection.
 
-Complexity comparison: Transformer has O(n²) for training and inference, O(n x d) memory for KV cache. Mamba has O(n) for training, O(1) per token for inference, O(d_state) memory where d_state is approximately 16.
+Complexity comparison: Transformer has O(n^2) for training and inference, O(n x d) memory for KV cache. Mamba has O(n) for training, O(1) per token for inference, O(d_state) memory where d_state is approximately 16.
 
 Why this matters: Consider the task "The capital of France is [answer]". The model must "notice" that France is being discussed, "recall" that the capital is Paris, and "ignore" irrelevant information in between. Fixed parameters cannot adapt what to memorize. Input-dependent parameters allow selectively increasing Delta for important tokens (stronger influence on state) and decreasing Delta for background tokens (almost no state change).
 
@@ -86,9 +86,9 @@ Quadratic complexity of attention is due to softmax: the standard formula Attent
 
 Linear Attention: Replace the exponential of the product of q and k with the product of phi(q) transposed and phi(k) for some feature map phi. Linear Attention(Q, K, V) equals phi(Q) times phi(K) transposed times V.
 
-Computational trick: Normally the product QK transposed times V has complexity O(n²d). The linear product Q times K transposed times V has complexity O(nd²) if you first compute S equals K transposed times V. When d is much less than n (typically d=64, n=4096), linear attention is faster.
+Computational trick: Normally the product QK transposed times V has complexity O(n^2 d). The linear product Q times K transposed times V has complexity O(n d^2) if you first compute S equals K transposed times V. When d is much less than n (typically d=64, n=4096), linear attention is faster.
 
-Feature Maps: ReLU where phi(x) equals ReLU(x) (problem: loss of negative values), ELU + 1 where phi(x) equals ELU(x) plus 1 (guarantees positivity), Random Fourier Features where phi(x) equals exponential of x transposed omega divided by square root of m (approximates the softmax kernel), Polynomial where phi(x) equals (1, x, x²,...) Taylor expansion of softmax.
+Feature Maps: ReLU where phi(x) equals ReLU(x) (problem: loss of negative values), ELU + 1 where phi(x) equals ELU(x) plus 1 (guarantees positivity), Random Fourier Features where phi(x) equals exponential of x transposed omega divided by square root of m (approximates the softmax kernel), Polynomial where phi(x) equals (1, x, x^2,...) Taylor expansion of softmax.
 
 Problems with Linear Attention: No normalization (Softmax normalizes weights to sum to 1, Linear attention can produce very large or small values), worse quality (on language modeling linear attention lags behind softmax by several perplexity points), limited rank (phi(Q) times phi(K) transposed times V has rank less than or equal to the dimension of phi, while softmax attention is full-rank).
 
@@ -164,7 +164,7 @@ xLSTM (2024), from Sepp Hochreiter (the original LSTM inventor), revisits recurr
 
 **sLSTM (scalar LSTM):** Introduces exponential gating: the forget gate uses an exponential function instead of sigmoid. This enables more aggressive memory management. A new memory mixing mechanism allows separate memory cells to interact.
 
-**mLSTM (matrix LSTM):** Replaces the scalar memory cell with a matrix, dramatically increasing state capacity. The update rule resembles a form of linear attention: C_t = f_t · C_{t-1} + i_t · v_t · k_t^T. This creates a connection between LSTMs and linear attention models.
+**mLSTM (matrix LSTM):** Replaces the scalar memory cell with a d x d matrix, which holds far more state than a vector of d values. The update rule resembles a form of linear attention: C_t = f_t * C_{t-1} + i_t * v_t * k_t^T. This creates a connection between LSTMs and linear attention models.
 
 **Results:** xLSTM-7B is competitive with Mamba-7B and Transformer-7B on language modeling benchmarks. The matrix memory provides better retrieval capabilities than standard SSMs while maintaining linear complexity.
 
@@ -188,11 +188,11 @@ RWKV-6 (2024) brought significant improvements over RWKV-5:
 
 **Community strength:** RWKV has a highly active open-source community (RWKV Foundation), with models trained in many languages. RWKV-6 models are available from 0.1B to 14B parameters with strong multilingual support, especially for Asian languages.
 
-### The "Hybrid Wins" Conclusion
+### The Case for Hybrids
 
-By 2025, a clear consensus has emerged: **pure SSMs will not replace Transformers, but hybrid architectures are the practical future.**
+By 2025 the evidence favored **hybrid architectures over pure SSMs** as the practical way to use state space layers.
 
-**Evidence:** No pure SSM has matched Transformer quality on broad benchmarks at scale. But hybrids (Jamba, Griffin, IBM's Bamba and Granite 4.0, NVIDIA's Nemotron-H) consistently demonstrate 70-90% of Transformer quality at lower compute cost on long sequences.
+**Evidence:** No pure SSM had matched Transformer quality on broad benchmarks at scale, while hybrids reported parity at lower inference cost. NVIDIA reported that its Nemotron-H models matched or beat similarly sized open Transformers such as Qwen-2.5 and Llama-3.1 on its benchmarks while running up to 3 times faster at inference (arXiv 2504.03624, 2025). AI21 reported about 3 times the long-context throughput of Mixtral 8x7B for Jamba (March 2024), and IBM reported over 70% less memory for long inputs and concurrent batches with Granite 4.0's hybrid models (October 2025). These are the developers' own figures, measured on the benchmarks they chose.
 
 **Why pure SSMs fall short:** The fundamental limitation is fixed state size. No matter how sophisticated the selection mechanism, compressing an arbitrarily long history into a fixed-size state inevitably loses information. Periodic attention layers act as "checkpoints" that preserve critical information.
 

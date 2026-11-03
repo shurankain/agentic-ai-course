@@ -120,7 +120,7 @@ GGUF IQ (Importance Quantization) methods in llama.cpp go beyond standard k-quan
 
 **How IQ works:** Weights are vector-quantized using codebooks derived from lattice structures (E8 lattice for IQ2). The codebook entries are optimized for the actual weight distribution rather than being uniformly spaced. Importance weighting ensures that more critical layers receive higher precision.
 
-**Practical impact:** IQ methods bring a 70B model to about 18-20 GB (IQ2_XXS, about 2.06 bits per weight). This makes frontier models accessible on consumer hardware. Quality degrades gracefully: IQ4_XS ≈ Q4_K_M quality at slightly smaller size, IQ3_XXS enables running models that otherwise wouldn't fit.
+**Practical impact:** IQ methods bring a 70B model to about 18-20 GB (IQ2_XXS, about 2.06 bits per weight). This makes frontier models accessible on consumer hardware. Quality degrades gracefully: IQ4_XS gives about Q4_K_M quality at slightly smaller size, IQ3_XXS enables running models that otherwise wouldn't fit.
 
 ## Marlin Kernels
 

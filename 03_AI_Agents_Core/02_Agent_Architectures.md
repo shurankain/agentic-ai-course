@@ -519,9 +519,9 @@ The architecture is a DAG (Directed Acyclic Graph) with a barrier sync: the orch
 
 ---
 
-## The Karpathy Loop: Universal Optimization Pattern
+## The Karpathy Loop: An Optimization Pattern
 
-AutoResearch (Karpathy, April 2026) demonstrated that the ReAct pattern, when specialized for automated experimentation, becomes a powerful universal optimization architecture. The pattern requires three ingredients: an agent with file access, one objectively testable metric, and a fixed time limit. The agent autonomously modifies artifacts, measures the metric, and iterates at machine speed. Applicable beyond ML to CI/CD optimization, infrastructure tuning, SQL query optimization, and prompt engineering. See Agent Use Cases for the full analysis of AutoResearch, including the 700-experiment demonstration and applicability framework.
+Karpathy's autoresearch (March 2026) showed the ReAct pattern specialized for automated experimentation, and the result works as a general optimization loop. The pattern requires three ingredients: an agent with file access, one objectively testable metric, and a fixed time limit. The agent autonomously modifies artifacts, measures the metric, and iterates at machine speed. Applicable beyond ML to CI/CD optimization, infrastructure tuning, SQL query optimization, and prompt engineering. See Agent Use Cases for the full analysis of autoresearch, including its two-day run and where the pattern applies.
 
 ---
 

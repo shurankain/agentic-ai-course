@@ -22,7 +22,7 @@ Not all agent applications are at the same maturity level. Some are mature produ
 | **Voice Agents** | Production | ElevenLabs, VAPI, Retell | Latency and interruption handling (Module 09, Voice and Multimodality) |
 | **Computer Use Agents** | Early | Anthropic, ChatGPT agent (formerly Operator) | Reliability over long tasks, which still limits unattended use |
 | **Browser Automation** | Production | Browser Use, Stagehand, Playwright MCP | Combining DOM access with vision for reliability on web tasks |
-| **Automated Research** | Production | AutoResearch (Karpathy), custom agents | Universal optimization pattern |
+| **Automated Research** | Early | Karpathy's autoresearch, custom agents | One automatically measured metric and a fixed time budget, with a person judging whether the gains are real or overfit to the metric |
 | **Deep Research** | Production | Gemini Deep Research, OpenAI, OWL | Multi-step search and synthesis into a cited report |
 | **Code Review** | Production | CodeRabbit, Sourcery, custom | Integrated into CI/CD |
 | **Data Analysis** | Production | Julius AI, Code Interpreter | Natural language to SQL/viz |
@@ -223,9 +223,9 @@ Production browser automation converges on a pragmatic hybrid: **80% determinist
 
 ## Automated Research Agents (The Karpathy Loop)
 
-In April 2026, Andrej Karpathy released **AutoResearch**, 630 lines of Python that launched agents on automated ML experiments. The result: 700 experiments in two days on one GPU, 20 significant optimizations discovered autonomously, 11% training speedup.
+In March 2026, Andrej Karpathy released **autoresearch**, a single-file training script of about 630 lines that an agent edits on its own: it runs five-minute training jobs and keeps the changes that lower validation loss. By his account, about two days of running tried roughly 700 changes, kept about 20, and cut the time to train a GPT-2-class model from 2.02 to 1.80 hours, about 11%.
 
-The numbers matter less than the pattern they reveal. Karpathy (and Fortune magazine) coined the term **"The Karpathy Loop"**, a universal optimization pattern with three ingredients:
+The numbers matter less than the pattern they reveal, which became known as **"the Karpathy Loop"**, an optimization pattern with three ingredients:
 
 1. **Agent with file access**: the agent can read and modify code, config files, or any text-based artifact
 2. **One objectively testable metric**: a number that can be measured automatically (training loss, test pass rate, latency, cost)
@@ -233,7 +233,7 @@ The numbers matter less than the pattern they reveal. Karpathy (and Fortune maga
 
 The agent autonomously modifies code or configuration, measures the result, and iterates. No human in the loop during the search: only at the beginning (define the metric) and end (evaluate the results).
 
-**Beyond ML:** The pattern is universal. Any domain with a measurable metric and an automatable feedback loop is a candidate:
+**Beyond ML:** Any domain with a measurable metric and an automatable feedback loop is a candidate:
 - **CI/CD optimization**: agent modifies pipeline config, measures build time, iterates
 - **A/B testing**: agent generates page variants, measures conversion, iterates
 - **Infrastructure tuning**: agent adjusts Kubernetes resource limits, measures latency/cost, iterates

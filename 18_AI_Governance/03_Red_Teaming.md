@@ -307,6 +307,10 @@ The **OWASP Top 10 for LLM Applications** (2026 edition) gives red teams a share
 3. **Remediation tracking**: verify fixes
 4. **Lessons learned**: improve future testing
 
+## A Minimal Red-Teaming Setup
+
+A minimal red-teaming implementation requires three components: an attack generator (prompts from the taxonomy above), an executor (sends attacks to the target system), and a scorer (evaluates whether the attack succeeded). Open-source frameworks such as NVIDIA's Garak and Microsoft's PyRIT provide the attack libraries, orchestration, and reporting that a custom implementation would otherwise have to build.
+
 ## Key Takeaways
 
 AI red teaming is a critically important practice for ensuring the security of AI systems. Unlike traditional penetration testing, it focuses on vulnerabilities unique to LLMs: prompt injection, jailbreaking, and data poisoning.
@@ -324,7 +328,3 @@ The red teaming methodology follows a structured approach: preparation (scope, t
 Specialized tools: Garak, Counterfit, ART, PyRIT: automate standard attacks but do not replace creative manual testing. The best results are achieved by combining automated scanning with expert analysis.
 
 Organizing a red team program requires diverse skills (ML, security, domain expertise), a choice of engagement model (internal, external, bug bounty), and defining the frequency of assessments (regular, event-driven, continuous).
-
-## Practical Minimum
-
-A minimal red-teaming implementation requires three components: an attack generator (prompts from the taxonomy above), an executor (sends attacks to the target system), and a scorer (evaluates whether the attack succeeded). For production red-teaming frameworks, use Garak (NVIDIA), PyRIT (Microsoft), or Counterfit (Microsoft). These provide the attack libraries, orchestration, and reporting that a custom implementation would need to replicate.

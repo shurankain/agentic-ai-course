@@ -4,7 +4,7 @@
 
 Scaling laws demonstrated a direct relationship: more parameters equals better quality. However, dense models, where every parameter participates in every computation, hit a fundamental limitation: compute grows linearly with the number of parameters.
 
-GPT-3 with 175B parameters requires approximately 350 GFLOP for every token it processes (about 2 FLOPs per parameter). GPT-4 with an estimated 1.8T parameters (unconfirmed) has correspondingly astronomical inference and training costs.
+GPT-3 with 175B parameters requires approximately 350 GFLOP for every token it processes (about 2 FLOPs per parameter). Dense models kept growing, to 405B parameters in Llama 3.1, and closed labs stopped publishing parameter counts, so the compute bill of a dense frontier model grew with every generation.
 
 Mixture of Experts offers a way out: increase the number of parameters without a proportional increase in compute. Instead of using all parameters for every token, MoE activates only a small subset: specialized "experts."
 
@@ -78,19 +78,18 @@ Specifications: 671B total parameters, 37B activated per token, 2.788M H800 GPU-
 
 **Comparison with Competitors:**
 
-DeepSeek V3 reached the MMLU level of the best closed models of its time at a reported training cost an order of magnitude lower. The GPT-4o figures are industry estimates, since OpenAI has not disclosed its architecture or cost.
+DeepSeek's technical report compared DeepSeek V3 with the leading chat models of its time on one evaluation setup (arXiv 2412.19437, Table 6). The MMLU scores were close, and the difference was cost: DeepSeek reported $5.576M for the final training run, 2.788M H800 GPU-hours at an assumed $2 per hour, excluding earlier research and ablation runs. OpenAI and Anthropic did not disclose the architecture, size, or training cost of their models.
 
-| Model | Total / active parameters | Training cost | Context | MMLU |
-|---|---|---|---|---|
-| GPT-4o | ~1.8T / unknown (unconfirmed estimate) | $100M+ (estimate, no official source) | 128K | 88.7 |
-| Claude 3.5 | unknown | unknown | 200K | 88.7 |
-| Llama 3.1 405B | 405B / 405B (dense) | ~$50M | 128K | 88.6 |
-| DeepSeek V3 | 671B / 37B | $5.5M | 128K | 88.5 |
-| Mixtral 8x22B | 141B / 39B | unknown | 64K | 77.8 |
+| Model | Total / active parameters | Context | MMLU, as reported by DeepSeek |
+|---|---|---|---|
+| GPT-4o | Not disclosed | 128K | 87.2 |
+| Claude 3.5 Sonnet | Not disclosed | 200K | 88.3 |
+| Llama 3.1 405B Instruct | 405B / 405B (dense) | 128K | 88.6 |
+| DeepSeek V3 | 671B / 37B | 128K | 88.5 |
 
 **Practical Implications:**
 
-Inference efficiency: 37B active params is comparable to Llama 2 70B in compute, but quality is at the 405B level.
+Inference efficiency: 37B active parameters cost about as much compute per token as a 37B dense model, while MMLU quality matched the 405B dense model.
 
 Memory requirements: Full precision approximately 1.3TB, INT8 approximately 670GB, INT4 approximately 340GB. Requires multi-GPU setup, but MLA reduces KV cache overhead.
 
@@ -222,15 +221,15 @@ Specialization emerges: Experts specialize even without explicit supervision.
 
 Redundancy: Several experts may learn similar functions (potential for pruning).
 
-## MoE as the Dominant Frontier Architecture (2025)
+## MoE at the Frontier (2025)
 
-By 2025, MoE has transitioned from a promising approach to the dominant architecture for frontier models. Every major lab now uses MoE for their largest models.
+By 2025 MoE had become the common architecture for the largest models whose design was disclosed: DeepSeek V3 and R1, Llama 4, the largest Qwen 3 model, and, by Google's description, Gemini 2.5. OpenAI's open-weight gpt-oss models (August 2025) were MoE as well, and the architectures of other closed frontier models were not published.
 
 ### DeepSeek R1: MoE + Reasoning via GRPO
 
 DeepSeek R1 (January 2025) combined the MoE architecture of DeepSeek V3 (671B total, 37B active) with GRPO (Group Relative Policy Optimization) to create a reasoning model that competes with OpenAI o1.
 
-**Key insight:** MoE provides the capacity (671B parameters of knowledge), while GRPO provides the reasoning capability through pure RL training. R1 demonstrated that MoE models can reason at the frontier level: MoE also enables new capabilities.
+**Key insight:** MoE provides the capacity (671B parameters of knowledge), while GRPO provides the reasoning capability through pure RL training. R1 showed that an MoE model can reason at the frontier level.
 
 **R1-Zero:** Applying GRPO to the base MoE model without SFT on reasoning traces led to spontaneous emergence of chain-of-thought reasoning. The MoE architecture's large parameter count (knowledge capacity) combined with RL incentives produced reasoning without explicit teaching.
 
@@ -242,21 +241,21 @@ Meta's Llama 4 (April 2025) advanced MoE architecture:
 
 **Scout** (109B total, 17B active): 16 experts per MoE layer. Achieves a 10M token context window through an interleaved attention pattern that alternates between local and global attention. Uses a shared expert (always active for base capabilities) plus routed experts.
 
-**Maverick** (400B total, 17B active): 128 experts per MoE layer. Quality-competitive with GPT-4o and Claude Sonnet 4 on general benchmarks.
+**Maverick** (400B total, 17B active): 128 experts per MoE layer. Meta compared it with GPT-4o and Gemini 2.0 Flash on general benchmarks at release.
 
-**Native multimodal early fusion:** Unlike previous approaches that bolt vision onto text models via adapters, Llama 4 tokenizes images, text, and video into a shared representation space from the start. The MoE routing operates over unified multimodal tokens: the same experts can specialize in visual or textual patterns.
+**Native multimodal early fusion:** text and vision tokens share one backbone from the start of pre-training, where Llama 3.2 had attached vision through adapter layers. The MoE routing operates over the combined tokens, so the same experts can specialize in visual or textual patterns.
 
 ### Other Notable MoE Models
 
-**DBRX** (Databricks, 2024): 132B total, 36B active, 16 experts. Focused on enterprise use cases with strong instruction following. Demonstrated that MoE works well for fine-grained enterprise tasks, not just general language modeling.
+**DBRX** (Databricks, 2024): 132B total, 36B active, 16 experts. It targeted enterprise use cases with strong instruction following.
 
 **Qwen 3 235B** (Alibaba, 2025): 235B total MoE variant alongside dense models. Hybrid thinking mode: can dynamically switch between fast (no thinking) and reasoning (extended thinking) modes. Uses a GRPO-inspired training approach for reasoning.
 
-**Gemini 2.5 Pro** (Google, 2025): While architectural details are not fully public, it uses MoE with native multimodal processing and 1M+ token context. Demonstrates that MoE scales effectively to very long contexts.
+**Gemini 2.5 Pro** (Google, 2025): Google published few architectural details, describing it as a sparse MoE with native multimodal processing and a context of 1M+ tokens.
 
 ### MoE Design Patterns in 2025
 
-The frontier models converge on several patterns:
+The frontier models converged on a few patterns:
 
 **Shared + routed experts:** DeepSeek V3, Llama 4, and Qwen 3 all use one or more "shared" experts that are always active (providing base capabilities) alongside routed experts. This prevents information loss from routing failures.
 
@@ -290,7 +289,7 @@ Specialization is emergent. Experts automatically specialize on different aspect
 
 Top-K selects precision vs efficiency. K=1 is maximally efficient, K=2 provides a safety margin, K greater than 2 is rarely justified.
 
-MoE is the dominant frontier architecture (2025). DeepSeek V3/R1, Llama 4, Qwen 3 235B, Gemini 2.5/3 Pro: all frontier models use MoE. The debate is no longer "MoE vs Dense" but "which MoE design."
+By 2025 most frontier models whose architecture was disclosed were MoE (DeepSeek V3 and R1, Llama 4, Qwen 3 235B, and, by Google's description, Gemini 2.5), so the design question moved from whether to use MoE to which MoE design to use.
 
 MoE is not for every scenario. Small models (<10B), homogeneous data, strict latency: dense may be better.
 
@@ -298,4 +297,4 @@ Memory footprint remains high. All experts must reside in memory, even if only a
 
 MoE + reasoning is a powerful combination. DeepSeek R1 showed that MoE's large parameter count (knowledge capacity) combined with GRPO-style RL training produces strong reasoning models.
 
-Design patterns are converging. Shared + routed experts, fine-grained expert counts, auxiliary-loss-free balancing, and native multimodal fusion (Llama 4) represent the emerging standard.
+Design patterns converged: shared plus routed experts, fine-grained expert counts, auxiliary-loss-free balancing, and native multimodal fusion (Llama 4) were the common choices by 2025.

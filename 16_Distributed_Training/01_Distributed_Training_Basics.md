@@ -64,13 +64,13 @@ For sequences of 100K+ tokens. Activations of a single layer exceed GPU memory. 
 
 ### Context Parallelism
 
-Context Parallelism (CP) is now the standard approach for long-context LLM training (100K-10M tokens), having evolved from Sequence Parallelism.
+Context Parallelism (CP) evolved from Sequence Parallelism and became a common approach for long-context LLM training in 2024 and 2025.
 
 **DeepSpeed Ulysses (Jacobs et al., arXiv 2309.14509, 2023):** Partitions the sequence across GPUs along the sequence dimension. Each GPU holds a portion of Q, K, V. Before attention computation, AllToAll communication redistributes data so each GPU has full Q, K, V for a subset of attention heads. After attention, another AllToAll restores the sequence partition.
 
 **Compared with Ring Attention:** Ulysses uses AllToAll instead of point-to-point ring communication, which tends to win on fast interconnects such as NVLink. Its degree of parallelism cannot exceed the number of attention heads, while Ring Attention scales further and overlaps communication with computation. Which is faster depends on the topology, the head count, and the sequence length, and unified designs combine the two (Fang and Zhao, "USP", arXiv 2405.07719).
 
-**Llama 4 training context parallelism:** Meta used context parallelism (CP=8-16) for training Llama 4 Scout's 10M token context. Combined with tensor parallelism and data parallelism: TP=8 x CP=16 x DP=N. This configuration was critical, without CP, the activation memory for 10M-token sequences would be prohibitive even with Flash Attention.
+**What long context costs in training.** Advertised context and trained context differ. Meta pre-trained and post-trained Llama 4 Scout at a 256K context and reached its advertised 10M-token window through mid-training on long sequences and length generalization, with interleaved attention layers that use no positional embeddings (April 2025). It published no parallelism configuration. Training directly on very long sequences is where CP becomes necessary, because the activations of one sequence outgrow a GPU even with FlashAttention, and a CP degree of 16 across nodes with tensor parallelism of 8 inside each node is the shape Meta described for serving Llama 3 405B at long context (arXiv 2411.01783).
 
 **When to use CP:**
 - Sequences > 64K tokens during training

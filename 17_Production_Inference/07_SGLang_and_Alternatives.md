@@ -121,6 +121,16 @@ Production-like mode, standard benchmark_serving scripts, identical load paramet
 
 Published engine comparisons age within months, since each release moves the numbers, and vendor benchmarks pick favorable settings. Treat them as evidence about one configuration. One dated example shows what such a report should carry: in May 2025 the SGLang team served DeepSeek V3 on 96 H100 GPUs with prefill-decode disaggregation and large-scale expert parallelism, reaching 52.3K input and 22.3K output tokens per second per node for 2,000-token inputs, and reported up to 5x the output throughput of plain tensor parallelism (LMSYS blog, May 5, 2025). The hardware, model, input length, and baseline are all stated, and each of them moves the result.
 
+### Reading MLPerf Results
+
+MLPerf, run by the MLCommons consortium, is the standard cross-vendor benchmark for training and inference hardware, and its results are easy to misread without its rules.
+
+**What the inference scenarios measure.** Single Stream sends one query at a time and reports 90th-percentile latency. Multi Stream sends batches of queries and reports 99th-percentile latency. Server sends queries at random (Poisson) intervals and reports the highest throughput that keeps latency within a bound. Offline sends all samples at once and reports raw throughput. For LLM benchmarks the Server bound is a pair of 99th-percentile limits on time to first token and time per output token, and an Interactive scenario with tighter limits was added in April 2025 (MLPerf Inference v5.0). For Llama 2 70B, for example, the limits were 2,000 ms to first token and 200 ms per output token in Server, and 450 ms and 40 ms in Interactive. A chat product lives in Server or Interactive, and a batch pipeline in Offline, so compare the scenario that matches your workload.
+
+**What a result is allowed to change.** In the Closed division every submitter runs the same reference model to the same accuracy target, which makes hardware and software stacks comparable. The Open division allows a different model or retraining, so its numbers compare ideas more than systems. Each result is also labeled Available (purchasable now), Preview (must be submitted as Available in the next round), or Research, Development, or Internal.
+
+**Who checks it.** Vendors run and submit their own results, and each submitter must review at least one other submission before publication. That is peer review among competitors, weaker than independent measurement, so read a vendor's MLPerf claim together with the division, scenario, availability category, and system size, and check whether competitors submitted the same benchmark at all. MLPerf Training reports a different metric, the wall-clock time to train a model on a fixed dataset to a target quality.
+
 ## Disaggregated Serving Frameworks
 
 **NVIDIA Dynamo**, introduced in March 2025, is a framework for distributed serving that separates prefill and decode onto different GPU pools. It adds a KV-cache-aware router, a library for moving KV caches between GPUs, and a planner that shifts GPUs between the pools as load changes, and it runs vLLM, SGLang, or TensorRT-LLM as the engine underneath.

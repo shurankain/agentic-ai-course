@@ -248,7 +248,7 @@ Problem: extending open-weight models to native multimodality and extreme contex
 
 Key idea: mixture-of-experts architecture with native vision, 10M token context via iRoPE (interleaved RoPE without position encodings in some layers).
 
-Results: Llama 4 Scout (17B active / 109B total, 16 experts), Llama 4 Maverick (17B active / 400B total, 128 experts). Scout achieves 10M context, the longest of any open model. Maverick competitive with GPT-4o and Gemini 2.5 Flash.
+Results: Llama 4 Scout (17B active / 109B total, 16 experts), Llama 4 Maverick (17B active / 400B total, 128 experts). Scout advertised a 10M-token context, the longest of any open model at its release. Meta compared Maverick with GPT-4o and Gemini 2.0 Flash at release.
 
 Discussion points: MoE trade-offs for open models (memory vs compute), iRoPE for extreme context lengths, distillation from Llama 4 Behemoth (288B active / 2T total), early-fusion multimodality.
 
@@ -334,6 +334,6 @@ Reading groups: start your own with colleagues, one paper per week, discussion t
 
 4. **Discuss trade-offs and limitations, not just results.** Saying "Flash Attention trades recomputation for memory" or "DPO is simpler than RLHF but requires paired preference data" shows the critical thinking interviewers value at Staff+ level.
 
-5. **Recent papers (2024-2025) signal that you stay current.** DeepSeek R1, Scaling Monosemanticity, Llama 4, KTO, ORPO, and Mamba-2 are expected knowledge at frontier AI companies and demonstrate ongoing engagement with the field.
+5. **Recent papers show that you keep up.** The 2024-2025 entries in this guide (DeepSeek R1, Scaling Monosemanticity, Llama 4, KTO, ORPO, Mamba-2) were the recent set when it was written. The list ages fastest of anything here, so replace it with the papers of the last year or two before each interview cycle.
 
 6. **Keep structured notes for every paper you read.** Recording the problem, key idea, method, results, and limitations in a consistent format builds a personal reference you can review the night before an interview.

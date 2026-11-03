@@ -28,11 +28,11 @@ JSON-RPC 2.0: jsonrpc (version "2.0"), id (unique request identifier), method (m
 
 ### Transport Mechanisms
 
-**stdio (Standard Input/Output)**: the server runs as a subprocess, reads JSON from stdin, writes to stdout. Secure (no network access), simple, ideal for local servers. Claude Desktop uses stdio.
+**stdio (Standard Input/Output)**: the server runs as a subprocess, reads JSON from stdin, and writes to stdout. It is simple, suits local servers, and exposes no network port, though the server still runs with the user's privileges, so a stdio server definition deserves the review a script gets (Module 05, MCP Basics). Desktop clients such as Claude Desktop use stdio.
 
-**Streamable HTTP (2025)**: the current recommended HTTP transport, replacing the earlier HTTP+SSE approach. A single HTTP endpoint handles both request-response and streaming. The client sends POST requests with JSON-RPC payloads. The server responds with either a regular JSON response (for simple operations) or an SSE stream (for long-running operations and notifications). This simplifies deployment: one endpoint instead of separate POST and SSE endpoints. Backwards-compatible: servers can support both old SSE and new Streamable HTTP during migration.
+**Streamable HTTP (introduced March 2025)**: the standard HTTP transport, which replaced the earlier HTTP+SSE approach. A single HTTP endpoint handles both request-response and streaming. The client sends POST requests with JSON-RPC payloads. The server responds with either a regular JSON response (for simple operations) or an SSE stream (for long-running operations and notifications). This simplifies deployment: one endpoint instead of separate POST and SSE endpoints. Servers could support both the old SSE transport and Streamable HTTP during a migration.
 
-**HTTP with SSE (deprecated)**: the original HTTP transport. Separate endpoints for POST requests and SSE streams. Still supported for backwards compatibility but new implementations should use Streamable HTTP.
+**HTTP with SSE (deprecated)**: the original HTTP transport, with separate endpoints for POST requests and SSE streams. It was deprecated in March 2025 and formally placed on the deprecation clock by the 2026-07-28 revision, so new implementations should use Streamable HTTP.
 
 ### Lifecycle
 
@@ -124,7 +124,7 @@ Moving from a working prototype to a production-ready MCP server requires addres
 
 ### Logging
 
-notifications/message with a level (debug, info, warning, error) and text. The client displays it in the UI or writes to a file. Useful for debugging: shows executed queries, processed data, errors.
+MCP's own logging feature, `notifications/message` with a level and a text, was deprecated in the 2026-07-28 revision. Write logs to `stderr` or export them through OpenTelemetry, where they can record executed queries, processed data, and errors (Module 05, MCP Server Development).
 
 ### Progress Reporting
 
@@ -144,7 +144,7 @@ The MCP specification added OAuth 2.1 as the standard authorization mechanism fo
 
 **Server as Resource Server:** The MCP server validates OAuth 2.1 access tokens on incoming requests. Tokens carry scopes that map to specific tools and resources: a token with scope `kb:read` can access resources but not mutating tools.
 
-**Authorization flow:** The MCP client discovers the server's authorization requirements through `server/discover`, since the initialize handshake was removed in the 2026-07-28 specification. If authorization is required, the client redirects the user through the standard OAuth 2.1 authorization code flow (with PKCE). The client stores the refresh token for transparent token renewal.
+**Authorization flow:** The MCP client discovers the server's authorization requirements through the server's Protected Resource Metadata (RFC 9728): a request without a valid token gets a 401 response that points to it. If authorization is required, the client redirects the user through the standard OAuth 2.1 authorization code flow (with PKCE). The client stores the refresh token for transparent token renewal.
 
 **Scopes and permissions:** Define granular scopes for your knowledge base server: `kb:read` (read resources), `kb:search` (use search tools), `kb:write` (create/update articles), `kb:admin` (statistics, management). Map OAuth scopes to MCP capabilities.
 

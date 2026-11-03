@@ -214,7 +214,7 @@ The discount rates and prefix minimums are structural product features rather th
 
 **The pattern for agents:** Structure every LLM call as: `[system prompt] + [tool descriptions] + [static context]` -> `[dynamic context] + [conversation] + [current message]`. The first block is identical across all calls in a session: fully cacheable. The second block varies per call: never cached.
 
-**Why this matters for multi-turn agents:** An agent making 15 calls per task with a 3K-token system prompt and 5K tokens of tool descriptions carries 8K cacheable tokens, reused across 14 subsequent calls, so 112K tokens hit the cache. On a frontier tier around $5 per million input tokens those 112K would cost about $0.56 undiscounted, so a 90% discount saves roughly $0.50 per task net of the write premium. On a high-volume tier at $0.20 per million the same structure saves about two cents, which is the point: caching matters in proportion to the price of the model you are caching against.
+**Why this matters for multi-turn agents:** An agent making 15 calls per task with a 3K-token system prompt and 5K tokens of tool descriptions carries 8K cacheable tokens, reused across 14 subsequent calls, so 112K tokens hit the cache. At an illustrative frontier-tier price of $5 per million input tokens those 112K would cost about $0.56 undiscounted, so a 90% discount saves roughly $0.50 per task net of the write premium. On a high-volume tier at $0.20 per million the same structure saves about two cents, which is the point: caching matters in proportion to the price of the model you are caching against.
 
 **Batching API** offers a complementary optimization: 50% discount on all tokens for deferred processing (24-hour SLA). Suitable for evaluation runs, document processing, and any workload that does not require real-time response. Combine prompt caching (for real-time) with batching (for async) for maximum savings.
 
@@ -244,7 +244,7 @@ The classic queueing model helps determine system utilization using the formula 
 
 **Practical capacity planning:**
 
-Suppose you need to handle 100 requests per second, and the LLM latency is 3 seconds on average. Service rate per worker = 1/3 = 0.33 requests per second. Minimum workers: 100 / 0.33 = 300. But accounting for a target utilization of ρ = 0.7 for headroom: 300 / 0.7 ≈ 430 concurrent connections. In practice, plan for ~450 connections to account for burst load.
+Suppose you need to handle 100 requests per second, and the LLM latency is 3 seconds on average. Service rate per worker = 1/3 = 0.33 requests per second. Minimum workers: 100 / 0.33 = 300. But accounting for a target utilization of ρ = 0.7 for headroom: 300 / 0.7, or about 430, concurrent connections. In practice, plan for ~450 connections to account for burst load.
 
 **Why this matters for LLMs:**
 - LLM latency is high (seconds) and variable, unlike microsecond REST APIs

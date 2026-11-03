@@ -268,7 +268,7 @@ Implement a sliding window (local) attention mask and compute sparse attention.
 
 ### Conceptual Solution
 
-Full attention is O(n²). Sparse attention restricts which positions can attend to each other. Sliding window attention: each token attends only to a local window of size w around it.
+Full attention is O(n^2). Sparse attention restricts which positions can attend to each other. Sliding window attention: each token attends only to a local window of size w around it.
 
 Mask construction: for sequence length n and window size w, create an nxn boolean mask where mask[i][j] = True if |i - j| <= w/2. Positions outside the window are masked to negative infinity before softmax.
 
@@ -276,7 +276,7 @@ Forward pass: compute QxK^T as usual, apply the sparse mask (set masked position
 
 ### Key Discussion Points
 
-Complexity: full attention O(n²d), sparse with window w gives O(nwd): linear in n for fixed w. Memory: O(nw) instead of O(n²). For w=4096 and n=128K, this is a 32x reduction.
+Complexity: full attention O(n^2 d), sparse with window w gives O(nwd): linear in n for fixed w. Memory: O(nw) instead of O(n^2). For w=4096 and n=128K, this is a 32x reduction.
 
 Effective receptive field: with L layers of window w, information can propagate wxL positions. A 32-layer model with w=4096 has an effective receptive field of 128K tokens: full context coverage through stacked layers.
 

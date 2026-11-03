@@ -271,7 +271,7 @@
   - Andrew Ng's 4 Agentic Design Patterns (Reflection, Tool Use, Planning, Multi-agent)
   - Validated academic patterns (ReAct, Plan-and-Execute, Self-Refine, Reflexion, ToT)
 - Willison's canonical agent definition: "LLM runs tools in a loop to achieve a goal"
-- Software 1.0 / 2.0 / 3.0 (Karpathy): human code, then neural weights, then agent-orchestrated
+- Software 1.0 / 2.0 / 3.0 (Karpathy): human code, then neural weights, then natural-language prompts
 - ReAct: Reasoning and action as a unified process
 - Plan-and-Execute: Think first, then act
 - Reflexion: Learning through self-analysis
@@ -280,7 +280,7 @@
 - ReWOO: Reasoning Without Observation, about 5x fewer tokens than ReAct on HotpotQA
 - The Augmented-LLM Progression (Anthropic): Augmented LLM, then Workflows, then Agents
 - Agent Loop Essentials: max iterations, loop detection, circuit breaker, checkpointing
-- The Karpathy Loop: universal optimization pattern from AutoResearch
+- The Karpathy Loop: an optimization pattern from autoresearch (March 2026)
 - Cognitive architectures: Inspired by the human mind
 - Choosing an architecture: Practical recommendations
 - **The execution plane became a product**: DeepSeek DSec (380K concurrent sandboxes), OpenAI Agents API (Agent, Environment, Session, Events), Dots
@@ -400,7 +400,7 @@
 - **Voice Agents**: 4-tier market (ElevenLabs, Vapi, LiveKit, Bland AI)
 - **Computer Use Agents**: Anthropic, ChatGPT agent (formerly Operator); reliability over long tasks
 - **Browser Automation**: Browser Use, Stagehand, Playwright MCP. 80/20 production pattern
-- **Automated Research Agents (Karpathy Loop)**: AutoResearch: 630 lines, 700 experiments, universal optimization pattern
+- **Automated Research Agents (Karpathy Loop)**: autoresearch's two-day run (about 700 changes, 11% faster training) and where the pattern applies
 - **Deep Research**: Gemini, OpenAI, OWL
 - **No-Code/Low-Code Builders**: n8n, Dify, Lovable, Bolt.new, v0, Replit Agent; generated code needs security review
 - **Code Review / Data Analysis / Internal Employee Agents**
@@ -1458,6 +1458,7 @@
 - Launch scripts (torchrun, deepspeed)
 - Checkpointing and recovery
 - Fault tolerance strategies
+- Recovery time at scale: Llama 3's 466 interruptions in 54 days, and Meta's FT-HSDP
 - Debugging distributed training
 - Best practices and common mistakes
 
@@ -1567,6 +1568,7 @@
 - Consolidation, 2025-2026: TGI in maintenance mode, TensorRT-LLM engine path removed, Dynamo succeeding Triton; Cloudflare Infire
 - Decision Framework: when to choose what
 - Benchmarking: what a published result must carry
+- Reading MLPerf results: scenarios, Closed and Open divisions, availability categories, peer review
 - Disaggregated serving frameworks and when to disaggregate
 - Practical deployment: admission control, fallback, serving-stack security after the LMCache CVE
 
@@ -1586,12 +1588,12 @@
 - Federal frontier-model bills as history: the Great American AI Act draft (June 2026) and the FRONTIER Act (July 2026)
 - **Illinois SB 315**: annual third-party audits for large frontier developers, effective January 2027, first audits from 2028
 - California AI Transparency Act, widened by SB 1000 (September 2026); SB 53 incident reporting
-- State attorneys general sue OpenAI: Florida (June 2026), eight states (October 14, 2026)
+- State attorneys general sue OpenAI: Florida (June 2026), eight states (October 14, 2026), Texas (October 23, 2026)
 - German courts on training and memorization: GEMA v. OpenAI (2025), GEMA v. Suno (2026)
-- **Bartz v. Anthropic: $1.5B copyright settlement**: largest in US history
-- **China AI Agent Framework** (May 8) + **Anthropomorphic AI regulation** (effective July 15, minors protected)
-- **Fable 5 export ban saga**: NSA testimony, G7 "trusted partners", 19-day outage ending July 1
-- **Five Eyes agentic AI guidance** (April 30, 2026); **International AI Safety Report 2026** (February 3, 2026)
+- **Bartz v. Anthropic**: training ruled fair use and pirated library copies not, settled for $1.5B (final approval July 2026)
+- **China**: agent implementation opinions (May 8, 2026, policy guidance) and Anthropomorphic AI Interaction Measures (in force July 15, 2026, minors protected)
+- **Fable 5 and Mythos 5 export controls** (June 12 to June 30, 2026): a model withdrawn overnight by a government order
+- International coordination: **International AI Safety Report 2026**, **Five Eyes agentic AI guidance** (April 2026), the UN Scientific Panel and Global Dialogue, WAICO (July 2026)
 - **Colorado AI Act** repealed and reenacted before it ever applied (SB 26-189), replacement effective January 1, 2027, scope narrowed to transparency
 - NIST AI Risk Management Framework
   - GOVERN, MAP, MEASURE, MANAGE
@@ -1602,7 +1604,7 @@
   - FedRAMP: AI in the public sector
 - Global regulatory map
 - Practical compliance strategies
-- **First enforcement files (October 2026)**: AI Office requests to OpenAI and Anthropic, the research-exemption question, Italy's log disclosure
+- **First requests for information (August to October 2026)**: more than 30 providers, the OpenAI and Anthropic requests reported in October, the research-exemption question, Italy's court-ordered log disclosure
 - **The autumn US turn**: the Accord, the renaming order (EO 14434), the Super Intelligence Force's incident-notification statement without a mechanism, the FTC probe, the AI Agent Accountability Act
 
 ### 18.2 [AI Risk Management](18_AI_Governance/02_AI_Risk_Management.md)
@@ -1895,7 +1897,7 @@
 
 ### 20.2 [State Space Models](20_Architecture_Research/02_State_Space_Models.md)
 - Attention limitations
-  - Quadratic complexity O(L²)
+  - Quadratic complexity O(L^2)
   - Memory requirements scaling
 - State Space Models intuition
   - Continuous-time dynamical systems
@@ -1943,12 +1945,12 @@
   - Frame sampling strategies
   - Efficiency considerations
 - **Muse Glimmer** (Meta, August 10, Apache 2.0): ~29.6B with a ~1.8B ViT-G/14 encoder, three local layers to one global across 52 layers, why the memory claim needs quantization and context stated
-- **Emerging Frontiers (mid-2026)**
+- **Research directions beyond understanding and generation**
   - World Models (environment prediction, digital twins, convergence 2027)
   - Vision-Language-Action (VLA) models (Gemini Robotics, NVIDIA GR00T, Figure AI)
-  - AI for Scientific Discovery (GPT-Rosalind, Fable 5 genomics, clinical digital twins)
-  - Automated AI R&D (Karpathy AutoResearch, Agent0 adversarial co-evolution)
-  - **DiffusionGemma** (June 10): an open-weight diffusion LLM, about 4x faster generation by Google's own figure
+  - AI for Scientific Discovery (GPT-Rosalind, clinical digital twins)
+  - Automated AI R&D (Karpathy's autoresearch, Agent0's co-evolving agents)
+  - **DiffusionGemma** (June 2026): an open-weight diffusion LLM, up to 4x faster inference than autoregressive models by Google's own figure
 
 ---
 
@@ -2069,5 +2071,3 @@ Six lessons carry a "Practical Code Examples" section: Module 03, Tool Use; the 
 | **Total** | **117 files** |
 
 ---
-
-*Last updated: October 26, 2026.*

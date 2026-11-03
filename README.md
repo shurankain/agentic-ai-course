@@ -16,7 +16,7 @@
 
 - **Practical**: architecture, tradeoffs, and real numbers, with Java and Python listings where syntax is the point. Not toy demos.
 - **Deep**: From attention mechanism internals to RLHF pipelines and GPU optimization
-- **Current**: content through October 2026. GPT-6, Claude 5.5, and Gemini 4 with harness-labelled benchmarks, measured agent-containment failures and the OS and silicon controls that followed, typed decision models, the Personal Agent Protocol, and the EU AI Office's first enforcement files
+- **Durable**: the course keeps principles, mechanisms, and dated evidence told as history, and leaves prices, versions, rankings, and product status to the sources that own them. Each fact carries its date where it appears, and the most recent material dates from late 2026
 - **Production-focused**: Deployment, observability, security, cost optimization, and governance
 - **Enterprise-grade**: Multi-tenant patterns, compliance frameworks, and real-world case studies
 

@@ -4,9 +4,9 @@
 
 Human understanding of the world is multimodal. We read text, see images, hear sounds, and all of this integrates into a unified picture. LLMs trained only on text exist in a "blind" world: they can reason about images but have never seen them.
 
-GPT-6, Claude Opus 5.5, Gemini 4 Argon, Llama 4: modern frontier models can "see," "hear," and increasingly "speak" and "draw." This opens new applications: understanding documents with charts, analyzing medical scans, robot navigation, creative design assistance, real-time voice conversations, and image generation.
+Frontier models from the major labs can "see" and "hear", and many can also "speak" and "draw". This opens new applications: understanding documents with charts, analyzing medical scans, robot navigation, creative design assistance, real-time voice conversations, and image generation.
 
-The field has shifted from "adapter-based" multimodality (bolting vision onto text models) to **native multimodality** (processing all modalities from the start in a unified architecture). This chapter covers the architectural solutions that make multimodal AI possible, from the foundational adapter approaches to the latest native multimodal designs.
+The field has shifted from "adapter-based" multimodality (bolting vision onto text models) to **native multimodality** (processing all modalities from the start in a unified architecture). This chapter covers the architectural solutions that make multimodal AI possible, from the foundational adapter approaches to native multimodal designs.
 
 ## Vision Encoders: How to Extract Meaning from Pixels
 
@@ -14,9 +14,9 @@ The field has shifted from "adapter-based" multimodality (bolting vision onto te
 
 ViT (2020) showed that Transformers work for images no worse than CNNs.
 
-Patchification: An image H x W x C is split into patches of size P x P. The number of patches equals H times W divided by P². For a 224x224 image with 16x16 patches, this yields 196 patches.
+Patchification: An image H x W x C is split into patches of size P x P. The number of patches equals H times W divided by P^2. For a 224x224 image with 16x16 patches, this yields 196 patches.
 
-Linear projection: Each patch (flattened into a vector P² x C) is projected into an embedding of dimension D. The embedding z_i equals matrix E times flatten of patch i plus positional embedding E_pos for index i.
+Linear projection: Each patch (flattened into a vector P^2 x C) is projected into an embedding of dimension D. The embedding z_i equals matrix E times flatten of patch i plus positional embedding E_pos for index i.
 
 Transformer: Standard transformer layers process the sequence of patches.
 
@@ -200,11 +200,11 @@ The field has undergone a fundamental shift from adapter-based to native multimo
 
 **GPT-4o (May 2024):** The "o" stands for "omni." Processes text, images, and audio natively in a single model. Audio is not transcribed to text first: the model processes raw audio tokens alongside text and image tokens. This enables real-time voice conversations with natural prosody, emotion detection, and voice style control. GPT-4o generates audio responses directly, not through a TTS system.
 
-**Gemini 2.5 (2025):** Natively multimodal from training: text, images, video, and audio are all first-class input modalities. Gemini can process hours of video (leveraging 1M+ token context), understand audio/speech directly, and reason across modalities simultaneously. The native training enables capabilities impossible with adapters, such as understanding the relationship between a spoken question and a visual scene.
+**Gemini 2.5 (2025):** Natively multimodal from training: text, images, video, and audio are all first-class input modalities. Gemini can process hours of video (using a context of 1M+ tokens), understand audio/speech directly, and reason across modalities simultaneously. Native training lets it relate a spoken question to a visual scene directly.
 
-**Llama 4 Early Fusion (April 2025):** Meta's approach to native multimodality. Images, text, and video are tokenized into a shared representation space from the very first layer. The MoE routing operates over unified multimodal tokens: the same experts can specialize in visual or textual patterns. This is a departure from the "frozen encoder + adapter" pattern.
+**Llama 4 Early Fusion (April 2025):** Meta's approach to native multimodality. Text and vision tokens share one backbone from the start of pre-training, where Llama 3.2 had attached vision through adapter layers. The MoE routing operates over unified multimodal tokens: the same experts can specialize in visual or textual patterns. This is a departure from the "frozen encoder + adapter" pattern.
 
-**Claude Sonnet 4 / 4.6 (2025):** Strong vision understanding with native image processing. Excels at document understanding, chart analysis, and visual reasoning. Extended thinking applies to multimodal inputs: the model can "think" about visual content in the same chain of reasoning as text.
+**Claude (2025):** native image input used for documents, charts, and screenshots, with extended thinking applied to images in the same chain of reasoning as text.
 
 ### Audio and Speech Capabilities
 
@@ -220,19 +220,19 @@ A major development in 2024-2025 is the integration of audio/speech as a first-c
 
 The line between "understanding" and "generation" models is blurring:
 
-**Diffusion models (Stable Diffusion, DALL-E 3, Midjourney):** Remain the dominant approach for high-quality image generation. DALL-E 3 integrates with GPT-4 for prompt understanding: the LLM rewrites user prompts into detailed image descriptions, then the diffusion model generates from the refined prompt.
+**Diffusion models (Stable Diffusion, DALL-E 3, Midjourney):** led high-quality image generation from 2022. DALL-E 3 used GPT-4 for prompt understanding: the LLM rewrote user prompts into detailed image descriptions, and the diffusion model generated from the refined prompt.
 
-**Autoregressive generation:** Some models generate images as sequences of discrete tokens (VQ-VAE codes), similar to text generation. This enables unified architectures where the same model can both understand and generate images. Gemini and GPT-4o can generate images as part of their multimodal output.
+**Autoregressive generation:** Some models generate images as sequences of discrete tokens (VQ-VAE codes), similar to text generation. This enables unified architectures where the same model can both understand and generate images. Gemini and GPT-4o generate images as part of their multimodal output, and OpenAI described GPT-4o's image generation (March 2025) as an autoregressive model built into the multimodal model, in contrast to DALL-E's diffusion.
 
 **Video generation:** Sora (OpenAI, 2024), Veo 2 (Google, 2025), and others demonstrated that diffusion transformer architectures can generate coherent video clips. These models treat video as sequences of spatial-temporal patches processed by transformer layers with temporal attention.
 
-### DiffusionGemma: A New Text Generation Paradigm (June 10, 2026)
+### DiffusionGemma: Diffusion for Text (June 2026)
 
 **DiffusionGemma** (Google DeepMind) is an open-weight diffusion LLM (dLLM), following earlier open dLLMs such as LLaDA and Dream, a 26B MoE model (3.8B active parameters) under Apache 2.0 that generates text through iterative denoising rather than autoregressive token-by-token generation. Instead of producing one token at a time, DiffusionGemma generates 256-token "canvas" blocks in parallel, then iteratively refines them through denoising steps: conceptually similar to how diffusion models generate images.
 
-**Why this matters architecturally.** Autoregressive generation is inherently sequential: each token depends on all previous tokens. DiffusionGemma breaks this constraint by generating blocks of tokens simultaneously, and Google reported generation about 4x faster, a vendor figure whose baseline and hardware decide how much of it carries over. The model received day-0 serving support from vLLM (v0.23), SGLang, HuggingFace Transformers, and Apple MLX, indicating broad ecosystem confidence in the paradigm.
+**Why this matters architecturally.** Autoregressive generation is inherently sequential: each token depends on all previous tokens. DiffusionGemma breaks this constraint by generating blocks of tokens simultaneously. Google reported up to 4x faster inference on dedicated GPUs than autoregressive models such as Gemma 4, strongest at low-to-medium batch sizes on a single accelerator, a vendor figure whose baseline and hardware decide how much of it carries over. Google's launch guide listed vLLM, Hugging Face Transformers, SGLang, and MLX as ways to run it.
 
-**Implications for the field.** If diffusion-based text generation proves robust at scale, it represents the most significant architectural alternative to autoregressive generation since the Transformer itself. The trade-off: diffusion models require multiple refinement passes (adding latency per block) but parallelize within each block (reducing latency per token). For long-form generation where the total output is many tokens, the net effect is faster. For short responses where the overhead of denoising dominates, autoregressive models remain faster.
+**Implications for the field.** If diffusion-based text generation holds up at scale, it offers a real alternative to token-by-token decoding. The trade-off: diffusion models require multiple refinement passes (adding latency per block) but parallelize within each block (reducing latency per token). For long-form generation where the total output is many tokens, the net effect is faster. For short responses where the overhead of denoising dominates, autoregressive models remain faster.
 
 ### Architectural Implications
 
@@ -252,17 +252,17 @@ That local-and-global alternation is the interesting part, and it is a direct an
 
 **Be precise about what "runs locally" means.** 4-bit text weights occupy roughly 16.8 to 19.7 GB, which invites the conclusion that a 24 GB card is enough. The vision encoder, the KV cache, activations, and runtime buffers also consume memory, and at 131K context the KV cache is not a rounding error. Any claim that a model fits a given card is incomplete without the quantization, the context length, and the serving stack that produced it. Module 15 covers how to compute the real figure.
 
-## Emerging Frontiers: Beyond Understanding and Generation (as of mid-June 2026)
+## Research Directions Beyond Understanding and Generation
 
-Multimodal AI is extending beyond perceiving and generating content toward predicting, acting in, and discovering new knowledge about the physical world. Four research directions are converging toward production in a 12-18 month horizon.
+Research is extending multimodal AI from perceiving and generating content toward predicting, acting in, and discovering new knowledge about the physical world, along four directions. Timelines for any of them are forecasts, so plan around demonstrated capabilities.
 
 ### World Models
 
 World models are AI systems that learn to predict how environments evolve over time: given a scene, they simulate what happens next. A world model takes a current state and an action as input and predicts the resulting state. This is fundamentally different from image classification or generation: it requires understanding physics, causality, and temporal dynamics.
 
-The practical applications are converging rapidly: autonomous navigation (Wayve's GAIA-2 learns driving behavior from video rather than hand-coded rules), digital twins (simulating factory layouts, supply chains, or clinical trials before physical execution), AR/VR (predicting how objects will behave in mixed-reality environments), and robotics (planning movements in unstructured environments). Industry consensus points toward unified foundation world models with persistent memory by 2027, a single model that can simulate diverse physical environments rather than domain-specific simulators.
+Applications include autonomous navigation (Wayve's GAIA-2 learns driving behavior from video rather than hand-coded rules), digital twins (simulating factory layouts, supply chains, or clinical trials before physical execution), AR/VR (predicting how objects will behave in mixed-reality environments), and robotics (planning movements in unstructured environments).
 
-For AI architects, world models matter because they represent the next leap in what agents can do. Current agents reason about text and code. Agents with world models will reason about physical spaces, predict consequences of physical actions, and plan in three-dimensional environments.
+For AI architects, world models matter because they extend what agents can reason about. Agents that work with text and code would, with a world model, also reason about physical spaces, predict the consequences of physical actions, and plan in three-dimensional environments.
 
 ### Vision-Language-Action (VLA) Models
 
@@ -270,25 +270,25 @@ VLA models extend the vision-language paradigm into physical action. Where a VLM
 
 Key systems: **Gemini Robotics** (Google DeepMind) applies Gemini's multimodal reasoning to robotic manipulation. **NVIDIA GR00T** provides a foundation model for humanoid robots trained in simulation (Isaac Sim) and transferred to physical hardware. **Figure AI** develops general-purpose humanoid robots with integrated VLA capabilities. **Wayve** applies VLAs to autonomous driving, learning driving behaviors from video data.
 
-The architectural pattern: a vision encoder processes the robot's camera feeds, a language model processes the task instruction, and an action decoder generates motor commands: all in a single end-to-end model. The critical insight is that spatial intelligence, understanding 3D space, object affordances, and physical constraints: is emerging as the next frontier after language and vision understanding.
+The architectural pattern: a vision encoder processes the robot's camera feeds, a language model processes the task instruction, and an action decoder generates motor commands: all in a single end-to-end model.
 
 ### AI for Scientific Discovery
 
 AI systems are moving beyond assisting researchers to actively generating hypotheses, designing experiments, and interpreting results.
 
-**GPT-Rosalind** (OpenAI, June 3, 2026) is the first commercial vertical frontier model purpose-built for life sciences. It combines GPT-5.5's agentic capabilities with specialized performance in medicinal chemistry, genomics, and laboratory workflows.
+**GPT-Rosalind** (OpenAI, April 2026) is a reasoning model built for research in biology, drug discovery, and translational medicine, released as a research preview through OpenAI's trusted-access program and updated in June 2026. It is an example of a vertical frontier model: a general model specialized for one scientific domain and gated by who may use it.
 
-**Digital twins** are moving from pilot to practice in clinical development. Pharmaceutical companies use AI-driven simulations to model drug interactions, patient responses, and trial outcomes before committing to physical trials, reducing development time from years to months for certain phases.
+**Digital twins** appeared in clinical development as pharmaceutical companies piloted AI-driven simulations of drug interactions, patient responses, and trial outcomes before committing to physical trials.
 
-The pattern for scientific AI: the model generates hypotheses from existing literature and data, proposes experimental designs to test them, controls laboratory equipment (through robotic integration), interprets results, and iterates. This is the full scientific method, automated, with human researchers overseeing and guiding rather than executing each step.
+The pattern for scientific AI: the model generates hypotheses from existing literature and data, proposes experimental designs to test them, controls laboratory equipment (through robotic integration), interprets results, and iterates. The aim is to automate much of the scientific loop, with researchers overseeing and guiding instead of executing each step.
 
 ### Automated AI R&D
 
-The most consequential frontier: AI systems that improve AI systems.
+AI systems that improve AI systems are the fourth direction.
 
-**Karpathy's AutoResearch** demonstrated the concept: 700 experiments, 2 days, 1 GPU. An AI agent formulated research hypotheses about model training, designed experiments to test them, ran the experiments, analyzed results, and iterated, producing a research report with findings. The agent replaced weeks of a researcher's manual experiment loop.
+**Karpathy's autoresearch** (March 2026) demonstrated the concept on a small scale. An agent edited a stripped-down LLM training script, ran five-minute training jobs, and kept the changes that lowered validation loss. Over about two days it tried roughly 700 changes and kept about 20, cutting the time to train a GPT-2-class model by about 11%, by Karpathy's own account (Module 03, Agent Use Cases).
 
-**Agent0** takes a different approach: adversarial co-evolution where two AI systems improve each other. Results: +18% on math benchmarks, +24% on reasoning: through self-play without human-generated training data. This echoes the AlphaZero pattern (self-play in chess/Go) applied to general reasoning.
+**Agent0** (Xia et al., arXiv 2511.16043, November 2025) takes a different approach: two agents initialized from the same base model co-evolve, a curriculum agent proposing harder tasks and a tool-using executor learning to solve them, with no human-curated training data. The authors reported that it improved a Qwen3-8B base model by 18% on mathematical reasoning and 24% on general reasoning benchmarks. The idea echoes AlphaZero's self-play, applied to general reasoning.
 
 The trajectory is clear: AI systems are beginning to participate in their own improvement. Current systems require human guidance at the goal-setting level (what to research, what metrics matter). The research question is how far this automation extends before fundamental limits, or safety concerns: intervene. Sam Altman has referenced this as the "recursive self-improvement" trajectory. Whether this leads to rapid capability gains or diminishing returns is one of the most important open questions in the field.
 
@@ -304,7 +304,7 @@ Distributed Training (section 16): Multimodal training requires larger batch siz
 
 ## Interpretability and Activation Research
 
-**Natural Language Autoencoders (Anthropic, as of late May 2026):** A research direction that translates internal model activations into natural-language explanations and then reconstructs the activations back from those explanations. The encoder converts a hidden-state vector into a human-readable sentence describing what the model "represents" at that layer; the decoder reconstructs an approximation of the original activation from the text explanation. This creates a more testable bridge between hidden state and human-readable interpretation than sparse autoencoders or probing classifiers: because the intermediate representation is literally natural language, it can be inspected, edited, and verified by humans. Early results show that the reconstruction fidelity is sufficient to preserve downstream model behavior in many cases, suggesting that a significant fraction of what models compute can be expressed in language.
+**Natural Language Autoencoders (Anthropic, May 2026):** A research direction that translates internal model activations into natural-language explanations and then reconstructs the activations back from those explanations. The encoder converts a hidden-state vector into a human-readable sentence describing what the model "represents" at that layer, and the decoder reconstructs an approximation of the original activation from the text explanation. This creates a more testable bridge between hidden state and human-readable interpretation than sparse autoencoders or probing classifiers: because the intermediate representation is literally natural language, it can be inspected, edited, and verified by humans. Anthropic's early results showed reconstructions faithful enough to preserve downstream model behavior in many cases, which suggests that much of what models compute can be expressed in language, and Anthropic cautions that the explanations can be wrong.
 
 ## Key Takeaways
 
@@ -324,12 +324,12 @@ Video is exponentially harder. Temporal dimension, memory requirements, long-ran
 
 Resolution matters. High resolution equals more detail but more tokens. Trade-off quality vs compute.
 
-Modular architectures are giving way to native multimodality. The "frozen encoder + adapter" pattern dominated 2023-2024, but GPT-4o, Gemini 2.5, and Llama 4 demonstrate that native multimodal training from scratch enables superior cross-modal capabilities.
+Native multimodality replaced modular designs at the frontier. The "frozen encoder + adapter" pattern dominated 2023-2024, and GPT-4o, Gemini 2.5, and Llama 4 moved to training on all modalities from the start, which lets a model relate modalities directly.
 
-Audio/speech is now a first-class modality. Real-time voice conversation (GPT-4o, Gemini) processes audio tokens directly, bypassing the ASR, then LLM, then TTS pipeline.
+Audio became a first-class modality. Real-time voice models, from GPT-4o in 2024 to Gemini Live, process audio tokens directly, without the ASR, then LLM, then TTS pipeline.
 
 Image/video generation is converging with understanding. Unified architectures that both understand and generate images (and video) are emerging, blurring the line between "understanding" and "generation" models.
 
-The next wave goes beyond understanding and generation. World models predict environment evolution. VLA models translate language into physical actions. Scientific AI generates hypotheses and runs experiments. Automated AI R&D (AutoResearch, Agent0) marks the beginning of AI systems improving themselves. These frontiers, expected to reach production between 2026-2028, will define the next generation of AI applications beyond text and code.
+Research reaches beyond understanding and generation in four directions: world models predict how environments evolve, VLA models turn language into physical actions, scientific AI generates hypotheses and runs experiments, and automated AI research has AI systems improving AI systems. Treat any timeline for them as a forecast.
 
-This is a rapidly evolving field. GPT-6, Gemini 4, the Claude 5.5 family, Llama 4, new multimodal capabilities emerge every few months, with native multimodality as the clear direction.
+Multimodal capabilities change with every model generation, so evaluate them on your own documents, images, and audio before relying on them.

@@ -5,9 +5,9 @@
 Context windows grew from a few thousand tokens in 2022 to around a million for frontier models by 2026, and Meta advertised ten million for Llama 4 Scout in April 2025. The problem: classical attention is quadratic in complexity.
 
 For a sequence of length N:
-- Time: O(N²) operations
-- Memory for attention matrix: O(N²), for KV-cache: O(N)
-- Bandwidth: O(N²) data
+- Time: O(N^2) operations
+- Memory for attention matrix: O(N^2), for KV-cache: O(N)
+- Bandwidth: O(N^2) data
 
 At N = 128K the attention matrix contains 16 billion elements. For a 32-head, 32-layer model: terabytes of memory.
 
@@ -36,7 +36,7 @@ HuggingFace parameter rope_scaling with type ("linear", "yarn", "dynamic") and c
 ## Architectural Solutions
 
 **Sliding Window Attention:**
-Each token "sees" only a fixed window W of the most recent tokens. O(N x W) instead of O(N²). Fixed KV-cache. Limitation: tokens beyond the window are "forgotten". Mitigation: information propagates through layers, with L layers and window W, effective reach = L x W. Mistral: W=4096, 32 layers, reach ~128K.
+Each token "sees" only a fixed window W of the most recent tokens. O(N x W) instead of O(N^2). Fixed KV-cache. Limitation: tokens beyond the window are "forgotten". Mitigation: information propagates through layers, with L layers and window W, effective reach = L x W. Mistral: W=4096, 32 layers, reach ~128K.
 
 **Landmark Attention:**
 Select "landmark" tokens that summarize segments. Each token attends to landmarks + local window. Complexity O(N x (W + N/S)): linear.
@@ -75,7 +75,7 @@ For an interactive product this is the number that hurts. A 4-second time to fir
 
 **KV-cache cost scales linearly but is large.** A 70B model with GQA at 128K context uses ~42 GB of KV-cache per request. At 10 concurrent requests: 420 GB just for KV-cache: more than the model weights. This limits how many concurrent long-context requests a server can handle, directly impacting throughput and cost per request.
 
-**Token cost at different context lengths.** Most providers charge per input token regardless of context length, but some apply multipliers for very long contexts. Even without multipliers, the raw token cost is significant: a 100K-token document at $2.50/MTok input costs $0.25 just to read: before generating any output. Processing this document 100 times (during development and testing) costs $25 for input alone. RAG retrieves only 2-5K relevant tokens per query at a fraction of the cost.
+**Token cost at different context lengths.** Most providers charge per input token regardless of context length, but some apply multipliers for very long contexts. Even without multipliers, the raw token cost adds up: a 100K-token document at an illustrative $2.50/MTok input costs $0.25 just to read: before generating any output. Processing this document 100 times (during development and testing) costs $25 for input alone. RAG retrieves only 2-5K relevant tokens per query at a fraction of the cost.
 
 **When 1M tokens is justified.** Genuinely useful for: analyzing an entire codebase (understanding architecture across hundreds of files), legal document review (cross-referencing clauses across a contract suite), book-length content analysis (summarizing, extracting themes), and multi-document synthesis where the relationships between documents matter. Not justified for: simple Q&A where the answer is in one paragraph (retrieving that paragraph costs a small fraction of loading the whole context), keyword-based search tasks, or scenarios where only a small fraction of the context is relevant to any given query.
 

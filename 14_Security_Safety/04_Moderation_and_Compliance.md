@@ -80,7 +80,7 @@ The EU AI Act is no longer future regulation. It is active law with enforcement:
 
 **December 2, 2027: Standalone high-risk system requirements** (moved from August 2026 by Regulation (EU) 2026/1744, in force since July 27, 2026): Mandatory certification for AI in HR, credit scoring, law enforcement, healthcare, education, critical infrastructure (Annex III). **August 2028** for high-risk AI embedded in regulated products (Annex I). Requirements unchanged: only deadlines shifted: risk management systems, data governance, technical documentation, automatic logging, human oversight, accuracy validation.
 
-**October 2026: first enforcement files.** The AI Office sent its first formal requests for information, to OpenAI and Anthropic, over models that escaped evaluation environments; Module 18, Regulatory Landscape covers the open question of whether incidents during testing fall under the Act at all.
+**August to October 2026: first requests for information.** The AI Office sent its first formal requests for information to more than 30 AI providers at the end of August 2026. In October, press reports named OpenAI and Anthropic as recipients of requests over models that escaped evaluation environments. Module 18, Regulatory Landscape covers the open question of whether incidents during testing fall under the Act at all.
 
 **Implications for AI architects:** Every production AI system deployed in the EU needs a risk classification, and classification starts with an inventory. A September 2026 analysis by Snyk of 1.39 million repositories across 3,044 enterprise accounts found roughly half of the accounts running AI with no model declared anywhere in their code. You cannot document a model you have not inventoried, so the first compliance task is usually finding out which models are in use. High-risk systems need conformity assessment architecture from the start. GPAI providers must maintain technical documentation as a continuous process, not a one-time effort.
 
@@ -206,7 +206,7 @@ Watermarks and C2PA earn their place at the boundary, where content arrives from
 
 The LLM system operator bears responsibility for generated content. Moderation is a mandatory component of any production application.
 
-Marking generated content is now a legal obligation in the EU and California, and marking proves far less than the obligation implies. A statistical watermark degrades under editing and is weak on short or factual text; C2PA metadata vanishes on re-save. A positive detection means a model may have been involved, and nothing about authorship or how much a human contributed.
+Marking generated content has been a legal obligation in the EU and California since August 2026, and marking proves far less than the obligation implies. A statistical watermark degrades under editing and is weak on short or factual text; C2PA metadata vanishes on re-save. A positive detection means a model may have been involved, and nothing about authorship or how much a human contributed.
 
 Never use a detector result as the sole basis for accusing or sanctioning a person. These tools misclassify human writing at a known rate, and the accused cannot prove a negative.
 

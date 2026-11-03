@@ -262,7 +262,7 @@ AI projects require specific product management. A traditional PM may not unders
 
 Enterprise agent platforms fall into three tiers, and for most enterprises the choice follows the stack they already run more than technical merit.
 
-**Model choice is moving to users.** In June 2026 Apple announced extensions in iOS 27 that let users pick Claude, Gemini, or ChatGPT as their default assistant, so the model an employee or a customer uses becomes a personal preference instead of an IT policy. An application that hard-codes a single provider will be at a disadvantage when people expect their own model, so design for model-agnostic systems.
+**Model choice can sit with the user.** In June 2026 Apple announced Extensions in iOS 27, which let users choose Claude, Gemini, or ChatGPT as the model behind Apple Intelligence features, so the model an employee or a customer uses can become a personal preference instead of an IT policy. An application that hard-codes a single provider cannot follow that choice, so keep the model behind an interface the application can swap.
 
 ### What enterprise usage actually looks like
 
@@ -274,9 +274,9 @@ State the limitation before using any of it. This is one vendor's telemetry, it 
 
 What it does support is the boundary this chapter keeps returning to. Issuing a chat license is easy and produces the typical-organization number. Getting the frontier-firm number requires describing the process, connecting the system of record, and configuring permissions, review, and a metric for a completed outcome. The 8.3x gap is the distance between buying a tool and changing how work happens, and the ROI section above is where that distance gets paid for.
 
-### The open-weight question is now a procurement risk
+### Open-weight availability as a procurement risk
 
-Whether open-weight models stay available to you is a policy question rather than a technical one, and it turned adversarial during 2026.
+Whether open-weight models stay available to you is a policy question, and it turned adversarial during 2026.
 
 In July, Nvidia, Microsoft, Meta, Mistral, and Hugging Face signed an open letter opposing premature restrictions on open-weight models, arguing that distillation is a long-standing legitimate technique and that open models let defenders keep pace with attackers. **OpenAI, Anthropic, Google DeepMind, and SpaceX did not sign.** The split maps onto business model rather than onto any safety argument: the labs selling API access to closed weights are on one side, the ones selling hardware, platforms, or distribution are on the other.
 

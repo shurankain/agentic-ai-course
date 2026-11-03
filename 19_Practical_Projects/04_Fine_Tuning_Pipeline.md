@@ -70,7 +70,7 @@ Training 80% (gradient updates), Validation 10% (hyperparameter tuning, early st
 
 ### Base Model
 
-Pick on four criteria rather than on a name, because the specific models turn over every few months while the criteria do not: parameter count you can afford to train and then serve, licence terms that permit your use, quality on your language and domain, and whether the ecosystem has tested LoRA against that architecture. The last one is underrated and costs the most time when it fails.
+Pick on four criteria, because the specific models turn over every few months while the criteria do not: parameter count you can afford to train and then serve, license terms that permit your use, quality on your language and domain, and whether common fine-tuning tools have been tested with LoRA on that architecture. The last one is underrated and costs the most time when it fails.
 
 **Around 7B to 8B** is the workhorse tier for a first fine-tune. It trains on a single 24 GB card with QLoRA, serves cheaply, and is where the tooling is most reliable. Llama 3.1 8B Instruct and Qwen 7B Instruct are the long-standing reference points here, and Mistral's 7B line is the usual choice when European languages matter.
 
@@ -108,7 +108,7 @@ Beyond supervised fine-tuning, preference alignment improves response quality:
 
 Custom CUDA kernels for attention, MLP, and LoRA operations. Automatic mixed-precision optimization. Memory-efficient gradient checkpointing. Supports Llama, Mistral, Qwen, Gemma model families.
 
-**Practical impact:** Fine-tune Llama 3.1 8B on a single RTX 4090 (24GB) instead of requiring an A100. Training that took 4 hours now takes 1-2 hours. Drop-in replacement for HuggingFace Trainer: change the import, keep the same code.
+**Practical impact:** with QLoRA, an 8B model fits on a single 24 GB consumer GPU instead of a data-center card, and the speedup applies on top of that. It works as a drop-in replacement for the Hugging Face trainer: change the import and keep the same code. Measure the gain on your own model and data, since the vendor's figures vary by model.
 
 **4-bit QLoRA via Unsloth:** Quantize the base model to 4-bit, train LoRA adapters in FP16. 70B model fine-tuning on a single 48GB GPU. Quality within 1-2% of full-precision LoRA.
 
@@ -124,7 +124,7 @@ BERTScore: semantic similarity with reference. Better than ROUGE for open-ended 
 
 ### LLM-as-Judge
 
-A strong model (GPT-6, Claude) evaluates on a 1-5 scale: helpfulness (does it solve the problem), accuracy (correctness), tone (friendly and professional), completeness (thoroughness of the solution). Evaluation with a brief justification. Enables assessment of semantic quality and brand voice.
+A strong model evaluates on a 1-5 scale: helpfulness (does it solve the problem), accuracy (correctness), tone (friendly and professional), completeness (thoroughness of the solution). Evaluation with a brief justification. Enables assessment of semantic quality and brand voice.
 
 ### A/B Testing
 
@@ -152,7 +152,7 @@ Latency (P50, P95, P99), Throughput (requests/second), Error rate (failed genera
 
 An end-to-end pipeline requires attention to every stage. Data quality matters more than quantity.
 
-Recent base models (Qwen 3, Llama 3.x and later) provide stronger starting points: fine-tuning yields better results with less data than older models.
+Each generation of open base models has been a stronger starting point than the last, so a recent base model usually needs less fine-tuning data than an older one to reach the same quality.
 
 Multi-level filtering (basic, then quality, then diversity) produces better datasets than naive collection.
 

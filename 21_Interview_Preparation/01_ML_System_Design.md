@@ -132,7 +132,7 @@ Design a multi-tenant LLM serving infrastructure supporting multiple models, 10K
 
 ### Requirements
 
-Multi-model: GPT-6, Claude, Llama, custom fine-tuned. Multi-tenant: 100+ enterprise customers. Latency: streaming TTFT less than 500 milliseconds. Cost: minimize while meeting SLOs. Isolation: tenant data isolation.
+Multi-model: hosted frontier models from more than one provider, open-weight models, and custom fine-tunes. Multi-tenant: 100+ enterprise customers. Latency: streaming TTFT less than 500 milliseconds. Cost: minimize while meeting SLOs. Isolation: tenant data isolation.
 
 ### High-Level Architecture
 
@@ -152,7 +152,7 @@ Tenant Preferences: the first level checks tenant configuration. If a client has
 
 Task Classification: prompt analysis to determine the task type: simple Q&A, coding, complex reasoning, summarization, and so on. A lightweight classifier or rule-based approach based on keywords and query structure is used.
 
-Cost-Quality Optimization: based on the task type, the optimal model is selected. For simple_qa, a high-volume tier is enough (GPT-6 Luna, Claude Haiku 5.5). For coding, models with strong benchmark results (Claude Sonnet 5.5, GPT-6 Sol). For complex reasoning, the frontier tier (Claude Opus 5.5, GPT-6 Astra) despite the cost.
+Cost-Quality Optimization: based on the task type, the optimal model is selected. For simple_qa a provider's high-volume tier is enough. For coding, pick the model with the best results on your own coding tasks, and for complex reasoning the frontier tier, despite the cost.
 
 Fallback Chain: if the primary model is unavailable or returns an error, the request is automatically rerouted to a fallback model. This ensures high service availability.
 

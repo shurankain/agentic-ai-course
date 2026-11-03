@@ -83,7 +83,7 @@ Typical strategy: checkpoint every transformer layer. For example, a model whose
 
 Formula for FSDP FULL_SHARD:
 
-Memory per GPU ≈ (Params/N_GPUs) x bytes x multiplier + activations + buffers
+Memory per GPU ~ (Params/N_GPUs) x bytes x multiplier + activations + buffers
 
 - Params/N_GPUs: even distribution
 - bytes: 2 for BF16
