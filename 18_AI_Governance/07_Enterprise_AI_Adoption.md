@@ -384,7 +384,7 @@ Five patterns address different integration scenarios, roughly ordered from most
 
 **2. RPA + Agent Hybrid**: for systems without APIs: mainframes, green-screen terminals, legacy desktop applications. UiPath or similar RPA tools handle the UI automation, while the AI agent handles reasoning and orchestration. The RPA layer is a "hands" for the agent, clicking buttons, filling forms, reading screens.
 
-**3. Database Direct Access**: Text-to-SQL agents query databases directly through read-only views. Fast and accurate for structured data. Critical: use read-only database credentials and restrict to pre-approved views. Never give an agent write access to a production database without HITL approval.
+**3. Database Direct Access**: Text-to-SQL agents query databases through read-only views. Over unmodeled tables a query can run and return a plausible wrong number, so governed metric definitions behind a semantic layer, with text-to-SQL as a checked fallback, are the safer interface for figures a business acts on (Module 03, Problem Framing and Baselines). Use read-only database credentials and restrict access to pre-approved views. Never give an agent write access to a production database without HITL approval.
 
 **4. Event-Driven Integration**: agents subscribe to event streams (Kafka, RabbitMQ, SQS) and react to business events. Suitable for real-time workflows: order processing, alert handling, escalation routing. The agent is triggered by events rather than user requests.
 

@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 117 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 118 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -247,6 +247,20 @@
 ---
 
 ## 03. AI Agents Core
+
+### 03.0 [Problem Framing and Baselines](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md)
+- The problem statement before the architecture
+- Seven problem families and what each produces
+- A ten-step decision procedure for choosing the formulation
+- Six roles for the language model, from solver to absent
+- Baselines for common requests
+- Prediction: event forecasting (ForecastBench, Metaculus), time series (fev-bench, a seasonal-naive backtest), tables (TabPFN, TabArena, BeyondArena), the classical machine-learning minimum
+- Search: retrieval with reranking, generative retrieval at scale, reasoning-intensive queries (BRIGHT)
+- Optimization: the model formulates and the solver solves; noisy optimization benchmarks, direct solving (OPRO, ConstraintBench), evolutionary search (AlphaEvolve, FunSearch), solver statuses
+- Causal questions: identification before estimation; Tübingen pairs, Corr2Cause, CauSciBench; four kinds of explanation
+- Data work: semantic layers against raw text-to-SQL; per-record pipelines
+- Worked case: reducing avoidable churn (illustrative); six contrasting pairs; bounded exploration
+- Anti-patterns and a design exercise with ten project briefs
 
 ### 03.1 [What is an AI Agent](03_AI_Agents_Core/01_What_is_AI_Agent.md)
 - From chatbots to autonomous systems
@@ -2057,7 +2071,7 @@ Six lessons carry a "Practical Code Examples" section: Module 03, Tool Use; the 
 |---------|-------|
 | 01. LLM Fundamentals | 10 |
 | 02. Prompt Engineering | 5 |
-| 03. AI Agents Core | 10 |
+| 03. AI Agents Core | 11 |
 | 04. Multi-Agent Systems | 5 |
 | 05. MCP Protocol | 5 |
 | 06. RAG | 6 |
@@ -2076,6 +2090,6 @@ Six lessons carry a "Practical Code Examples" section: Module 03, Tool Use; the 
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **117 files** |
+| **Total** | **118 files** |
 
 ---

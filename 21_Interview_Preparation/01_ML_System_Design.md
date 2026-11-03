@@ -2,13 +2,15 @@
 
 ML System Design is one of the most challenging stages of interviews for Senior/Staff+ positions. It combines understanding of distributed systems with deep knowledge of ML/AI specifics.
 
-For positions at $400K+ (Staff+ at frontier AI companies), they evaluate the ability to structure an ambiguous problem, make well-reasoned trade-off decisions, think about production concerns from day one, and communicate complex ideas simply.
+For Staff+ positions at frontier AI companies, interviewers evaluate the ability to structure an ambiguous problem, make well-reasoned trade-off decisions, think about production concerns from day one, and communicate complex ideas simply.
 
 ---
 
 ## Framework for ML System Design
 
 ### RESHAPE Framework
+
+**Before R, frame the problem.** Name the output the system must produce and the baseline it has to beat, because many prompts that ask for an LLM system describe a prediction, search, optimization, or data question (Module 03, Problem Framing and Baselines). One case: asked to design an LLM system that flags invoices likely to be paid late, a strong answer reframes it as tabular prediction, proposes a gradient-boosted baseline validated on later months than it was trained on, uses a language model only to extract fields from scanned invoices, and names the decision the score feeds, such as which accounts get an early reminder.
 
 **R - Requirements:** Clarify functional (data types, features, integrations) and non-functional requirements (latency, throughput, availability, reliability).
 
@@ -273,7 +275,7 @@ Interview checklist: check tensor shapes first, verify gradient flow, Cross-entr
 
 ## Key Takeaways
 
-1. **The RESHAPE framework gives you a repeatable structure for any ML system design question.** Requirements, Estimation, Service Architecture, How ML Works, API Design, Production Concerns, and Edge Cases ensure you cover every dimension the interviewer expects.
+1. **The RESHAPE framework gives you a repeatable structure for any ML system design question.** Frame the problem first, naming the output and the baseline, and then Requirements, Estimation, Service Architecture, How ML Works, API Design, Production Concerns, and Edge Cases cover every dimension the interviewer expects.
 
 2. **Always start with requirements clarification.** Jumping straight to a solution is the most common red flag; spending five to seven minutes scoping functional and non-functional requirements demonstrates engineering maturity.
 

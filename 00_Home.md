@@ -2,7 +2,7 @@
 
 Welcome to the course on AI agent and agentic system development. This curriculum is designed for Java engineers transitioning into AI agent development.
 
-This page is the coarse map: seven parts, 21 modules, each link opening that module's first lesson. For the full index, meaning all 117 lessons with the topics inside each one, go to the [Table of Contents](Table_of_Contents.md).
+This page is the coarse map: seven parts, 21 modules, each link opening that module's first lesson. For the full index, meaning all 118 lessons with the topics inside each one, go to the [Table of Contents](Table_of_Contents.md).
 
 ## Course Structure
 
@@ -11,7 +11,7 @@ This page is the coarse map: seven parts, 21 modules, each link opening that mod
 - [02. Prompt Engineering](02_Prompt_Engineering/01_Prompting_Basics.md)
 
 ### Part II: Agents
-- [03. AI Agents: Core Concepts](03_AI_Agents_Core/01_What_is_AI_Agent.md)
+- [03. AI Agents: Core Concepts](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md)
 - [04. Multi-Agent Systems](04_Multi_Agent_Systems/01_MAS_Basics.md)
 
 ### Part III: Data Infrastructure

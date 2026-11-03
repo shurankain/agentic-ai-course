@@ -178,6 +178,8 @@ Simple tasks solvable with a single LLM call ("Translate the text"), determinist
 
 Rule of thumb: if a task can be solved with a single LLM call or simple code, an agent is overkill. If the task requires multiple steps with a path unknown in advance, an agent may be useful.
 
+Decide the kind of problem before choosing between an agent and simple code. Many requests phrased as agent tasks are prediction, search, optimization, causal, or data questions, where a statistical model, a search index, a solver, or governed SQL is the baseline to beat. Module 03, Problem Framing and Baselines, gives the decision procedure and the baselines.
+
 ---
 
 ## Iterative Approach to Building Agents

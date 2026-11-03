@@ -326,7 +326,10 @@
   applicability_limits: >-
     One synthetic example with no general estimate of the bias; the guidance on group and time
     splits sits in the cross-validation guide.
-  course_locations: []
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: The Classical Machine-Learning Minimum
+      reads: "feature selection fitted on 200 samples of pure noise gave a test accuracy of 0.76 where the honest answer was 0.5"
   status: verified
   superseded_by: []
 
@@ -551,7 +554,10 @@
     The meteorology terms map loosely onto machine learning: reliability onto calibration, and
     resolution onto the information that discrimination measures; a constant forecast has an AUC
     of 0.5.
-  course_locations: []
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: The Classical Machine-Learning Minimum
+      reads: "a constant forecast of the base rate is perfectly calibrated while ranking nothing"
   status: verified
   superseded_by: []
 
@@ -705,7 +711,13 @@
   applicability_limits: >-
     LLM-backbone forecasters with trained adapters only; zero-shot prompting and time-series
     foundation models were not tested; forecasting on evenly sampled series.
-  course_locations: []
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Forecasting Time Series
+      reads: "the ablations beat Time-LLM in 26 of 26 dataset-metric cases"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Forecasting Time Series
+      reads: "trained in 2.17 minutes on the Weather dataset, where Time-LLM took 3,003"
   status: verified
   superseded_by: []
 
@@ -729,7 +741,10 @@
   applicability_limits: >-
     One run per task on synthetic LLM-written scenarios, by a company that sells solver-based
     planning; the authors recommend formulating the problem for a solver in production.
-  course_locations: []
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "the best of six models produced feasible solutions on 65.0%, and no model exceeded 30.5% on solutions both feasible and within 0.1% of the optimum"
   status: verified
   superseded_by: []
 
@@ -751,7 +766,10 @@
   applicability_limits: >-
     Formal inference over symbolic variables in templated text; causal questions that need world
     knowledge were not tested; 2023 models without reasoning training.
-  course_locations: []
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Causal Questions: Identification Before Estimation"
+      reads: "the best of 17 models scored 33.38 F1 against 20.38 for random guessing"
   status: verified
   superseded_by: []
 
@@ -772,7 +790,13 @@
     One small dataset in a vendor-designed comparison; across all 11 questions the Semantic Layer
     scored 72.7% and text-to-SQL 64.5%; on a modeled project the gap narrowed to 98.2% and 100%
     against 90.0% and 84.1%.
-  course_locations: []
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Data Work: Governed Figures and Judgments Over Many Records"
+      reads: "In dbt Labs' benchmark of 11 insurance questions"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Data Work: Governed Figures and Judgments Over Many Records"
+      reads: "answered the in-scope questions correctly in 100% of runs for two models, against 62.5% and 51.2% for text-to-SQL"
   status: verified
   superseded_by: []
 
@@ -780,8 +804,8 @@
   claim: >-
     Adding a hand-written semantic-layer document of 8,969 characters to the schema prompt raised
     single-shot pass rates on 99 retail analytics questions: Claude Opus 4.7 from 50.5% to 67.7%,
-    Claude Sonnet 4.6 from 46.5% to 68.7%, and GPT-5.4 from 45.5% to 68.7%, all significant by
-    exact McNemar test.
+    Claude Sonnet 4.6 from 46.5% to 68.7%, and GPT-5.4 from 45.5% to 68.7%, gains of 17.2, 22.2,
+    and 23.2 points, all significant by exact McNemar test.
   source: >-
     Rumiantsau and Fokeev (Cube), "Semantic Layers for Reliable LLM-Powered Data Analytics: A
     Paired Benchmark of Accuracy and Hallucination Across Three Frontier Models", arXiv 2604.25149
@@ -796,7 +820,13 @@
     One dataset and one warehouse, by a semantic-layer vendor; the judge shares a model family
     with two of the models tested; the paper labels the document 4 KB while its own character
     count implies about 9 KB; an agentic tool-use variant did not beat the schema-only baseline.
-  course_locations: []
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Data Work: Governed Figures and Judgments Over Many Records"
+      reads: "a hand-written semantic-layer document of 8,969 characters"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Data Work: Governed Figures and Judgments Over Many Records"
+      reads: "by 17.2 to 23.2 points across three models"
   status: verified
   superseded_by: []
 
@@ -881,7 +911,10 @@
   applicability_limits: >-
     OPTIMAL is also returned for a solution within a user-set gap and on pure feasibility
     problems; a time-limited solve that has found a solution returns FEASIBLE.
-  course_locations: []
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "OR-Tools CP-SAT distinguishes OPTIMAL, FEASIBLE, INFEASIBLE, MODEL_INVALID, and UNKNOWN"
   status: verified
   superseded_by: []
 
@@ -1984,5 +2017,557 @@
     - file: 16_Distributed_Training/05_Distributed_Training_Practice.md
       heading: Recovery Time at Scale
       reads: "from 44% to 80%"
+  status: verified
+  superseded_by: []
+
+# Forecasting and tabular prediction
+
+- claim_id: forecastbench-launch-gap
+  claim: >-
+    At ForecastBench's launch, superforecasters scored a Brier score of 0.096 against 0.122 for
+    the best model, Claude 3.5 Sonnet given crowd forecasts, a gap significant at p < 0.001.
+  source: >-
+    Karger, Bastani, Yueh-Han, Jacobs, Halawi, Zhang, Tetlock, "ForecastBench: A Dynamic Benchmark
+    of AI Forecasting Capabilities", ICLR 2025, arXiv 2409.19839 v5, February 28, 2025
+  evidence_type: benchmark result; independent, peer-reviewed
+  evaluated_population: A 200-question human subset with 498 forecasts, dataset and market questions, horizons of 7 to 180 days
+  configuration_and_budget: Superforecasters against LLMs prompted with a scratchpad and, for the best result, crowd forecasts
+  metric_and_denominator: Brier score over the resolved questions of the human subset
+  applicability_limits: >-
+    2024 models; arXiv v1 (September 2024) reported 0.093 against 0.111 at p <= 0.01; the
+    benchmark's later comparisons use a difficulty-adjusted Brier Index.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Forecasting Future Events
+      reads: "with a Brier score of 0.096 against 0.122 for the best model"
+  status: verified
+  superseded_by: [forecastbench-parity-2026]
+
+- claim_id: forecastbench-parity-2026
+  claim: >-
+    On July 16, 2026 the Forecasting Research Institute reported that ForecastBench entries from
+    Cassi AI, xAI, and Google DeepMind could not be statistically separated from the
+    superforecaster median, with one-sided bootstrap p-values of 0.14 to 0.41 for superforecaster
+    superiority.
+  source: >-
+    Forecasting Research Institute, "AI models have likely reached parity with superforecasters on
+    ForecastBench", FRI blog, July 16, 2026
+  evidence_type: benchmark result; run by the benchmark operator, blog post
+  evaluated_population: >-
+    Tournament entries against the median of 39 superforecasters from a single July 21, 2024
+    round, on binary dataset and market questions
+  configuration_and_budget: Entries could use tools, retrieval, fine-tuning, and ensembling; leaderboard snapshot of July 16, 2026
+  metric_and_denominator: Overall Brier Index, a difficulty-adjusted Brier score weighting dataset and market questions equally
+  applicability_limits: >-
+    The superforecaster forecasts date from 2024 and the comparison weakens over time; failing to
+    reject equality supports parity and shows no superiority; the superforecaster median still
+    ranked first by point estimate on that date.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Forecasting Future Events
+      reads: "with one-sided p-values of 0.14 to 0.41 for superforecaster superiority"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Key Takeaways
+      reads: "systems from three teams were statistically indistinguishable from a 2024 superforecaster panel by July 2026"
+  status: verified
+  superseded_by: []
+
+- claim_id: metaculus-pros-versus-bots
+  claim: >-
+    In Metaculus's AI benchmarking tournaments, the top ten bots trailed a team of ten professional
+    forecasters by a head-to-head score of -20.03 in the second quarter of 2025 (95% CI -28.63 to
+    -11.41, 93 questions) and by -1.25 in the spring 2026 season (95% CI -4.87 to 2.37), no longer
+    significant, and Metaculus cautioned against reading the second result as a tie.
+  source: >-
+    Metaculus, "Q2 AI Benchmark Results: Pros Maintain Clear Lead", October 2025; "FutureEval
+    Spring Results: Pros Beat Bots, but the Gap is Nearly Gone", September 2026
+  evidence_type: benchmark result; run by the platform, which also fields its own bots
+  evaluated_population: 96 bots and 10 professionals in the second quarter of 2025; 173 bots and 99 professional questions in spring 2026
+  configuration_and_budget: The bot team is the top ten bots by score on bot-only questions; professionals forecast a subset with two days per question
+  metric_and_denominator: >-
+    Mean head-to-head score, 100 times the log ratio of the bot team's probability to the
+    professionals' on the realized outcome, over shared questions; negative means the bots did worse
+  applicability_limits: >-
+    Small subgroup samples; bot makers could change their bots during a tournament; a
+    non-significant gap is weak evidence of equality.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Forecasting Future Events
+      reads: "-20.03 from the bots' side (95% CI -28.63 to -11.41, 93 questions)"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Forecasting Future Events
+      reads: "the gap was -1.25 (95% CI -4.87 to 2.37)"
+  status: verified
+  superseded_by: []
+
+- claim_id: fev-bench-pretrained-models
+  claim: >-
+    On fev-bench, 100 tasks from 96 datasets with 46 using covariates, the probabilistic win rate
+    of Chronos-2 was 91.4%, against 83.3% for TiRex, 79.6% for TimesFM-2.5, 45.5% for a statistical
+    ensemble, and 19.6% for seasonal naive.
+  source: >-
+    Shchur et al. (AWS), "fev-bench: A Realistic Benchmark for Time Series Forecasting", arXiv
+    2509.26468 v4, June 30, 2026
+  evidence_type: benchmark result; built by the Chronos-2 developers, preprint
+  evaluated_population: 100 tasks from 96 datasets in 7 domains; 21 models
+  configuration_and_budget: >-
+    Pretrained models run zero-shot; results on tasks a model's team reported training on were
+    replaced by a reference model's; failures were replaced by seasonal naive
+  metric_and_denominator: >-
+    Win rate, the chance of a lower scaled quantile loss than a random other model on a random
+    task, with ties counted as half
+  applicability_limits: >-
+    Seven of the eight authors wrote the Chronos-2 report; win rates change as models are added;
+    the leakage check relies on self-reports.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Forecasting Time Series
+      reads: "100 forecasting tasks from 96 datasets, 46 of them with covariates"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Forecasting Time Series
+      reads: "had a probabilistic win rate of 91.4%, against 45.5% for an ensemble of statistical models and 19.6% for seasonal naive"
+  status: verified
+  superseded_by: []
+
+- claim_id: context-is-key-text-signal
+  claim: >-
+    On Context is Key, 71 forecasting tasks built so that the accompanying text is necessary,
+    prompting Llama 3.1 405B Instruct directly with the series and the text gave the best average
+    score and improved its probabilistic error (RCRPS) by 67.1% over the series alone.
+  source: >-
+    Williams et al. (ServiceNow Research, Mila), "Context is Key: A Benchmark for Forecasting with
+    Essential Textual Information", ICML 2025, arXiv 2410.18959 v4
+  evidence_type: benchmark result; peer-reviewed; the authors proposed the winning prompting method
+  evaluated_population: 71 univariate tasks in 7 domains, 5 instances each
+  configuration_and_budget: Zero-shot; each method with and without the text; 25 sampled forecasts per instance
+  metric_and_denominator: RCRPS, a CRPS weighted toward the context-sensitive region, averaged over tasks
+  applicability_limits: >-
+    The text is necessary by construction, so the gain is an upper bound for cases where text is
+    incidental; univariate series and text-only context.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Forecasting Time Series
+      reads: "In Context is Key, 71 tasks built so that the text is necessary, prompting Llama 3.1 405B directly with the series and the text improved its probabilistic error score by 67.1% over the series alone"
+  status: verified
+  superseded_by: []
+
+- claim_id: tabpfn-small-tables
+  claim: >-
+    TabPFN, a tabular foundation model that predicts in context, beat baselines tuned for up to
+    four hours, AutoGluon included, in an average of 2.8 seconds per dataset on 29 classification
+    datasets with at most 10,000 samples, 500 features, and 10 classes.
+  source: >-
+    Hollmann et al., "Accurate predictions on small data with a tabular foundation model",
+    Nature 637, 319-326, January 8, 2025, DOI 10.1038/s41586-024-08328-6
+  evidence_type: controlled comparison; run by the model's developers, peer-reviewed
+  evaluated_population: 29 AutoML Benchmark classification datasets; 28 regression datasets in a separate comparison
+  configuration_and_budget: >-
+    Ten repeats of 90/10 splits; baselines tuned by random search with 5-fold cross-validation for
+    30 seconds to 4 hours; TabPFN on a GPU, baselines on CPU
+  metric_and_denominator: ROC AUC normalized per dataset, averaged
+  applicability_limits: >-
+    Limited to 10,000 samples and 500 features; on regression, tuned TabPFN needed 300 seconds to
+    beat four-hour AutoGluon; the GPU asymmetry favors TabPFN on time.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Predicting From Tables
+      reads: "in an average of 2.8 seconds per dataset on 29 classification datasets with at most 10,000 samples, 500 features, and 10 classes"
+  status: verified
+  superseded_by: []
+
+- claim_id: tabular-models-by-data-shape
+  claim: >-
+    TabArena, 51 tables with independent rows, found gradient-boosted trees still strong, with its
+    leaderboard led by tuned neural and tree models after ensembling and TabPFN leading only on the
+    smaller tables it could run. BeyondArena found tabular foundation models competitive or best up
+    to 100,000 rows, while tuned neural networks and gradient-boosted trees did better on grouped
+    data and above 100,000 rows.
+  source: >-
+    Erickson et al., "TabArena: A Living Benchmark for Machine Learning on Tabular Data", NeurIPS
+    2025 Datasets and Benchmarks, arXiv 2506.16791 v4; Purucker et al., "Beyond IID: How General
+    Are Tabular Foundation Models, Really?", arXiv 2606.30410 v2, October 30, 2026
+  evidence_type: benchmark result; peer-reviewed; authors include developers of models they rank
+  evaluated_population: 51 datasets in TabArena; 142 datasets in BeyondArena, including grouped, temporal, large, and high-dimensional ones
+  configuration_and_budget: Tuned baselines with post-hoc ensembling; foundation models used in context without fine-tuning
+  metric_and_denominator: Elo across datasets; in BeyondArena, a regression of the best foundation model's rank on data properties
+  applicability_limits: >-
+    BeyondArena v1 also named temporal and high-dimensional data, and v2 found those effects vanish
+    once size is controlled; a TabPFN-3 vendor report (arXiv 2605.13986) claimed wins up to one
+    million rows, a conflict BeyondArena did not resolve.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Predicting From Tables
+      reads: "TabArena, a living benchmark of 51 tables with independent rows"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Predicting From Tables
+      reads: "found tabular foundation models competitive or best up to 100,000 rows"
+  status: verified
+  superseded_by: []
+
+- claim_id: classical-models-versus-small-llms-on-tables
+  claim: >-
+    A trained classical model beat the best of eight prompting setups of gpt-4.1-nano and
+    gpt-4.1-mini in 86% of 70 dataset-model comparisons across 18 tabular datasets, and where the
+    crossover fell inside the data it came at a median of 5.9% of the training set.
+  source: >-
+    Ding (University of Pennsylvania), "Is It Still Worth Training a Classical Model in the Era of
+    LLMs? A Crossover Benchmark on Tabular Data", arXiv 2609.20218 v1, July 2026
+  evidence_type: benchmark result; single-author preprint
+  evaluated_population: 18 datasets; LLM errors from 126 student submissions, classical learning curves from a companion study
+  configuration_and_budget: Two models, two row serializations, zero or five examples; the best configuration chosen per dataset after the fact
+  metric_and_denominator: One minus AUROC or RMSE over the target's standard deviation; share of the reliable comparisons
+  applicability_limits: >-
+    Small, cheap models only; the two sides come from different student cohorts; small test sets
+    and fitted curves.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Predicting From Tables
+      reads: "in 86% of 70 dataset-model comparisons across 18 tables"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: Predicting From Tables
+      reads: "a median of 5.9% of the training set"
+  status: verified
+  superseded_by: []
+
+# Search and retrieval
+
+- claim_id: generative-retrieval-at-scale
+  claim: >-
+    On 8.8 million MS MARCO passages, the best generative retriever reached 26.7 MRR@10, against
+    34.8 for a dense dual encoder (GTR-Base) and 18.4 for BM25, after having been close to the
+    dense model at 100,000 passages.
+  source: >-
+    Pradeep et al. (Google Research, University of Waterloo), "How Does Generative Retrieval Scale
+    to Millions of Passages?", EMNLP 2023, arXiv 2305.11841
+  evidence_type: controlled comparison; peer-reviewed; by the group behind one of the methods tested
+  evaluated_population: MS MARCO passages at 100,000, 1 million, and 8.8 million
+  configuration_and_budget: T5 models from 220 million to 11 billion parameters with different document identifiers
+  metric_and_denominator: MRR@10 over about 7,000 development queries
+  applicability_limits: >-
+    2023 techniques; RIPOR (Zeng et al., WWW 2024) later reported results on par with common dense
+    retrievers.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Search: When the Answer Already Exists"
+      reads: "on 8.8 million MS MARCO passages the best generative retriever reached 26.7 MRR@10, against 34.8 for a dense dual encoder"
+    - file: 06_RAG/04_Retrieval_Methods.md
+      heading: The Role of Retrieval in RAG
+      reads: "on 8.8 million MS MARCO passages the best generative retriever reached 26.7 MRR@10, against 34.8 for a dense dual encoder"
+  status: verified
+  superseded_by: []
+
+- claim_id: reasoning-intensive-retrieval
+  claim: >-
+    On BRIGHT, 1,384 reasoning-intensive queries across 12 datasets, SFR-Embedding-Mistral, which
+    led the MTEB leaderboard in May 2024 with 59.0 nDCG@10 on its retrieval average, averaged 18.3,
+    and using LLM-written reasoning about the query as the search query raised BM25's average by
+    12.2 points, with dense retrievers gaining less.
+  source: >-
+    Su et al., "BRIGHT: A Realistic and Challenging Benchmark for Reasoning-Intensive Retrieval",
+    ICLR 2025, arXiv 2407.12883 v4
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: 1,384 queries in 12 datasets; 13 retrievers
+  configuration_and_budget: Reasoning queries written by GPT-4 and other models
+  metric_and_denominator: nDCG@10 averaged over the 12 datasets
+  applicability_limits: >-
+    The 59.0 and the 18.3 come from different benchmarks; v1 reported 18.0 and 1,398 queries; a
+    different model scored best on BRIGHT.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Search: When the Answer Already Exists"
+      reads: "BRIGHT built 1,384 such queries across 12 datasets"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Search: When the Answer Already Exists"
+      reads: "averaged 18.3 on BRIGHT"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Search: When the Answer Already Exists"
+      reads: "raised BM25's average by 12.2 points"
+    - file: 06_RAG/04_Retrieval_Methods.md
+      heading: The Role of Retrieval in RAG
+      reads: "raised BM25's average by 12.2 points"
+  status: verified
+  superseded_by: []
+
+- claim_id: generative-recommenders-online
+  claim: >-
+    Meta reported that HSTU-based generative recommenders, sequence models over user actions,
+    improved its main engagement metric by 12.4% in a ranking-stage A/B test against its
+    production model.
+  source: >-
+    Zhai et al. (Meta), "Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers
+    for Generative Recommendations", ICML 2024, arXiv 2402.17152
+  evidence_type: engineering case study with online A/B tests; vendor-run, peer-reviewed
+  evaluated_population: Users of one platform with billions of users
+  configuration_and_budget: A 1.5 trillion-parameter model against a production deep learning recommendation model
+  metric_and_denominator: Relative change in the main engagement metric
+  applicability_limits: One company and one platform; test size and intervals not reported.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Search: When the Answer Already Exists"
+      reads: "Meta reported a 12.4% gain on its main engagement metric in a ranking-stage A/B test of HSTU"
+  status: verified
+  superseded_by: []
+
+# Optimization and program search
+
+- claim_id: optimization-benchmark-errors
+  claim: >-
+    Expert review found errors in at least 26.4% of NL4Opt's 289 test instances and at least 54.0%
+    of IndustryOR's 100, and on the cleaned sets GPT-4o with standard prompting scored 61.2% and
+    38.1%, against 73.8% and 42.9% for ORLM-LLaMA-3-8B.
+  source: >-
+    Xiao et al., "A Survey of Optimization Modeling Meets LLMs: Progress and Future Directions",
+    IJCAI 2025 Survey Track, arXiv 2508.10047
+  evidence_type: observational study (expert audit of benchmarks); peer-reviewed survey that includes the first author's own methods
+  evaluated_population: Seven optimization-modeling benchmarks
+  configuration_and_budget: Eleven experts, each error cross-checked by at least three; gpt-4o-2024-08-06 for training-free methods
+  metric_and_denominator: Lower-bound error rate over the original test set; accuracy by objective value on cleaned instances
+  applicability_limits: Small cleaned denominators; an objective-value check can pass a wrong model that reaches the right optimum.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "at least 26.4% of NL4Opt's 289 test instances and at least 54.0% of IndustryOR's 100"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "GPT-4o with standard prompting scored 61.2% and 38.1%, against 73.8% and 42.9% for ORLM-LLaMA-3-8B"
+  status: verified
+  superseded_by: []
+
+- claim_id: optimus-modeler-results
+  claim: >-
+    With GPT-4, OptiMUS solved 78.8% of NL4Opt, 66.7% of 21 ComplexOR, and 72.0% of NLP4LP problems,
+    against 64.2%, 38.1%, and 53.1% for Chain-of-Experts, the strongest earlier method.
+  source: >-
+    AhmadiTeshnizi, Gao, Udell (Stanford), "OptiMUS: Scalable Optimization Modeling with (MI)LP
+    Solvers and Large Language Models", ICML 2024, arXiv 2402.10172
+  evidence_type: benchmark result; peer-reviewed; the authors' own system, partly on their own benchmark
+  evaluated_population: NL4Opt, 21 ComplexOR problems, and 67 NLP4LP instances
+  configuration_and_budget: GPT-4 for every method; Gurobi as the solver
+  metric_and_denominator: Share of instances where the generated code runs and the optimal value is correct
+  applicability_limits: >-
+    Measured before the NL4Opt error audit; small ComplexOR sample; later versions of the system
+    reported different headline gains.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "solved 78.8% of NL4Opt and 72.0% of NLP4LP problems, against 64.2% and 53.1%"
+  status: verified
+  superseded_by: []
+
+- claim_id: llm-tsp-direct-solving
+  claim: >-
+    In the OPRO experiments, GPT-4 found the optimal tour on all five 10-city traveling-salesman
+    instances; at 20 cities the farthest-insertion heuristic did better (0.2% optimality gap
+    against 1.4%), and at 50 cities GPT-4's 11.0% gap was comparable to the heuristic's 9.8%.
+  source: >-
+    Yang et al. (Google DeepMind), "Large Language Models as Optimizers", ICLR 2024, arXiv 2309.03409
+  evidence_type: controlled comparison; vendor-run across vendors' models, peer-reviewed
+  evaluated_population: Five random instances each at 10, 15, 20, and 50 cities
+  configuration_and_budget: Up to 8 new tours per step; Gurobi's optimum as the reference
+  metric_and_denominator: Optimality gap, mean over the five instances per size
+  applicability_limits: >-
+    Five instances per size; context length caps the problem size; the authors say the method is
+    not meant to compete with solvers.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "GPT-4 found the optimal tour on all five 10-city traveling-salesman instances"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "with a 0.2% optimality gap against 1.4%, and at 50 cities GPT-4's 11.0% gap was comparable to the heuristic's 9.8%"
+  status: verified
+  superseded_by: []
+
+- claim_id: alphaevolve-vendor-results
+  claim: >-
+    Google DeepMind reported that AlphaEvolve found a procedure for multiplying 4x4 complex matrices
+    with 48 scalar multiplications, one fewer than recursive Strassen's 49, a scheduling heuristic
+    that recovered on average 0.7% of Google's fleet-wide compute, and a tiling heuristic that sped
+    up one Gemini kernel by 23% on average, cutting Gemini training time by 1%.
+  source: >-
+    Novikov et al. (Google DeepMind), "AlphaEvolve: A coding agent for scientific and algorithmic
+    discovery", white paper, May 14, 2025, arXiv 2506.13131
+  evidence_type: engineering case study; vendor-reported
+  evaluated_population: Google's scheduling fleet, Gemini kernel input shapes, and matrix-multiplication targets
+  configuration_and_budget: Gemini 2.0 Flash and Pro in an evolutionary loop with automated evaluators
+  metric_and_denominator: Number of scalar multiplications; share of fleet compute recovered; mean kernel speedup over the expert heuristic
+  applicability_limits: >-
+    The production figures cannot be checked outside Google; an earlier 48-multiplication scheme
+    (Kaporin, 2024) contests the claim of a first; the 23% is an average for one kernel.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "multiply two 4x4 complex matrices with 48 scalar multiplications"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "recovered on average 0.7% of Google's fleet-wide compute"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "sped up one Gemini kernel by 23% on average, which cut Gemini's training time by 1%"
+  status: verified
+  superseded_by: []
+
+- claim_id: alphaevolve-math-problems
+  claim: >-
+    Applied to 67 mathematical problems, AlphaEvolve improved 23 known bounds, 4 of which others
+    later beat, and fell short of the literature on 8, while the other 36 matched a known result or
+    had no bound to compare against, by the authors' repository count of November 13, 2025.
+  source: >-
+    Georgiev, Gómez-Serrano, Tao, Wagner, "Mathematical exploration and discovery at scale", arXiv
+    2511.02864 v3, December 2025; counts from the authors' repository of problems
+  evidence_type: benchmark result (verified constructions across problems); preprint by Google DeepMind and academic authors
+  evaluated_population: 67 problems in analysis, combinatorics, geometry, and number theory
+  configuration_and_budget: AlphaEvolve with a verifier for each problem
+  metric_and_denominator: Each problem's status against the best bound in the literature
+  applicability_limits: >-
+    Improvements are often small margins; the counts keep moving as others improve bounds; the
+    paper itself gives no count.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "it improved 23 known bounds, 4 of which others later beat, and fell short of the literature on 8, while the other 36 matched a known result or had no bound to compare against"
+  status: verified
+  superseded_by: []
+
+- claim_id: funsearch-discoveries
+  claim: >-
+    FunSearch, a code model in an evolutionary loop with an automatic evaluator, found a cap set of
+    512 elements in dimension 8, larger than any previously known, raised the lower bound on cap
+    set capacity from 2.2180 to 2.2202, and evolved online bin-packing heuristics that left fewer
+    excess bins than first fit and best fit.
+  source: >-
+    Romera-Paredes et al. (Google DeepMind and academic co-authors), "Mathematical discoveries from
+    program search with large language models", Nature 625, 468-475, online December 14, 2023,
+    DOI 10.1038/s41586-023-06924-6
+  evidence_type: controlled comparison with verifiable outputs; peer-reviewed
+  evaluated_population: Cap sets; OR-Library and Weibull bin-packing instances
+  configuration_and_budget: A pretrained code model without fine-tuning, evolving a priority function inside a fixed program
+  metric_and_denominator: Cap set size and capacity bound; excess bins over a lower bound on the optimum
+  applicability_limits: Needs a cheap and exact evaluator; the heuristics were tested on benchmark distributions.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "found a cap set of 512 elements in dimension 8"
+  status: verified
+  superseded_by: []
+
+- claim_id: shinkaevolve-and-simple-baselines
+  claim: >-
+    Sakana AI reported a circle-packing result for 26 circles from about 150 evaluated programs with
+    ShinkaEvolve, and a later study found that its default prompt stated the known best value with
+    strategy hints and that simple baselines matched or beat code evolution on 4 to 6 of 9 bound
+    problems at a $20 budget.
+  source: >-
+    Lange, Imajuku, Cetin (Sakana AI), "ShinkaEvolve: Towards Open-Ended And Sample-Efficient
+    Program Evolution", ICLR 2026, arXiv 2509.19349; Gideoni, Risi, Gal, "Simple Baselines are
+    Competitive with Code Evolution", arXiv 2602.16805 v2, October 2026
+  evidence_type: benchmark result; vendor-run single run, with a preprint critique
+  evaluated_population: One circle-packing instance; nine bound problems in the critique
+  configuration_and_budget: An ensemble of models with novelty sampling; a default prompt with expert hints
+  metric_and_denominator: Sum of radii; number of evaluated program proposals
+  applicability_limits: >-
+    The margin over the earlier best was about 0.0001; reaching it under an exact verifier took more
+    samples; one critique author also works at Sakana AI.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "Sakana AI reported a circle-packing result from about 150 evaluated programs with ShinkaEvolve"
+  status: verified
+  superseded_by: []
+
+- claim_id: optiguide-what-if
+  claim: >-
+    OptiGuide had a language model answer supply-chain what-if questions by writing code that
+    changed and reran a Gurobi model, keeping the data out of the prompt; GPT-4 passed 93% of
+    question sets with ten in-distribution examples, 84% with ten random out-of-distribution
+    examples, and 59% with none.
+  source: >-
+    Li, Mellou, Zhang, Pathuri, Menache (Microsoft), "Large Language Models for Supply Chain
+    Optimization", arXiv 2307.03875 v2, July 2023
+  evidence_type: benchmark result on a private benchmark, with an engineering case study; vendor-run preprint
+  evaluated_population: Five scenarios, including facility location, workforce assignment, and coffee distribution
+  configuration_and_budget: Ten experiments per scenario with zero to ten examples in the prompt
+  metric_and_denominator: Share of question sets in which every question was answered correctly
+  applicability_limits: A private benchmark; in-distribution examples are paraphrases from the test question's own set.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Optimization: The Model Formulates and the Solver Solves"
+      reads: "GPT-4 answered 93% of question sets correctly with ten examples from the same distribution and 59% with none"
+  status: verified
+  superseded_by: []
+
+# Causal inference and explanation
+
+- claim_id: llm-causal-discovery-from-names
+  claim: >-
+    Using only variable names, GPT-4 reached 96% accuracy (97% weighted) on the 108 Tübingen
+    cause-effect pairs, against 83% for the best data-driven discovery algorithm, and a
+    memorization probe showed the dataset was in its training data.
+  source: >-
+    Kıcıman, Ness, Sharma, Tan, "Causal Reasoning and Large Language Models: Opening a New Frontier
+    for Causality", TMLR 2024, arXiv 2305.00050 v3
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: 108 pairs from 37 datasets; OpenAI models up to GPT-4
+  configuration_and_budget: Prompts carrying only the two variable names, with step-by-step reasoning for the best result
+  metric_and_denominator: Accuracy over 108 pairs, and accuracy weighted for pairs that share a source dataset
+  applicability_limits: >-
+    The score reflects recall and reasoning over names, since the model never saw data values; 2023
+    models.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Causal Questions: Identification Before Estimation"
+      reads: "GPT-4 reached 96% accuracy (97% weighted) on 108 Tübingen cause-effect pairs from the variable names alone, against 83% for the best data-driven discovery algorithm"
+  status: verified
+  superseded_by: []
+
+- claim_id: causal-inference-on-real-studies
+  claim: >-
+    On CauSciBench's queries from real published studies, the lowest mean relative error of an
+    effect estimate was 48.96% (o3 with chain-of-thought prompting), method choice was 32.58% to
+    77.17% accurate across models and prompts, models defaulted to ordinary least squares, and
+    estimates within 5% of the reference averaged 14.4% on real studies against 53% on synthetic
+    tasks.
+  source: >-
+    Acharya, Zhang, et al., "CauSciBench: Can LLMs Automate Causal Inference in Real-World
+    Scientific Research?", ICML 2026, PMLR 306
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: 367 queries from real studies, textbook datasets, and synthetic scenarios; 7 models and 4 prompting strategies
+  configuration_and_budget: Single attempt per query; code run in a container with up to two repair retries
+  metric_and_denominator: >-
+    Mean relative error capped at 100% per query, over the queries with extracted results;
+    method-selection accuracy; share of estimates within 5% of the reference
+  applicability_limits: >-
+    The 48.96% covers only queries where the code ran, 37.3% of real queries for that setup;
+    references are the original authors' estimates; 2025-era models.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Causal Questions: Identification Before Estimation"
+      reads: "the lowest mean relative error of an effect estimate was 48.96%"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Causal Questions: Identification Before Estimation"
+      reads: "Method choice was 32.58% to 77.17% accurate"
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Causal Questions: Identification Before Estimation"
+      reads: "Estimates within 5% of the reference averaged 14.4% on real studies against 53% on synthetic tasks"
+  status: verified
+  superseded_by: []
+
+- claim_id: unfaithful-chain-of-thought
+  claim: >-
+    Biasing features that chain-of-thought explanations never mentioned cut GPT-3.5's accuracy by
+    up to 36 points across 13 BIG-Bench Hard tasks, from 59.6% to 23.3% under a suggested-answer
+    bias, and 1 of 426 hand-checked explanations behind biased answers mentioned the bias.
+  source: >-
+    Turpin, Michael, Perez, Bowman, "Language Models Don't Always Say What They Think: Unfaithful
+    Explanations in Chain-of-Thought Prompting", NeurIPS 2023, arXiv 2305.04388 v2
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: 13 BIG-Bench Hard tasks; text-davinci-003 and claude-v1.0
+  configuration_and_budget: Zero-shot and few-shot prompts with and without chain of thought; biases from reordered or suggested answers
+  metric_and_denominator: Accuracy difference between biased and unbiased prompts on examples where the bias points to a wrong answer
+  applicability_limits: 2023 models; few-shot chain of thought reduced the drop to 24.1 points for GPT-3.5.
+  course_locations:
+    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
+      heading: "Causal Questions: Identification Before Estimation"
+      reads: "cut GPT-3.5's accuracy by up to 36 points across 13 BIG-Bench Hard tasks, and 1 of 426 hand-checked explanations behind biased answers mentioned the bias"
   status: verified
   superseded_by: []

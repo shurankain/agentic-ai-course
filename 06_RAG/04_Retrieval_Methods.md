@@ -8,6 +8,10 @@ The task of retrieval seems simple at first glance: find documents most relevant
 
 Effective retrieval requires understanding the technical aspects of search and query semantics, document structure, and domain-specific characteristics. The following covers methods and techniques for building a high-quality information retrieval system.
 
+When the answer already exists in a corpus, retrieval with reranking is the default, and the language model helps by rewriting queries and reranking results. Having a model memorize the corpus and emit document identifiers, called generative retrieval, worked on small corpora and fell behind at scale in 2023: on 8.8 million MS MARCO passages the best generative retriever reached 26.7 MRR@10, against 34.8 for a dense dual encoder (Pradeep et al., EMNLP 2023, arXiv 2305.11841). Later work such as RIPOR (Zeng et al., WWW 2024) reported results on par with common dense retrievers, so the finding is dated history.
+
+Queries that need reasoning are where models help most inside retrieval. On BRIGHT, 1,384 reasoning-intensive queries across 12 datasets, SFR-Embedding-Mistral, which led the MTEB leaderboard in May 2024 with 59.0 nDCG@10 on that benchmark's retrieval average, averaged 18.3, and using reasoning that a language model wrote about the query as the search query raised BM25's average by 12.2 points, with dense retrievers gaining less (Su et al., ICLR 2025, arXiv 2407.12883). Module 03, Problem Framing and Baselines, places retrieval among the other problem families.
+
 ## Basic Search Methods
 
 ### Dense retrieval

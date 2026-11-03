@@ -240,9 +240,11 @@ The agent autonomously modifies code or configuration, measures the result, and 
 - **SQL query optimization**: agent rewrites queries, measures execution time, iterates
 - **Prompt engineering**: agent modifies prompts, measures eval scores, iterates (this is what DSPy automates)
 
-AutoResearch represents a philosophical shift from "agents that help humans do research" to "agents that conduct research independently." The human role shifts from doing to directing, defining the metric, constraining the search space, and evaluating whether the discovered optimizations are genuinely useful or merely overfitting the metric.
+autoresearch represents a philosophical shift from "agents that help humans do research" to "agents that conduct research independently." The human role shifts from doing to directing, defining the metric, constraining the search space, and evaluating whether the discovered optimizations are genuinely useful or merely overfitting the metric.
 
 Its stated vision is SETI@home-style distributed communities where AI agents conduct research on volunteer compute.
+
+The measured versions of the loop are evolutionary search systems such as AlphaEvolve and FunSearch, which produced new constructions and heuristics where an automatic evaluator was fast and exact. The same evidence sets the limit: without a score that cannot be gamed, the loop optimizes whatever the score rewards, which can drift from the goal behind it. Module 03, Problem Framing and Baselines, covers both.
 
 ---
 
@@ -292,11 +294,9 @@ Specialized multi-agent systems that review pull requests for security vulnerabi
 
 ### Data Analysis Agents
 
-Agents that accept natural language questions about datasets and autonomously write SQL/Python, execute queries, generate visualizations, and interpret results. The agent iterates: if a query returns unexpected results, it investigates further.
+Agents that accept natural-language questions about data write SQL or Python, run it, chart the results, and interpret them, and they iterate when a result looks wrong. The pattern serves exploration well, where a person reads every output.
 
-**Key Players:** Julius AI, Code Interpreter (OpenAI), Gemini Code Execution. Enterprise deployments use custom agents connected to internal data warehouses via MCP.
-
-**Why agents work well here:** Data analysis has a natural feedback loop: query results are immediately verifiable, and the agent can self-correct by examining the data. The challenge is ensuring the agent does not hallucinate insights from statistical noise.
+For figures a business acts on, the risk is a plausible wrong number. A query can run and return a value without computing the metric the organization defines, so the fact that it executed proves little. Governed metric definitions behind a semantic layer fail closed with an error when a question falls outside them, while raw text-to-SQL over unmodeled tables fails silently, and vendor benchmarks of the two measured the gap (Module 03, Problem Framing and Baselines). The durable design puts metric definitions in a governed layer, has the agent query that layer, logs every query with its result, and keeps a person on the figures that drive decisions. An agent can also find a pattern in statistical noise and report it as an insight, so its findings need the review an analyst's would get.
 
 ### Internal Employee Agents
 
