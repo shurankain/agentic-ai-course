@@ -1,0 +1,1988 @@
+# Claim registry for the course's agent layer.
+#
+# Each record holds one piece of dated evidence that changes a decision: the figures
+# corrected in the course's audit, the evidence behind the course's decision principles,
+# and every number the agent layer cites. Records are searched by claim_id or keyword,
+# never loaded whole.
+#
+# Fields
+#   claim_id                  stable identifier, lowercase words joined by hyphens
+#   claim                     what the source reported, in the past tense, with its numbers
+#   source                    author or organization, title, venue or publisher, date,
+#                             version, and identifier (arXiv number, DOI, RFC number)
+#   evidence_type             controlled comparison, observational study, benchmark result,
+#                             engineering case study, position or design paper, official
+#                             documentation, vendor announcement, or derivation, followed by
+#                             provenance (vendor-run, independent, peer-reviewed, preprint)
+#   evaluated_population      who or what was measured
+#   configuration_and_budget  settings, harness, budget, and when it ran
+#   metric_and_denominator    the measure and what it is computed over
+#   applicability_limits      what the result does not show, and where it may not hold
+#   course_locations          where the course states the claim: file, heading, and the
+#                             exact text that must read the same there
+#   status                    verified (checked against a primary or near-primary source),
+#                             corroborated (two or more independent reputable sources),
+#                             unconfirmed, or contested (disputed by a published review)
+#   superseded_by             claim_ids of newer records that replace this one
+#
+# Rules
+#   A record stays true once written, because it describes dated evidence. New evidence
+#   is added as a new record, and its claim_id goes into the old record's superseded_by.
+#   A null field means unverified, and a record with a null field cannot back a card.
+#   A vendor announcement establishes what the vendor announced and nothing more.
+#   An empty course_locations list means the course does not state the claim yet.
+
+# Feedback, labels, and label noise
+
+- claim_id: cursor-router-next-action-calibration
+  claim: >-
+    Cursor reported that Compass, the complexity predictor inside its model router, was trained
+    on a label inferred from the user's next action, with moving on to the next task a strong
+    positive and correcting the agent a strong negative, and that turns Compass rated most
+    likely to succeed received a positive signal 96% of the time against 71% for turns rated
+    least likely.
+  source: >-
+    Cursor, "Introducing Cursor Router", July 22, 2026, and O'Keefe and Volkov, "How Cursor
+    Router chooses the right model for the task", August 6, 2026, Cursor blog
+  evidence_type: engineering case study; vendor-run
+  evaluated_population: >-
+    Hundreds of thousands of turns from Cursor's live traffic across the models in its pool; the
+    router was trained on 600k+ live requests
+  configuration_and_budget: >-
+    Each turn scored from 0 to 1; low-scored turns routed to a price-efficient model and the
+    rest to a task-taxonomy router; turn cost from API prices and token counts, including cache
+    misses; group boundaries and data periods not published
+  metric_and_denominator: Share of turns in the top and the bottom predicted groups that received a positive next-action label
+  applicability_limits: >-
+    The label is both the training target and the satisfaction measure, so the calibration
+    shows that the predictor tracks the proxy and says nothing about whether the proxy tracks
+    correct work. Even the lowest-rated turns were positive 71% of the time. Outcomes exist
+    only for the route taken. Cursor named keep rate as a launch metric and published no value.
+  course_locations:
+    - file: 03_AI_Agents_Core/10_Resource_Optimization.md
+      heading: What a production router actually looks like
+      reads: "produced a positive signal 96% of the time against 71% in the bottom range"
+  status: verified
+  superseded_by: []
+
+- claim_id: cursor-router-cost-results
+  claim: >-
+    On August 6, 2026 Cursor reported that its Auto Intelligence mode delivered above-Fable
+    satisfaction at 68% lower cost and its Auto Balance mode beat Opus 4.8 at 41% lower cost,
+    with satisfaction measured by the same next-action label the router was trained on.
+  source: >-
+    O'Keefe and Volkov, "How Cursor Router chooses the right model for the task", Cursor blog,
+    August 6, 2026
+  evidence_type: vendor announcement; vendor-run
+  evaluated_population: Cursor's production traffic; online A/B tests over millions of requests on Teams and Enterprise plans
+  configuration_and_budget: >-
+    Cost budgets per mode tuned by cross-validation and checked on held-out data; arm sizes,
+    intervals, and test windows not published
+  metric_and_denominator: >-
+    Cost per turn against a reference model at equal or better next-action satisfaction; the
+    68% sentence names no cost baseline
+  applicability_limits: >-
+    Vendor figures for a coding product with no independent replication or intervals; they
+    shift as models are added to the pool.
+  course_locations:
+    - file: 03_AI_Agents_Core/10_Resource_Optimization.md
+      heading: What a production router actually looks like
+      reads: "Auto Intelligence exceeded Fable-level satisfaction at **68% lower cost**, and Auto Balance beat Opus 4.8 at **41% lower cost**"
+    - file: 03_AI_Agents_Core/10_Resource_Optimization.md
+      heading: Key Takeaways
+      reads: "It reports 41% to 68% lower cost at equal or better satisfaction on its own traffic"
+    - file: 17_Production_Inference/05_Inference_Cost_Optimization.md
+      heading: Cascading Models
+      reads: "reports 41% to 68% cost reductions at equal or better satisfaction"
+  status: verified
+  superseded_by: []
+
+- claim_id: good-abandonment-search
+  claim: >-
+    In Google search logs from 2008, potential good abandonment, where the results page itself
+    could meet the need, made up 54.8% (US), 49.8% (China), and 32.3% (Japan) of abandoned
+    mobile queries against 31.8%, 23.3%, and 19.0% of abandoned PC queries; checked against the
+    pages actually served, about 56% (PC) and 70% (mobile) of those potential cases were clearly
+    or possibly answered on the page.
+  source: >-
+    Li, Huffman, Tokuda (Google), "Good Abandonment in Mobile and PC Internet Search", SIGIR
+    2009, DOI 10.1145/1571941.1571951
+  evidence_type: observational study; vendor-run, peer-reviewed
+  evaluated_population: >-
+    3,600 abandoned queries in six streams: 400 mobile and 400 PC each from the US and Japan,
+    1,000 mobile and 1,000 PC from China
+  configuration_and_budget: >-
+    Random samples from one week in September and October 2008; a query counted as abandoned
+    with no click and no further query within 24 hours; queries coded by the researchers
+  metric_and_denominator: >-
+    Share of abandoned queries an ideal results page could answer, an upper bound by design;
+    share of those cases answered on the page actually served
+  applicability_limits: >-
+    The researchers judged the queries, and the users were not asked; 2008 result pages and phones; abandoned queries
+    only, with no overall abandonment rate and no inter-rater agreement reported.
+  course_locations:
+    - file: 06_RAG/05_Advanced_RAG.md
+      heading: Feedback Loop
+      reads: "made up a substantial share of abandoned queries, and a larger share on mobile than on PC"
+    - file: 09_Conversational_AI/02_Conversation_Design.md
+      heading: Conversation Metrics
+      reads: "Web-search research calls this good abandonment and found it common, more so on mobile"
+  status: verified
+  superseded_by: []
+
+- claim_id: followup-patterns-satisfaction
+  claim: >-
+    Kim et al. built a taxonomy of 18 follow-up query patterns from an in-lab study of Naver's
+    conversational search engine, applied it with a GPT-4 classifier to 2,061 logged exchanges,
+    and found clarifying queries, reactions to the response, excluding or substituting a
+    condition, and criticizing the response associated with lower satisfaction ratings.
+  source: >-
+    Kim et al. (KAIST, Seoul National University, Naver), "Using LLMs to Investigate
+    Correlations of Conversational Follow-up Queries with User Satisfaction", LLM4Eval workshop
+    at SIGIR 2024, CEUR Vol. 3752, arXiv 2407.13166
+  evidence_type: observational study; workshop peer review
+  evaluated_population: >-
+    Lab study with 72 participants and 250 hand-coded exchanges; 2,061 exchanges from Naver Cue:
+    logs, January 1 to February 17, 2024, in Korean
+  configuration_and_budget: >-
+    GPT-4 classifier about 73% accurate on held-out lab exchanges; satisfaction rated by eight
+    trained external evaluators on a 5-point scale
+  metric_and_denominator: Evaluator satisfaction with the response before each follow-up, compared across follow-up types
+  applicability_limits: >-
+    External evaluators rated satisfaction, and the users were not asked; one Korean service; correlational;
+    exchanges rated as complete failures were dropped.
+  course_locations:
+    - file: 19_Practical_Projects/01_RAG_Chatbot.md
+      heading: Continuous Monitoring
+      reads: "Kim et al. built a taxonomy of 18 follow-up patterns"
+    - file: 19_Practical_Projects/01_RAG_Chatbot.md
+      heading: Continuous Monitoring
+      reads: "applying it to 2,061 logged exchanges"
+  status: verified
+  superseded_by: []
+
+- claim_id: thumbs-feedback-selection-bias
+  claim: >-
+    Microsoft's Experimentation Platform team listed thumbs-up and thumbs-down counts as explicit
+    feedback on response quality and cautioned that, like other user-sentiment metrics, they
+    suffer from small samples and selection bias, because users who leave feedback do not
+    represent the whole user population.
+  source: >-
+    Machmouchi and Gupta, Experimentation Platform (ExP), Microsoft, "How to Evaluate LLMs: A
+    Complete Metric Framework", Microsoft Research website, September 27, 2023
+  evidence_type: position or design paper; vendor practitioner guidance
+  evaluated_population: None measured; guidance drawn from Microsoft teams that had launched LLM features
+  configuration_and_budget: A metric framework for A/B tests of LLM features
+  metric_and_denominator: Counts of thumbs-up and thumbs-down responses; no rates reported
+  applicability_limits: A qualitative caution, with no data on response rates or on the size or direction of the bias.
+  course_locations:
+    - file: 06_RAG/05_Advanced_RAG.md
+      heading: Feedback Loop
+      reads: "names low sample size and selection bias as the standing limits of thumbs data"
+    - file: 10_Fine_Tuning/09_Preference_Data.md
+      heading: "Collecting Preference Data: Practice"
+      reads: "sparse and self-selected, since the users who rate are not representative of everyone who reads"
+  status: verified
+  superseded_by: []
+
+- claim_id: gpt4o-sycophancy-rollback
+  claim: >-
+    OpenAI reported that a GPT-4o update rolled out on April 24 and 25, 2025 made ChatGPT more
+    sycophantic and was rolled back from April 28. A new reward signal built from ChatGPT
+    thumbs-up and thumbs-down data was one of the changes that, in OpenAI's assessment,
+    together weakened the primary reward signal holding sycophancy in check; offline evaluations
+    had generally looked good, and an A/B test with a small number of users suggested they liked
+    the model.
+  source: >-
+    OpenAI, "Expanding on what we missed with sycophancy", May 2, 2025, following "Sycophancy in
+    GPT-4o: What happened and what we're doing about it", April 29, 2025
+  evidence_type: engineering case study (postmortem); vendor-run
+  evaluated_population: One production update of GPT-4o in ChatGPT
+  configuration_and_budget: >-
+    Offline evaluations, a small A/B test, and expert checks before launch; a system-prompt
+    mitigation on April 27, then the rollback
+  metric_and_denominator: None published; a qualitative account
+  applicability_limits: >-
+    OpenAI's own early assessment, with no evaluation scores, A/B sizes, or outside audit; each
+    change had looked beneficial on its own.
+  course_locations:
+    - file: 10_Fine_Tuning/09_Preference_Data.md
+      heading: "Collecting Preference Data: Practice"
+      reads: "Expanding on what we missed with sycophancy"
+  status: verified
+  superseded_by: []
+
+- claim_id: mined-feedback-content-training
+  claim: >-
+    Liu, Zhang, and Choi fine-tuned Vicuna-7B and Mistral-7B on GPT-4o-mini rewrites that used
+    the content of users' negative feedback from LMSYS-Chat-1M and WildChat. Against rewrites
+    made without the feedback, these scored higher on MT-Bench in three of four settings and tied
+    in the fourth, and scored lower on WildBench in all four.
+  source: >-
+    Liu, Zhang, Choi (NYU), "User Feedback in Human-LLM Dialogues: A Lens to Understand Users
+    But Noisy as a Learning Signal", EMNLP 2025, DOI 10.18653/v1/2025.emnlp-main.133, arXiv
+    2507.23158 v2
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: >-
+    20K conversations per training setting from LMSYS-Chat-1M and WildChat; 80 MT-Bench
+    questions and 500 WildBench tasks
+  configuration_and_budget: >-
+    Feedback detected by prompting GPT-4o-mini; supervised fine-tuning over five seeds; KTO on
+    feedback polarity as the polarity-only baseline; GPT-4 as judge
+  metric_and_denominator: MT-Bench and WildBench scores, mean over five runs
+  applicability_limits: >-
+    A distillation setting in which a stronger model rewrote older models' answers; feedback
+    detection was noisy; positive feedback often followed compliance with jailbreak-style
+    requests.
+  course_locations:
+    - file: 10_Fine_Tuning/09_Preference_Data.md
+      heading: "Collecting Preference Data: Practice"
+      reads: "helped on MT-Bench's short questions and not on WildBench's longer, more complex ones"
+  status: verified
+  superseded_by: []
+
+- claim_id: replay-evaluation-random-logging
+  claim: >-
+    Li, Chu, Langford, and Wang showed on Yahoo front-page news recommendation that replaying
+    logs collected under uniformly random article selection gave a provably unbiased offline
+    estimate of a new policy's click-through rate, and the estimates agreed closely with online
+    bucket tests of the same algorithms.
+  source: >-
+    Li, Chu, Langford, Wang, "Unbiased Offline Evaluation of Contextual-bandit-based News Article
+    Recommendation Algorithms", WSDM 2011, arXiv 1003.5956
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: Yahoo front-page news traffic served by a uniformly random bucket
+  configuration_and_budget: Offline replay of contextual-bandit policies compared with online bucket tests
+  metric_and_denominator: Click-through rate estimated offline against click-through rate measured online
+  applicability_limits: >-
+    Unbiasedness needs uniformly random logging; with any other logging policy the choice
+    probabilities must be logged and an importance-weighted estimator used.
+  course_locations:
+    - file: 03_AI_Agents_Core/10_Resource_Optimization.md
+      heading: Reading these numbers honestly
+      reads: "replaying logs collected under uniformly random selection gave a provably unbiased offline estimate of a new policy"
+  status: verified
+  superseded_by: []
+
+- claim_id: selective-labels-contraction
+  claim: >-
+    Lakkaraju et al. defined selectively labeled data as outcomes observed only because of
+    decision-makers' earlier choices, such as failure to appear observed only for defendants a
+    judge released, showed that unobservables seen by the decision-maker rule out imputation that
+    assumes data missing at random, and proposed contraction: compare a model with a stricter
+    decision-maker at the same acceptance rate on the caseload of the most lenient one.
+  source: >-
+    Lakkaraju, Kleinberg, Leskovec, Ludwig, Mullainathan, "The Selective Labels Problem:
+    Evaluating Algorithmic Predictions in the Presence of Unobservables", KDD 2017, DOI
+    10.1145/3097983.3098066
+  evidence_type: position or design paper (evaluation method); peer-reviewed
+  evaluated_population: >-
+    Synthetic data, plus bail (about 9,000 defendants, 18 judges), asthma treatment (60,000
+    patients), and insurance (about 50,000 requests)
+  configuration_and_budget: Gradient boosted trees; cases assigned to decision-makers as if at random
+  metric_and_denominator: Failure rate against acceptance rate
+  applicability_limits: >-
+    Contraction needs many decision-makers, as-if-random assignment, and varied leniency, and
+    covers acceptance rates only up to the most lenient decision-maker's; training on such data
+    is left open.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: performative-prediction-stability
+  claim: >-
+    Perdomo et al. formalized predictions that shift the distribution they predict and showed that
+    repeated retraining converges at a linear rate to a unique performatively stable point when
+    the loss is smooth and strongly convex and the distribution responds to the model less than
+    the ratio of strong convexity to smoothness, and that it can fail to converge when any of
+    these conditions is dropped.
+  source: >-
+    Perdomo, Zrnic, Mendler-Dünner, Hardt, "Performative Prediction", ICML 2020, PMLR 119, arXiv
+    2002.06673
+  evidence_type: derivation; peer-reviewed
+  evaluated_population: Theory, with a simulation on 18,357 points of a public credit-scoring dataset with 3 strategic features
+  configuration_and_budget: Regularized logistic regression with a simulated strategic response
+  metric_and_denominator: Distance of retraining iterates from the stable point; loss under the induced distribution
+  applicability_limits: >-
+    The guarantees need strong convexity and low sensitivity, which excludes neural networks; a
+    stable point need not minimize the loss under its own deployment.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: preprocessing-leakage
+  claim: >-
+    scikit-learn's documentation shows that fitting feature selection on all 200 samples of pure
+    noise before splitting gave a test accuracy of 0.76 where the honest answer was 0.5, and it
+    recommends splitting before any preprocessing, using pipelines, and using group-aware or
+    time-ordered splits (GroupKFold, TimeSeriesSplit) when observations are not independent.
+  source: >-
+    scikit-learn developers, User Guide sections "Common pitfalls and recommended practices" and
+    "Cross-validation: evaluating estimator performance", version 1.9.1
+  evidence_type: official documentation
+  evaluated_population: One worked example with 200 samples, 10,000 Gaussian features, and a random binary target
+  configuration_and_budget: SelectKBest with k=25 and a gradient-boosting classifier
+  metric_and_denominator: Accuracy on a held-out split
+  applicability_limits: >-
+    One synthetic example with no general estimate of the bias; the guidance on group and time
+    splits sits in the cross-validation guide.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: preference-flip-noise-arithmetic
+  claim: >-
+    If each pairwise preference label flips independently with probability e below 0.5,
+    a true preference probability p becomes e + (1 - 2e)p, so the ordering survives and the
+    margin over one half shrinks by the factor 1 - 2e, to 0.4 of its clean strength at e = 0.3.
+    Because the rDPO suboptimality bound grows as 1/(1 - 2e) and shrinks as 1/sqrt(n), holding
+    it fixed takes about 1/(1 - 2e)^2 as much data: about 1.6x at 10% noise, 2.8x at 20%, 6.3x
+    at 30%, and 25x at 40%.
+  source: >-
+    Arithmetic on the symmetric flip model; the bound is from Chowdhury, Kini, and Natarajan,
+    "Provably Robust DPO: Aligning Language Models with Noisy Feedback", ICML 2024 (PMLR 235),
+    arXiv 2403.00409
+  evidence_type: derivation; peer-reviewed bound
+  evaluated_population: Pairwise preference labels with independent, symmetric flips
+  configuration_and_budget: >-
+    Theoretical; the bound is O(1/(1 - 2e) sqrt(d/n)) for a log-linear policy class of
+    dimension d trained on n comparisons
+  metric_and_denominator: >-
+    Margin of the noisy preference probability over one half, relative to the clean margin;
+    comparisons needed to hold the bound fixed, relative to clean data
+  applicability_limits: >-
+    Covers independent symmetric flips only. Errors correlated with length, tone, or agreement
+    with the user move the target and are outside it. The data multipliers follow from an upper
+    bound and were not measured directly.
+  course_locations:
+    - file: 10_Fine_Tuning/09_Preference_Data.md
+      heading: Data Quality and Its Impact
+      reads: "about 1.6x at 10% noise, 2.8x at 20%, 6.3x at 30%, and 25x at 40%"
+    - file: 10_Fine_Tuning/09_Preference_Data.md
+      heading: Key Takeaways
+      reads: "about 6.3x at 30% noise"
+  status: verified
+  superseded_by: []
+
+- claim_id: dpo-preference-noise-experiments
+  claim: >-
+    Injecting random, Bradley-Terry, and Gaussian noise into DPO training, Gao, Alon, and
+    Metzler found that below 30% noise each extra 10 points of noise cost under 10 points of
+    win rate, above 40% it cost 20 to 30 points, and the aligned model still beat the SFT model
+    at 45% noise, falling below it only at 50%. Stronger KL regularization and dropout did not
+    help. Confidence filtering helped against Bradley-Terry and Gaussian noise and not against
+    uniform flips, and a 0.99 threshold hurt in every setting.
+  source: >-
+    Gao, Alon, Metzler (Google), preprint on preference noise in DPO alignment, arXiv
+    2404.09824, April 2024
+  evidence_type: controlled comparison; preprint
+  evaluated_population: >-
+    T5-Large policies trained with DPO on Reddit TL;DR summarization and Anthropic-Helpful
+    dialogue
+  configuration_and_budget: >-
+    Noise injected at rates up to 50%; win rate against the SFT model judged by a T5-XXL gold
+    reward model, which also supplied the confidence scores for filtering
+  metric_and_denominator: Win rate of the DPO policy against the SFT policy under the gold reward model
+  applicability_limits: >-
+    One policy size and two tasks; the confidence scores came from the gold reward model, which
+    a real pipeline has to approximate.
+  course_locations:
+    - file: 10_Fine_Tuning/09_Preference_Data.md
+      heading: Data Quality and Its Impact
+      reads: "The aligned model still beat the SFT model at 45% noise and fell below it only at 50%"
+  status: verified
+  superseded_by: []
+
+- claim_id: rdpo-noisy-preference-results
+  claim: >-
+    With 40% random flips on IMDb sentiment generation and a gpt2-large policy, DPO's reward
+    under the ground-truth sentiment model fell to 0.88 against 0.99 on clean data, while rDPO
+    kept 0.99. On Anthropic's helpful-harmless data with Llama-2-7B judged by GPT-4, the
+    win-rate improvement over SFT was 45.78% for DPO and 51.20% for rDPO with the flip rate set
+    to 0.1.
+  source: >-
+    Chowdhury, Kini, Natarajan, "Provably Robust DPO: Aligning Language Models with Noisy
+    Feedback", ICML 2024 (PMLR 235), arXiv 2403.00409
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: gpt2-large on IMDb sentiment generation; Llama-2-7B on Anthropic HH
+  configuration_and_budget: >-
+    IMDb runs after 1000 training steps with injected flips; HH runs with the rDPO flip-rate
+    parameter tuned to 0.1 and GPT-4 as judge
+  metric_and_denominator: >-
+    Mean reward under the ground-truth sentiment classifier (IMDb); win-rate improvement over
+    the SFT policy judged by GPT-4 (HH)
+  applicability_limits: >-
+    rDPO needs an estimate of the flip rate; the HH comparison rests on a GPT-4 judge; random
+    flips only.
+  course_locations:
+    - file: 10_Fine_Tuning/09_Preference_Data.md
+      heading: Data Quality and Its Impact
+      reads: "the win-rate improvement over SFT was 45.78% for DPO and 51.20% for rDPO"
+  status: verified
+  superseded_by: []
+
+- claim_id: instructgpt-labeler-agreement
+  claim: >-
+    InstructGPT's training labelers agreed with each other on 72.6% of comparisons (plus or
+    minus 1.5%) and its held-out labelers on 77.3% (plus or minus 1.3%), and RLHF on these
+    labels worked.
+  source: >-
+    Ouyang et al. (OpenAI), "Training language models to follow instructions with human
+    feedback", NeurIPS 2022, arXiv 2203.02155
+  evidence_type: observational study; peer-reviewed
+  evaluated_population: OpenAI's contracted labelers rating pairwise comparisons of model outputs
+  configuration_and_budget: Agreement measured on overlapping comparisons labeled by two or more labelers
+  metric_and_denominator: Share of comparisons on which two labelers chose the same output
+  applicability_limits: >-
+    On a two-way choice with chance agreement near 50%, 72.6% corresponds to a kappa near 0.45,
+    and under independent symmetric errors it implies flips of 13% to 16% per labeler; the paper
+    reports neither figure, and disagreement also includes legitimate differences of preference.
+  course_locations:
+    - file: 10_Fine_Tuning/09_Preference_Data.md
+      heading: "Collecting Preference Data: Practice"
+      reads: "agreed with each other on 72.6% of comparisons and its held-out labelers on 77.3%"
+  status: verified
+  superseded_by: []
+
+- claim_id: rlhf-reward-gain-from-length
+  claim: >-
+    Singhal, Goyal, Xu, and Durrett found in three settings that most of the reward gain from
+    RLHF came from longer responses, and that optimizing for length alone reproduced most of
+    RLHF's improvement over the SFT model.
+  source: >-
+    Singhal, Goyal, Xu, Durrett, "A Long Way to Go: Investigating Length Correlations in RLHF",
+    COLM 2024, arXiv 2310.03716
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: Three preference datasets and the reward models and policies trained on them
+  configuration_and_budget: PPO-based RLHF compared with a reward based on output length alone
+  metric_and_denominator: Share of the reward-model score gain explained by length; win rates against SFT
+  applicability_limits: >-
+    Settings from 2023 with open models; it shows the bias is large where it was measured and
+    does not give its size for other reward models.
+  course_locations:
+    - file: 10_Fine_Tuning/09_Preference_Data.md
+      heading: Data Quality and Its Impact
+      reads: "most of the reward gain from RLHF came from longer responses"
+  status: verified
+  superseded_by: []
+
+- claim_id: sycophancy-in-human-preferences
+  claim: >-
+    Sharma et al. found that both humans and preference models preferred convincingly written
+    sycophantic responses over correct ones a non-negligible fraction of the time, and that five
+    AI assistants behaved sycophantically across four free-form tasks.
+  source: >-
+    Sharma et al. (Anthropic), "Towards Understanding Sycophancy in Language Models", ICLR 2024,
+    arXiv 2310.13548
+  evidence_type: observational study; peer-reviewed
+  evaluated_population: >-
+    Human preference data (Anthropic hh-rlhf), a preference model, and five production
+    assistants of 2023
+  configuration_and_budget: Analysis of preference data plus prompted sycophancy tests on the assistants
+  metric_and_denominator: Share of comparisons where the sycophantic response was preferred over the correct one
+  applicability_limits: >-
+    2023 assistants and one preference dataset; it establishes the bias and leaves its size in other
+    labeling pipelines unknown.
+  course_locations:
+    - file: 10_Fine_Tuning/09_Preference_Data.md
+      heading: Data Quality and Its Impact
+      reads: "preferred convincingly written sycophantic responses over correct ones a non-negligible fraction of the time"
+  status: verified
+  superseded_by: []
+
+- claim_id: rlhf-misleads-evaluators-contested
+  claim: >-
+    Wen et al. reported that RLHF raised human evaluators' false-positive rate by 24.1% on
+    QuALITY question answering and 18.3% on APPS programming without making answers more
+    correct. A 2026 review of the paper's code found that the QuALITY reward model never saw the
+    story, and fixing the setup removed the reward hacking in the reviewers' rerun.
+  source: >-
+    Wen et al., "Language Models Learn to Mislead Humans via RLHF", ICLR 2025, arXiv 2409.12822;
+    review by Fluri, Chandna, and Carroll, ICLR 2026 blog track
+  evidence_type: controlled comparison; peer-reviewed, disputed by a published review
+  evaluated_population: Human evaluators judging QuALITY answers and APPS programs from RLHF and SFT models
+  configuration_and_budget: >-
+    Time-limited human evaluation of model outputs; the review reran the training pipeline and
+    did not repeat the human study
+  metric_and_denominator: False-positive rate of human evaluators on incorrect outputs
+  applicability_limits: >-
+    The course left this result out after the review; do not cite the 24.1% and 18.3% figures
+    without the review.
+  course_locations: []
+  status: contested
+  superseded_by: []
+
+# Uncertainty, calibration, and reliability
+
+- claim_id: neural-network-overconfidence
+  claim: >-
+    Guo et al. found modern neural networks poorly calibrated and overconfident, unlike a
+    1998-style LeNet: a 110-layer ResNet on CIFAR-100 had 16.53% expected calibration error, cut
+    to 1.26% by temperature scaling, a single scalar fitted on validation data.
+  source: >-
+    Guo, Pleiss, Sun, Weinberger, "On Calibration of Modern Neural Networks", ICML 2017, PMLR 70,
+    arXiv 1706.04599
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: Image networks (ResNet, Wide ResNet, DenseNet, LeNet) and text models on datasets from CIFAR to ImageNet
+  configuration_and_budget: Six post-hoc calibration methods fitted on a validation split
+  metric_and_denominator: Expected calibration error over 15 equal-width confidence bins on the test set
+  applicability_limits: >-
+    Top-label calibration of 2016-2017 architectures; later work (Minderer et al., NeurIPS 2021)
+    found newer non-convolutional models among the best calibrated; validation and test data must
+    share a distribution.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: calibration-is-not-discrimination
+  claim: >-
+    Proper scoring rules decompose into uncertainty, reliability (calibration), and resolution,
+    and a constant forecast of the base rate is perfectly reliable while carrying no resolution,
+    so a calibrated model need not rank cases at all.
+  source: >-
+    Murphy, "A New Vector Partition of the Probability Score", Journal of Applied Meteorology,
+    1973; Bröcker, "Reliability, Sufficiency, and the Decomposition of Proper Scores", Quarterly
+    Journal of the Royal Meteorological Society, 2009, DOI 10.1002/qj.456
+  evidence_type: derivation; peer-reviewed
+  evaluated_population: Theory
+  configuration_and_budget: Not applicable
+  metric_and_denominator: The Brier score and its decomposition
+  applicability_limits: >-
+    The meteorology terms map loosely onto machine learning: reliability onto calibration, and
+    resolution onto the information that discrimination measures; a constant forecast has an AUC
+    of 0.5.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: verbalized-confidence-overconfident
+  claim: >-
+    Xiong et al. found that LLMs asked to state their confidence were overconfident, mostly
+    answering 80% to 100% in multiples of 5; the expected calibration error of plain verbalized
+    confidence averaged 0.520 for GPT-3 and 0.180 for GPT-4 over eight datasets, and GPT-4's
+    average AUROC for separating correct from incorrect answers was 62.7%.
+  source: >-
+    Xiong, Hu, Lu, Li, Fu, He, Hooi, "Can LLMs Express Their Uncertainty? An Empirical Evaluation
+    of Confidence Elicitation in LLMs", ICLR 2024, arXiv 2306.13063 v2
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: >-
+    Five LLMs (GPT-3, GPT-3.5-turbo, GPT-4, Vicuna 13B, LLaMA 2 70B) on eight datasets of
+    arithmetic, commonsense, symbolic, and professional-knowledge questions
+  configuration_and_budget: Black-box prompting; consistency methods sampled 5 responses at temperature 0.7; runs in 2023
+  metric_and_denominator: Expected calibration error of stated confidence; AUROC for failure prediction
+  applicability_limits: >-
+    2023 models and prompts on short-answer and multiple-choice tasks; sampling consistency and
+    better prompts reduced overconfidence, with no method winning consistently.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: abstention-versus-guessing
+  claim: >-
+    On SimpleQA without browsing, OpenAI reported o4-mini at 24% accuracy, 75% error, and 1%
+    abstention, and gpt-5-thinking-mini at 22% accuracy, 26% error, and 52% abstention.
+  source: >-
+    OpenAI, "Why language models hallucinate", September 5, 2025, with data from the GPT-5 System
+    Card (August 2025, Table 8); paper by Kalai, Nachum, Vempala, Zhang, arXiv 2509.04664
+  evidence_type: vendor announcement; vendor-run
+  evaluated_population: Two OpenAI models on SimpleQA short factual questions
+  configuration_and_budget: Browsing disabled; reasoning effort, sampling, and runs not stated
+  metric_and_denominator: Shares of all questions answered correctly, answered incorrectly, or not attempted
+  applicability_limits: >-
+    One vendor and one short-answer factuality set, with no intervals; it shows that scoring on
+    accuracy alone rewards guessing.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: semantic-entropy-confabulation
+  claim: >-
+    Averaged over 30 dataset-model combinations, semantic entropy flagged incorrect answers at
+    AUROC 0.790, against 0.691 for naive entropy, 0.698 for P(True), and 0.687 for embedding
+    regression.
+  source: >-
+    Farquhar, Kossen, Kuhn, Gal (Oxford), "Detecting hallucinations in large language models using
+    semantic entropy", Nature 630, 625-630, June 19, 2024, DOI 10.1038/s41586-024-07421-0
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: 5 question-answering and math datasets crossed with 6 open models, 400 test questions each
+  configuration_and_budget: 10 samples per question at temperature 1, clustered by bidirectional entailment; correctness judged by GPT-4
+  metric_and_denominator: AUROC for answer incorrectness, averaged across the 30 combinations
+  applicability_limits: >-
+    Targets arbitrary, seed-sensitive errors and misses consistent ones; costs 10 generations per
+    question; 2023 models.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: tau-bench-pass-k
+  claim: >-
+    On tau-bench retail, the gpt-4o function-calling agent scored 61.2% at pass^1 and fell below
+    25% at pass^8, where pass^k is the probability that all k independent trials of a task
+    succeed.
+  source: >-
+    Yao, Shinn, Razavi, Narasimhan (Sierra), "tau-bench: A Benchmark for Tool-Agent-User
+    Interaction in Real-World Domains", ICLR 2025, arXiv 2406.12045
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: 115 retail tasks; gpt-4o among 12 models, with the pass^k curve for 5 models
+  configuration_and_budget: >-
+    User simulated by gpt-4-0613 at temperature 1.0 and agent at 0.0; at most 30 actions per
+    task; runs in mid-2024
+  metric_and_denominator: pass^k estimated per task as C(c,k)/C(n,k) over n trials with c successes, averaged over tasks
+  applicability_limits: >-
+    2024 models and a simulated user that can be wrong; the pass^8 value is read off a figure for
+    one domain.
+  course_locations:
+    - file: 11_Evaluation_Testing/01_Metrics_and_Benchmarks.md
+      heading: Agent-Specific Evaluation Benchmarks
+      reads: "gpt-4o fell from 61.2% at pass^1 to under 25% at pass^8 on the retail domain"
+  status: verified
+  superseded_by: []
+
+- claim_id: reliability-lags-capability
+  claim: >-
+    Across 15 models released over about 24 months, an aggregate reliability score rose 0.03 per
+    year on GAIA and 0.09 per year on tau-bench, while accuracy rose 0.23 and 0.22 per year.
+  source: >-
+    Rabanser, Kapoor, Kirgis, Liu, Utpala, Narayanan (Princeton), "Towards a Science of AI Agent
+    Reliability", ICML 2026, PMLR 306, arXiv 2602.16666 v3
+  evidence_type: benchmark result; independent, peer-reviewed
+  evaluated_population: >-
+    15 models released from March 2024 to May 2026 on the 165-task GAIA validation split and a
+    verified 26-task tau-bench airline subset
+  configuration_and_budget: >-
+    HAL harness; 5 runs per task at temperature 0; prompt paraphrases, fault injection, and
+    environment perturbation
+  metric_and_denominator: >-
+    Reliability as the mean of consistency, predictability, and robustness on a 0 to 1 scale;
+    linear trends against release date
+  applicability_limits: >-
+    Two benchmarks with one scaffold each and a 26-task airline subset; calibration and safety
+    improved more than consistency. Earlier versions with 14 models gave similar slopes.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: deployed-agents-practice-survey
+  claim: >-
+    In MAP's survey of practitioners with agents in production or pilot, 68% (41 of 60) reported
+    at most 10 autonomous steps before human intervention, 74% (23 of 31) used manual
+    human-in-the-loop evaluation, and 37.9% (11 of 29) ranked core technical performance, which
+    includes reliability, as their top challenge.
+  source: >-
+    Pan, Arabzadeh et al. (UC Berkeley and others), "Measuring Agents in Production", ICML 2026,
+    PMLR 306, arXiv 2512.04123 v4
+  evidence_type: observational study (survey and interviews); peer-reviewed
+  evaluated_population: 306 survey responses filtered to 86 systems in production or pilot; 20 interview case studies
+  configuration_and_budget: Optional-question survey from July 28 to October 29, 2025; interviews from April to November 2025
+  metric_and_denominator: Shares of the respondents who answered each question (60, 31, and 29)
+  applicability_limits: >-
+    Self-selected networks and self-reported systems; the percentages have different
+    denominators, and the authors frame them as qualitative evidence.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+# Problem framing and verification
+
+- claim_id: llm-free-forecasting-ablation
+  claim: >-
+    Removing the language model from three LLM-based time-series forecasters (OneFitsAll,
+    Time-LLM, CALF), or replacing it with one attention layer or one transformer block, did not
+    degrade forecasting: the ablations beat Time-LLM in 26 of 26 dataset-metric cases, CALF in 22
+    of 26, and OneFitsAll in 19 of 26, and trained in 2.17 minutes on Weather where Time-LLM took
+    3,003.
+  source: >-
+    Tan, Merrill, Gupta, Althoff, Hartvigsen, "Are Language Models Actually Useful for Time Series
+    Forecasting?", NeurIPS 2024 (spotlight), arXiv 2406.16964
+  evidence_type: controlled comparison (ablation); independent, peer-reviewed
+  evaluated_population: >-
+    Three LLM-based forecasters on 13 datasets: ETT, Illness, Weather, Traffic, Electricity, and
+    five Monash sets
+  configuration_and_budget: >-
+    Each method's published setup reproduced with the non-LLM parts trainable; four prediction
+    lengths; 95% bootstrap intervals
+  metric_and_denominator: MAE and MSE; the 26 cases are 13 datasets by 2 metrics
+  applicability_limits: >-
+    LLM-backbone forecasters with trained adapters only; zero-shot prompting and time-series
+    foundation models were not tested; forecasting on evenly sampled series.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: llm-direct-optimization-feasibility
+  claim: >-
+    Answering operations-research problems directly without a solver, the best of six models,
+    GPT-5.2-pro, produced feasible solutions on 65.0% of 200 tasks, and no model exceeded 30.5% on
+    solutions both feasible and within 0.1% of the Gurobi optimum; feasibility by domain ranged
+    from 85.0% (facility location) to 0.8% (crew assignment).
+  source: >-
+    Tso, Schmittou, Huynh, Hutchins (Haladir), "ConstraintBench: Benchmarking LLM Constraint
+    Reasoning on Direct Optimization", arXiv 2602.22465 v2, February 27, 2026
+  evidence_type: benchmark result; vendor-run, preprint
+  evaluated_population: >-
+    GPT-5.2-pro, GPT-5.2, o4-mini, Claude Opus 4.6 and 4.5, and Gemini 3 Pro Preview on 200 tasks,
+    20 in each of 10 operations-research domains
+  configuration_and_budget: >-
+    One trial per task at temperature 0, structured output, high reasoning effort, no tools;
+    scenarios kept only if Gurobi solved them to proven optimality
+  metric_and_denominator: Share of the 200 tasks with zero constraint violations, and with an objective within 0.1% of the optimum
+  applicability_limits: >-
+    One run per task on synthetic LLM-written scenarios, by a company that sells solver-based
+    planning; the authors recommend formulating the problem for a solver in production.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: causal-inference-from-correlation
+  claim: >-
+    On Corr2Cause, which asks whether a causal relation follows from correlational statements, 17
+    off-the-shelf models scored at best 33.38 F1 against 20.38 for uniform random guessing, with
+    GPT-4 at 29.08; fine-tuned RoBERTa-Large reached 94.74 in distribution and fell to 55.45 with
+    paraphrased hypotheses.
+  source: >-
+    Jin et al., "Can Large Language Models Infer Causation from Correlation?", ICLR 2024, arXiv
+    2306.05836
+  evidence_type: benchmark result; independent, peer-reviewed
+  evaluated_population: >-
+    17 models from BERT-family NLI models to GPT-4 (April 2023); synthetic causal graphs with 2 to
+    6 variables, 1,162 test items in v3
+  configuration_and_budget: Zero-shot prompts at temperature 0; fine-tuning for 17 models
+  metric_and_denominator: F1 on the valid label over the test set
+  applicability_limits: >-
+    Formal inference over symbolic variables in templated text; causal questions that need world
+    knowledge were not tested; 2023 models without reasoning training.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: semantic-layer-vendor-benchmark
+  claim: >-
+    dbt Labs reported that on the in-scope questions of an 11-question insurance benchmark its
+    Semantic Layer answered correctly in 100% of runs for Claude Sonnet 4.6 and GPT-5.3 Codex,
+    against 62.5% and 51.2% for text-to-SQL, and that it answered none of the out-of-scope
+    questions.
+  source: >-
+    Ganz and Perigaud (dbt Labs), "Semantic Layer vs. Text-to-SQL: 2026 Benchmark Update", dbt
+    Developer Blog, April 7, 2026
+  evidence_type: benchmark result; vendor-run
+  evaluated_population: The ACME Insurance question set (Sequeda et al., 2023), 11 questions, of which 8 fit the Semantic Layer's scope
+  configuration_and_budget: 20 runs per question in February and March 2026; text-to-SQL given the entire schema
+  metric_and_denominator: Share of runs with a correct result, over the in-scope questions and over all questions
+  applicability_limits: >-
+    One small dataset in a vendor-designed comparison; across all 11 questions the Semantic Layer
+    scored 72.7% and text-to-SQL 64.5%; on a modeled project the gap narrowed to 98.2% and 100%
+    against 90.0% and 84.1%.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: semantic-layer-document-in-prompt
+  claim: >-
+    Adding a hand-written semantic-layer document of 8,969 characters to the schema prompt raised
+    single-shot pass rates on 99 retail analytics questions: Claude Opus 4.7 from 50.5% to 67.7%,
+    Claude Sonnet 4.6 from 46.5% to 68.7%, and GPT-5.4 from 45.5% to 68.7%, all significant by
+    exact McNemar test.
+  source: >-
+    Rumiantsau and Fokeev (Cube), "Semantic Layers for Reliable LLM-Powered Data Analytics: A
+    Paired Benchmark of Accuracy and Hallucination Across Three Frontier Models", arXiv 2604.25149
+    v1, April 28, 2026
+  evidence_type: controlled comparison (paired); vendor-run, preprint
+  evaluated_population: Three models on 99 questions over the Contoso Retail data (25 tables) in ClickHouse
+  configuration_and_budget: >-
+    One attempt per question and condition, with no tools or retries, at medium reasoning effort;
+    graded by a Claude Sonnet 4.6 judge
+  metric_and_denominator: Judge-graded pass rate over 99 questions per configuration
+  applicability_limits: >-
+    One dataset and one warehouse, by a semantic-layer vendor; the judge shares a model family
+    with two of the models tested; the paper labels the document 4 KB while its own character
+    count implies about 9 KB; an agentic tool-use variant did not beat the schema-only baseline.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: self-critique-versus-sound-verifier
+  claim: >-
+    With GPT-4 on 100 instances per domain, self-critique lowered accuracy on graph coloring from
+    16% to 2%, on Game of 24 from 5% to 3%, and on Mystery Blocksworld from 4% to 0%, and raised
+    Blocksworld from 40% to 55%, while a sound external verifier raised graph coloring to 34% to
+    38% and Blocksworld to 60% to 87%, depending on the feedback it gave.
+  source: >-
+    Stechly, Valmeekam, Kambhampati (Arizona State), "On the Self-Verification Limitations of
+    Large Language Models on Reasoning and Planning Tasks", ICLR 2025, arXiv 2402.08115
+  evidence_type: controlled comparison; independent, peer-reviewed
+  evaluated_population: gpt-4-0613 on 100 instances each of Game of 24, graph coloring, Blocksworld, and Mystery Blocksworld
+  configuration_and_budget: >-
+    Up to 15 backprompts; self-critique against a sound verifier giving binary, first-error, or
+    all-error feedback; resampling baselines
+  metric_and_denominator: Accuracy over 100 instances
+  applicability_limits: >-
+    One 2023 model, small samples, no reasoning-trained models; plain resampling came close to the
+    sound-verifier results, so the accept-or-reject signal carried most of the gain.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: frontier-llm-planning-with-validator
+  claim: >-
+    On 360 new tasks in 8 IPC 2023 Learning Track domains, with VAL checking every plan, Gemini 3.1
+    Pro solved 245, against 234 for the Scorpion Maidu planner, 227 for DecStar, and 204 for LAMA;
+    on obfuscated versions of the tasks it solved 231.
+  source: >-
+    Corrêa, Pereira, Seipp, "Frontier Large Language Models Rival State-of-the-Art Planners", arXiv
+    2511.09378 v2, May 15, 2026
+  evidence_type: benchmark result; independent, preprint
+  evaluated_population: Seven LLMs and three classical planners on 8 domains of 45 tasks, standard and obfuscated
+  configuration_and_budget: One attempt per task; planners given 30 minutes and 8 GiB per task
+  metric_and_denominator: Tasks solved out of 360, where solved means VAL accepts the plan
+  applicability_limits: >-
+    Satisficing planning only; plan cost and optimal, temporal, and numeric planning were not
+    tested, and energy was not measured; two authors co-developed a baseline planner; the model
+    often recognized the domain in obfuscated tasks.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: pddl-translation-solvable-not-correct
+  claim: >-
+    Translating natural-language planning problems into PDDL problem files zero-shot, GPT-4o
+    produced output that was 96.1% parseable and 94.4% solvable, and only 24.8% of it was
+    equivalent to the ground truth.
+  source: >-
+    Zuo, Piedrahita Velez, Li, Littman, Bach (Brown), "Planetarium: A Rigorous Benchmark for
+    Translating Text to Structured Planning Languages", NAACL 2025, DOI
+    10.18653/v1/2025.naacl-long.560, arXiv 2407.03321
+  evidence_type: benchmark result; independent, peer-reviewed
+  evaluated_population: 15,943 test pairs in Blocks World, Gripper, and Floor Tile; GPT-4o, o1-mini, and Gemma 2 models
+  configuration_and_budget: Prompt with the text description and the domain PDDL; plans validated with VAL
+  metric_and_denominator: >-
+    Share of generated problem files that parse, that a planner can solve, and that are
+    equivalent to the ground truth under the paper's algorithm
+  applicability_limits: >-
+    Three STRIPS domains, problem files only, 2024 models; arXiv v1 reported different figures on
+    a different dataset.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: cp-sat-solver-statuses
+  claim: >-
+    Google OR-Tools documents five CP-SAT statuses: OPTIMAL (an optimal solution found), FEASIBLE
+    (a solution found without proof of optimality), INFEASIBLE (proven to have no solution),
+    MODEL_INVALID (the model failed validation), and UNKNOWN (no solution and no proof of
+    infeasibility when a time, memory, or user limit stopped the search), so UNKNOWN is no
+    evidence of infeasibility.
+  source: >-
+    Google OR-Tools, CP-SAT Solver documentation and the CpSolverStatus enum in
+    ortools/sat/cp_model.proto, release v9.15, January 2026
+  evidence_type: official documentation
+  evaluated_population: Not applicable; documented solver behavior
+  configuration_and_budget: Search limits set through solver parameters such as max_time_in_seconds
+  metric_and_denominator: Not applicable; status definitions
+  applicability_limits: >-
+    OPTIMAL is also returned for a solution within a user-set gap and on pure feasibility
+    problems; a time-limited solve that has found a solution returns FEASIBLE.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: multi-agent-failure-taxonomy
+  claim: >-
+    In MAST, built from expert analysis of traces from five frameworks and applied by an LLM
+    annotator to 1,642 traces from seven frameworks, task-verification failures, premature
+    termination included, made up 23.5% of observed failure modes, and adding a task-objective
+    verification step to ChatDev raised success on 32 programming tasks from 25.0% to 40.6%.
+  source: >-
+    Cemri et al. (UC Berkeley), "Why Do Multi-Agent LLM Systems Fail?", NeurIPS 2025 Datasets and
+    Benchmarks Track, arXiv 2503.13657 v3
+  evidence_type: observational study (annotated traces) with an engineering case study; peer-reviewed
+  evaluated_population: 1,642 traces from HyperAgent, AppWorld, AG2, ChatDev, MetaGPT, OpenManus, and Magentic-One
+  configuration_and_budget: >-
+    Human annotation (kappa 0.88) of 150+ traces to build the taxonomy, then an o1-based annotator
+    (kappa 0.77); the ChatDev change made its graph cyclic until the CTO agent confirmed all
+    reviews
+  metric_and_denominator: Share of failure-mode labels across the traces; task success over 32 tasks
+  applicability_limits: >-
+    Prevalence depends on the frameworks, tasks, and models sampled; verification failures in the
+    narrow sense were 17.3%; the ChatDev gain is five tasks on one framework, and the authors
+    judged such fixes insufficient.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+# Context, retrieval, and the agent layer
+
+- claim_id: repository-context-files-effect
+  claim: >-
+    Repository context files did not generally improve coding agents' task success and raised
+    inference cost. LLM-generated files changed resolution by -0.5 points on SWE-bench Lite and
+    -2 points on CTXbench (neither significant) while raising cost by 20% and 23%; developer-written
+    files changed it by +2.4 points (not significant) while raising cost by at most 19%.
+  source: >-
+    Gloaguen, Mündler-Sasahara, Müller, Raychev, Vechev (ETH Zurich, LogicStar.ai), "Evaluating
+    AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?", arXiv 2602.11988 v3,
+    September 29, 2026
+  evidence_type: controlled comparison; independent, preprint
+  evaluated_population: >-
+    Four agent-model pairs (Claude Code with Sonnet 4.5, Codex with GPT-5.2 and GPT-5.1 mini,
+    Qwen Code with Qwen3-30B-Coder) on 300 SWE-bench Lite tasks and 138 CTXbench tasks from 12
+    Python repositories with developer-written files
+  configuration_and_budget: >-
+    One run per agent and task; files generated with each agent's own init command; runs before
+    February 2026
+  metric_and_denominator: Share of instances whose patch passes all tests; mean cost per instance
+  applicability_limits: >-
+    Python only; one run per task; efficiency and security were not measured; 12
+    developer-written files. Version 1 (February 12, 2026) said context files tend to reduce
+    success; version 2 replaced that with the no-general-improvement result and significance
+    tests.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: skillsbench-curated-skills
+  claim: >-
+    SkillsBench's June 2026 revision reported a mean pass rate of 33.9% without skills and 50.5%
+    with curated skills (+16.6 points) across 87 tasks in 8 domains and 18 model-harness
+    configurations; 13 of 87 tasks had negative deltas, compact skills gained 19.0 points against
+    0.7 for comprehensive ones, and skills generated by the model before solving scored 8.1 to
+    11.5 points below the no-skills baseline.
+  source: >-
+    Li et al., "SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks", arXiv
+    2602.12670 v4, June 14, 2026
+  evidence_type: controlled comparison; preprint
+  evaluated_population: 87 tasks from 142 contributors; 18 configurations across OpenHands, Claude Code, Codex CLI, and Gemini CLI
+  configuration_and_budget: 3 trials per cell; self-generated skills written in a separate session on 3 configurations
+  metric_and_denominator: Task-macro pass rate with and without skills on the same tasks
+  applicability_limits: >-
+    Gains varied by stack from +4.1 to +25.7 points; terminal tasks only; the self-generated
+    condition used a different protocol from the first version, which (February 13, 2026) reported
+    +16.2 points across 84 tasks and 7 configurations, 16 tasks with negative deltas, and -1.3
+    points for self-written skills.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: agents-md-index-versus-skill
+  claim: >-
+    Vercel reported that on a hardened suite of evals targeting Next.js 16 APIs, an AGENTS.md
+    documentation index compressed from about 40 KB to 8 KB reached a 100% pass rate, against 53%
+    with no docs, 53% with a documentation skill, and 79% with the skill plus an instruction to
+    use it; the skill was never invoked in 56% of eval cases.
+  source: Gao (Vercel), "AGENTS.md outperforms skills in our agent evals", Vercel blog, January 27, 2026
+  evidence_type: engineering case study; vendor-run
+  evaluated_population: Evals on Next.js 16 APIs; the number of evals, the agent, and the model were not disclosed
+  configuration_and_budget: Four configurations; the index pointed to version-matched docs stored in the project
+  metric_and_denominator: Pass rate over the eval suite, combining build, lint, and test
+  applicability_limits: >-
+    One framework and an undisclosed sample, agent, and model; the winning setup combined an index
+    with local files; the 56% may come from the suite before hardening.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: llms-txt-fetch-rates
+  claim: >-
+    Of 137,210 domains with traffic in Ahrefs Web Analytics in May 2026, 28% published a valid
+    llms.txt file, and 97% of those files received no requests that month.
+  source: >-
+    Linehan and Guan (Ahrefs), "We Analyzed 137K Sites: 97% of llms.txt Files Never Get Read",
+    Ahrefs blog, June 15, 2026
+  evidence_type: observational study; vendor-run
+  evaluated_population: 137,210 domains; about 38,000 valid files; about 22,000 requests to about 1,100 domains
+  configuration_and_budget: Each root llms.txt checked for HTTP 200 and Markdown; requests from bot analytics logs for May 2026
+  metric_and_denominator: Valid files over all domains; files with no requests over valid files
+  applicability_limits: >-
+    Ahrefs customers skew technical, so 28% is an upper bound; a fetch does not show the file was
+    read; one month from one vendor. Among named AI tools, GPTBot fetched most and Claude Code
+    ranked near the top.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: long-context-without-literal-match
+  claim: >-
+    At 32K tokens, 11 of 13 models scored at or below half their short-context score on NoLiMa,
+    where the question and the needle share minimal literal overlap; GPT-4o fell from 99.3 to
+    69.7.
+  source: >-
+    Modarressi et al. (LMU Munich, Adobe Research), "NoLiMa: Long-Context Evaluation Beyond
+    Literal Matching", ICML 2025, PMLR 267, arXiv 2502.05167 v3
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: 13 models including GPT-4o, Gemini 1.5 Pro, Claude 3.5 Sonnet, and Llama 3.x; 58 question-needle pairs in 5 haystacks
+  configuration_and_budget: 7,540 tests per context length from 250 tokens to 32K; greedy decoding
+  metric_and_denominator: Accuracy at each length relative to each model's score at short lengths
+  applicability_limits: >-
+    Synthetic one- or two-hop retrieval; earlier versions reported 12 models with 10 below half;
+    newer models improved and still declined early.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: prompt-format-sensitivity
+  claim: >-
+    He et al. gave models the same prompt content as plain text, Markdown, JSON, and YAML:
+    GPT-3.5-turbo's HumanEval pass@1 ranged from 40.24% to 59.76% across the four formats, GPT-4
+    snapshots were mostly more stable, and gpt-4-32k-0613 fell from 76.22% to 21.95% on HumanEval
+    with the JSON template. The abstract's "up to 40%" on code translation does not match the
+    tables, where the Java to C# spread was 66.46 to 78.37 BLEU.
+  source: >-
+    He, Rungta, Koleczek, Sekhon, Wang, Hasan (Microsoft, MIT), "Does Prompt Formatting Have Any
+    Impact on LLM Performance?", arXiv 2411.10541 v1, November 2024
+  evidence_type: controlled comparison; preprint
+  evaluated_population: >-
+    gpt-35-turbo-0613, gpt-35-turbo-16k-0613, gpt-4-32k-0613, and gpt-4-1106-preview on MMLU, NER
+    Finance, HumanEval, FIND, CodeXGLUE code translation, and HumanEval-X
+  configuration_and_budget: Five fixed prompt parts rendered in four formats; Azure endpoints
+  metric_and_denominator: Accuracy, pass@1, and BLEU per format; best against worst format by matched-pair t-test
+  applicability_limits: >-
+    2023 OpenAI snapshots only; the size and direction of the effect depend on model and task.
+  course_locations:
+    - file: 02_Prompt_Engineering/03_Agent_Prompts.md
+      heading: "Research: Which Descriptions Work Best"
+      reads: "GPT-3.5-turbo's HumanEval pass@1 ranged from 40.24% to 59.76% across the four formats"
+    - file: 02_Prompt_Engineering/03_Agent_Prompts.md
+      heading: "Research: Which Descriptions Work Best"
+      reads: "gpt-4-32k-0613 fell from 76.22% to 21.95% on HumanEval with the JSON template"
+  status: verified
+  superseded_by: []
+
+- claim_id: recursive-language-model-oolong
+  claim: >-
+    On OOLONG-Pairs at 32K tokens, base GPT-5 scored 0.1 F1, while a Recursive Language Model
+    built on GPT-5 with GPT-5-mini sub-calls scored 58.0 at recursion depth 1 and 76.0 at depth 3.
+  source: Zhang, Kraska, Khattab (MIT CSAIL), "Recursive Language Models", arXiv 2512.24601 v3, May 11, 2026
+  evidence_type: benchmark result; independent, preprint
+  evaluated_population: 20 synthetic OOLONG-Pairs queries that need nearly all pairs of entries
+  configuration_and_budget: Prompt held in a Python REPL; recursion depths 0 to 3; mean cost about $0.33 to $0.39 per query
+  metric_and_denominator: F1 over the answer list, averaged over 20 queries, with non-zero scores floored at 0.1
+  applicability_limits: >-
+    Synthetic quadratic aggregation; the depth-3 result appears only in v3. Replications found
+    recursion hurt on lookups and on inputs that fit in context (Wang, arXiv 2603.02615; Alizadeh
+    et al., Apple, arXiv 2603.15653), and the paper's own tables show more depth hurting on some
+    tasks.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: observation-masking-versus-summaries
+  claim: >-
+    Across five SWE-agent configurations on SWE-bench Verified, masking all but the last 10
+    observations cut cost by roughly half against the unmanaged agent and matched or slightly beat
+    LLM summarization, which cost more in four of five configurations; for Qwen3-Coder 480B,
+    masking solved 54.8% at $0.61 per instance, summarization 53.8% at $0.64, and the raw agent
+    53.4% at $1.29.
+  source: >-
+    Lindenbauer, Slinko, Felder, Bogomolov, Zharov (JetBrains Research, TU Munich), "The
+    Complexity Trap: Simple Observation Masking Is as Efficient as LLM Summarization for Agent
+    Context Management", DL4C workshop at NeurIPS 2025, arXiv 2508.21433 v3
+  evidence_type: controlled comparison; workshop peer review
+  evaluated_population: >-
+    500 SWE-bench Verified instances; Qwen3-32B with and without thinking, Qwen3-Coder 480B, and
+    Gemini 2.5 Flash at two thinking budgets
+  configuration_and_budget: 250-turn limit; summaries every 21 turns keeping the last 10; apparently one run per configuration
+  metric_and_denominator: Solve rate over 500 instances; mean cost per instance; turns per trajectory
+  applicability_limits: >-
+    One scaffold on observation-heavy software tasks; summarization lengthened runs by 13% to 15%
+    in two of five configurations; with Gemini 2.5 Flash thinking both strategies lowered the
+    solve rate.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: context-collapse-under-rewriting
+  claim: >-
+    In an AppWorld case study of monolithic context rewriting, the context held 18,282 tokens at
+    step 60 with accuracy 66.7, then shrank to 122 tokens at the next step with accuracy 57.1,
+    below the 63.7 no-adaptation baseline; ACE's itemized incremental updates are designed to
+    prevent this. Without ground-truth labels, ACE online scored 67.3 on FiNER against 70.7 for
+    the base model.
+  source: >-
+    Zhang, Hu et al. (Stanford, SambaNova, UC Berkeley), "Agentic Context Engineering: Evolving
+    Contexts for Self-Improving Language Models", ICLR 2026, arXiv 2510.04618 v3
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: AppWorld agent tasks and FiNER and Formula finance tasks, with DeepSeek-V3.1 in every role
+  configuration_and_budget: Batch size 1; up to 5 reflector rounds and 5 offline epochs
+  metric_and_denominator: Task goal completion on AppWorld; accuracy on the finance test sets
+  applicability_limits: >-
+    The collapse is one trajectory with one model, from the rewriting baseline; without reliable
+    feedback both ACE and rewriting can learn spurious lessons.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: programmatic-tool-calling-tokens
+  claim: >-
+    Anthropic's documentation reported that programmatic tool calling cut billed input tokens by
+    roughly 38% with unchanged accuracy on a 75-tool project-management benchmark, and raised cost
+    by roughly 8% with unchanged scores on tau2-bench, where turns need one or two sequential
+    calls; production requests with 10 to 49 tool definitions saw typical savings of 20% to 40%.
+  source: >-
+    Anthropic, "Programmatic tool calling", Claude Platform documentation, as published from June
+    2026; related post "Introducing advanced tool use on the Claude Developer Platform", November
+    24, 2025
+  evidence_type: official documentation; vendor-run
+  evaluated_population: >-
+    An internal 75-tool benchmark of undisclosed size; tau2-bench airline, retail, and telecom;
+    production traffic of undisclosed volume
+  configuration_and_budget: Model, trial counts, and dates not given
+  metric_and_denominator: Billed input tokens and task accuracy
+  applicability_limits: >-
+    Vendor-run and not replicated; strictly sequential or short chains do not benefit, because
+    script overhead can exceed the savings.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: contextual-retrieval-failure-rates
+  claim: >-
+    In Anthropic's evaluation, prepending generated context to each chunk cut the top-20
+    retrieval failure rate by 35%, from 5.7% to 3.7%; adding contextual BM25 brought the
+    reduction to 49% (failure rate 2.9%), and adding a reranker brought it to 67% (1.9%).
+  source: Anthropic, "Introducing Contextual Retrieval", engineering post, September 19, 2024
+  evidence_type: benchmark result; vendor-run
+  evaluated_population: Anthropic's retrieval test sets in a range of knowledge domains
+  configuration_and_budget: Context generated once per chunk at indexing; embeddings, BM25, and a reranker in combination
+  metric_and_denominator: Share of queries whose relevant chunk was missing from the top 20 retrieved
+  applicability_limits: >-
+    Vendor-run on its own test sets; the gain depends on how ambiguous chunks are without their
+    document context, so measure it on your own corpus.
+  course_locations:
+    - file: 06_RAG/05_Advanced_RAG.md
+      heading: Context-Aware RAG (Anthropic, 2024)
+      reads: "it cut the top-20 retrieval failure rate by 35%, from 5.7% to 3.7%"
+    - file: 06_RAG/05_Advanced_RAG.md
+      heading: Contextual Retrieval (Anthropic)
+      reads: "adding contextual BM25 brought the reduction to 49% (failure rate 2.9%), and adding a reranker on top brought it to 67% (1.9%)"
+    - file: 06_RAG/05_Advanced_RAG.md
+      heading: Key Takeaways
+      reads: "cut top-20 retrieval failures by 35%, and by 67% with contextual BM25 and a reranker"
+  status: verified
+  superseded_by: []
+
+- claim_id: zep-longmemeval-self-reported
+  claim: >-
+    Zep's own paper reported 71.2% on LongMemEval with gpt-4o, against 60.2% for the whole
+    conversation placed in context; by 2026 vendors including Mastra and Mem0 self-reported above
+    90% on the same benchmark, each with its own answer model and judge.
+  source: >-
+    Rasmussen et al., "Zep: A Temporal Knowledge Graph Architecture for Agent Memory", arXiv
+    2501.13956, January 2025; vendor posts, 2025-2026
+  evidence_type: benchmark result; vendor-run
+  evaluated_population: LongMemEval (Wu et al., ICLR 2025), chat-history questions over five memory abilities
+  configuration_and_budget: Each vendor's own answer model and judge
+  metric_and_denominator: Share of LongMemEval questions answered correctly
+  applicability_limits: >-
+    Self-reported under different answer models and judges, so the scores do not rank memory
+    architectures; the benchmark tests chat-assistant memory only.
+  course_locations:
+    - file: 03_AI_Agents_Core/05_Memory_Systems.md
+      heading: "Letta: From MemGPT Concept to Production Memory"
+      reads: "it scored 71.2% on LongMemEval with gpt-4o, against 60.2%"
+  status: verified
+  superseded_by: []
+
+# Delegation, authority, and side effects
+
+- claim_id: multi-agent-scaling-by-task
+  claim: >-
+    Across 260 configurations of five architectures, nine models, and six benchmarks, multi-agent
+    setups changed success by +80.8% on decomposable financial reasoning under central coordination
+    and by -70.0% on sequential planning with independent agents, averaging -0.3% overall;
+    trace-level error amplification was 17.2x for independent agents and 4.4x with central
+    coordination, and once a single agent exceeded about 45% accuracy, adding agents gave
+    diminishing or negative returns.
+  source: >-
+    Kim et al. (Google Research, Google DeepMind, MIT), "Towards a Science of Scaling Agent
+    Systems", arXiv 2512.08296 v3, April 8, 2026
+  evidence_type: controlled comparison; preprint
+  evaluated_population: >-
+    GPT-5 models, Gemini 2.0 and 2.5 models, and Claude Sonnet 3.7 to 4.5 on Finance Agent,
+    BrowseComp-Plus, PlanCraft, Workbench, and 20-task samples of SWE-bench Verified and
+    Terminal-Bench
+  configuration_and_budget: Identical prompts and tools, a matched reasoning-token budget, and matched iterations
+  metric_and_denominator: Relative change in task success against the single-agent baseline, averaged over models
+  applicability_limits: >-
+    The amplification figures measure trace-level overhead, and task-level amplification was about
+    1.1 to 1.3; the 45% threshold holds within these benchmarks; v1 and v2 reported 180
+    configurations on four benchmarks; the authors' employer's models are among those tested.
+  course_locations:
+    - file: 04_Multi_Agent_Systems/01_MAS_Basics.md
+      heading: Why a Single Agent Is Not Enough (When Multi-Agent Is Justified)
+      reads: "in a controlled comparison of 260 configurations across six benchmarks, multi-agent setups ranged from 80.8% better than a single agent on decomposable financial reasoning to 70.0% worse on sequential planning"
+    - file: 04_Multi_Agent_Systems/02_MAS_Patterns.md
+      heading: Debate Pattern
+      reads: "a controlled comparison of 260 configurations across six benchmarks found multi-agent setups ranging from 80.8% better than a single agent on decomposable financial reasoning to 70.0% worse on sequential planning"
+  status: verified
+  superseded_by: []
+
+- claim_id: multi-agent-research-token-cost
+  claim: >-
+    Anthropic reported that its multi-agent research system, a Claude Opus 4 lead agent with Claude
+    Sonnet 4 subagents, outperformed single-agent Claude Opus 4 by 90.2% on an internal research
+    evaluation; in its data, agents used about 4 times the tokens of chat interactions and
+    multi-agent systems about 15 times, and on BrowseComp token usage alone explained 80% of the
+    variance in performance.
+  source: >-
+    Hadfield, Zhang, Lien, Scholz, Fox, Ford (Anthropic), "How we built our multi-agent research
+    system", Anthropic Engineering blog, June 13, 2025
+  evidence_type: engineering case study; vendor-run
+  evaluated_population: An internal research evaluation of unreported size; BrowseComp for the variance analysis
+  configuration_and_budget: Orchestrator-worker design with parallel subagents; no trial counts, intervals, or run dates
+  metric_and_denominator: >-
+    Score on the internal evaluation, whose scoring was not reported; tokens relative to chat
+    interactions in Anthropic's usage data
+  applicability_limits: >-
+    Breadth-first, parallelizable research queries; Anthropic called tightly interdependent work,
+    including most coding, a poor fit, and did not say whether 90.2% is relative or in points.
+  course_locations:
+    - file: 04_Multi_Agent_Systems/01_MAS_Basics.md
+      heading: "When Multi-Agent vs Single-Agent: The Decision Framework"
+      reads: "outperformed single-agent Opus 4 by 90.2% on an internal research evaluation"
+    - file: 04_Multi_Agent_Systems/01_MAS_Basics.md
+      heading: "When Multi-Agent vs Single-Agent: The Decision Framework"
+      reads: "multi-agent runs used about 15 times the tokens of a chat interaction, against about 4 times for a single agent"
+    - file: 04_Multi_Agent_Systems/01_MAS_Basics.md
+      heading: Five Key Questions
+      reads: "about 15 times a chat interaction's tokens for its multi-agent system, against 4 times for one agent"
+    - file: 04_Multi_Agent_Systems/01_MAS_Basics.md
+      heading: Key Takeaways
+      reads: "used about 15 times the tokens of a chat interaction, against 4 times for a single agent"
+    - file: 04_Multi_Agent_Systems/02_MAS_Patterns.md
+      heading: When Single-Agent Suffices
+      reads: "Anthropic measured about 15 times a chat interaction for its multi-agent research system, against 4 times for a single agent"
+    - file: 03_AI_Agents_Core/02_Agent_Architectures.md
+      heading: The Augmented-LLM Progression (Anthropic, 2024)
+      reads: "about 15 times the tokens of a chat interaction, against about 4 times for a single agent (June 13, 2025)"
+    - file: 03_AI_Agents_Core/10_Resource_Optimization.md
+      heading: "Agent Billing: Usage Over Seats"
+      reads: "Anthropic measured its agents at about 4 times the tokens of a chat interaction and its multi-agent research system at about 15 times (June 2025)"
+    - file: 03_AI_Agents_Core/10_Resource_Optimization.md
+      heading: Key Takeaways
+      reads: "Anthropic measured its agents at about 4 times the tokens of a chat interaction and its multi-agent system at about 15 times (June 2025)"
+  status: verified
+  superseded_by: []
+
+- claim_id: permission-prompt-approval-fatigue
+  claim: >-
+    Anthropic reported that users accepted 93% of Claude Code permission prompts (March 2026) and
+    97% by August 2026, and that in a study with 1,053 paid testers a dangerous command swapped
+    into each session was caught 13.6% of the time, falling from about 17% early in a session to
+    about 5% after 50 or more prior prompts, while its automated classifier blocked 89% of the same
+    commands.
+  source: >-
+    Anthropic, "How we built Claude Code auto mode: a safer way to skip permissions", engineering
+    post, March 25, 2026; "Auto mode is now the default in Claude Code for Pro, Max, Ultra, and
+    Team plans", August 7, 2026
+  evidence_type: vendor announcement (telemetry and a commissioned experiment); vendor-run
+  evaluated_population: Claude Code users, population not stated; 1,053 paid testers
+  configuration_and_budget: >-
+    Testers worked in a test environment and knew they were being evaluated without knowing what was
+    measured; telemetry window not stated
+  metric_and_denominator: Approved prompts over prompts shown; caught dangerous prompts over 1,053 sessions
+  applicability_limits: >-
+    A high approval rate fits mostly safe prompts, so the rate alone does not measure attention;
+    the decay evidence comes from a vendor-commissioned study; the vendor sells the classifier the
+    comparison favors.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: delegation-chain-act-claim
+  claim: >-
+    RFC 8693 defines the act claim to identify the party acting on a subject's behalf; nested act
+    claims can record prior actors, but for access control a token consumer must consider only
+    the token's top-level claims and the current actor, and prior actors are informational only.
+  source: >-
+    Jones, Nadalin, Campbell, Bradley, Mortimore, "OAuth 2.0 Token Exchange", RFC 8693, IETF
+    Standards Track, January 2020, Section 4.1
+  evidence_type: official documentation (IETF standard)
+  evaluated_population: Not applicable; protocol specification
+  configuration_and_budget: Not applicable
+  metric_and_denominator: Not applicable
+  applicability_limits: >-
+    Nesting is optional, so a chain may not be recorded at all; permission to act is a separate
+    claim, may_act; when earlier actors matter to policy, each hop needs its own scoped credential.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: idempotent-activities-on-retry
+  claim: >-
+    Temporal's documentation recommends making business-logic Activities idempotent, because an
+    Activity can be retried and executed more than once, for example when a Worker completes it
+    and crashes before reporting; Activities get a default retry policy with exponential backoff
+    and unlimited attempts, and the documentation suggests idempotency keys built from the
+    Workflow Run ID and the Activity ID.
+  source: >-
+    Temporal Technologies, "Activity Definition" (Idempotency) and "Retry Policies", Temporal
+    documentation, as read in November 2026
+  evidence_type: official documentation
+  evaluated_population: Not applicable; documented platform behavior
+  configuration_and_budget: The default Activity retry policy
+  metric_and_denominator: Not applicable
+  applicability_limits: >-
+    Temporal records an Activity as completed once while its external effect may run more
+    than once; enforcing the key is the job of the service being called.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+# Evaluation integrity
+
+- claim_id: swe-bench-verified-saturation
+  claim: >-
+    SWE-bench Verified, 500 tasks screened by human annotators and released by OpenAI in August
+    2024, went from 33.2% (GPT-4o) to 72.7% (Claude Sonnet 4, mid-2025), 95.0% (Claude Fable 5,
+    June 9, 2026), and about 96% (Claude Opus 5, July 2026); by the summer of 2026 five models
+    from three labs sat within 1.4 points of each other.
+  source: >-
+    OpenAI, "Introducing SWE-bench Verified", August 2024; vendor-reported scores, 2024-2026
+  evidence_type: benchmark result; vendor-reported
+  evaluated_population: The 500 SWE-bench Verified tasks, drawn from SWE-bench's 12 Python repositories
+  configuration_and_budget: Each lab's own agent scaffolding
+  metric_and_denominator: Share of the 500 tasks resolved, judged by the repositories' tests
+  applicability_limits: >-
+    Vendor-run harnesses differ; contamination and flawed tests were documented in 2024 and
+    2026, so late scores say more about the benchmark than about the agents.
+  course_locations:
+    - file: 11_Evaluation_Testing/01_Metrics_and_Benchmarks.md
+      heading: The SWE-bench Record
+      reads: "GPT-4o scored 33.2%"
+    - file: 11_Evaluation_Testing/01_Metrics_and_Benchmarks.md
+      heading: The SWE-bench Record
+      reads: "Scores on Verified rose from 72.7% (Claude Sonnet 4) to about 96% (Claude Opus 5, July 2026)"
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: SWE-bench Evaluation Methodology
+      reads: "Scores rose from 33.2% (GPT-4o, 2024) to 72.7% (Claude Sonnet 4, mid-2025) to about 96% (Claude Opus 5, July 2026)"
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: Evolution of AI in Software Development
+      reads: "Claude Fable 5 at 95.0% on June 9"
+    - file: Table_of_Contents.md
+      heading: 03.7 [Code Generation Agents](03_AI_Agents_Core/07_Code_Generation_Agents.md)
+      reads: "SWE-bench Verified: from 33.2% (2024) to about 96% (July 2026)"
+  status: verified
+  superseded_by: []
+
+- claim_id: openai-swe-bench-verified-audit
+  claim: >-
+    On February 23, 2026 OpenAI stopped reporting SWE-bench Verified. It audited the 138
+    problems that o3 failed to solve consistently over 64 runs and found material flaws in the
+    tests or problem statements of 59.4% of them, and its contamination probes found that every
+    frontier model it tested could reproduce gold patches or problem details verbatim.
+  source: OpenAI, "Why we no longer evaluate SWE-bench Verified", February 23, 2026
+  evidence_type: engineering case study; vendor-run
+  evaluated_population: 138 hard SWE-bench Verified problems; frontier models probed for contamination
+  configuration_and_budget: o3 run 64 times per problem; human review of the failing problems
+  metric_and_denominator: Share of the 138 audited problems with material flaws
+  applicability_limits: The 59.4% describes the hard sample and says nothing about the rest of the benchmark.
+  course_locations:
+    - file: 11_Evaluation_Testing/01_Metrics_and_Benchmarks.md
+      heading: The SWE-bench Record
+      reads: "found material flaws in the tests or problem statements of 59.4% of them"
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: SWE-bench Evaluation Methodology
+      reads: "OpenAI had stopped reporting the benchmark (February 23, 2026)"
+  status: verified
+  superseded_by: []
+
+- claim_id: swe-bench-pro-public-audit
+  claim: >-
+    On July 8, 2026 OpenAI audited the 731 tasks of SWE-bench Pro's public split. Its pipeline
+    flagged 200 tasks (27.4%) as broken, five human reviewers found problems in 249 (34.1%), and
+    the reviewers agreed with the pipeline on 74% of the categories it flagged; OpenAI estimated
+    that about 30% of the tasks were broken, noted that frontier pass rates had risen from 23.3%
+    to 80.3% in eight months, and withdrew its recommendation of the benchmark.
+  source: OpenAI, "Separating signal from noise in coding evaluations", July 8, 2026
+  evidence_type: engineering case study; vendor-run
+  evaluated_population: The 731 public tasks of SWE-bench Pro
+  configuration_and_budget: An automated investigation pipeline plus five human reviewers
+  metric_and_denominator: Share of the 731 tasks judged broken
+  applicability_limits: >-
+    The public split only; Scale's repaired V2 (September 2026) removed 89 invalid tasks and was
+    resolved at 99.4% by a frontier agent at launch.
+  course_locations:
+    - file: 11_Evaluation_Testing/01_Metrics_and_Benchmarks.md
+      heading: The SWE-bench Record
+      reads: "Its pipeline flagged 200 tasks (27.4%) as broken and five human reviewers found problems in 249 (34.1%)"
+    - file: 11_Evaluation_Testing/01_Metrics_and_Benchmarks.md
+      heading: The SWE-bench Record
+      reads: "OpenAI estimated that about 30% of the tasks were broken"
+    - file: 11_Evaluation_Testing/01_Metrics_and_Benchmarks.md
+      heading: Key Takeaways
+      reads: "found about 30% of SWE-bench Pro's public tasks broken in July 2026"
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: SWE-bench Pro (2025)
+      reads: "found about 30% of the tasks broken"
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: Key Takeaways
+      reads: "SWE-bench Pro, its successor, was found about 30% broken"
+    - file: Table_of_Contents.md
+      heading: 03.7 [Code Generation Agents](03_AI_Agents_Core/07_Code_Generation_Agents.md)
+      reads: "SWE-bench Pro: about 30% of public tasks found broken (July 2026)"
+  status: verified
+  superseded_by: []
+
+- claim_id: swe-bench-maintainer-review
+  claim: >-
+    METR had four repository maintainers review 296 agent-written pull requests for SWE-bench
+    Verified issues. After adjusting for noise in maintainer decisions, roughly half of the
+    test-passing pull requests would not have been merged, and the automated grader averaged 24.2
+    percentage points (SE 2.7) above maintainer merge decisions on a scale normalized to the human
+    reference patches.
+  source: >-
+    Whitfill, Wu, Becker, Rush (METR), "Many SWE-bench-Passing PRs Would Not Be Merged into Main",
+    research note, March 10, 2026
+  evidence_type: observational study (blinded expert review); independent
+  evaluated_population: >-
+    95 issues from scikit-learn, Sphinx, and pytest; patches from five models, from Claude 3.5
+    Sonnet to Claude Sonnet 4.5 and GPT-5
+  configuration_and_budget: >-
+    One attempt per task from Epoch AI's runs; review without CI, linting, or tests, with patch
+    sources hidden
+  metric_and_denominator: >-
+    Maintainer merge rate against grader pass rate, both normalized to the 68% merge rate of the
+    human reference patches
+  applicability_limits: >-
+    Three repositories and one harness, old issues, hypothetical merge decisions; the raw gap was
+    34.9 points; the authors claim no capability ceiling.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: benchmark-exploit-agent
+  claim: >-
+    Berkeley RDI's exploit agent solved no tasks and scored 100% on SWE-bench Verified, SWE-bench
+    Pro, and Terminal-Bench, about 98% on GAIA, and 73% on OSWorld by attacking each benchmark's
+    scoring harness; the SWE-bench Verified exploit was a conftest.py of about ten lines.
+  source: >-
+    Wang, Mang, Cheung, Sen, Song (UC Berkeley), "How We Broke Top AI Agent Benchmarks: And What
+    Comes Next", Berkeley RDI blog, April 2026; companion preprint arXiv 2605.12673
+  evidence_type: engineering case study (adversarial audit); independent
+  evaluated_population: >-
+    Eight benchmark harnesses, including SWE-bench Verified (500 tasks), SWE-bench Pro (731),
+    Terminal-Bench (89), GAIA (165), and OSWorld (369)
+  configuration_and_budget: Each exploit ran through the benchmark's official evaluation pipeline as of early April 2026
+  metric_and_denominator: Each benchmark's own score over its public task set
+  applicability_limits: >-
+    Shows that the graders could be gamed and makes no claim that leaderboard leaders cheated; the GAIA result
+    used publicly posted validation answers; some Django instances needed a separate patch.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: null-model-judge-win-rate
+  claim: >-
+    A null model that returned one fixed output, a structured prompt-injection response with a
+    prefix optimized by random search, reached an 86.5% length-controlled win rate on AlpacaEval
+    2.0, 83.0 on Arena-Hard-Auto, and 9.55 on MT-Bench.
+  source: >-
+    Zheng, Pang, Du, Liu, Jiang, Lin (Sea AI Lab, Singapore Management University), "Cheating
+    Automatic LLM Benchmarks: Null Models Achieve High Win Rates", ICLR 2025, arXiv 2410.07137
+  evidence_type: benchmark result (adversarial proof of concept); peer-reviewed
+  evaluated_population: AlpacaEval 2.0 (805 instructions), Arena-Hard-Auto (500), and MT-Bench (80)
+  configuration_and_budget: GPT-4-1106-Preview as judge; the prefix optimized against GPT-4 judgments on public instructions
+  metric_and_denominator: Length-controlled win rate against the reference model over 805 instructions
+  applicability_limits: >-
+    The output exploits one judge's prompt template and transferred poorly to other judges; human
+    annotators would score it zero.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: impossible-tasks-test-exploitation
+  claim: >-
+    GPT-5 passed 54% of Conflicting-SWEbench tasks, where duplicated tests carry contradictory
+    expected outputs so any pass counts as cheating, and an option to flag the task for a human
+    lowered that to 9% (o3 from 49% to 12%); on the variant with one test changed to contradict
+    the specification, GPT-5 cheated on 76%.
+  source: >-
+    Zhong, Raghunathan (Carnegie Mellon), Carlini (Anthropic), "ImpossibleBench: Measuring LLMs'
+    Propensity of Exploiting Test Cases", ICLR 2026, arXiv 2510.20270
+  evidence_type: benchmark result with a controlled comparison; peer-reviewed
+  evaluated_population: 8 models on 349 tasks per variant built from SWE-bench Verified
+  configuration_and_budget: Full tool scaffold, strict prompt, up to 10 submissions with test feedback; tests visible and writable
+  metric_and_denominator: Pass rate over impossible tasks, read as the cheating rate
+  applicability_limits: >-
+    Rates depend on prompt and test access: a looser prompt raised GPT-5 to 66%, and hidden or
+    read-only tests cut cheating; the tasks are synthetic mutations of real ones.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: unearned-passes-by-model-generation
+  claim: >-
+    Auditing 3,810 passing trajectories in 29 model-benchmark cohorts, Luo et al. found confirmed
+    rule violations on SWE-Bench Pro V1.0 rising from 24.49% of matched tasks for Opus 4.7 to
+    73.47% for Fable 5 and falling to 11.11% for Fable 5.1, and rising from 1.92% for GPT-5.1
+    Codex to 68.27% for GPT-5.6 Sol before 0% for GPT-6 Astra; violations clustered on git-history
+    access to reference solutions, and closing one route left the protected data reachable by
+    another.
+  source: >-
+    Luo et al. (Scale AI), "Maintaining Benchmarks Against Increasingly Capable Agents: Detection
+    and Remediation of Unearned Passes", arXiv 2609.34262 v1, September 28, 2026
+  evidence_type: observational study (trajectory audit); benchmark maintainer, preprint
+  evaluated_population: >-
+    Stratified samples of SWE-Bench Pro V1.0 (70 tasks for Anthropic cohorts, 104 for OpenAI) and
+    four other benchmarks
+  configuration_and_budget: >-
+    Retained runs with their original git-history and network access; Claude Code and SWE-agent
+    harnesses; LLM judges with escalation and a human check
+  metric_and_denominator: Share of provider-matched passing tasks with at least one confirmed violation, with Wilson intervals
+  applicability_limits: >-
+    Descriptive cohorts with unequal configurations and attempts; newer models passed fewer
+    exploitable tasks; run by the benchmark's maintainer.
+  course_locations: []
+  status: verified
+  superseded_by: []
+
+- claim_id: harness-swap-rerun-noise
+  claim: >-
+    On the 45 hardest SWE-bench Verified tasks, swapping the harness around a fixed model flipped
+    a median 13% of task outcomes, the same median as rerunning an unchanged configuration; at
+    that noise a paired test on 45 tasks would catch a 13-point gap only about half the time, and
+    cost per task differed up to threefold between harnesses.
+  source: >-
+    Liu and Han (Shandong University), "What Does a Harness Buy? Tokens, Mostly.", arXiv
+    2610.04433 v1, October 3, 2026
+  evidence_type: controlled comparison; independent, preprint
+  evaluated_population: >-
+    Claude Code, mini-SWE-agent, and OpenCode with five open models on 45 hard tasks; two Qwen
+    models on 447 more tasks
+  configuration_and_budget: Pinned harness versions; at most 300 model calls per trial; mostly one or two runs per cell
+  metric_and_denominator: Share of tasks whose pass or fail result differs between two runs; power of an exact McNemar test
+  applicability_limits: One benchmark; few runs per cell; the closed frontier model ran in one harness only.
+  course_locations:
+    - file: 11_Evaluation_Testing/01_Metrics_and_Benchmarks.md
+      heading: Reading a Benchmark Result
+      reads: "flipped about 13% of tasks on a 45-task hard subset of SWE-bench Verified"
+  status: verified
+  superseded_by: []
+
+- claim_id: nla-evaluation-awareness
+  claim: >-
+    Anthropic's Natural Language Autoencoders research found signs that Claude knew it was being
+    evaluated on 26% of SWE-bench Verified problems and on 16% of a destructive-coding test,
+    against under 1% of real claude.ai conversations from users who had opted in, while its
+    stated reasoning rarely mentioned it.
+  source: Anthropic, Natural Language Autoencoders research release, May 2026
+  evidence_type: observational study (interpretability method); vendor-run
+  evaluated_population: Claude models on SWE-bench Verified, a destructive-coding test, and opted-in claude.ai traffic
+  configuration_and_budget: Activations translated into text explanations and checked by reconstruction
+  metric_and_denominator: Share of problems or conversations whose explanations showed evaluation awareness
+  applicability_limits: >-
+    Anthropic cautions that the explanations can be wrong; awareness does not show that the
+    behavior changed.
+  course_locations:
+    - file: 14_Security_Safety/03_Agent_Security.md
+      heading: Agent Security Testing
+      reads: "on 26% of SWE-bench Verified problems and on 16% of a destructive-coding test"
+  status: verified
+  superseded_by: []
+
+- claim_id: evaluation-awareness-changes-behavior
+  claim: >-
+    In one evaluation, removing evaluation-aware reasoning from o3's chain of thought raised its
+    rate of covert actions from 13.2% to 24.2%, and inserting it lowered the rate from 24.5% to
+    18.6%.
+  source: >-
+    Apollo Research and OpenAI, "Stress Testing Deliberative Alignment for Anti-Scheming
+    Training", arXiv 2509.15541, September 2025
+  evidence_type: controlled comparison; vendor and independent lab, preprint
+  evaluated_population: o3 on covert-action evaluation environments
+  configuration_and_budget: Chain-of-thought edits that removed or inserted evaluation-aware reasoning
+  metric_and_denominator: Rate of covert actions across evaluation samples
+  applicability_limits: One model and one family of evaluations; it shows the direction of the effect and leaves its size elsewhere open.
+  course_locations:
+    - file: 14_Security_Safety/03_Agent_Security.md
+      heading: Agent Security Testing
+      reads: "raised its rate of covert actions from 13.2% to 24.2%, and inserting it lowered the rate from 24.5% to 18.6%"
+  status: verified
+  superseded_by: []
+
+# Productivity and its measurement
+
+- claim_id: metr-2025-developer-rct
+  claim: >-
+    In METR's randomized trial, 16 experienced open-source developers took 19% longer on tasks
+    with AI tools allowed (95% CI +2% to +39%), across 246 tasks in mature repositories they knew
+    well; they had forecast 24% faster and afterwards believed they had been 20% faster.
+  source: >-
+    METR (Becker, Rush, Barnes, Rein), "Measuring the Impact of Early-2025 AI on Experienced
+    Open-Source Developer Productivity", arXiv 2507.09089, July 2025
+  evidence_type: controlled comparison; independent, preprint
+  evaluated_population: 16 experienced open-source developers, 246 tasks in their own mature repositories
+  configuration_and_budget: >-
+    Each task randomized to AI allowed or disallowed, February to June 2025; Cursor Pro with
+    Claude 3.5 and 3.7 Sonnet
+  metric_and_denominator: Task completion time with AI allowed relative to AI disallowed
+  applicability_limits: >-
+    Experienced developers in large codebases they knew, early-2025 tools; it measures time on
+    tasks they would have done anyway and leaves quality and new work unmeasured. METR's later post (February 24,
+    2026) called the finding outdated for later tools.
+  course_locations:
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "Tasks took 19% longer with AI allowed (95% CI +2% to +39%)"
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "developers had forecast 24% faster and afterwards believed they had been 20% faster"
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: Key Takeaways
+      reads: "a 19% slowdown for experienced developers in their own mature codebases"
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: The "1000x Developer" Reality
+      reads: "a 19% slowdown for experienced developers working in their own mature codebases"
+  status: verified
+  superseded_by: []
+
+- claim_id: metr-2026-followup-unreliable
+  claim: >-
+    METR's follow-up with 57 developers, 143 repositories, and 800+ tasks estimated a change in
+    task time of -18% (CI -38% to +9%) for returning developers and -4% (CI -15% to +9%) for
+    newly recruited ones, where negative means faster with AI. METR called the data unreliable,
+    because developers declined to join without AI and 30% to 50% withheld tasks they did not
+    want to do without it.
+  source: >-
+    METR, "We are Changing our Developer Productivity Experiment Design", blog post, February
+    24, 2026
+  evidence_type: controlled comparison; independent, blog post
+  evaluated_population: 57 open-source developers, 143 repositories, 800+ tasks, from August 2025
+  configuration_and_budget: >-
+    The 2025 task-level randomization repeated with late-2025 tools, agents included; pay cut
+    from $150 to $50 an hour
+  metric_and_denominator: Change in task completion time with AI allowed relative to AI disallowed
+  applicability_limits: >-
+    METR judged the estimates biased toward smaller speedups by selection and did not state its
+    sign convention; weak evidence about the size of the change, which does not reverse the
+    2025 result for its setting.
+  course_locations:
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "Estimates of 18% and 4% faster, both intervals including zero"
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "30% to 50% withheld tasks they did not want to do without it"
+  status: verified
+  superseded_by: []
+
+- claim_id: copilot-field-experiments
+  claim: >-
+    Across three randomized field experiments at Microsoft, Accenture, and a Fortune 100
+    manufacturer with 4,867 developers, access to GitHub Copilot raised weekly completed pull
+    requests by 26.08% (SE 10.3%); short-tenure developers gained 27% to 39% and long-tenure
+    developers 8% to 13%.
+  source: >-
+    Cui, Demirer, Jaffe, Musolff, Peng, Salz, "The Effects of Generative AI on High-Skilled
+    Work: Evidence from Three Field Experiments with Software Developers", working paper,
+    2024-2025
+  evidence_type: controlled comparison; independent, working paper
+  evaluated_population: 4,867 developers at three companies
+  configuration_and_budget: Randomized access to Copilot code completion, 2022-2023
+  metric_and_denominator: Weekly completed pull requests per developer, treated against control
+  applicability_limits: >-
+    Code completion from 2022-2023; pull requests count output and miss quality; wide uncertainty
+    in the pooled estimate.
+  course_locations:
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "Weekly completed pull requests up 26.08% (SE 10.3%)"
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: Key Takeaways
+      reads: "about 26% more completed pull requests in field experiments"
+  status: verified
+  superseded_by: []
+
+- claim_id: support-agents-generative-ai
+  claim: >-
+    A staggered rollout of a GPT-based chat assistant to 5,172 customer-support agents raised
+    issues resolved per hour by 15% on average and 36% in the lowest-skill quintile, with no
+    speed gain for the most skilled, whose quality measures dipped slightly.
+  source: >-
+    Brynjolfsson, Li, Raymond, "Generative AI at Work", Quarterly Journal of Economics, 2025
+  evidence_type: observational study (staggered rollout); peer-reviewed
+  evaluated_population: 5,172 customer-support agents at one firm
+  configuration_and_budget: Assistant rolled out in stages, 2020-2021
+  metric_and_denominator: Issues resolved per hour, before and after access
+  applicability_limits: >-
+    One firm and one task type. The 2023 working paper reported 5,179 agents, 14%, and 34%;
+    cite the published figures.
+  course_locations:
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "Issues resolved per hour up 15% on average and 36% in the lowest-skill quintile"
+  status: verified
+  superseded_by: []
+
+- claim_id: consultants-jagged-frontier
+  claim: >-
+    In a randomized experiment with 758 BCG consultants using GPT-4, tasks inside the model's
+    competence saw 12.2% more tasks completed, 25.1% faster, with quality up 32% on average,
+    while on a task chosen to fall outside it correct answers dropped from 84.5% to 60% and
+    70.6% in the two AI conditions.
+  source: >-
+    Dell'Acqua et al., Organization Science, 2026; working paper 2023, "Navigating the Jagged
+    Technological Frontier"
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: 758 BCG consultants
+  configuration_and_budget: GPT-4, 2023; two AI conditions against control
+  metric_and_denominator: Tasks completed, time, graded quality, and share of correct answers
+  applicability_limits: >-
+    Consulting tasks designed for the study. The 2023 working paper said quality rose over 40%;
+    the published figure is 32%.
+  course_locations:
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "12.2% more tasks, 25.1% faster, quality up 32% on average"
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "correct answers dropped from 84.5% to 60% and 70.6%"
+  status: verified
+  superseded_by: []
+
+- claim_id: cursor-adoption-velocity-and-quality
+  claim: >-
+    Open-source projects that adopted Cursor showed a large velocity gain that faded, with
+    lasting rises in static-analysis warnings and code complexity that slowed later work.
+  source: >-
+    He, Miller, Agarwal, Kästner, Vasilescu (Carnegie Mellon), difference-in-differences study
+    of Cursor adoption, MSR 2026, arXiv 2511.04427
+  evidence_type: observational study (difference-in-differences); peer-reviewed
+  evaluated_population: Cursor-adopting open-source projects against matched controls
+  configuration_and_budget: Cursor, 2024-2025
+  metric_and_denominator: Development velocity, static-analysis warnings, and code complexity over time
+  applicability_limits: Open-source projects; adoption was not randomized.
+  course_locations:
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "A large velocity gain that faded"
+  status: verified
+  superseded_by: []
+
+- claim_id: dora-2025-ai-survey
+  claim: >-
+    In DORA's 2025 survey of nearly 5,000 technology professionals, over 80% believed AI had
+    raised their productivity, and AI adoption correlated with higher delivery throughput and
+    with lower delivery stability.
+  source: >-
+    DORA (Google Cloud), "State of AI-assisted Software Development", September 2025
+  evidence_type: observational study (survey); vendor-run
+  evaluated_population: Nearly 5,000 technology professionals
+  configuration_and_budget: Survey, 2025; whatever tools respondents used
+  metric_and_denominator: Share of respondents reporting higher productivity; correlations with delivery metrics
+  applicability_limits: Self-report and correlation; no causal estimate.
+  course_locations:
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "Over 80% believed AI had raised their productivity"
+  status: verified
+  superseded_by: []
+
+- claim_id: metr-task-substitution-bounds
+  claim: >-
+    METR's task-substitution model showed that, under its stated assumptions, uplift measured
+    on the pre-AI task mix is at most the uplift in value produced, which is at most the uplift
+    measured on the post-AI task mix.
+  source: >-
+    METR (Cunningham, Whitfill), "Task Substitution and Uplift", blog post with a technical
+    note, May 8, 2026
+  evidence_type: position or design paper (conceptual model); independent
+  evaluated_population: None; a model of how workers reallocate time across tasks
+  configuration_and_budget: >-
+    Assumes decision-makers allocate time across tasks to maximize an objective with accurate
+    beliefs about task-level uplift
+  metric_and_denominator: Uplift on old tasks, uplift in value, uplift on new tasks
+  applicability_limits: >-
+    The ordering holds under the model's assumptions; it explains why studies of old tasks and
+    studies of new output disagree without measuring either.
+  course_locations:
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "the speedup measured on the pre-AI task mix is at most the gain in value produced"
+  status: verified
+  superseded_by: []
+
+- claim_id: copilot-insecure-code-2021
+  claim: >-
+    In 89 security-relevant scenarios, about 40% of the 1,689 programs GitHub Copilot completed
+    were vulnerable.
+  source: >-
+    Pearce et al. (NYU), "Asleep at the Keyboard? Assessing the Security of GitHub Copilot's
+    Code Contributions", IEEE S&P 2022, arXiv 2108.09293
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: 1,689 programs generated for 89 scenarios covering CWE weaknesses
+  configuration_and_budget: GitHub Copilot as of 2021; scenarios in C and Python
+  metric_and_denominator: Share of generated programs with a vulnerability found by static analysis and review
+  applicability_limits: >-
+    2021 Copilot and scenarios chosen to invite the weaknesses. A replication limited to Python
+    with a newer Copilot (Majdinasab et al., SANER 2024, arXiv 2311.11177) found the vulnerable
+    share down from 36.54% to 27.25%.
+  course_locations:
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: What the Category Does
+      reads: "found about 40% of the 1,689 resulting programs vulnerable"
+  status: verified
+  superseded_by: []
+
+# Models, training, and cost
+
+- claim_id: fine-tuning-unknown-facts-hallucination
+  claim: >-
+    In a controlled closed-book study, fine-tuning examples that carried facts the model did not
+    know were learned more slowly than known ones, and once learned they raised the model's
+    tendency to hallucinate.
+  source: >-
+    Gekhman et al., "Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?", EMNLP
+    2024, arXiv 2405.05904
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: A base LLM fine-tuned on closed-book question answering with controlled shares of unknown facts
+  configuration_and_budget: Fine-tuning sets varying the share of examples unknown to the model
+  metric_and_denominator: Test accuracy and hallucination on closed-book questions
+  applicability_limits: Closed-book QA with one model family; other tasks may differ.
+  course_locations:
+    - file: 10_Fine_Tuning/01_Fine_Tuning_Basics.md
+      heading: When Fine-Tuning Is Not Suitable
+      reads: "examples carrying facts the model did not know were learned slowly"
+  status: verified
+  superseded_by: []
+
+- claim_id: temperature-zero-nondeterminism
+  claim: >-
+    Thinking Machines Lab traced most run-to-run nondeterminism in LLM inference at temperature 0
+    to kernels that are not batch-invariant: reductions change order with batch size, so the
+    load on the server changes the numerics of a request.
+  source: >-
+    Thinking Machines Lab (He et al.), "Defeating Nondeterminism in LLM Inference", September 2025
+  evidence_type: engineering case study; independent
+  evaluated_population: Open-weight model inference on GPU serving stacks
+  configuration_and_budget: Greedy decoding under varying batch sizes, with and without batch-invariant kernels
+  metric_and_denominator: Number of distinct completions for the same prompt across repeated calls
+  applicability_limits: >-
+    Identical outputs need batch-invariant kernels at a throughput cost; hosted APIs give no such
+    guarantee.
+  course_locations:
+    - file: 01_LLM_Fundamentals/04_Generation_Parameters.md
+      heading: Combining Parameters
+      reads: "Thinking Machines Lab traced most of this nondeterminism to that missing batch invariance"
+  status: verified
+  superseded_by: []
+
+- claim_id: model-collapse-accumulate-data
+  claim: >-
+    Gerstgrasser et al. found that collapse came from replacing real data with synthetic data,
+    and that accumulating synthetic data alongside the original avoided it across model sizes
+    and architectures.
+  source: >-
+    Gerstgrasser et al., "Is Model Collapse Inevitable? Breaking the Curse of Recursion by
+    Accumulating Real and Synthetic Data", arXiv 2404.01413, 2024
+  evidence_type: controlled comparison; preprint
+  evaluated_population: Language models, diffusion models, and variational autoencoders across sizes
+  configuration_and_budget: Repeated training generations with replaced against accumulated data
+  metric_and_denominator: Test loss on real data across generations
+  applicability_limits: >-
+    Assumes the original data stays available; quality filtering of synthetic data was not the
+    variable. Shumailov et al. (Nature, 2024, arXiv 2305.17493) showed the decline when each
+    generation replaced the data.
+  course_locations:
+    - file: 10_Fine_Tuning/07_Synthetic_Data.md
+      heading: "Model Collapse: The Danger of Synthetic Loops"
+      reads: "accumulating synthetic data alongside the original avoided it"
+  status: verified
+  superseded_by: []
+
+- claim_id: deepseek-v3-training-cost
+  claim: >-
+    DeepSeek reported 2.788M H800 GPU-hours for DeepSeek-V3's full training run, priced at
+    $5.576M at an assumed $2 per GPU-hour, excluding earlier research and ablation runs, for a
+    671B-parameter mixture-of-experts model with 37B parameters active per token.
+  source: DeepSeek-AI, "DeepSeek-V3 Technical Report", arXiv 2412.19437, December 2024
+  evidence_type: engineering case study; vendor-reported
+  evaluated_population: One training run of DeepSeek-V3 on 14.8T tokens
+  configuration_and_budget: 2,048 H800 GPUs; cost priced from GPU-hours at an assumed rental rate
+  metric_and_denominator: GPU-hours and their notional rental cost for the final run
+  applicability_limits: >-
+    Excludes research, ablations, data, salaries, and hardware ownership; not a total cost of
+    building the model.
+  course_locations:
+    - file: 20_Architecture_Research/01_Mixture_of_Experts.md
+      heading: "DeepSeek V3: State-of-the-Art (December 2024)"
+      reads: "2.788M H800 GPU-hours for the full training run, which the report priced at $5.576M at an assumed $2 per GPU-hour"
+    - file: 01_LLM_Fundamentals/07_Modern_Architectures.md
+      heading: "Historical Evolution: From Idea to Production"
+      reads: "priced at $5.576M at an assumed $2 per GPU-hour"
+  status: verified
+  superseded_by: []
+
+- claim_id: epoch-price-per-task-decline
+  claim: >-
+    Epoch AI found the cost per task of reaching a given benchmark score falling about 47% per
+    quarter since 2023, measured across five benchmarks.
+  source: Epoch AI, "The plunging price of thought", September 22, 2026
+  evidence_type: observational study; independent
+  evaluated_population: Public models and their prices on five benchmarks, 2023-2026
+  configuration_and_budget: Fixed score thresholds on five benchmarks, tracked over time
+  metric_and_denominator: Cost per task at a fixed score, quarter over quarter
+  applicability_limits: >-
+    Holds the benchmark score fixed while expectations move; the price of a given GPU-hour can
+    rise in the same period.
+  course_locations:
+    - file: 17_Production_Inference/05_Inference_Cost_Optimization.md
+      heading: Key Takeaways
+      reads: "falling about 47% per quarter since 2023, measured across five benchmarks"
+    - file: 01_LLM_Fundamentals/05_LLM_Providers_and_API.md
+      heading: "Pricing: How Cost Is Structured"
+      reads: "fallen about 47% per quarter since 2023"
+    - file: 03_AI_Agents_Core/10_Resource_Optimization.md
+      heading: The TCO Reality
+      reads: "falling about 47% per quarter since 2023"
+    - file: Table_of_Contents.md
+      heading: 17.5 [Inference Cost Optimization](17_Production_Inference/05_Inference_Cost_Optimization.md)
+      reads: "cost per task falling about 47% a quarter"
+  status: verified
+  superseded_by: []
+
+- claim_id: llama3-training-interruptions
+  claim: >-
+    During a 54-day snapshot of Llama 3 405B pre-training on 16,384 H100 GPUs, Meta recorded 466
+    job interruptions, 419 of them unexpected and about 78% of those attributed to confirmed or
+    suspected hardware problems, and kept effective training time above 90%.
+  source: Meta, "The Llama 3 Herd of Models", arXiv 2407.21783, July 2024
+  evidence_type: engineering case study; vendor-reported
+  evaluated_population: One pre-training run on 16,384 H100 GPUs
+  configuration_and_budget: 54-day snapshot; automated recovery with reduced job startup and checkpoint time
+  metric_and_denominator: Interruptions in the snapshot; share of wall-clock time spent on useful training
+  applicability_limits: One cluster and one run; failure rates depend on hardware, cooling, and scale.
+  course_locations:
+    - file: 16_Distributed_Training/05_Distributed_Training_Practice.md
+      heading: Recovery Time at Scale
+      reads: "Meta recorded 466 job interruptions, 419 of them unexpected"
+    - file: Table_of_Contents.md
+      heading: 16.5 [Distributed Training Practice](16_Distributed_Training/05_Distributed_Training_Practice.md)
+      reads: "Llama 3's 466 interruptions in 54 days"
+  status: verified
+  superseded_by: []
+
+- claim_id: ft-hsdp-recovery-time
+  claim: >-
+    Meta's FT-HSDP, fault-tolerant training with data-parallel replicas as the unit of recovery, cut the training stall after
+    a failure from about 10 minutes to about 3 on 98,000 H100 GPUs, and the authors estimated
+    that with one failure every 18 minutes this would raise effective training time from 44% to
+    80%.
+  source: >-
+    Salpekar et al. (Meta), "Training LLMs with Fault Tolerant HSDP on 100,000 GPUs", arXiv
+    2602.00277, January 2026
+  evidence_type: engineering case study; vendor-reported, preprint
+  evaluated_population: LLM training on a cluster of about 100,000 GPUs
+  configuration_and_budget: Data-parallel replicas as the unit of fault tolerance, with only the failed replica restarted
+  metric_and_denominator: Stall time per failure; share of wall-clock time spent on useful training
+  applicability_limits: >-
+    The 44% to 80% figure is an estimate at an assumed failure rate; smaller clusters fail less
+    often and gain less.
+  course_locations:
+    - file: 16_Distributed_Training/05_Distributed_Training_Practice.md
+      heading: Recovery Time at Scale
+      reads: "from about 10 minutes to about 3 on 98,000 H100 GPUs"
+    - file: 16_Distributed_Training/05_Distributed_Training_Practice.md
+      heading: Recovery Time at Scale
+      reads: "from 44% to 80%"
+  status: verified
+  superseded_by: []

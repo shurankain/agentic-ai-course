@@ -103,7 +103,7 @@ Low inter-annotator agreement has two causes that need different fixes: an ambig
 
 Active learning maximizes the informativeness of each comparison.
 
-Random label noise costs data and leaves the target in place. A flip rate e shrinks the preference margin by 1 - 2e, and holding precision takes roughly 1/(1 - 2e)^2 as much data, about 6x at 30% noise. Labels with 30% symmetric noise keep 0.4 of the clean signal, far from random.
+Random label noise costs data and leaves the target in place. A flip rate e shrinks the preference margin by 1 - 2e, and holding precision takes roughly 1/(1 - 2e)^2 as much data, about 6.3x at 30% noise. Labels with 30% symmetric noise keep 0.4 of the clean signal, far from random.
 
 Systematic bias is more dangerous than noise, because it moves the target and more data converges on the wrong answer. Audit for length, tone, position, and sycophancy before buying more labels.
 

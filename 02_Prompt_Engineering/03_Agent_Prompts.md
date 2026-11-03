@@ -149,7 +149,7 @@ Categorization helps the model first identify the "family" of the needed tool, t
 
 **Format Consistency**
 
-All tools should be described in the same format. Formatting moves accuracy more than it looks: He et al. found GPT-3.5-turbo's performance on a code translation task varied by up to 40% across plain text, Markdown, JSON, and YAML templates, with GPT-4 more stable (arXiv 2411.10541, 2024). The effect is specific to the model and the task, and a consistent format removes one source of variance.
+All tools should be described in the same format. Formatting moves accuracy more than it looks: He et al. gave models the same prompt content as plain text, Markdown, JSON, and YAML, and GPT-3.5-turbo's HumanEval pass@1 ranged from 40.24% to 59.76% across the four formats. GPT-4 snapshots were mostly more stable, though gpt-4-32k-0613 fell from 76.22% to 21.95% on HumanEval with the JSON template (arXiv 2411.10541, 2024, preprint). The effect is specific to the model and the task, and a consistent format removes one source of variance.
 
 ---
 
