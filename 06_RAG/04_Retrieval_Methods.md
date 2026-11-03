@@ -2,7 +2,7 @@
 
 ## The Role of Retrieval in RAG
 
-Retrieval is the heart of a RAG system. No matter how powerful the generative model is, it is helpless without high-quality context. The "garbage in, garbage out" principle applies here in full: if the retriever finds irrelevant documents, even GPT-6 Astra cannot produce a useful answer.
+Retrieval is the heart of a RAG system. No matter how powerful the generative model is, it is helpless without high-quality context. The "garbage in, garbage out" principle applies here in full: if the retriever finds irrelevant documents, even the strongest model cannot produce a useful answer.
 
 The task of retrieval seems simple at first glance: find documents most relevant to the user's query. In practice, this is a complex problem. Relevance is subjective and context-dependent. The same document may be relevant to one aspect of a question and irrelevant to another. The user may be looking for a specific fact or a general understanding of a topic.
 
@@ -132,7 +132,7 @@ At the search stage, the MaxSim (Maximum Similarity) mechanism is applied: for e
 
 Precomputing document embeddings is possible, as with a bi-encoder. They can be created in advance and stored in the index. Token-level matching provides finer-grained correspondence than comparing single vectors. ColBERT turns out to be substantially more accurate than a classic bi-encoder, as it captures fine-grained correspondence between specific words of the query and document.
 
-**Evolution of ColBERT v2 (2022-2024):**
+**ColBERTv2 (Santhanam et al., NAACL 2022):**
 
 The second version brought significant improvements. Compression via residual compression allows compressing token-level document embeddings, reducing memory requirements. Distillation, training on data from cross-encoder models improves quality without increasing model size. The optimized Plaid indexing system speeds up search over token embeddings.
 
@@ -222,19 +222,15 @@ Example: "Who was the finance minister when law X was adopted?" First, search fo
 
 The LLM coordinates the chain, formulating intermediate queries based on the information obtained.
 
-## Reranker Evolution (2024-2025)
+## Reranker Options
 
-The reranker landscape has evolved, with new models and approaches becoming available.
+Rerankers come in three kinds. The models named below are dated examples, and reranker leaderboards reorder within months, so compare candidates on your own queries before choosing.
 
-### Modern Reranker Models
+**Hosted reranking APIs**, with Cohere Rerank as the long-running example (version 3 arrived in 2024), accept a query and a list of documents and return relevance scores, with support for many languages. They integrate in one call, and the data leaves your infrastructure while price and latency stay the vendor's to set.
 
-**Cohere Rerank v3 (2024):** A hosted reranking API supporting 100+ languages. Optimized for RAG pipelines, accepts a query and a list of documents, returns relevance scores. Low latency (~50ms for 25 documents), easy integration. Trade-off: hosted service, data leaves your infrastructure.
+**Open-weight cross-encoders**, such as Jina Reranker v2 and BAAI's bge-reranker-v2 models from 2024, run on your own hardware with multilingual support, which suits data-sensitive applications that cannot send documents out.
 
-**Jina Reranker v2 (2024):** Open-weight reranker with multilingual support. Available for self-hosting. Competitive with Cohere on benchmarks while allowing on-premise deployment for data-sensitive applications.
-
-**BGE Reranker v2.5 (BAAI, 2024):** Open-source cross-encoder reranker in multiple sizes (small to large). Strong performance on MTEB benchmarks. Popular choice for self-hosted reranking.
-
-**LLM-based rerankers, RankGPT pattern (2024):** Using LLMs (GPT-6, Claude) as listwise rerankers. Instead of scoring documents individually, the LLM receives the full list and returns a ranking. More expensive but captures inter-document relationships. Best used as a final refinement stage for the top 5-10 candidates.
+**LLM listwise rerankers** follow the RankGPT approach (Sun et al., EMNLP 2023): the LLM receives the whole candidate list and returns a ranking instead of scoring documents one by one. This costs more and captures relationships between documents, so it fits best as a final refinement over the top 5 to 10 candidates.
 
 ### Speculative Retrieval
 
@@ -254,7 +250,7 @@ High-quality retrieval is the key to a successful RAG system. Techniques allow i
 
 Hybrid search combines the semantic understanding of dense retrieval with the precision of sparse retrieval. Query transformation (expansion, decomposition, HyDE) improves query formulation.
 
-Reranking refines initial results with more powerful models. Cross-encoders and LLM-based ranking improve the quality of top-K results. Modern rerankers (Cohere v3, Jina v2, BGE v2.5) provide production-ready options for both hosted and self-hosted deployment.
+Reranking refines initial results with more powerful models. Cross-encoders and LLM-based ranking improve the quality of top-K results, and hosted APIs, open-weight cross-encoders, and LLM listwise rerankers cover both hosted and self-hosted deployment.
 
 Contextual retrieval addresses the problem of context loss during chunking. Parent documents and sentence windows provide both precision and context.
 

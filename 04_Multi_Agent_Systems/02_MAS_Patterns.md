@@ -44,7 +44,7 @@ The most common multi-agent pattern in production. A manager agent decomposes th
 
 **Why this works in practice.** The manager-worker pattern maps naturally to how human organizations solve complex problems: a project lead breaks down the work, assigns it to specialists, reviews results, and assembles the final deliverable. LLMs are remarkably good at task decomposition, breaking a complex request into subtasks is a natural language task that plays to the model's strengths.
 
-**Production example: Kiro's spec-driven approach.** Amazon's Kiro IDE uses a hierarchical pattern: a planning agent generates requirements, then a design agent produces architecture, then a task agent decomposes into implementation steps, then coding agents write code. Each level operates independently with a clear handoff contract. The result: spec-driven development where the human reviews artifacts at each level, not just the final code.
+**Dated example: spec-driven development.** Amazon's Kiro IDE, launched in July 2025, had the agent write requirements first, then a design, then a list of implementation tasks, and only then code, with a person reviewing each artifact before the next stage began. Whether one agent or many produce the stages, the hierarchy lives in the artifacts and their handoff contracts, and the human reviews each level instead of only the final code.
 
 **Another production pattern: code review.** A review manager receives a PR, dispatches it to parallel specialist agents (security reviewer, performance reviewer, style reviewer, architecture reviewer), collects their findings, resolves conflicting recommendations, and produces a unified review comment. This is hierarchical + fan-out/fan-in combined.
 
@@ -94,7 +94,7 @@ Use cases: optimization and search in vast, poorly structured spaces. A thousand
 
 Drawback: unpredictability, difficulty debugging emergent bugs.
 
-**OpenAI Swarm**: originally released as an experimental framework (October 2024) demonstrating lightweight agents with handoffs instead of orchestration and stateless execution. Swarm's core patterns (agent handoffs, routine-based delegation) were incorporated into the production **OpenAI Agents SDK** (March 2025), which adds guardrails, tracing, and MCP tool integration. Swarm itself remains educational; the Agents SDK is the production successor.
+**OpenAI Swarm**: originally released as an experimental framework (October 2024) demonstrating lightweight agents with handoffs instead of orchestration and stateless execution. Swarm's core patterns (agent handoffs, routine-based delegation) were incorporated into the production **OpenAI Agents SDK** (March 2025), which adds guardrails, tracing, and MCP tool integration. OpenAI described Swarm as educational and pointed production users to the Agents SDK.
 
 ## Mixture of Experts
 
@@ -147,11 +147,13 @@ Choosing a pattern is an architectural decision with direct cost, latency, and r
 | Dimension | Supervisor | Hierarchical | Pipeline | Fan-Out/Fan-In | Debate | Peer-to-Peer |
 |-----------|-----------|-------------|----------|----------------|--------|-------------|
 | **Complexity** | Simple | Complex, multi-level | Linear, sequential | Parallelizable | Needs validation | Dynamic, unpredictable |
-| **Cost (vs single-agent)** | 2-3x | 3-10x | 2-5x | 2-Nx (N = parallelism) | 2-3x | 3-10x |
+| **Cost (vs single-agent, rough)** | 2-3x | 3-10x | 2-5x | 2-Nx (N = parallelism) | 2-3x | 3-10x |
 | **Latency** | Medium | High (deep hierarchy) | High (sum of stages) | Low (max of parallel) | Medium (2-3 rounds) | Variable |
 | **Debuggability** | Easy | Medium | Easy | Medium | Easy | Hard |
 | **Fault tolerance** | Low (SPOF) | Medium | Low (one stage fails all) | Medium (partial results) | Medium | High (no SPOF) |
 | **Best use case** | Clear decomposition | Large projects | ETL, document processing | Research, code review | High-stakes decisions | Autonomous coordination |
+
+The cost and latency rows are rough planning ranges without measurements behind them. The one measured pair in this module is Anthropic's, given above, so estimate the multiple for your own design before budgeting.
 
 **Decision shortcuts:**
 - "I know the steps" becomes Pipeline or Supervisor

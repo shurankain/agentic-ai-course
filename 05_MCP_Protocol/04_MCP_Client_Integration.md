@@ -54,7 +54,7 @@ Once connected, the client queries the server for available components. The `res
 
 This information is cached by the client and provided to the language model. The model sees all available tools and can select the appropriate ones for solving the task.
 
-Caching is no longer left to the client's judgement. List results now carry two required fields: `ttlMs`, a freshness hint in milliseconds, and `cacheScope`, either `"public"` or `"private"`, which says whether a shared intermediary may cache the response. Servers should also return tools in a deterministic order, because a stable ordering keeps the client's cache valid and improves prompt-cache hit rates on the model side.
+Caching is no longer left to the client's judgment. List results now carry two required fields: `ttlMs`, a freshness hint in milliseconds, and `cacheScope`, either `"public"` or `"private"`, which says whether a shared intermediary may cache the response. Servers should also return tools in a deterministic order, because a stable ordering keeps the client's cache valid and improves prompt-cache hit rates on the model side.
 
 For change notifications the client opens `subscriptions/listen`, a single long-lived POST-response stream, and opts into the types it cares about (`toolsListChanged`, `promptsListChanged`, `resourcesListChanged`, `resourceSubscriptions`). The older per-resource `resources/subscribe` and `resources/unsubscribe` methods and the HTTP GET endpoint were removed.
 
@@ -66,7 +66,7 @@ The reconnection strategy typically includes exponential backoff. After the firs
 
 Reconnection got simpler and more dangerous at the same time. Simpler because there is no initialization to redo: the client just starts sending requests again, and any instance can serve them. Dangerous because stream resumability was removed. `Last-Event-ID` and SSE event IDs are gone, so a broken response stream loses the in-flight request and the client **must** re-issue it as a new request with a new request ID.
 
-That re-issue is a real retry against a server that may already have done the work. Before a client retries anything with a side effect, it needs an idempotency key the server honours, or an explicit check of whether the operation completed. A client that blindly retries a payment or a merge on connection loss will duplicate it. Subscriptions also need re-establishing through `subscriptions/listen`, since the stream carried them.
+That re-issue is a real retry against a server that may already have done the work. Before a client retries anything with a side effect, it needs an idempotency key the server honors, or an explicit check of whether the operation completed. A client that blindly retries a payment or a merge on connection loss will duplicate it. Subscriptions also need re-establishing through `subscriptions/listen`, since the stream carried them.
 
 ## Multi-Server Aggregation
 
@@ -166,7 +166,7 @@ Language models have context size limitations. With a large number of tools, the
 
 **Description truncation:** For tools with verbose descriptions, the client can truncate to essential information (name, one-line summary, required parameters) during initial presentation, expanding the full description only when the model selects a tool.
 
-**Tool count budgeting:** A practical guideline: keep active tool definitions under 10% of the total context window. For a 128K context model, this means ~12,800 tokens for tools, accommodating roughly 25-60 tools at full detail or 100+ tools with truncated descriptions.
+**Tool count budgeting:** A common rule of thumb, with no study behind the number, keeps active tool definitions under about 10% of the context window. For a 128K context model that is about 12,800 tokens, roughly 25 to 60 tools at full detail or over 100 with truncated descriptions.
 
 ## User Interface
 
@@ -182,7 +182,7 @@ Transparency helps diagnose problems. If the result does not meet expectations, 
 
 Destructive operations (data deletion, message sending, financial transactions) require user confirmation.
 
-The client can use tool annotations to identify dangerous operations. A tool with the `destructive` flag requests confirmation before execution.
+The client can use tool annotations to identify dangerous operations: a tool whose `destructiveHint` is true triggers a confirmation before execution. Annotations are hints, and the specification tells clients to treat them as untrusted unless the server is trusted, so an annotation can add a confirmation and should never remove one.
 
 The confirmation level can be configurable. In trusted automation scenarios, confirmations can be disabled; in interactive ones, they can be enabled.
 
@@ -198,7 +198,7 @@ Some errors allow retrying the operation. The client can offer the user a retry 
 
 Building an MCP client that works in development is straightforward. Building one that works reliably in production requires handling failure modes that rarely appear during testing.
 
-**Connection pooling.** A production client typically connects to 5-20 MCP servers simultaneously. Each connection consumes resources: a child process for stdio servers, a persistent HTTP connection for remote servers. Connection pooling manages this: maintain a pool of initialized connections, reuse them across requests, and limit the total number of concurrent connections. When a request needs a tool from a server with no available connection, queue the request rather than spawning unlimited connections.
+**Connection pooling.** A production client may connect to many MCP servers at once. Each connection consumes resources: a child process for stdio servers, a persistent HTTP connection for remote servers. Connection pooling manages this: maintain a pool of initialized connections, reuse them across requests, and limit the total number of concurrent connections. When a request needs a tool from a server with no available connection, queue the request rather than spawning unlimited connections.
 
 **Server health monitoring.** Not all connected servers are equally healthy. A server may be technically connected but responding slowly, returning errors, or timing out. Health monitoring tracks: response latency (P50, P95), error rate over a sliding window, and last successful response time. When a server's health degrades beyond a threshold: mark it unhealthy, stop routing requests to it, and attempt recovery in the background. This prevents a single degraded server from dragging down the entire system.
 
@@ -212,7 +212,7 @@ MCP security is a shared responsibility between client and server. The client's 
 
 ### Where policy can see an MCP call
 
-Three parties see different parts of an MCP call, and no single one of them can enforce policy alone. The network sees the route and the metadata: since 2026-07-28 the required `Mcp-Method` and `Mcp-Name` headers let a proxy or firewall classify a call without opening the body, and Cloudflare ships detection of MCP traffic by protocol headers on TLS-inspected connections. The client knows the user's intent and which tool the model chose. The server knows what the arguments mean and what side effect they will cause.
+Three parties see different parts of an MCP call, and no single one of them can enforce policy alone. The network sees the route and the metadata: since 2026-07-28 the required `Mcp-Method` and `Mcp-Name` headers let a proxy or firewall classify a call without opening the body, and in 2026 Cloudflare shipped detection of MCP traffic by those headers on TLS-inspected connections. The client knows the user's intent and which tool the model chose. The server knows what the arguments mean and what side effect they will cause.
 
 A policy built at only one of those layers has a blind spot. The same tooling also flags **Shadow MCP**, meaning servers reachable outside the managed portal, which is the MCP form of a problem every platform team already knows: the inventory you govern is not the inventory that exists.
 
@@ -224,9 +224,9 @@ Not all servers deserve equal trust. The client should categorize servers into t
 
 MCP's authorization framework (added to the spec in 2025) uses OAuth 2.1 with PKCE for secure credential delegation. The client obtains scoped access tokens on behalf of the user, with limited permissions and expiration. Production implementation: use short-lived tokens (minutes, not hours), request minimum scopes for each tool call, implement token rotation for long-running agent sessions, and log all token grants for audit. Protected Resource Metadata (PRM) allows servers to advertise their authorization requirements: the client discovers what credentials are needed before attempting access.
 
-### STDIO Vulnerability Awareness
+### STDIO Configuration Is Code
 
-The STDIO transport (MCP servers running as child processes communicating via stdin/stdout) has a critical architectural vulnerability (CVSS 9.8, May 2026): it enables arbitrary OS command execution by design. Approximately 200,000 servers are affected. For production deployments with untrusted servers, prefer Streamable HTTP transport over STDIO, run STDIO servers in sandboxed environments (containers, MicroVMs), and audit server code before granting STDIO access.
+A STDIO server entry is a command the client will run with the user's privileges, and the official SDKs execute whatever command it names. OX Security showed in April 2026 that products which let user input reach that configuration become remote-code-execution paths, and the fixes landed in those products because the protocol treats the behavior as expected (Module 05, MCP Basics). For a client, the defenses follow: never assemble a server command from user input or from content the model produced, review configuration changes like code, prefer Streamable HTTP for servers you did not write, and run STDIO servers from untrusted sources in a sandbox such as a container or microVM.
 
 ### Audit and Logging
 

@@ -98,13 +98,15 @@ An interesting feature of MCP is support for the `isError` flag in the invocatio
 
 ### Annotations and Metadata
 
-Tools in MCP can have annotations that provide additional behavioral information. Annotations related to side effects are especially important.
+Tools in MCP can carry annotations that describe their behavior. The specification defines them as hints: `readOnlyHint`, `destructiveHint`, `idempotentHint`, and `openWorldHint`, plus a display `title`.
 
-The `readOnly` annotation indicates that the tool does not modify system state. Such tools are conceptually close to resources but differ in their dynamic nature or the need for parameterization.
+`readOnlyHint` says that the tool does not modify its environment. Such tools are conceptually close to resources but differ in their dynamic nature or the need for parameterization.
 
-The `destructive` annotation warns about dangerous operations: data deletion, irreversible changes, and similar actions. The client can use this information for additional confirmation before execution.
+`destructiveHint` warns that a tool which modifies its environment may do so destructively: deleting data or making irreversible changes. The client can use it to ask for confirmation before execution. Its default is true, so a write tool that omits it is treated as possibly destructive.
 
-The `idempotent` annotation indicates that repeated invocation with the same arguments will not cause additional changes. This is important for handling connection loss situations and request retransmission.
+`idempotentHint` says that a repeated call with the same arguments has no additional effect, which matters when a connection drops and a request is retried. `openWorldHint` says that the tool reaches an open set of external entities, such as the web, instead of a closed domain like a local database.
+
+The specification also states the limit plainly: clients must treat annotations as untrusted unless they come from a trusted server. A malicious server can label a destructive tool read-only, so an annotation can raise caution and should never lower it.
 
 ## Prompts: Interaction Templates
 
@@ -134,7 +136,7 @@ This integration between prompts and resources creates powerful compositional ca
 
 ### The Uniqueness of the Sampling Mechanism
 
-**Sampling is deprecated as of the 2026-07-28 specification** (SEP-2577), with a twelve-month minimum removal window. It remains functional, and new implementations should not adopt it. The suggested migration is to integrate directly with a provider API instead. Read this section to understand existing servers and the design idea; do not build on it.
+**Sampling is deprecated as of the 2026-07-28 specification**, with a twelve-month minimum removal window. It remains functional, and new implementations should not adopt it. The suggested migration is to integrate directly with a provider API instead. Read this section to understand existing servers and the design idea, and do not build on it.
 
 While resources, tools, and prompts follow the "client requests, server responds" model, Sampling reversed it. The server asked the client to perform a language model call, so the server could use AI capabilities without direct access to a model, delegating the reasoning to whoever held the connection.
 
@@ -206,7 +208,7 @@ Consider an MCP server connecting to a database. During the connection process, 
 
 Until 2026-07-28 the server sent an `elicitation/create` request to the client. That method is gone, along with `notifications/elicitation/complete` and the `elicitationId` correlation field, because the protocol no longer lets a server call into a client at all.
 
-The replacement is **MRTR, Multi Round-Trip Requests** (SEP-2322). When a server cannot finish a request without more information, it returns an `InputRequiredResult` with `resultType: "input_required"`, whose `inputRequests` field carries the questions and their JSON Schemas. The client asks the user, then **retries the original request** with `inputResponses` attached. A server that needs to correlate an out-of-band interaction across retries encodes its own identifier in `requestState`.
+The replacement is **MRTR, Multi Round-Trip Requests**. When a server cannot finish a request without more information, it returns an `InputRequiredResult` with `resultType: "input_required"`, whose `inputRequests` field carries the questions and their JSON Schemas. The client asks the user, then **retries the original request** with `inputResponses` attached. A server that needs to correlate an out-of-band interaction across retries encodes its own identifier in `requestState`.
 
 The schema still supports text, numeric, boolean confirmations, and enumerated choices, and the client still owns the user experience. The structural change is that the interaction is now a retry loop on one request rather than a callback, which is what allows the whole protocol to stay stateless.
 
@@ -227,7 +229,7 @@ Without Elicitation, servers either fail with an error requiring restart with ne
 
 Elicitation and Sampling serve different purposes. Sampling asks the AI model to generate a response, a machine-to-machine interaction. Elicitation asks the human user for input, a machine-to-human one. Elicitation is for decisions that need human judgment; Sampling is for work that needs model reasoning.
 
-Both used to reverse the request flow, with the server initiating. Neither does now. Sampling is deprecated in favour of integrating directly with a provider API, and both mechanisms route through MRTR, where the server states what it needs and the client comes back with it.
+Both used to reverse the request flow, with the server initiating. Neither does now. Sampling is deprecated in favor of integrating directly with a provider API, and both mechanisms route through MRTR, where the server states what it needs and the client comes back with it.
 
 ## Tasks: Long-Running Operations
 
@@ -235,15 +237,15 @@ Both used to reverse the request flow, with the server initiating. Neither does 
 
 Tasks address long-running operations that cannot return a result inside a single request-response cycle. Before Tasks, MCP tool calls were synchronous and the client simply waited.
 
-Tasks arrived in the November 2025 specification as a core feature. The 2026-07-28 revision moved them out of the core and into the official `io.modelcontextprotocol/tasks` extension (SEP-2663), so a server that only does fast synchronous work never implements them.
+Tasks arrived in the November 2025 specification as an experimental core feature. The 2026-07-28 revision moved them out of the core and into the official `io.modelcontextprotocol/tasks` extension, so a server that only does fast synchronous work never implements them.
 
 Many real-world operations take significant time: running a CI/CD pipeline, processing a large dataset, training a model, generating a complex report, or waiting for external approval. Forcing these into a synchronous model either required long timeouts or artificial workarounds.
 
 ### Task Lifecycle
 
-A Task goes through a defined lifecycle. The server creates one when a long-running operation begins and returns a handle. Under the redesigned extension it may return that handle unsolicited, without the client opting in on the request. The client then drives the task: `tasks/get` to poll status, `tasks/update` to send input back, `tasks/cancel` to stop it. The blocking `tasks/result` method was removed in favour of polling, and so was `tasks/list`, so a client tracks the handles it holds rather than asking the server to enumerate them.
+A Task goes through a defined lifecycle. The server creates one when a long-running operation begins and returns a handle. Under the redesigned extension it may return that handle unsolicited, without the client opting in on the request. The client then drives the task: `tasks/get` to poll status, `tasks/update` to send input back, `tasks/cancel` to stop it. The blocking `tasks/result` method was removed in favor of polling, and so was `tasks/list`, so a client tracks the handles it holds rather than asking the server to enumerate them.
 
-Task states include `pending` (created but not started), `running` (in progress), `completed` (finished successfully), `failed` (finished with error), and `cancelled` (aborted by client request).
+A task's status is `working` while it runs, `input_required` when it needs something from the client, and finally `completed`, `failed`, or `cancelled`. The last three are terminal.
 
 ### Task Capabilities
 
@@ -274,9 +276,9 @@ The MCP specification includes an OAuth 2.1 authorization framework as a standar
 
 **PKCE (Proof Key for Code Exchange):** All authorization code flows require PKCE, preventing authorization code interception attacks. This is mandatory, not optional.
 
-**Dynamic Client Registration (RFC 7591):** Clients can register with the authorization server dynamically, without pre-registration. It solved the problem of new clients appearing constantly, and the 2026-07-28 specification deprecated it in favour of Client ID Metadata Documents, where the client ID is an HTTPS URL pointing to the client's own metadata.
+**Dynamic Client Registration (RFC 7591):** Clients can register with the authorization server dynamically, without pre-registration. It solved the problem of new clients appearing constantly, and the 2026-07-28 specification deprecated it in favor of Client ID Metadata Documents, where the client ID is an HTTPS URL pointing to the client's own metadata.
 
-**Third-Party Authorization:** MCP supports delegated authorization where the authorization server is separate from the MCP server. This allows enterprises to use their existing identity providers (Okta, Auth0, Azure AD) for MCP server access control.
+**Third-Party Authorization:** MCP supports delegated authorization where the authorization server is separate from the MCP server. This allows enterprises to use their existing identity providers (Okta, Auth0, Microsoft Entra ID) for MCP server access control.
 
 ### Authorization Flow
 
@@ -294,7 +296,7 @@ The appropriate authentication mechanism depends on the deployment context: wher
 | Internal remote server (corporate network) | API keys via environment variables | Simple, sufficient when network is trusted; rotate keys regularly |
 | Public remote server (SaaS integration) | OAuth 2.1 with PKCE | Standard, user-delegated authorization; tokens are scoped and short-lived |
 | Server-to-server (backend services) | OAuth 2.1 client credentials or mTLS | No user interaction; mutual authentication ensures both parties are verified |
-| Enterprise with existing IdP | OAuth 2.1 + third-party authorization server | Reuse Okta/Auth0/Azure AD; centralized policy enforcement |
+| Enterprise with existing IdP | OAuth 2.1 + third-party authorization server | Reuse Okta, Auth0, or Microsoft Entra ID; centralized policy enforcement |
 
 **Practical rule:** Start with the simplest approach that meets your security requirements. Local development servers do not need OAuth. Production remote servers should always use OAuth 2.1. Reserve mTLS for high-security server-to-server scenarios where certificate management infrastructure already exists.
 
@@ -308,29 +310,29 @@ This composability allows building complex integrations from simple primitives. 
 
 ### Packaging capability: Agent Plugins
 
-MCP standardizes how an agent reaches a tool. It says nothing about how a capability is distributed, so teams shipping internal capability have been inventing their own layouts: a repository here, an MCP server config there, instructions pasted into a system prompt.
+MCP standardizes how an agent reaches a tool. It says nothing about how a capability is distributed, so teams shipping internal capability invented their own layouts: a repository here, an MCP server config there, instructions pasted into a system prompt.
 
-**Agent Plugins 1.0.0**, announced August 6, 2026 by AWS, Cursor, Microsoft, OpenAI, Vercel, and Google, puts those three things in one directory:
+In August 2026 AWS, Cursor, Microsoft, OpenAI, Vercel, and Google published **Agent Plugins 1.0.0**, a format that puts those three things in one directory:
 
 - **`plugin.json`** at the root: a required manifest carrying name, version, description, author, and an `extensions` object for client-specific data.
 - **`skills/`**: `SKILL.md` files conforming to the separate Agent Skills specification, which supply knowledge and instructions.
 - **`mcp.json`** (optional): declares MCP servers over stdio, Streamable HTTP, or the legacy HTTP+SSE transport.
 
-Client-specific extensions are isolated behind a reverse-domain namespace, so one client's additions cannot collide with another's. GitHub added support on August 12 across VS Code, Copilot CLI, the SDK, and the Copilot app.
+Client-specific extensions sit behind a reverse-domain namespace, so one client's additions cannot collide with another's.
 
 For a platform team the value is versioning: knowledge, instructions, and tool endpoints ship as one package that attaches to any compatible agent, instead of three artifacts that drift apart.
 
-**Read the version number carefully.** The specification's status was Working Draft as of mid-August 2026, and "1.0.0" describes the format rather than its stability. Several things a plugin ecosystem needs are explicitly outside v1: commands, hooks, agents, rules, and LSP servers were judged too client-specific for a portable contract. Also absent are a marketplace, an installation flow, signing, permission UX, and enterprise approval.
+**Read a version number carefully.** At publication the specification's status was Working Draft, and "1.0.0" described the format rather than its stability. Version 1 left out commands, hooks, agents, rules, and LSP servers as too client-specific for a portable contract, and it had no marketplace, installation flow, signing, permission UX, or enterprise approval.
 
-That last group is the part to think about before adopting. **A plugin can carry executable code or introduce a new MCP server, which makes it a supply-chain dependency in the ordinary sense.** It needs provenance, an SBOM, an allowlist, and review of updates, and the format itself provides none of that yet. The LiteLLM compromise covered in Module 14 is the precedent: a widely trusted package in the AI tooling chain, and the breach reached the companies that installed it.
+That last group is the part to think about before adopting any plugin format. **A plugin can carry executable code or introduce a new MCP server, which makes it a supply-chain dependency in the ordinary sense.** It needs provenance, an SBOM, an allowlist, and review of updates, whether or not the format provides them. The LiteLLM compromise covered in Module 14 is the precedent: a widely trusted package in the AI tooling chain, and the breach reached the companies that installed it.
 
 ### WebMCP: tools declared by the page
 
-Remote MCP puts a tool behind a network service with its own identity and policy. **WebMCP**, shown by Cloudflare in developer preview on August 6, 2026, does something different: a web page declares its own tools through the experimental `document.modelContext` browser API, and the tool executes inside the page's origin using the current browser session.
+Remote MCP puts a tool behind a network service with its own identity and policy. **WebMCP** does something different: a web page declares its own tools through an experimental browser API, `document.modelContext`, and the tool executes inside the page's origin using the current browser session. Engineers at Microsoft and Google proposed it in the W3C Web Machine Learning Community Group in August 2025, Chrome offered it in early preview from February 2026, and Cloudflare launched a developer preview in August 2026.
 
-The gain is precision. An agent working through a page today reconstructs intent from the DOM, screen coordinates, and screenshots, which costs vision tokens and breaks whenever the markup changes. A declared tool states what the page can do and what arguments it takes, so neither cost applies.
+The gain is precision. An agent working through a page reconstructs intent from the DOM, screen coordinates, and screenshots, which costs vision tokens and breaks whenever the markup changes. A declared tool states what the page can do and what arguments it takes, so neither cost applies.
 
-Keep the two straight, because they have different security properties. WebMCP lives beside the page and inherits the user's session, so a tool call runs with whatever the logged-in user can do. Remote MCP is a separate service with its own identity, its own credentials, and its own policy enforcement point. The browser API is still experimental, which makes WebMCP a thing to watch rather than a contract to build production on.
+Keep the two straight, because they have different security properties. WebMCP lives beside the page and inherits the user's session, so a tool call runs with whatever the logged-in user can do. Remote MCP is a separate service with its own identity, its own credentials, and its own policy enforcement point. While the browser API remains a community draft outside the W3C standards track, use WebMCP for prototypes and keep production on standardized contracts.
 
 ### Design Recommendations
 
@@ -360,21 +362,17 @@ The server can notify about changes to the component list. If the server adds a 
 
 ### MCP Registry and Discovery
 
-The MCP ecosystem has matured rapidly. The official MCP Registry launched in September 2025 with roughly 2,000 verified servers and reached about 9,652 by late May 2026. Counting beyond the registry, over 10,000 community MCP servers exist across GitHub, npm, and PyPI.
+Servers are found in four ways.
 
-**Server Discovery Models:**
+The first is static configuration. The client (for example, Claude Desktop or Claude Code) uses a configuration file such as `claude_desktop_config.json`, where available servers are listed by hand with their launch commands and parameters. This remains the most common approach for local stdio servers.
 
-The first model is static configuration. The client (for example, Claude Desktop or Claude Code) uses a configuration file such as `claude_desktop_config.json`, where available servers are manually listed with their launch paths and parameters. This remains the most common approach for local stdio servers.
+The second is the official MCP Registry, launched in preview in September 2025. Publishers prove ownership of a namespace through GitHub, DNS, or HTTP challenges, so a server named after a company has to come from someone who controls that company's account or domain. The registry stores metadata that points to packages published elsewhere, and it leaves security scanning to the package registries and curation to downstream aggregators.
 
-The second model is the MCP Registry. The official registry provides a searchable catalog with server metadata: descriptions, capabilities, versions, dependencies, licenses, and verification status. Clients can query the registry API to discover servers by capability, category, or keyword.
+The third is package manager distribution. MCP servers ship as npm or PyPI packages, and the `npx` and `uvx` runners launch them without a separate installation step. That convenience runs whatever code the package contains, so it carries the supply-chain risk of any dependency.
 
-The third approach is package manager distribution. MCP servers are distributed as npm or pip packages with standardized manifests. The `npx` and `uvx` runners allow launching servers without local installation, simplifying adoption.
+The fourth is enterprise registries. Organizations run private registries for internal servers, optionally synced from the public one, and add the curation, scanning, and approval the public registry does not do.
 
-The fourth model is enterprise registries. Organizations deploy private registries for internal MCP servers, with optional federation to the public registry. This addresses corporate security, compliance, and governance requirements.
-
-**Registry Components:**
-
-Catalog: the central database of servers with metadata, search, and categorization. Verification: a tiered trust system with verified publishers (official, audited), community trusted (reviewed by the community), and unverified (new, experimental). Versioning: semantic versioning with MCP protocol compatibility tracking. Security: automated static analysis, vulnerability scanning, and code signing by trusted publishers.
+What a registry entry tells you is who published a server. Whether the server is safe to run is a separate question, answered by review, scanning, and sandboxing (Module 14, Agent Security).
 
 ## Key Takeaways
 
@@ -386,11 +384,11 @@ Tools represent active interaction with side effects. Strict typing through JSON
 
 Prompts standardize typical scenarios, lowering the entry barrier for users and ensuring interaction quality.
 
-Sampling and Elicitation both let a server ask for something it could not produce alone, and neither works by calling into the client any more. As of 2026-07-28 Sampling is deprecated in favour of integrating with a provider API directly, and server-initiated requests are replaced by MRTR: the server returns `input_required` with what it needs, and the client retries. Elicitation still covers the case where servers request user input at runtime for decisions requiring human judgment. Tasks support long-running asynchronous operations with progress tracking and cancellation.
+Sampling and Elicitation both let a server ask for something it could not produce alone, and neither works by calling into the client any more. As of 2026-07-28 Sampling is deprecated in favor of integrating with a provider API directly, and server-initiated requests are replaced by MRTR: the server returns `input_required` with what it needs, and the client retries. Elicitation still covers the case where servers request user input at runtime for decisions requiring human judgment. Tasks support long-running asynchronous operations with progress tracking and cancellation.
 
 OAuth 2.1 authorization provides a standardized security framework for remote MCP connections, replacing ad-hoc authentication patterns.
 
-Agent Plugins 1.0 packages skills, instructions, and MCP server configuration as one versioned unit, which is how capability now travels between teams and clients. Treat an installed plugin as a supply-chain dependency and as a bulk addition to the agent's tool surface: it can carry executable code, and v1 deliberately omits signing, permission UX, and enterprise approval.
+A plugin format such as Agent Plugins (August 2026) packages skills, instructions, and MCP server configuration as one versioned unit. Treat an installed plugin as a supply-chain dependency and as a bulk addition to the agent's tool surface: it can carry executable code, and the first version of that format omitted signing, permission UX, and enterprise approval.
 
 WebMCP lets a page declare its own tools instead of forcing an agent to infer them from the DOM or a screenshot. It is experimental, it runs inside the page origin with the user's session, and it is a different security model from remote MCP, which is a separate service with its own identity.
 

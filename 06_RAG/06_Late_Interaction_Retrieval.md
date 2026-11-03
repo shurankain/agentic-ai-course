@@ -75,14 +75,14 @@ Each word of the query "searches" for the most appropriate word in the document.
 
 ### ColBERT and Its Evolution
 
-ColBERT has spawned a family of models, each extending the original architecture with improvements in compression, multilingual support, or benchmark performance. The ecosystem is now mature enough that practitioners can select a variant optimized for their specific requirements. The table below summarizes the key models in the ColBERT lineage and their target applications.
+ColBERT has spawned a family of models, each extending the original architecture with improvements in compression, multilingual support, or long-document handling, so practitioners can pick a variant for their requirements. The table summarizes the main models in the ColBERT lineage as dated examples and their target applications.
 
 | Model | Organization | Features | Application |
 |-------|-------------|----------|-------------|
 | ColBERT v1 | Stanford | Original architecture | Research |
 | ColBERTv2 | Stanford | Improved training, less memory | Production-ready |
 | Jina-ColBERT-v2 | Jina AI | 89 languages, 8192 tokens | Multilingual RAG |
-| GTE-ModernColBERT | Alibaba | SOTA on BEIR benchmark | Enterprise |
+| GTE-ModernColBERT | LightOn, on Alibaba's GTE-ModernBERT | Long documents | Long-context retrieval |
 
 ### ColBERTv2 (Stanford, 2021-2024)
 
@@ -109,18 +109,19 @@ When to use:
 - Documents >512 tokens
 - International products
 
-### GTE-ModernColBERT (Alibaba, 2024)
+### GTE-ModernColBERT (LightOn, 2025)
 
-Current SOTA on BEIR benchmark:
-- Best result among Late Interaction models
-- Outperforms many cross-encoder models
-- Optimized for production
+LightOn built it with PyLate on Alibaba's GTE-ModernBERT base model and released it in April 2025. Its model card reports:
+- An average of 54.67 on BEIR, the first model to beat ColBERT-small there (53.79 as ColBERT-small reported it)
+- Its strongest result on long documents: a mean of 88.39 on LongEmbed at 32K tokens, about 10 points above the previous best
+
+A model card's headline result belongs to one benchmark, so check which benchmark before treating a model as the best for your data.
 
 ---
 
 ## ColPali: Vision + Late Interaction
 
-**ColPali** and **ColQwen** are the first models for working with documents as images.
+**ColPali** (June 2024) and its successor **ColQwen2** embed document pages as images. Document Screenshot Embedding (Ma et al., EMNLP 2024), posted ten days before ColPali, took the same approach.
 
 ### The Problem with the Traditional Approach
 
@@ -158,9 +159,9 @@ ColPali eliminates the multi-step document processing pipeline that has been the
 | Pipeline | 5+ steps | 1 step |
 | Latency | High | Low |
 
-### ColQwen (2024)
+### ColQwen2 (2024)
 
-Improved version based on Qwen2-VL:
+The ColPali team's version built on Qwen2-VL, released in autumn 2024:
 - Better quality on documents
 - High resolution support
 - Multilingual capabilities from Qwen
@@ -257,11 +258,12 @@ For documents with visual content:
 
 2. **Late Interaction solves this** through multi-vector representation and the MaxSim operator
 
-3. **SOTA models:**
-   - ColBERTv2: balanced production choice
+3. **Models by need, as dated examples:**
+   - ColBERTv2: the reference late-interaction model
    - Jina-ColBERT-v2: 89 languages, long context
-   - GTE-ModernColBERT: best on BEIR
-   - ColPali/ColQwen: PDF as image
+   - GTE-ModernColBERT: long documents
+   - ColPali and ColQwen2: pages as images
+   Rankings among them change within months, so compare candidates on your own queries
 
 4. **When to use Late Interaction:**
    - High-precision requirements

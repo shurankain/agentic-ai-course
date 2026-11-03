@@ -60,11 +60,11 @@ Real-world texts are full of ambiguities. A good system handles them explicitly 
 
 ## Multi-Modal Extraction
 
-Extraction is no longer limited to text. Vision-language models (GPT-6, Claude Opus 5.5, Gemini 3.8 Flash) can extract structured data directly from images, PDFs, and scanned documents.
+Extraction is not limited to text. Vision-language models can extract structured data directly from images, PDFs, and scanned documents.
 
 **The OCR problem:** Traditional document processing pipelines depend on OCR (Optical Character Recognition) to convert images to text before extraction. OCR fails on complex layouts: multi-column documents, tables with merged cells, forms with handwriting, documents with mixed text/diagram content. Each failure propagates downstream, if OCR misreads a number, the entire extraction is wrong.
 
-**The ColPali approach** (2024-2025) eliminates OCR entirely. Instead of converting the document to text, it treats each page as an image and uses a vision encoder for both retrieval and understanding. The pipeline: a vision encoder processes the document image, and the LLM extracts structured data directly from that visual representation. On document retrieval benchmarks, ColPali achieves +20% nDCG@5 over OCR-based pipelines.
+**The ColPali approach** removes OCR from retrieval. Instead of converting a document to text, it treats each page as an image and embeds it with a vision-language model, and a vision-language model then reads the retrieved page images to extract the fields. On the ViDoRe retrieval benchmark, ColPali averaged 81.3 nDCG@5 against 65.5 to 67.0 for OCR-based text pipelines (Faysse et al., ICLR 2025).
 
 **Practical applications:** Invoice processing (extracting line items, totals, vendor info from scanned invoices), form data extraction (insurance claims, government forms), table extraction from PDFs where the table structure is visual rather than semantic. In all cases, the vision model "sees" the layout as a human would, rather than trying to reconstruct it from OCR text.
 

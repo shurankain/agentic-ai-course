@@ -148,7 +148,7 @@ Practical applications: large technical documents (hundreds of pages), legal tex
 
 ### Late Chunking (2024)
 
-Late Chunking is a relatively new approach that inverts the traditional pipeline: first embed the entire document, then split.
+Late chunking (Günther et al., Jina AI, arXiv 2409.04701, 2024) inverts the traditional pipeline: first embed the entire document, then split.
 
 **Traditional approach (Chunk-then-Embed):** Split the document into chunks, embed each chunk in isolation. Problem: the chunk "It became the largest company" does not know that "It" = "Apple".
 

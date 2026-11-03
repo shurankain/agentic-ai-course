@@ -198,13 +198,13 @@ Modern systems often use LLMs for graph extraction: the model is shown the entir
 
 **Entity Disambiguation** is a critical step. The word "Apple" can mean the company, the fruit, or the record label. The system analyzes context ("announced new iPhone") and selects the correct interpretation. This allows linking the mention to a node in the knowledge graph.
 
-### Microsoft Graph RAG (2024)
+### Microsoft GraphRAG (2024)
 
-Microsoft introduced GraphRAG, a production-ready approach to Graph RAG that became the de facto standard.
+Microsoft Research introduced GraphRAG in April 2024 (Edge et al., arXiv 2404.16130) and released it as open source.
 
-**Key innovations:**
+**Components:**
 
-Microsoft GraphRAG introduced four architectural components that together enable both entity-level precision and corpus-level summarization. Hierarchical clustering via the Leiden algorithm is the critical differentiator. This allows the system to answer questions at multiple levels of abstraction.
+Microsoft GraphRAG introduced four architectural components that together enable both entity-level precision and corpus-level summarization. Hierarchical clustering with the Leiden algorithm sets it apart, because it lets the system answer questions at multiple levels of abstraction.
 
 | Component | Description |
 |-----------|----------|
@@ -241,10 +241,7 @@ GraphRAG provides two fundamentally different retrieval modes, each optimized fo
 - Trend and pattern analysis
 - When an overview is needed rather than a specific fact
 
-**Microsoft's results:**
-- +30% quality on complex queries vs naive RAG
-- Global search is especially effective for summarization tasks
-- Trade-off: expensive indexing (many LLM calls)
+**Microsoft's results:** On two corpora of about a million tokens each, podcast transcripts and news articles, an LLM judge preferred GraphRAG's global answers to naive RAG's in 72% to 83% of comparisons for comprehensiveness and 62% to 82% for diversity, with 125 questions per comparison. The questions asked about themes across the whole corpus, which is where community summaries help, and the price is expensive indexing with many LLM calls.
 
 ## RAPTOR: Recursive Abstractive Processing (2024)
 
@@ -370,9 +367,9 @@ Evaluating a RAG system involves several independent dimensions. It is important
 
 ### Automated Evaluation
 
-**LLM-as-judge:** A strong model (GPT-6, Claude) is shown the question, context, answer, and evaluation criteria. It returns a score (0-1 or 1-5) and justification. This enables rapid evaluation of thousands of examples without manual effort.
+**LLM-as-judge:** A strong model is shown the question, context, answer, and evaluation criteria. It returns a score (0-1 or 1-5) and justification. This enables rapid evaluation of thousands of examples without manual effort.
 
-**Frameworks:** RAGAS, TruLens, DeepEval provide ready-made metrics and pipelines. They standardize evaluation and allow comparing different versions of the system. RAGAS has become the de facto standard. It includes faithfulness, answer relevancy, context precision, and context recall.
+**Frameworks:** RAGAS, TruLens, DeepEval provide ready-made metrics and pipelines. They standardize evaluation and allow comparing different versions of the system. RAGAS, for example, includes faithfulness, answer relevancy, context precision, and context recall.
 
 ### Test Sets
 
@@ -475,7 +472,7 @@ Modern models support contexts of 100K-1M+ tokens. Is RAG still needed?
 
 The optimal strategy combines both approaches: RAG filters the corpus (1M docs) down to 100, then reranker narrows to top-20, then all 20 are loaded into long context (40K tokens), then LLM synthesizes the answer. This provides the precision of RAG and the depth of understanding from long context.
 
-**Practical thresholds (as of August 2026):** Long context wins when the corpus is small (<500 pages), changes rarely, and questions require synthesis across the full text. RAG wins above that scale, when data changes frequently, when citations to specific passages are required, or when cost is a constraint. Frontier models support 1M+ tokens (Claude Opus 5 and Gemini 3.5 Flash among them). This makes the tradeoff more nuanced than it was at 128K, but the 40x input-token ratio of the example above still matters at scale unless a cached prefix is reused across many questions (Module 17, Long Context Inference works through caching).
+**Rules of thumb.** Long context wins when the corpus fits comfortably in the window, changes rarely, and questions require synthesis across the full text. RAG wins when the corpus outgrows the window, when data changes frequently, when citations to specific passages are required, or when cost per question matters. Windows of about a million tokens, which frontier models offered by 2026, move the first threshold without removing the input-token ratio of the example above, unless a cached prefix is reused across many questions (Module 17, Long Context Inference works through caching).
 
 **"Lost in the middle" problem:** LLMs have worse recall for information in the middle of long context (U-shaped attention). Solution: place important content at the beginning and end, use explicit citations, chunking with overlap. See Module 02, Context Engineering for the Lost-in-the-Middle analysis.
 
@@ -507,13 +504,13 @@ Examples: Chunk size (small = precision, large = context), Retrieval (hybrid win
 
 ### Vector Database Selection
 
-Choosing a vector database is an infrastructure decision with long-term implications for cost, operational complexity, and scaling ceiling. Each option occupies a distinct niche: fully managed services minimize ops burden, while self-hosted solutions provide control and cost predictability at scale. The table below maps popular databases to their strongest use cases.
+Choosing a vector database is an infrastructure decision with long-term implications for cost, operational complexity, and scaling ceiling. Each option occupies a distinct niche: fully managed services minimize ops burden, while self-hosted solutions provide control and cost predictability at scale. The table below maps common databases to the fit each was designed for.
 
-| DB | Best For |
+| DB | Designed for |
 |----|----------|
 | **Pinecone** | Fully managed, strict SLAs, enterprise features |
 | **Milvus** | Large scale (100M+ vectors), GPU acceleration, on-prem |
-| **Qdrant** | Best price/performance, payload filtering, self-hosted |
+| **Qdrant** | Rust engine, rich payload filtering, single binary or cluster, self-hosted or managed |
 | **Weaviate** | GraphQL API, multi-modal, Kubernetes-native |
 | **Chroma** | Development/prototyping, embedded, local-first |
 
@@ -523,7 +520,7 @@ Choosing a vector database is an infrastructure decision with long-term implicat
 
 **Generation metrics:** Faithfulness (grounded in context?), Answer Relevance (addresses question?), Context Relevance (useful context?), Hallucination Rate.
 
-**RAGAS framework**: the de facto standard for automated evaluation. LLM-as-judge for scalable evaluation.
+**RAGAS and similar frameworks**: LLM-as-judge metrics for scalable evaluation, checked against human labels on a subset.
 
 **Production monitoring:** Online metrics (latency, error rate), Offline evals (RAGAS, golden set), Automated testing (regression, A/B tests), Human review (spot checks, flagged responses).
 
@@ -537,13 +534,13 @@ Five answers that end the conversation, and what each one tells the interviewer:
 - "We'll evaluate with accuracy" says you do not know the RAG-specific metrics
 - Saying nothing about production says you have not run one
 
-What lands instead: analyse the trade-offs out loud, name the domain constraint, combine dense retrieval with BM25, quote faithfulness and relevance rather than accuracy, and cover monitoring, fallbacks, and cost without being asked.
+What lands instead: analyze the trade-offs out loud, name the domain constraint, combine dense retrieval with BM25, quote faithfulness and relevance rather than accuracy, and cover monitoring, fallbacks, and cost without being asked.
 
 ---
 
-## GraphRAG Evolution (2024-2025)
+## Cheaper Graph Approaches
 
-Microsoft's GraphRAG (2024) established the category, but its high indexing cost (many LLM calls for entity extraction and community summarization) spurred significant research into more efficient alternatives.
+Microsoft's GraphRAG (2024) established the category, and its high indexing cost (many LLM calls for entity extraction and community summarization) prompted research into cheaper alternatives.
 
 ### LazyGraphRAG (Microsoft, 2024)
 
@@ -551,11 +548,10 @@ Microsoft's GraphRAG (2024) established the category, but its high indexing cost
 
 **Solution:** LazyGraphRAG defers expensive computation to query time. Instead of precomputing the full graph and all community summaries at indexing, it builds a lightweight index (BM25 + minimal entity extraction) and performs graph construction and summarization on-demand, only for the subgraph relevant to the current query.
 
-**Key properties:**
-- Indexing cost reduced by **~100x** compared to standard GraphRAG
-- Query cost scales with query complexity, not corpus size
-- Combines best-of-both-worlds: local search (entity-centric) and global search (community summaries) computed lazily
-- No quality degradation on local queries; slight trade-off on global queries
+**Reported properties** (Microsoft Research blog, November 25, 2024; vendor-run):
+- Indexing cost equal to vector RAG's and 0.1% of full GraphRAG's
+- On global queries, answer quality comparable to GraphRAG's global search at more than 700 times lower query cost
+- Local search and global search both computed on demand, so query cost follows the query's complexity instead of the corpus size
 
 **When to use:** Large or frequently changing corpora where full GraphRAG indexing is prohibitively expensive; scenarios where queries are diverse (only a small fraction of the graph is relevant to any given query).
 
@@ -563,30 +559,28 @@ Microsoft's GraphRAG (2024) established the category, but its high indexing cost
 
 **Problem:** GraphRAG's community detection and hierarchical summarization add complexity. For many use cases, the graph structure provides diminishing returns over simpler approaches.
 
-**Solution:** LinearRAG simplifies the pipeline by replacing graph-based community detection with linear document chains. Documents are organized by topical similarity into linear sequences, and summarization follows these chains rather than graph communities.
+**Solution:** LinearRAG (Zhuang et al., arXiv 2510.10114, October 2025) builds a relation-free graph from lightweight entity extraction and semantic links, with no LLM calls during construction, so indexing cost grows linearly with the corpus. Its authors report that it beat graph-based methods such as HippoRAG2, LightRAG, and RAPTOR on multi-hop question answering (HotpotQA, 2WikiMultiHopQA, MuSiQue) and indexed 12.8 to 15.1 times faster than RAPTOR on large datasets. Microsoft's GraphRAG was not among the systems it benchmarked.
 
-**Key insight:** For many question-answering tasks, the hierarchical community structure of GraphRAG is over-engineered. A simpler linear organization of documents by topic provides 80-90% of the benefit at a fraction of the complexity.
+### Choosing a Graph Approach
 
-### GraphRAG Recommendations (2025)
-
-The GraphRAG landscape now offers a spectrum of complexity-cost trade-offs. Standard GraphRAG delivers the best query latency through precomputed summaries but requires expensive upfront indexing. LazyGraphRAG and LinearRAG reduce that upfront cost at the expense of per-query compute. The right choice depends on corpus volatility, query volume, and budget constraints.
+The approaches trade upfront indexing cost against per-query cost. Standard GraphRAG delivers the best query latency through precomputed summaries but requires expensive upfront indexing. LazyGraphRAG and LinearRAG reduce that upfront cost at the expense of per-query compute. The right choice depends on corpus volatility, query volume, and budget constraints.
 
 | Approach | Indexing Cost | Query Latency | Best For |
 |----------|--------------|---------------|----------|
 | **Standard GraphRAG** | High (many LLM calls) | Low (precomputed) | Static corpora, frequent queries |
 | **LazyGraphRAG** | Very low | Medium (on-demand) | Large/dynamic corpora, diverse queries |
-| **LinearRAG** | Low | Low | Simpler use cases, cost-sensitive |
+| **LinearRAG** | Low (no LLM calls) | Low | Multi-hop questions over large corpora where indexing cost dominates |
 | **No graph (Hybrid RAG)** | Minimal | Low | When entity relationships don't matter |
 
 **Practical guidance:** Start without a graph (Hybrid RAG + Contextual Retrieval). Add GraphRAG only when you have multi-hop questions that require connecting entities across documents. If you add it, start with LazyGraphRAG to avoid upfront indexing costs. Graduate to full GraphRAG only for stable corpora with high query volumes where precomputation amortizes well.
 
-## Key Techniques (2024-2025)
+## Techniques That Target Specific Failures
 
-RAG continues to evolve. Several techniques from 2024 change the approach to building systems.
+Each technique below targets one failure in the retrieval pipeline.
 
 ### CAG: Cache-Augmented Generation
 
-**Radical idea:** Load the entire knowledge base into the model's extended context window, completely bypassing the retrieval pipeline.
+**Idea:** Load the entire knowledge base into the model's extended context window, completely bypassing the retrieval pipeline.
 
 **When it works:** The knowledge base fits in context (< 200K tokens), non-obvious connections between documents are needed, retrieval systematically misses relevant content.
 
@@ -608,7 +602,7 @@ In Anthropic's evaluation it cut the top-20 retrieval failure rate by 35%, from 
 
 **Solution:** Invert the process: first run the entire document through the embedding model (before pooling), obtain token-level embeddings with full context, then split into chunks and apply pooling.
 
-**Result:** Each chunk "remembers" the document's context. Pronouns, references, and abbreviations retain their meaning. +7.8% retrieval quality (Jina AI benchmark).
+**Result:** Each chunk "remembers" the document's context, so pronouns, references, and abbreviations keep their meaning. In the paper (Günther et al., arXiv 2409.04701), averaged over three embedding models and four BEIR datasets, late chunking raised nDCG@10 by 2.7% to 3.6% relative, depending on how chunk boundaries were set.
 
 **Limitations:** Requires a model with long context (8K tokens), expensive preprocessing.
 
@@ -622,7 +616,7 @@ In Anthropic's evaluation it cut the top-20 retrieval failure rate by 35%, from 
 
 **Solution:** Indexes visual patches of the document directly, without OCR. The vision encoder creates embeddings for each patch, and the text query is matched against visual patches via late interaction.
 
-**Results:** +15% recall on documents with tables vs OCR-based.
+**Results:** On TabFQuAD, a table-heavy set in the ViDoRe benchmark, ColPali scored 83.9 nDCG@5 against 70.8 for the best text pipeline (Faysse et al., ICLR 2025).
 
 ### Comparison and Recommendations
 
@@ -635,7 +629,7 @@ Each recent technique targets a specific failure mode in the retrieval pipeline:
 | **Contextual Retrieval** | Chunk ambiguity | LLM calls | Critical precision |
 | **ColPali** | OCR errors | GPU | PDFs with tables |
 
-**Recommendation:** Start with Contextual Retrieval + Hybrid Search (highest ROI). Add ColPali for visual documents, Late Chunking for texts with cross-references.
+**Recommendation:** Start with contextual retrieval and hybrid search, which need no new infrastructure. Add ColPali for visual documents and late chunking for texts with many cross-references.
 
 ## Key Takeaways
 
@@ -654,11 +648,11 @@ Advanced RAG goes beyond simple "find and answer." Main directions of developmen
 - Performance optimization (caching, streaming, parallelization)
 - Monitoring and observability
 
-**New techniques (2024-2025):**
-- Contextual Retrieval (Anthropic): contextual annotation of chunks (-35% errors)
-- Late Chunking (Jina), embeddings with full document context
-- ColPali: vision-language retrieval without OCR (+15% recall on tables)
+**Targeted techniques:**
+- Contextual retrieval (Anthropic, September 2024): context prepended to each chunk cut top-20 retrieval failures by 35%, and by 67% with contextual BM25 and a reranker
+- Late chunking (Jina AI, 2024): chunk embeddings computed with the whole document in view
+- ColPali: vision-language retrieval without OCR, strongest on visually complex pages such as tables
 
-**Production landscape (mid-2026):** Adaptive RAG has become the dominant production pattern, a query classifier routes requests by complexity: simple factual queries to direct retrieval, multi-hop queries to agentic RAG, entity-relationship queries to GraphRAG. Microsoft and Thomson Reuters run GraphRAG in production for legal and compliance workflows. Continuous ingestion is replacing batch reindexing: documents are embedded and indexed on arrival, not in nightly batches. Agentic memory (persistent cross-session memory for agents) is now expected in any production agent platform.
+**Routing by question type:** For a mixed workload, adaptive RAG is a reasonable starting design. A query classifier sends simple factual questions to direct retrieval, multi-hop questions to agentic RAG, and entity-relationship questions to a graph. Where freshness matters, index documents as they arrive instead of in nightly batches.
 
-**Choosing an approach:** Depends on question complexity, data types, quality requirements, and performance. The best systems combine multiple approaches: Hybrid Search (dense + BM25) + Reranking + Contextual Retrieval as the baseline, adding Graph/Multimodal/Agentic for specific scenarios. Adaptive RAG (query classifier to pipeline selection) is the recommended starting point for production systems (as of mid-June 2026). Long context (1M+ tokens) reduces RAG complexity for small corpora but does not replace RAG at scale: the input-token ratio and the need for citations keep RAG in production.
+**Choosing an approach:** Depends on question complexity, data types, quality requirements, and performance. A strong baseline combines hybrid search (dense plus BM25), reranking, and contextual retrieval, with graph, multimodal, or agentic retrieval added for the questions that need them. Long context of about a million tokens reduces RAG complexity for small corpora but does not replace RAG at scale: the input-token ratio and the need for citations keep retrieval in the design.

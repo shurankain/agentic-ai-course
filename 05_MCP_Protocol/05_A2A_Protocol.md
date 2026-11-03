@@ -2,7 +2,7 @@
 
 ## Inter-Agent Communication
 
-MCP enables agents to connect to tools and data. Agent-to-Agent Protocol (A2A), introduced by Google in 2025, addresses the problem of inter-agent interaction.
+MCP enables agents to connect to tools and data. The Agent2Agent protocol (A2A), which Google introduced in April 2025, addresses the problem of interaction between agents.
 
 Example: a travel planning agent coordinates with hotel booking, flight booking, and restaurant recommendation agents. A2A defines a standard protocol for such interactions.
 
@@ -14,9 +14,9 @@ MCP and A2A operate at different levels. MCP defines how an agent accesses resou
 
 A2A defines how agents interact with each other. This is horizontal integration: an agent reaches "sideways" to other agents. The hotel booking agent does not need to know the implementation details of the flight booking agent. It simply sends a request "find a flight from London to Paris on January 15" and receives a structured response.
 
-### Complementary, Not Competing
+### Complementary Layers
 
-MCP and A2A do not compete, they complement each other. In a multi-agent system, agents use the A2A protocol for horizontal communication with each other, delegating tasks and coordinating actions. Simultaneously, each agent uses MCP for vertical integration with tools and data. For example, a travel planning agent coordinates with hotel and flight agents via A2A, while each of these agents accesses their specialized APIs and databases through MCP. This creates a clean separation: A2A for inter-agent coordination, MCP for resource access.
+MCP and A2A work at different layers and are used together. In a multi-agent system, agents use the A2A protocol for horizontal communication with each other, delegating tasks and coordinating actions. Simultaneously, each agent uses MCP for vertical integration with tools and data. For example, a travel planning agent coordinates with hotel and flight agents via A2A, while each of these agents accesses their specialized APIs and databases through MCP. This creates a clean separation: A2A for inter-agent coordination, MCP for resource access.
 
 ### When to Use Which
 
@@ -36,73 +36,55 @@ MCP and A2A do not compete, they complement each other. In a multi-agent system,
 
 ### Core Concepts
 
-**Agent**: an autonomous unit with defined capabilities. An agent can be implemented on any platform (LangChain, AutoGen, CrewAI, custom) and use any LLM. A2A abstracts away these differences.
+**Agent**: an autonomous unit with defined capabilities. An agent can be built on any platform (LangChain, CrewAI, Google ADK, custom code) and use any LLM. A2A treats a remote agent as opaque: the caller sees its Agent Card and its responses, never its prompts, tools, or memory.
 
-**Agent Card**: agent metadata in JSON-LD format. Contains:
-- Capabilities (what the agent can do)
-- Endpoints (how to reach it)
-- Authentication requirements
-- Supported input/output schemas
+**Agent Card**: a JSON document in which an agent describes itself: name, description, provider, and version, the interfaces where it can be reached, the protocol features it supports, its authentication requirements, and its skills.
 
-**Task**: a unit of work delegated to an agent. Tasks can be:
-- Synchronous (immediate response)
-- Asynchronous (long-running, result delivered later)
-- Streaming (partial results as execution progresses)
+**Task**: a unit of work with an identifier and a lifecycle. A client starts work by sending a message, and the agent either answers directly or creates a task it can work on for minutes, hours, or days.
 
-**Message**: a unit of communication within a task. Can contain text, files, structured data.
+**Message**: one turn of communication between client and agent, made of parts: text, files, or structured data.
 
-### Agent Identity
+**Artifact**: an output the agent produces for a task, such as a document, an image, or structured data. Artifacts are made of parts too and can arrive in pieces.
 
-Before agents can interact, they must be able to identify each other. A2A defines a formal identity model:
+### Identity and Trust
 
-**Identification levels:**
+A2A builds identity from ordinary web security and adds no identity system of its own. A client verifies the server through its TLS certificate, as with any HTTPS service. The Agent Card declares which authentication schemes the agent accepts, and the client obtains credentials for them outside the protocol. Since version 0.3 (July 2025) a card can carry JSON Web Signatures (RFC 7515), so a client can check who published the card before trusting what it says.
 
-A2A uses a layered identity model so that agents can be identified at different granularities depending on the context. A globally unique URN identifies the agent type, while instance and session IDs distinguish specific deployments and interactions. This layered approach supports both coarse-grained discovery and fine-grained audit tracking.
-
-| Level | Example | Purpose |
-|-------|---------|---------|
-| **URN** | `urn:agent:hotel-booking:v2` | Globally unique identifier |
-| **DID** | `did:web:hotel-agent.example` | Decentralized identity |
-| **Instance ID** | `agent-001-eu-west` | Specific instance |
-| **Session ID** | `sess_abc123` | Current interaction session |
-
-**Identity components:** Each agent has a multi-layered identity that includes a URN (unique identifier such as `urn:agent:travel-planner:v1`), Provider (verified publisher, e.g. Acme Corp), Instance ID (specific instance like `travel-planner-prod-001`), Location (deployment region), Trust level (enterprise verified, community, etc.), and an X.509 certificate from a trusted CA.
-
-**Identity verification:** When establishing a connection, agents exchange certificates and verify the certificate's authenticity through the chain up to the CA, the identity match in the Agent Card, validity through a revocation check, and rights to the claimed capabilities. This is similar to PKI in TLS but adapted for the agent ecosystem.
+What the specification leaves out matters as much. It defines no layered agent identity, no registry of trusted agents, and no delegation chain from the person who started a workflow to the last agent in it. Those belong to the deployment, and Module 14, Agent Security covers agent identity and authorization inside organizations.
 
 ### Agent Cards: Discovery and Capabilities
 
-Agent Card solves the discovery problem: how does one agent find another and understand what it can do? It is a JSON-LD document that describes the agent's capabilities, its endpoints, authentication requirements, and constraints.
+The Agent Card solves the discovery problem: how one agent finds another and learns what it can do. An agent publishes its card at a well-known URL, `/.well-known/agent-card.json` since version 0.3 and `/.well-known/agent.json` before it. An orchestrator can fetch the cards of known domains and build a catalog of available agents, much as an OpenAPI document describes a REST API, with asynchronous work and streaming added.
 
-**Agent Card structure includes:**
+The card's main fields:
 
-**Metadata:** The agent's name, description, and version allow identifying it within the ecosystem. Versioning is critical for ensuring compatibility when capabilities are updated.
+**Identity and metadata:** name, description, provider, version, and a documentation link. The version lets clients notice when an agent's capabilities change.
 
-**Capabilities:** Each capability describes a specific agent function. For each one, a name, description, JSON Schema for input parameters and output data are specified. For example, the "searchHotels" capability can accept location, checkIn, checkOut, and guests, and return an array of HotelResult. A capability can also specify async and streaming flags so the client knows how to properly invoke the function.
+**Interfaces:** the URLs where the agent can be reached, the protocol binding each one speaks (JSON-RPC 2.0 over HTTP, gRPC, or HTTP+JSON), and the A2A version each supports.
 
-**Endpoints:** Define how to reach the agent. The primary API endpoint for task execution, a well-known URL for discovery (typically `/.well-known/agent.json`), and optionally a WebSocket endpoint for streaming communication.
+**Capabilities:** the optional protocol features the agent implements, such as streaming, push notifications to a webhook, extensions, and an extended card for authenticated clients.
 
-**Authentication:** Describes authentication requirements. A2A supports OAuth2 (client credentials or authorization code flow), API keys, and mutual TLS. For each method, the necessary parameters are specified: token URL, scopes, headers.
+**Authentication:** the security schemes the agent accepts (API key, HTTP authentication, OAuth 2.0, OpenID Connect, or mutual TLS) and which of them a request must satisfy.
 
-**Rate Limits:** Specify constraints: requests per minute, maximum number of concurrent tasks, maximum task execution duration. This allows clients to properly manage load.
+**Skills:** what the agent can do, each with an identifier, name, description, tags, examples, and the media types it accepts and returns. A skill declares media types and no JSON Schema for its inputs, so a caller learns a skill's contract from its description and examples and should validate whatever comes back.
 
-Agent Cards are published at a well-known URL (`/.well-known/agent.json`). This enables automatic discovery. An orchestrator agent can scan known domains and build a catalog of available agents. This is similar to an OpenAPI specification but specifically adapted for agent systems with support for async operations and streaming.
+**Extended card:** an agent can serve a more detailed card to authenticated clients, for example with skills or limits it does not publish openly, and the specification requires authentication to fetch it.
 
 ### Long-Running Tasks
 
-One of A2A's key features is native support for long-running tasks. Unlike synchronous API calls, agent tasks can take minutes, hours, or even days.
+One of A2A's main features is support for long-running tasks. Unlike synchronous API calls, agent tasks can take minutes, hours, or even days.
 
-**Task lifecycle:** A task goes through several states. SUBMITTED: the task is accepted but not started. WORKING: the agent is actively working. INPUT_REQUIRED, the agent awaits additional input from the caller (e.g., payment confirmation). BLOCKED: the task is blocked by external factors (external service unavailable). Final states: COMPLETED (success), FAILED (error), CANCELLED (cancelled by the caller).
+**Task lifecycle:** In version 1.0 a task is SUBMITTED, then WORKING, and it ends COMPLETED, FAILED, CANCELED, or REJECTED. Two interrupted states hand control back to the client: INPUT_REQUIRED, when the agent needs more information such as a payment confirmation, and AUTH_REQUIRED, when it needs further authentication. The client answers with another message on the same task, and work resumes.
 
-**Asynchronous workflow:** The client sends POST /tasks with a capability and receives 202 Accepted with a taskId and SUBMITTED status. It periodically polls GET /tasks/{taskId} to check the status. If the status is INPUT_REQUIRED, the client sends POST /tasks/{taskId}/messages with the required data, and the task transitions back to WORKING. When the task is complete, the agent can send a webhook callback or the client receives COMPLETED status on the next poll.
+**Three ways to follow a task:** The client can poll the task by its identifier. It can open a stream and receive status and artifact updates as they happen. Or it can register a webhook and receive push notifications, which suits work that runs for hours with no connection held open.
 
 ### Streaming and Progressive Results
 
-For tasks with intermediate results, A2A supports streaming via Server-Sent Events (SSE). The client establishes an SSE connection when creating a task by specifying the stream=true flag. The agent sends events of several types: progress events with completion percentage and current status, artifact events with partial results (e.g., the first documents found in a research task), and a final complete event with the overall result.
+For tasks with intermediate results, A2A streams updates as Server-Sent Events on its HTTP bindings and as a server stream on gRPC. The agent sends status updates as the task moves between states and artifact updates as parts of the output become ready, for example the first documents a research task found.
 
-**Note on SSE vs Streamable HTTP:** A2A uses SSE for server-to-client streaming, which is distinct from MCP's transport evolution. MCP deprecated its HTTP+SSE *transport* (separate POST and SSE endpoints) in favor of Streamable HTTP (single endpoint). A2A's use of SSE is for *streaming task results* within its own HTTP-based protocol: a different architectural layer. A2A does not use MCP's transport mechanism; they are complementary protocols (MCP for tool/resource access, A2A for agent-to-agent coordination).
+**Note on SSE vs Streamable HTTP:** A2A uses SSE for server-to-client streaming, which is distinct from MCP's transport evolution. MCP deprecated its HTTP+SSE *transport* (separate POST and SSE endpoints) in favor of Streamable HTTP (single endpoint). A2A's use of SSE is for *streaming task results* within its own HTTP-based protocol: a different architectural layer. A2A does not use MCP's transport mechanism, and the two remain complementary: MCP for tool and resource access, A2A for coordination between agents.
 
-This is critical for user experience in agent systems: the user can see what is happening, receive intermediate results, and can cancel the task if the direction is wrong. For example, a research agent can stream discovered articles as the search progresses rather than waiting for the entire analysis to complete.
+Streaming matters for user experience in agent systems: the user sees progress, receives intermediate results, and can cancel the task if the direction is wrong. A research agent can stream articles as it finds them instead of making the user wait for the whole analysis.
 
 ## Multi-Agent Orchestration Patterns
 
@@ -130,39 +112,34 @@ A multi-level structure with delegation. Travel Planner Agent coordinates domain
 
 **Disadvantages:** Latency increases with depth, harder to debug, requires clear domain separation.
 
-## Adoption and Ecosystem
+## Adoption and Governance
 
-### Honest Adoption Assessment
+### Version and Governance History
 
-As of late May 2026, A2A has crossed from announcements into production. The protocol celebrated its first anniversary (April 2026) with **150+ participating organizations** and **22,000+ GitHub stars**. A2A is now complementary to MCP under the same governance body (AAIF/Linux Foundation), with both protocols co-evolving as the two standard layers of the agent communication stack. Production deployments are now live in major enterprise platforms: **Azure AI Foundry**, **Amazon Bedrock AgentCore**, **Salesforce**, **SAP**, and **ServiceNow**. These are not pilot integrations but production-grade implementations handling real workloads. The protocol reached **v1.0.0 stable** (March 2026), the first production-ready version, with key features: **Signed Agent Cards** for cryptographic identity verification, multi-agent hosting on a single endpoint, support for **stateless interactions**, and **standardized authentication** based on an OpenAPI-like auth schema. An **official Python SDK** was released, and Microsoft Agent Framework 1.0 (April 3, 2026) ships with full A2A support. **Microsoft Work IQ** (Build 2026, June 2) became the first platform-level A2A deployment: IQ agents use A2A for cross-framework coordination across M365, Azure, and third-party systems, with A2A/MCP/REST all GA as of June 16.
+Google announced A2A on April 9, 2025 with more than 50 technology partners and donated it to the Linux Foundation as the Agent2Agent project on June 23, 2025. Version 0.3 (July 2025) added gRPC, signed Agent Cards, and the new well-known path. Version 1.0.0 (March 12, 2026) was the first stable release: it renamed the RPC methods in PascalCase (`SendMessage`, `GetTask`), removed fields nobody had implemented, and moved the agent's endpoints into a list of supported interfaces. In August 2026 A2A joined the Agentic AI Foundation (AAIF), the Linux Foundation fund that has hosted MCP since December 2025, so the two protocols share a governance home.
 
-The protocol has effectively ceased to be experimental. MCP (tool integration) and A2A (agent-to-agent communication) are now the two complementary standards for agent systems, both in production and both under AAIF governance. However, most multi-agent systems still use direct API calls or framework-native patterns (LangGraph handoffs, CrewAI delegation) for intra-framework coordination: A2A's primary value is cross-framework and cross-organization agent interoperability.
+Two habits follow for anyone building on it. Record the A2A version each agent speaks, since 1.0 changed method names that 0.x clients called. And read partner lists as announcements of intent: a name in an announcement says that a company plans support, and only a deployment you can test shows that its agents answer.
 
-MCP, by contrast, has seen massive real-world adoption: 9,400+ verified servers, 97M+ monthly SDK downloads, 28% of Fortune 500 deploying servers, and integration into every major AI development tool (as of mid-June 2026). The practical reality is that most "agent-to-agent" coordination happens within a single framework or orchestrator, not across independent agents from different providers, which is A2A's primary use case.
+### Where A2A Fits in Practice
 
-A2A's value proposition strengthens as the industry moves toward truly autonomous, independently deployed agents that need to discover and coordinate with each other across organizational boundaries. This use case is emerging but not yet widespread.
+Most coordination between agents happens inside one framework or one orchestrator, through framework-native patterns such as LangGraph handoffs, CrewAI delegation, or the handoffs of the OpenAI Agents SDK. A2A's value is at the boundaries: between frameworks, between teams that deploy independently, and between organizations. That value grows with the number of independently deployed agents a system has to reach, so the first question is whether yours has any.
 
 ### A2A Compared to Alternatives
 
-A2A is not the only approach to inter-agent communication. Understanding the alternatives helps evaluate its positioning. The protocol landscape includes both legacy academic standards and modern purpose-built options, each with distinct trade-offs in transport flexibility, discovery mechanisms, and LLM awareness. The table below compares A2A against the most relevant alternatives.
+A2A is not the only approach to communication between agents. The table compares it with an earlier REST specification for agents, the classic academic standard, and a custom gRPC interface.
 
-| Aspect | A2A (Google) | Agent Protocol (AI21) | FIPA-ACL (classic) | Custom gRPC |
-|--------|--------------|----------------------|---------------------|-------------|
-| **Transport** | HTTP/WebSocket/gRPC | HTTP only | IIOP/HTTP | gRPC |
-| **Discovery** | Well-known URLs | Registry API | DF (Directory Facilitator) | Service mesh |
-| **Task model** | Async + streaming | Sync only | Performatives | Depends |
-| **Schema** | JSON Schema | OpenAPI | FIPA-SL | Protobuf |
-| **Adoption** | 150+ orgs, production (Azure, Bedrock, Salesforce) | Emerging | Academic | Custom |
+| Aspect | A2A | Agent Protocol | FIPA-ACL (classic) | Custom gRPC |
+|--------|-----|----------------|--------------------|-------------|
+| **Origin** | Google, 2025; Linux Foundation, then AAIF | E2B, 2023; later the AI Engineer Foundation | FIPA, 1990s | Your team |
+| **Transport** | JSON-RPC over HTTP, gRPC, HTTP+JSON | HTTP (REST) | IIOP/HTTP | gRPC |
+| **Discovery** | Agent Card at a well-known URL | Not defined | DF (Directory Facilitator) | Service mesh |
+| **Task model** | Long-running tasks, streaming, webhooks | Tasks divided into steps, with artifacts | Performatives | Depends |
+| **Schema** | JSON data model, with a gRPC binding | OpenAPI | FIPA-SL | Protobuf |
 | **LLM focus** | Native | Yes | No | No |
 
-**Why Google chose a new protocol:**
-1. **Existing standards (FIPA) are too academic**: too complex for practical use
-2. **Agent Protocol from AI21 is too simple**: lacks async, streaming, and rich capabilities support
-3. **Direct use of gRPC/REST requires ad-hoc coordination**: no standard patterns
+**Why a new protocol:** The reasons usually given are that FIPA-ACL was complex and saw little use outside research, that Agent Protocol's REST interface covered one agent's tasks and steps without discovery or streaming, and that plain gRPC or REST leaves every pair of teams to invent their own coordination conventions.
 
-**Actual timeline:** A2A was announced by Google in April 2025 with initial partner support. It was donated to the Linux Foundation in June 2025. In December 2025, MCP was donated to the Agentic AI Foundation (AAIF) co-founded by Anthropic, Block, and OpenAI, with Google, Microsoft, and Amazon among its members, establishing AAIF as the primary governance body for agent protocol standardization. Both MCP and A2A are now under AAIF governance, which may help with interoperability and convergence over time. In practice, MCP has seen far broader real-world adoption with 9,400+ verified servers and 97M+ monthly SDK downloads (as of mid-June 2026), while A2A has moved into early production in major enterprise platforms (Azure AI Foundry, Bedrock AgentCore, Salesforce, SAP, ServiceNow).
-
-**Open ecosystem questions:** Centralized vs. federated agent registry, approaches to Agent Card versioning, standardization path (W3C, IETF, or industry consortium). As of October 2026 the current A2A release is still 1.0.1 from May.
+**Open questions:** centralized or federated agent registries, the versioning of Agent Cards, and the path to a formal standard.
 
 ### A Third Layer: Agents Signing In to Businesses
 
@@ -177,68 +154,48 @@ Mechanically it is OAuth applied to agents:
 3. **Consent.** When the task needs the customer's account, the customer signs in through standard OAuth 2.0 on the business's own page and approves scopes, such as `poppy:read`, `poppy:write`, or scopes the business defines.
 4. **Continuity.** The resulting token works across the business's website, its APIs, and its own customer-service agent, so a session can move between channels without re-authenticating.
 
-It builds on OAuth 2.0, JSON Web Tokens, OpenAPI, and MCP rather than replacing any of them. The gaps are as instructive as the design. Payments, push notifications, and fine-grained permissions are not in the draft. As of mid-October Sierra's promised reference implementation was not yet public, and only third-party implementations existed. And the decisive question is commercial: a front door helps only if businesses outside the founding coalition choose to build one.
+It builds on OAuth 2.0, JSON Web Tokens, OpenAPI, and MCP rather than replacing any of them. The gaps are as instructive as the design. Payments, push notifications, and fine-grained permissions are not in the draft. In the draft's first weeks Sierra's promised reference implementation was not yet public, and only third-party implementations existed. And the decisive question is commercial: a front door helps only if businesses outside the founding coalition choose to build one.
 
-For an architect the useful reading is that agent identity now has two halves. Module 14, Agent Security covers the enterprise half, meaning who inside an organization authorized an agent and for how long. Poppy addresses the customer half, meaning which outside service lets an agent in and with what scope. A design that handles only one of them leaves the other to whoever builds it next.
-
-### A2A Partners
-
-At its April 2025 announcement, A2A listed 150+ partners (primarily announcements of intent rather than production implementations):
-
-**Cloud Providers:**
-- AWS
-- Microsoft Azure
-- Google Cloud (protocol author)
-
-**Agent Frameworks:**
-- LangChain
-- AutoGen (Microsoft)
-- CrewAI
-- Semantic Kernel
-
-**Enterprise:**
-- Salesforce (Agentforce)
-- SAP
-- ServiceNow
-- Atlassian
+For an architect the useful reading is that agent identity has two halves. Module 14, Agent Security covers the enterprise half, meaning who inside an organization authorized an agent and for how long. Poppy addresses the customer half, meaning which outside service lets an agent in and with what scope. A design that handles only one of them leaves the other to whoever builds it next.
 
 ### Integration with MCP
 
-Google and Anthropic coordinate protocol development for interoperability. In a typical agent ecosystem, Agent A (on Claude) and Agent B (on GPT-6) communicate with each other via the A2A Protocol. Each uses MCP to access their tools, Agent A to GitHub Server, Agent B to Jira Server.
+In a typical system, Agent A and Agent B, built on different models and frameworks, communicate through A2A, and each uses MCP to reach its own tools: Agent A a GitHub server, Agent B a Jira server.
 
 A typical scenario: Agent A receives a task via A2A from Agent B, uses MCP to access GitHub (e.g., reads code or creates a PR), and returns the result via A2A back to Agent B. This demonstrates a clean separation: A2A for coordination between agents, MCP for accessing data and tools.
 
 ## Security and Trust
 
-### Authentication Chain
+### Authentication
 
-A2A defines a trust chain through a central Identity Provider that issues tokens to agents (Agent A Token, Agent B Token, Agent C Token). During interaction, agents perform mutual verification: they exchange tokens and verify each other's rights. Each agent has an identity verifiable through OAuth2/OIDC.
+A2A has no identity provider of its own. Each agent declares in its Agent Card the schemes it accepts, the client obtains credentials out of band through an OAuth flow, an API key, or a client certificate, and the server authenticates every request. When a task needs more authority partway through, the agent can move it to AUTH_REQUIRED and wait for the client to supply it. Version 1.0 dropped the OAuth implicit and password flows and added the device code flow and PKCE.
 
-### Capability-Based Security
+### Least Privilege Belongs to the Deployment
 
-Instead of role-based access, A2A uses a capability-based security model. When delegating a task to an agent, the following are explicitly specified: requiredCapabilities (what is needed for execution), delegatedCapabilities (what the agent can do on its own), and restrictedCapabilities (what the caller must handle).
+The specification lets a skill declare its own security requirements and leaves authorization decisions to the server. Least privilege therefore comes from how you scope the credentials each client agent holds.
 
-For example, a "bookFlight" task may require flight:search, flight:book, and payment:process. But the agent receives delegation only for flight:search and flight:book, while payment:process remains with the caller: the agent must request payment confirmation through the INPUT_REQUIRED state. The principle of least privilege is applied automatically at the protocol level.
+Take a flight-booking delegation. Give the booking agent credentials that allow searching and booking, keep payment with the caller, and have the agent move the task to INPUT_REQUIRED when it needs a payment confirmation. The caller remains the only party that can pay, and the boundary holds because the booking agent never received the credentials to cross it.
 
 ### Audit Trail
 
-All interactions between agents are logged with detailed information for auditing. Each event includes a timestamp, taskId, source and target agents with their identities, the action performed (TASK_SUBMITTED, TASK_COMPLETED, etc.), the capability used, and metadata with a correlationId for tracing the entire call chain.
+The specification asks agents to provide audit trails for sensitive operations and leaves the format to the implementer. Task and context identifiers are the keys to correlate on. For each task, log the calling agent's identity, the skill invoked, the state transitions, and the artifacts returned, with a correlation identifier that follows the call chain across agents (Module 12, Tracing and Logging).
 
-This is critical for enterprise deployments with compliance requirements. It is possible to trace which agent did what, at whose request, and with what data. The audit trail also helps in debugging complex multi-agent workflows where understanding the sequence of events and the causes of failures is important.
+Enterprise deployments with compliance requirements need this: it shows which agent did what, at whose request, and with what data. The same trail helps debug multi-agent workflows, where the order of events usually explains the failure.
 
 ## MCP vs. A2A Comparison
 
-MCP and A2A serve fundamentally different integration layers: MCP connects an agent to tools and data sources, while A2A connects agents to each other. The following table highlights the architectural differences between the two protocols, which explains why production systems often use both simultaneously rather than choosing one over the other.
+MCP and A2A serve different integration layers: MCP connects an agent to tools and data sources, and A2A connects agents to each other. The table shows the architectural differences, which is why production systems often use both.
 
 | Aspect | MCP | A2A |
 |--------|-----|-----|
-| **Purpose** | Agent, then Tools/Data | Agent, then Agent |
-| **Pattern** | Client-Server | Peer-to-Peer / Orchestration |
-| **Tasks** | Sync + Async (Tasks primitive, Nov 2025) | Sync + Async + Streaming |
-| **Discovery** | Client configuration | Agent Cards + Well-Known URLs |
-| **State** | Stateless | Stateful (task lifecycle) |
-| **Transport** | stdio, Streamable HTTP | HTTP, WebSocket, gRPC |
-| **Author** | Anthropic | Google |
+| **Purpose** | Agent to tools and data | Agent to agent |
+| **Pattern** | Client-server | Peer-to-peer or orchestration |
+| **Tasks** | Synchronous, plus asynchronous through the Tasks extension | Synchronous, asynchronous, streaming, and webhooks |
+| **Discovery** | Client configuration and registries | Agent Cards at well-known URLs |
+| **State** | Stateless core since the 2026-07-28 revision | Stateful task lifecycle |
+| **Transport** | stdio, Streamable HTTP | JSON-RPC over HTTP, gRPC, HTTP+JSON |
+| **Origin** | Anthropic, November 2024 | Google, April 2025 |
+| **Governance** | AAIF since December 2025 | Linux Foundation from June 2025, AAIF since August 2026 |
 | **Focus** | Tools | Coordination |
 
 **When both are needed:**
@@ -248,14 +205,16 @@ MCP and A2A serve fundamentally different integration layers: MCP connects an ag
 
 ## Key Takeaways
 
-A2A Protocol solves the problem of coordination between autonomous agents, complementing MCP. If MCP is "how an agent gets data," then A2A is "how agents work together." As of May 2026, A2A is in production at Azure AI Foundry, Amazon Bedrock AgentCore, Salesforce, SAP, and ServiceNow, no longer experimental.
+A2A solves coordination between autonomous agents and complements MCP. If MCP is "how an agent gets data," then A2A is "how agents work together." Its value lies at the boundaries between frameworks, teams, and organizations, and inside one framework native handoffs usually suffice.
 
-Key features of A2A include Agent Cards for automatic discovery and capability description, full support for long-running tasks with a detailed lifecycle, streaming for receiving progressive results as execution proceeds, and multi-provider support enabling agents on different LLMs to interact with each other. The protocol is designed as an enterprise-ready solution with built-in support for security, audit trail, and compliance requirements.
+Agent Cards are JSON documents at a well-known URL that describe an agent's interfaces, capabilities, authentication, and skills. Skills declare media types and no input schema, so validate what a remote agent returns.
+
+A task moves from submitted and working to completed, failed, canceled, or rejected, with input-required and auth-required as interruptions the client answers. A client follows a task by polling, by streaming over Server-Sent Events, or through webhooks.
+
+Security rests on ordinary web mechanisms: TLS, declared authentication schemes, and signed Agent Cards since version 0.3. Agent identity across an organization, least privilege, and the audit trail are the deployment's responsibility.
 
 Orchestration architectural patterns (Hub-and-Spoke, Mesh, and Hierarchical) address different challenges. Hub-and-Spoke provides centralized control, Mesh delivers fault tolerance through peer-to-peer communication, and Hierarchical enables scaling complex systems through delegation.
 
-Security in A2A is implemented through a capability-based model with mutual agent authentication, an audit trail for all interactions, and the principle of least privilege at the protocol level.
-
-Understanding the complementary nature of MCP and A2A is critically important: MCP provides vertical integration (agent, then data and tools), while A2A implements horizontal integration (agent, then agent). Together they form a complete ecosystem for building complex multi-agent systems.
+A2A has changed in ways that break clients, as when version 1.0 renamed its methods, and in August 2026 it moved under the AAIF next to MCP. Record the version each agent speaks, and read partner lists as statements of intent.
 
 With protocols in place for agents to use tools (MCP) and coordinate with each other (A2A), Module 6 addresses the most common data pattern these protocols serve: Retrieval-Augmented Generation (RAG).

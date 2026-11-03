@@ -22,7 +22,7 @@ Frameworks differ most in how much of the system they decide for you. The table 
 
 Two layers sit under every category and last longer than any of them. One is the protocols, such as MCP for tools and A2A for calls between agents. The other is the serving engines that run models (Module 17, Production Inference Architecture). A framework that speaks the protocols can be swapped without rewriting the tools behind them.
 
-Some harnesses were extracted from products. The Claude Agent SDK packages the harness behind Claude Code as a library; Anthropic renamed it from Claude Code SDK in September 2025. OpenAI's Agents API, launched in public beta in September 2026, runs the harness behind Codex as a hosted service.
+Some harnesses were extracted from products. The Claude Agent SDK packages the harness behind Claude Code as a library, and Anthropic renamed it from Claude Code SDK in September 2025. OpenAI's Agents API, launched in public beta in September 2026, offered the harness behind Codex as a hosted service.
 
 ---
 

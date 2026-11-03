@@ -14,7 +14,7 @@ Even for events before the cutoff date, the model may have incomplete or distort
 
 RAG overcomes these limitations by connecting the model to up-to-date data sources. Instead of retraining the model every time documentation is updated, we simply update the knowledge base that the model queries.
 
-**A note on the RAG landscape (2026):** Basic RAG, the "retrieve-and-read" pattern described in this lesson, was the standard approach in 2023-2024 and remains valid for simple, single-hop queries (factual lookups, FAQ-style questions). For complex queries that require synthesis from multiple sources, multi-step reasoning, or iterative refinement, **agentic RAG** has become the production standard. Agentic RAG gives the agent control over the retrieval process: it plans which sources to query, evaluates results, and iterates when context is insufficient. See Advanced RAG for the full taxonomy of RAG architectures, including agentic RAG, Self-RAG, and CRAG.
+**Where basic RAG fits:** The "retrieve-and-read" pattern described in this lesson suits simple, single-hop queries such as factual lookups and FAQ-style questions. Queries that need synthesis from multiple sources, multi-step reasoning, or iterative refinement call for **agentic RAG**, which gives the agent control over retrieval: it plans which sources to query, evaluates results, and retrieves again when the context is insufficient. See Advanced RAG for the full taxonomy of RAG architectures, including agentic RAG, Self-RAG, and CRAG.
 
 ### Hallucinations and Reliability
 
@@ -90,19 +90,19 @@ Response quality depends on both the quality of the retrieved context and the mo
 
 A modern production-ready pipeline uses specialized solutions at each stage.
 
-**Stage 1: Ingest**: Firecrawl, Crawl4AI, or Unstructured.io collect data from web pages, PDF documents, APIs, and databases. Firecrawl is a commercial web scraper with JavaScript support that automatically extracts clean markdown. Crawl4AI is an open-source alternative with an LLM-first approach. Unstructured.io processes formats. LlamaHub provides a collection of 100+ loaders for data sources.
+**Stage 1: Ingest**: crawlers and parsers collect data from web pages, PDF documents, APIs, and databases. Web crawlers that render JavaScript and return clean Markdown (Firecrawl and Crawl4AI are two examples) handle the web, document parsers such as Unstructured handle office formats and PDFs, and RAG frameworks ship loader collections for common sources.
 
-**Stage 2: Chunk**: LlamaIndex or LangChain split documents into optimally sized parts. LlamaIndex offers semantic chunking and sentence splitter with a rich selection of strategies. LangChain provides RecursiveCharacterTextSplitter and SemanticChunker with flexible overlap settings. Jina AI Segmenter uses Late Chunking, chunking after embedding the entire document.
+**Stage 2: Chunk**: documents are split into parts sized for retrieval. Frameworks such as LlamaIndex and LangChain provide recursive, sentence-based, and semantic splitters with overlap settings. Module 06, Chunking Strategies covers the choice, including late chunking.
 
-**Stage 3: Embed**: converting text into numerical vectors for semantic search. OpenAI text-embedding-3-large remains a strong commercial option. Cohere embed-v3 supports multilingual and compression. bge-m3 is a top open-source choice: multilingual with support for 100+ languages and hybrid retrieval. GTE-Qwen2 and NV-Embed-v2 compete at the top of MTEB benchmarks among open-source models. jina-embeddings-v3 uses late interaction and a multilingual approach.
+**Stage 3: Embed**: text becomes vectors for semantic search. The options are hosted embedding APIs and open-weight models you run yourself. Public leaderboards reorder within months, so compare candidates on your own queries (Module 06, Embeddings and Vector Stores).
 
-**Stage 4: Store**: vector databases for storing embeddings and fast search. Qdrant is a specialized database for production with high performance and filtering. Weaviate is a specialized database with hybrid search out of the box. Pinecone is a managed service, serverless with minimal ops overhead. Chroma is an embedded database for prototyping. pgvector is a PostgreSQL extension for when PostgreSQL is already in use. Milvus is a distributed system for scaling to billions of vectors.
+**Stage 4: Store**: a vector database stores the embeddings and serves nearest-neighbor search with metadata filtering. The choice runs from a managed service through self-hosted engines to an extension of a database you already run, such as pgvector for PostgreSQL, and Module 06, Embeddings and Vector Stores compares the kinds.
 
-**Stage 5: Rerank**: improving result quality through cross-encoder models. A cross-encoder analyzes a "query-document" pair jointly, yielding a more accurate relevance score. Cohere Rerank is the quality leader, multilingual. Pinecone Rerank is integrated into Pinecone. bge-reranker-v2-m3 is open-source, multilingual. Jina Reranker has open weights with good quality.
+**Stage 5: Rerank**: a cross-encoder improves result quality by reading each query-document pair jointly, which yields a more accurate relevance score than comparing two vectors. Hosted reranking APIs and open-weight cross-encoders both exist, and an LLM can rerank a short list as well (Module 06, Retrieval Methods).
 
 A typical pattern: first retrieve top-100 documents using fast embedding search, then rerank them with a cross-encoder down to top-10 for passing to the LLM.
 
-**Stage 6: Evaluate**: RAGAS evaluates Context Relevancy, Faithfulness, and Answer Relevancy. LangSmith provides tracing, evaluation datasets, and A/B tests. Phoenix offers LLM observability and tracing. TruLens provides RAG evaluation with feedback functions.
+**Stage 6: Evaluate**: evaluation frameworks such as RAGAS and TruLens score context relevance, faithfulness, and answer relevance with an LLM judge, and tracing tools record each step so a failure can be traced to retrieval or to generation (Module 06, Advanced RAG).
 
 A typical production RAG pipeline: Ingest, then Chunk, then Embed, then Store, then Retrieve (hybrid search), then Rerank, then Generate, then Evaluate, then Observe.
 

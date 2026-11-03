@@ -160,7 +160,7 @@ Special attention should be paid to injection protection. If parameters are used
 
 ### Authorization and Authentication
 
-The MCP specification recommends OAuth 2.1 with PKCE (Proof Key for Code Exchange) for remote servers accessed over Streamable HTTP. The flow: the MCP client initiates an OAuth authorization request, the user authenticates with the identity provider, and the client receives a scoped access token. The MCP server validates the token on each request. PKCE prevents authorization code interception attacks: critical because MCP clients may run in environments where the client secret cannot be securely stored (desktop applications, CLI tools, browser extensions). The specification also supports Protected Resource Metadata (RFC 9728) and Enterprise Managed Authorization, which is now an official extension. Two changes arrived with 2026-07-28: authorization servers should include the `iss` parameter in responses per RFC 9207, and clients must validate it against the recorded issuer before redeeming the code. Dynamic Client Registration (RFC 7591) is deprecated in favour of Client ID Metadata Documents, remaining available only for authorization servers that do not support them. Client credentials are also bound to the issuer that granted them: key them by issuer identifier, never reuse them with a different authorization server, and re-register when the authorization server changes.
+The MCP specification recommends OAuth 2.1 with PKCE (Proof Key for Code Exchange) for remote servers accessed over Streamable HTTP. The flow: the MCP client initiates an OAuth authorization request, the user authenticates with the identity provider, and the client receives a scoped access token. The MCP server validates the token on each request. PKCE prevents authorization code interception attacks: critical because MCP clients may run in environments where the client secret cannot be securely stored (desktop applications, CLI tools, browser extensions). The specification also supports Protected Resource Metadata (RFC 9728) and Enterprise Managed Authorization, which is now an official extension. Two changes arrived with 2026-07-28: authorization servers should include the `iss` parameter in responses per RFC 9207, and clients must validate it against the recorded issuer before redeeming the code. Dynamic Client Registration (RFC 7591) is deprecated in favor of Client ID Metadata Documents, remaining available only for authorization servers that do not support them. Client credentials are also bound to the issuer that granted them: key them by issuer identifier, never reuse them with a different authorization server, and re-register when the authorization server changes.
 
 **Token scoping.** Scope tokens to the minimum permissions required. An MCP server exposing a database should request read-only scope unless the tool explicitly performs writes. Use separate scopes for different tool categories (e.g., `tools:read`, `tools:write`, `admin:manage`). The principle of least privilege applies directly: a compromised token with narrow scope limits the blast radius. Short-lived tokens (minutes rather than hours) with refresh token rotation further reduce exposure from token theft.
 
@@ -226,11 +226,11 @@ Distributed tracing allows tracking a request through the entire system: from cl
 
 ---
 
-## Modern MCP Ecosystem
+## Tooling for MCP Servers
 
-### FastMCP: The De Facto Standard
+### FastMCP and the Decorator Model
 
-FastMCP is a library created by Jeremiah Lowin (founder of Prefect) that became the de facto standard for developing MCP servers in Python. In late 2024, FastMCP was integrated into the official MCP SDK under the name `mcp.server.fastmcp`. Python SDK v2, which implements the 2026-07-28 specification, renamed the class to `MCPServer`; the decorator model described below carries over.
+FastMCP, a library by Jeremiah Lowin (founder of Prefect), introduced a decorator-based way to write MCP servers in Python. Its first version became part of the official Python SDK at the turn of 2025 as `mcp.server.fastmcp`, while FastMCP itself continued as a separate, actively developed project. Python SDK 2.0, released with the 2026-07-28 revision, renamed the class to `MCPServer`, and the decorator model described below carries over.
 
 **Advantages of FastMCP:**
 FastMCP provides declarative syntax with decorators, automatic JSON Schema generation from Python type hints, built-in parameter validation via Pydantic, and minimal boilerplate code. Developers do not need to manually describe tool schemas. They are automatically generated from type annotations.
@@ -246,25 +246,20 @@ The `@mcp.tool()` decorator registers a function as a tool: a function that perf
 MCP Inspector is the official tool for testing and debugging MCP servers. It allows interactive communication with the server, viewing available components, and testing calls.
 
 **Installation and Launch:**
-Inspector is installed via npx with the command `npx @anthropic-ai/mcp-inspector` for Node.js environments, or via pip with the command `pip install mcp-inspector` for the Python wrapper. It is critically important to use version 0.14.1 or higher, as earlier versions contained a serious security vulnerability (CVE-2025-49596), a Remote Code Execution (RCE) flaw where connecting to an untrusted MCP server via Inspector could allow the server to execute arbitrary code on the developer's machine. The vulnerability exploited insufficient input sanitization in Inspector's rendering of server-provided content. This incident shows a fundamental MCP security principle: never connect development tools to untrusted servers without sandboxing.
+Inspector runs through npx with `npx @modelcontextprotocol/inspector`. Use version 0.14.1 or later. Earlier versions had no authentication between the Inspector's browser client and its local proxy, so a malicious web page the developer visited could make the proxy launch commands over stdio and run code on the machine (CVE-2025-49596, disclosed in June 2025). The lesson reaches beyond Inspector: a developer tool that listens on localhost is reachable from any page the browser opens, so it needs authentication like any other service.
 
 **Inspector Capabilities:**
 Inspector provides viewing of the complete list of registered tools, resources, and prompts on the server. It allows interactive invocation of tools with parameters to test their behavior. It displays all JSON-RPC messages for debugging protocol interactions. It performs schema validation, checking that parameters and responses conform to declared types.
 
-### Current Ecosystem State
+### Choosing an SDK and Checking Clients
 
-**Official SDKs:**
-Python (`mcp` on PyPI), TypeScript (`@modelcontextprotocol/sdk`), Java/Kotlin (`mcp-kotlin-sdk`), C#/.NET (`ModelContextProtocol` on NuGet), Go (`github.com/mark3labs/mcp-go`), Swift, and Rust. The Python and TypeScript SDKs are the most mature with the broadest adoption, while the Java/Kotlin and C#/.NET SDKs have reached production readiness. Total SDK downloads exceeded 97M per month as of mid-June 2026.
+**SDKs.** The project maintains official SDKs in many languages, some co-maintained with a company (Go with Google, C# with Microsoft, Kotlin with JetBrains). Since February 2026 it has ranked them in tiers by results on a shared conformance suite, and a Tier 1 SDK must pass all of it. Check an SDK's current tier before depending on it, because the tier says how completely and how quickly it follows a new revision.
 
-**Supporting Clients:**
-Claude Desktop and Claude Code (production, first official clients), VS Code (native MCP support since version 1.102), Cursor (production), ChatGPT (production since mid-2025), Gemini (production), Microsoft Copilot (production), JetBrains IDEs (production), Devin Desktop (formerly Windsurf, production), Kiro (Amazon, production), Zed (production), and many others. Most major AI-powered development tools now support MCP natively.
-
-**Key Ecosystem Events:**
-In November 2024, Anthropic launched MCP. Throughout 2025, all major AI providers adopted MCP as the standard for tool integration. The official MCP Registry launched in September 2025, cataloging approximately 2,000 verified servers. In December 2025, MCP governance was transferred to the Agentic AI Foundation (AAIF), co-founded by Anthropic, Block, and OpenAI, with Google, Microsoft, and Amazon among its members, operating under the Linux Foundation. By mid-June 2026, the ecosystem includes 9,400+ verified servers (~9,652 in the official registry), with 28% of Fortune 500 deploying MCP servers and 41% of software organizations in production (Stacklok). MCP has become the cross-industry standard for AI agent integration.
+**Clients.** Desktop chat apps, IDEs, command-line agents, and agent frameworks act as MCP clients, and they differ in which parts of the protocol they implement: resources, prompts, elicitation, tasks, and extensions such as MCP Apps are each supported by some clients and not others. Test your server against the clients your users run, and do not assume that a feature in the specification is a feature in every host. Module 05, MCP Basics covers the protocol's history and governance.
 
 ### Security Considerations
 
-For MCP ecosystem security statistics (88% require credentials but 53% use insecure static secrets, only 8.5% implement OAuth), known incidents (mcp-remote RCE, Anthropic Git MCP CVEs), and the OWASP MCP Top 10 threat taxonomy, see Module 14, Agent Security.
+For research on how MCP servers handle credentials, known incidents such as the mcp-remote RCE and the Git MCP server CVEs, and the OWASP MCP Top 10 threat taxonomy, see Module 14, Agent Security.
 
 When developing MCP servers, consider several critical security aspects:
 

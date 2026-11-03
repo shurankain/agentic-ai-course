@@ -6,7 +6,7 @@ Multi-agent systems use a specialized team of agents instead of a single general
 
 The useful question is whether the task justifies the cost. Anthropic quantified the trade-off for its research system in June 2025: a Claude Opus 4 lead agent with Claude Sonnet 4 subagents outperformed single-agent Opus 4 by 90.2% on an internal research evaluation, and multi-agent runs used about 15 times the tokens of a chat interaction, against about 4 times for a single agent. The gain was real on that evaluation, and so was the cost.
 
-**Start with one agent.** The LangChain "State of Agent Engineering" survey (1,340 respondents, fielded in late 2025, vendor-run) found that 57% of respondents had agents in production. It did not count how many of those were multi-agent. Most production value comes from a well-designed single agent with good context engineering, strong tool integration, and a capable reasoning model (o3, Claude extended thinking, Gemini thinking). A single agent with tools handles FAQ/support, document analysis, data extraction, code generation, and content creation: the bulk of production use cases.
+**Start with one agent.** The LangChain "State of Agent Engineering" survey (1,340 respondents, fielded in late 2025, vendor-run) found that 57% of respondents had agents in production. It did not count how many of those were multi-agent. A single agent with good context engineering, strong tool integration, and a capable reasoning model handles FAQ and support, document analysis, data extraction, code generation, and content creation.
 
 **Multi-agent is justified in three specific scenarios.** First, when the task requires genuinely distinct expertise domains: security review is fundamentally different from performance review, and combining both dispositions in one agent degrades quality. Second, when parallel independent subtasks provide measurable latency benefit: searching five data sources at once approaches five times faster only when the searches take similar time, are not rate-limited, and dominate the run, because the slowest search and the sequential steps around it set the floor. Third, when adversarial validation improves reliability, a generator and a critic arguing about a financial analysis catch errors that a single agent misses.
 
@@ -80,13 +80,13 @@ The blackboard architecture is a three-component system: the board (multi-level 
 
 An event-driven approach where agents publish events and subscribe to event types. Agent A publishes "document_analyzed" with results; Agent B, subscribed to this event type, automatically receives it and begins its work. Advantages: loose coupling (agents do not need to know about each other), easy to add new agents (subscribe to existing events), natural parallelism. Disadvantages: harder to trace the flow of execution, event ordering can be complex, eventual consistency rather than immediate.
 
-Microsoft Agent Framework 1.0 uses an event-driven architecture internally. AutoGen 0.4 adopted this pattern before entering maintenance mode. For production systems, event buses (Kafka, RabbitMQ) provide the infrastructure for event-driven multi-agent coordination.
+AutoGen 0.4 (January 2025) rebuilt its runtime around this pattern, and Microsoft carried the design into its successor, Microsoft Agent Framework. For production systems, event buses such as Kafka or RabbitMQ provide the infrastructure for event-driven multi-agent coordination.
 
 ### Modern Protocol Stack
 
-**A2A (Agent-to-Agent Protocol, v1.0.0 stable)**: the standard for inter-agent communication across organizational and framework boundaries. Agent Cards describe capabilities, Tasks manage long-running work, and streaming delivers progressive results. A2A is designed for agents that need to discover and coordinate with each other without sharing a runtime, for example, a travel agent built on LangGraph coordinating with a hotel agent built on CrewAI. See Module 05, A2A Protocol for architecture details.
+**A2A (Agent-to-Agent Protocol)**: an open protocol for communication between agents across organizational and framework boundaries. Agent Cards describe capabilities, Tasks manage long-running work, and streaming delivers progressive results. A2A is designed for agents that need to discover and coordinate with each other without sharing a runtime, for example, a travel agent built on LangGraph coordinating with a hotel agent built on CrewAI. See Module 05, A2A Protocol for architecture details.
 
-**MCP (Model Context Protocol)**: the standard for agent-to-tool integration. While not a communication protocol between agents, MCP is critical for multi-agent systems because every agent needs tools. A shared MCP server ecosystem means agents built on different frameworks can access the same tools through a standardized interface. See Module 05, MCP Basics.
+**MCP (Model Context Protocol)**: an open protocol for connecting agents to tools. While not a communication protocol between agents, MCP matters to multi-agent systems because every agent needs tools, and agents built on different frameworks can reach the same MCP servers through one interface. See Module 05, MCP Basics.
 
 **FIPA-ACL**: a historical standard for agent message structure from the 1990s (Foundation for Intelligent Physical Agents). While important for establishing the vocabulary of agent communication (communicative acts: inform, request, query, propose, accept/reject), FIPA-ACL saw limited adoption in practice. Modern LLM agent systems use the lighter-weight A2A and MCP protocols.
 
@@ -159,13 +159,13 @@ Excessive complexity turns a simple task into a debugging nightmare.
 
 **5. Are the costs justified?** Multi-agent is more expensive in tokens, latency, debugging effort, and infrastructure. Anthropic's measurement of about 15 times a chat interaction's tokens for its multi-agent system, against 4 times for one agent, is one data point. Estimate each cost for your own design.
 
-**Additional cost-focused criteria (2026):**
+**Additional cost-focused criteria:**
 
 **6. Can you tolerate a multiple of the single-agent cost per query?** An illustrative calculation: if a single agent costs $0.01 per query and a multi-agent system with 6 specialists plus a supervisor costs $0.10, then at 100K queries a day the difference is $1,000 against $10,000 a day.
 
-**7. Do you have observability to debug multi-agent interactions?** Without tracing across agent boundaries, debugging multi-agent failures is nearly impossible. Ensure your monitoring stack (LangSmith, Langfuse, Braintrust) supports multi-agent traces before adopting this architecture.
+**7. Do you have observability to debug multi-agent interactions?** Without tracing across agent boundaries, debugging multi-agent failures is nearly impossible. Make sure your tracing follows one request through every agent it touches before adopting this architecture (Module 12, Tracing and Logging).
 
-**8. Does a single reasoning model with tools achieve <90% of required quality?** Reasoning models (o3, Claude extended thinking) increasingly internalize multi-step reasoning. If a single agent with tools comes close to the quality a multi-agent system would provide, the remaining gap rarely justifies paying a multiple of the cost. Prototype with single agent first; add multi-agent only when you hit clear capability boundaries.
+**8. Does a single reasoning model with tools achieve <90% of required quality?** Reasoning models handle much of the multi-step reasoning that once needed a pipeline of agents. If a single agent with tools comes close to the quality a multi-agent system would provide, the remaining gap rarely justifies paying a multiple of the cost. Prototype with a single agent first, and add multi-agent only when you hit clear capability boundaries.
 
 **Decision heuristic:** If fewer than 3 of the 8 questions above point toward multi-agent, use a single agent with tools.
 
@@ -179,17 +179,11 @@ Excessive complexity turns a simple task into a debugging nightmare.
 
 **Swarm for deterministic tasks** - if the step order is known, use a pipeline. Swarm is for exploration, not execution.
 
-## Market Reality (2026)
+## Where Multi-Agent Designs Fit
 
-Theory and practice diverge in multi-agent adoption. The LangChain "State of Agent Engineering" survey (1,340 respondents, fielded November 18 to December 2, 2025, vendor-run) gives one data point:
+Survey data says little about architectures. The LangChain "State of Agent Engineering" survey (1,340 respondents, fielded November 18 to December 2, 2025, vendor-run) found that **57% of respondents had agents in production**, up from 51% a year earlier, and it did not count how many of those systems were multi-agent. The case for starting with one agent rests on cost and on the task-structure evidence earlier in this lesson.
 
-**57% of respondents had agents in production**, up from 51% a year earlier. The survey did not count architectures. The case for starting with one agent rests on cost and on the task-structure evidence earlier in this lesson.
-
-**Where multi-agent is common in production:** Code review (parallel file analysis with specialized agents per concern: security, performance, style). Customer service (router agent + specialized agents per product/domain). Research (parallel search agents across different sources + synthesis agent). These are cases where the task has natural decomposition points and parallelism provides real benefit.
-
-**Where single-agent dominates:** FAQ/support chatbots, document analysis, data extraction, code generation, content creation. These are the bulk of production deployments, and a single capable agent with tools handles them well.
-
-**Enterprise platforms reinforce single-agent patterns.** Salesforce Agentforce primarily deploys single-agent workflows with deterministic orchestration. Amazon Bedrock AgentCore provides multi-agent capability but most customers use single agents. The market is telling us something: multi-agent is powerful but rarely necessary.
+Task structure is the better guide. Multi-agent designs suit work with natural decomposition points where parallel work pays: code review split by concern (security, performance, style), customer service with a router in front of product specialists, and research that searches many sources in parallel before one agent synthesizes the results. A single agent with tools suits FAQ and support chat, document analysis, data extraction, code generation, and content creation, where one context can hold the whole task.
 
 ---
 
@@ -199,6 +193,6 @@ Multi-agent systems overcome single-agent limitations through specialization, lo
 
 Multi-agent is justified for: distinct expertise domains (security review and performance review need different expertise), parallel independent tasks (5 searches simultaneously), and adversarial validation (generator + critic for high-stakes decisions). A single agent with tools handles the bulk of real-world use cases at a fraction of the cost, and multi-agent results run from large gains to large losses depending on how the task decomposes.
 
-Communication mechanisms range from tightly coupled (direct messages) to loosely coupled (event bus, A2A). Modern production systems use MCP for tool access and A2A for cross-framework agent coordination. Hierarchy is natural but creates single points of failure. Flat structures are more resilient but harder to coordinate.
+Communication mechanisms range from tightly coupled (direct messages) to loosely coupled (event bus, A2A). MCP covers tool access, and A2A covers coordination between agents built on different frameworks. Hierarchy is natural but creates single points of failure. Flat structures are more resilient but harder to coordinate.
 
-Real-world deployments (Microsoft IQ, Salesforce Agentforce, Amazon Bedrock AgentCore) confirm: most enterprise multi-agent value comes from well-defined patterns (fan-out/fan-in, router + specialists) rather than complex emergent coordination. Start with established patterns, not novel architectures.
+Established patterns with natural decomposition points, such as fan-out and fan-in or a router in front of specialists, are easier to test and debug than emergent coordination. Start with them before trying a novel architecture.

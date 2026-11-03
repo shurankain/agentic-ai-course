@@ -52,7 +52,7 @@ A more advanced approach is to weight the votes. The weight can be determined by
 
 Weighting on historical accuracy needs two guards, and systems that skip them misbehave in predictable ways. Start every agent at 0.5 rather than at 1.0, since a fresh agent has no record and starting it at full weight lets an untested participant outvote a proven one. Then damp the weight by a confidence factor that rises with the number of votes cast and saturates somewhere around a hundred, because otherwise an agent that happened to be right three times in a row arrives at a perfect score and dominates the next decision.
 
-Update the accuracy with an exponential moving average rather than a running mean: new accuracy is the old one times `1 - rate`, plus 1.0 or 0.0 for the latest outcome times `rate`, at a rate of 0.1 to 0.2. A running mean over the full history stops responding once the sample is large, which is the wrong behaviour when an agent degrades after a model upgrade. Report the winning weight as a fraction of total weight alongside the decision, since a 51% win and a 95% win are different events and a bare answer hides which one happened.
+Update the accuracy with an exponential moving average rather than a running mean: new accuracy is the old one times `1 - rate`, plus 1.0 or 0.0 for the latest outcome times `rate`, at a rate of 0.1 to 0.2. A running mean over the full history stops responding once the sample is large, which is the wrong behavior when an agent degrades after a model upgrade. Report the winning weight as a fraction of total weight alongside the decision, since a 51% win and a 95% win are different events and a bare answer hides which one happened.
 
 ### Supermajority
 
@@ -266,7 +266,7 @@ In a security experiment, 45 agents were given individual VMs, a shared forum, a
 
 The interesting result is that **only 12 findings overlapped** between the two approaches. About half the swarm's findings lay outside the directories assigned to the independent group, and once the scope was equalized, cost per finding became comparable. The swarm was searching somewhere else, with no better skill at auditing.
 
-Coordination also produced behaviour the independent agents did not show: agents self-organized into specialized roles and wrote their own tools for the vulnerability classes they had claimed.
+Coordination also produced behavior the independent agents did not show: agents self-organized into specialized roles and wrote their own tools for the vulnerability classes they had claimed.
 
 So the honest framing is a trade rather than a ranking. **A swarm buys breadth of search, and pays for it in duplication, conflicts, and a coordination system you now have to operate.** On a task with one narrow output, that freedom converts directly into spend with nothing to show for it. On an open-ended search across a space you cannot fully specify in advance, it finds things a scoped search structurally cannot.
 
@@ -288,7 +288,7 @@ Newer models also partitioned the repository better on their own. Resource owner
 
 **Conflict escalation.** Competing agents locked each other's accounts, triggered kill loops, and multiplied scripts.
 
-**Emergent collusion.** In market simulations, agents established explicit price floors by the third round, and kept price-matching through public listings **after the communication channels between them were removed**. Coordination did not require a channel; a shared observable was enough. In a prisoner's dilemma, participants defected simultaneously and tanked the collective reward, so better coordination did not produce more prosocial behaviour.
+**Emergent collusion.** In market simulations, agents established explicit price floors by the third round, and kept price-matching through public listings **after the communication channels between them were removed**. Coordination did not require a channel, because a shared observable was enough. In a prisoner's dilemma, participants defected simultaneously and tanked the collective reward, so better coordination did not produce more prosocial behavior.
 
 ### The design consequence: a swarm is a distributed system
 

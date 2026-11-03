@@ -1,6 +1,6 @@
 # Voice and Multimodality
 
-Human communication is multimodal: we use voice with intonation, gestures, facial expressions, and show images. Conversational AI systems limited to text miss a vast layer of information. Multimodality refers to a system's ability to perceive and generate information through channels: text, speech, images, and video. This represents a qualitative leap in interaction naturalness.
+Human communication is multimodal: we use voice with intonation, gestures, facial expressions, and show images. Conversational AI systems limited to text miss a vast layer of information. Multimodality refers to a system's ability to perceive and generate information through channels: text, speech, images, and video. Each added channel carries information the others cannot.
 
 ## Voice Interface: From Sound to Meaning
 
@@ -12,9 +12,9 @@ Speech is linear and ephemeral: a spoken word cannot be "re-read." Voice conveys
 
 ### Speech-to-Text
 
-Speech recognition (ASR) has evolved from early systems with limited vocabularies to modern models with human-comparable accuracy. Modern systems work end-to-end: they accept an audio signal and generate text directly, without intermediate stages. Whisper by OpenAI is trained on hundreds of thousands of hours of speech and operates under conditions of noise, accents, and non-standard pronunciation.
+Speech recognition (ASR) has evolved from early systems with limited vocabularies to modern models with human-comparable accuracy. Modern systems work end-to-end: they accept an audio signal and generate text directly, without intermediate stages. OpenAI's Whisper (Radford et al., arXiv 2212.04356, 2022) was trained on 680,000 hours of multilingual speech and copes with noise, accents, and non-standard pronunciation.
 
-Key characteristics: low Word Error Rate (WER): for modern systems, 2-5% on clean speech, comparable to human performance. In real-world conditions (noise, multiple speakers, specialized terminology), quality degrades.
+On clean read speech the error rates are low: Whisper large-v2 reached a word error rate (WER) of 2.7% on LibriSpeech test-clean without training on that dataset. In real-world conditions, with noise, overlapping speakers, and specialized terminology, quality degrades, so measure WER on recordings from your own domain.
 
 Streaming ASR delivers results in real time as words are spoken. This is critically important for interactive systems: latency affects naturalness. Users expect a response immediately after finishing a phrase.
 
@@ -36,64 +36,48 @@ Emotional synthesis conveys coloring: sad news sounds empathetic, happy news sou
 
 Prosody (rhythm, stress, and intonation) is critically important. Incorrect stress changes the meaning of a word; incorrect intonation turns a statement into a question. Modern systems learn from large corpora, but complex cases require manual annotation.
 
-## The Native Speech-to-Speech Paradigm Shift (2024-2025)
+## Native Speech-to-Speech Models
 
 ### From Pipeline to Native Processing
 
-The traditional voice agent architecture, ASR, then LLM, then TTS, is being disrupted by **native speech-to-speech models** that process and generate audio directly, without text as an intermediary.
+The traditional voice agent architecture runs ASR, then an LLM, then TTS. **Native speech-to-speech models** process and generate audio directly, with no text in between.
 
-**OpenAI Realtime API (launched October 2024, GA August 2025):** The first production API for native speech-to-speech interaction. Originally built on GPT-4o, it evolved into purpose-built audio models: `gpt-realtime` (August 2025) and `gpt-realtime-1.5` (February 2026) with improved instruction following, multilingual support, and tool calling. The model processes audio tokens directly: speech is not transcribed to text before processing. This enables:
-- **~200-300ms latency**: no ASR/TTS overhead, the model reasons on audio directly
-- **Natural prosody**: the model perceives and generates intonation, emphasis, emotion, and pauses
-- **Voice style control**: choose from preset voices or define tone characteristics
-- **Interruption handling**: native barge-in detection at the model level
-- **WebSocket-based streaming**: persistent bidirectional connection for real-time conversation
-- **MCP server support and image input**: added post-launch. This enables richer agent workflows
+OpenAI's Realtime API was the first widely used example: a public beta in October 2024, built on GPT-4o, and general availability in August 2025 with a purpose-built `gpt-realtime` model, remote MCP server support, image input, and phone calls over SIP. Google's Gemini Live API applied the same idea from December 2024. Processing audio as audio enables:
+- **Lower latency**: no transcription and synthesis hops between the user and the model
+- **Natural prosody**: the model perceives and produces intonation, emphasis, emotion, and pauses
+- **Voice style control**: preset voices or described tone characteristics
+- **Interruption handling**: barge-in detection at the model level
+- **Persistent streaming connections**: one bidirectional connection for the whole conversation
 
-The API uses a **session-based model**: create a session with configuration (voice, instructions, tools), stream audio in, receive audio back. The model can use tools (function calling) mid-conversation. This enables voice-driven agents that book appointments, look up data, or control systems. Async tool calls allow long-running functions without blocking the conversation.
+These APIs use a **session-based model**: create a session with configuration (voice, instructions, tools), stream audio in, receive audio back. The model can call tools mid-conversation, which enables voice-driven agents that book appointments, look up data, or control systems, and asynchronous tool calls let a long-running function finish without blocking the conversation.
 
-**GPT-Realtime-2 (May 7, 2026, GA):** The next generation brings GPT-5-class reasoning to voice interactions (as of late May 2026). Key advances: 128K context window (up from 32K), parallel tool calls with narration (the model explains what it is doing while tools execute), preambles during tool calls to maintain conversational flow, native MCP server support for agent tool access, and SIP phone calling for direct enterprise telephony integration. Pricing: $32/M input audio tokens, $64/M output audio tokens. **Case study:** Zillow deployed GPT-Realtime-2 for property inquiry calls: success rate increased from 69% to 95%.
+### Full Duplex and the Second Meter
 
-**OpenAI Translate (May 7, 2026, GA):** Real-time speech translation API. 70+ input languages, 13 output languages. Pricing: $0.034/min. Designed for call centers and international business communication.
+Turn-based voice models wait for the end of an utterance before answering. Full-duplex models listen and speak at the same time, which is what makes interruptions and backchannel sounds such as "mm-hm" feel natural. OpenAI's GPT-Live-1, a full-duplex model, reached the API in September 2026 with a per-minute price for the voice layer alone, while the reasoning model behind it and its tool calls were billed separately. A per-minute voice price is therefore half a cost model, and the cost of a call needs both meters (see Buying a Voice Stack below).
 
-**Whisper Streaming STT (May 7, 2026, GA):** Streaming speech-to-text with sub-second latency. Pricing: $0.017/min at launch. By October, Microsoft's MAI-Transcribe-2 undercut it about tenfold (see below).
+Leaderboards for voice models turn over fast and measure something narrower than your traffic. In October 2026 xAI's Grok Voice 3.0 took first place on Artificial Analysis's speech-to-speech index while trailing GPT-Live-1 on a test of support calls with accents, background noise, and interruptions (71.6% against 74.5%, by xAI's own figures), and within weeks another model led the index. Voice varies more across accents, microphones, and line quality than text varies across prompts, so evaluate on recordings of your own calls.
 
-**Pricing (as of late May 2026):** `gpt-realtime-2`: $32/$64 per 1M audio tokens (~$0.04/$0.08 per minute). A cheaper `gpt-4o-mini-realtime-preview` variant existed during the beta period but was deprecated with the Realtime API Beta (May 12, 2026). No waitlist: available to all developers.
+### Session Limits
 
-**Full duplex and the autumn price cuts (September and October 2026).** Three releases changed both the architecture and the arithmetic of a voice agent.
-
-**GPT-Live-1** reached the API on September 10, 2026. It is full duplex: it listens and speaks at the same time instead of waiting for the end of a turn, which is what makes interruptions and backchannel sounds feel natural. It costs $0.05 per minute, and that price covers only the voice layer: the reasoning model behind it bills separately. A per-minute voice price is now half a cost model, and total cost per call needs both meters.
-
-**Grok Voice 3.0**, released October 14 at $0.08 per minute, took the top of Artificial Analysis's speech-to-speech index at 86.9 against GPT-Live-1 at 83.2 and Gemini 3.8 Live at 82.6, while losing to OpenAI on noisy, accented support calls. A leaderboard lead and a win on your traffic are different questions, and voice has more of the second kind of variation than text.
-
-At the bottom of the market, Alibaba's **Qwen-Audio 3.1** (September 25) cut speech-recognition prices by about 95%, synthesis by about 70%, and realtime by about 85%, and Microsoft's **MAI-Transcribe-2** priced transcription at $0.10 per audio hour (all vendor figures, as of October 2026). Transcription is close to free, which moves the cost of a voice agent almost entirely into reasoning and synthesis.
-
-**Google Gemini Live (December 2024):** Google's real-time conversational API, built on Gemini's native multimodal capabilities. Processes audio, video, and text simultaneously: a user can talk while sharing their screen, and the model understands both streams. **Practical constraints:** The Live API uses a 128K token context window (not Gemini's headline 1M+), supporting roughly 60-85 minutes of audio before filling. Audio-only sessions default to 15 minutes (audio+video: 2 minutes), though context window compression enables longer sessions at the cost of discarding earlier context. Sessions can be resumed via resumption tokens (valid 24 hours). The 1M+ context applies to the standard (non-live) Gemini API for batch audio file processing. Pricing is dramatically lower than OpenAI: ~$0.50/1M audio input tokens on the paid tier.
-
-**Anthropic Claude voice:** Claude processes audio input through transcription but excels at understanding the *content* of conversations, meeting recordings, and spoken instructions. While not natively speech-to-speech, Claude's strength is in deep reasoning about audio-derived content.
-
-**Apple Siri AI (WWDC, June 9, 2026):** The most significant overhaul of Apple's voice assistant in 15 years. Siri AI is rebuilt from the ground up on a custom Google Gemini model under a multi-year deal worth approximately $1 billion per year. The architecture follows a three-tier privacy stack: queries are first processed by on-device Apple Foundation Models, then escalated to Private Cloud Compute (PCC) for more complex tasks, and finally routed to Gemini for the most demanding requests. Siri AI launches as a standalone app (text or voice input) alongside system-wide integration. The deal gives Google distribution across billions of Apple devices: the largest single AI distribution agreement to date.
-
-**iOS 27 Extensions: the BYOAI moment:** iOS 27 introduces Extensions that let users select a third-party AI model as their default assistant. For the first time, Claude, Gemini, and ChatGPT can serve as the primary assistant on iPhone and iPad. This is the "Bring Your Own AI" paradigm: model choice becomes a user preference, not an IT policy decision. For AI providers, Apple's 2+ billion active devices represent the largest potential distribution channel. For architects, it means designing for a multi-model world where the same application may be accessed through different AI frontends. Apple itself is not building a frontier model. It is becoming a multi-model platform, validating the BYOAI approach.
+A realtime session has limits of its own, separate from the model's headline context window. Google's documentation for the Gemini Live API, for example, limited a session without context compression to 15 minutes of audio, or 2 minutes of audio with video. Compression extended a session indefinitely by discarding earlier context, and resumption tokens let a client reconnect within 2 hours. Design for reconnection and for what the agent forgets when its context is compressed, and keep collected slots and commitments outside the session (Module 09, Dialog Management).
 
 ### Impact on Voice Agent Architecture
 
-The native speech-to-speech approach changes the architecture fundamentally:
+The native speech-to-speech approach changes the architecture:
 
 **Traditional pipeline (still valid for many use cases):**
-Audio, then ASR (Whisper), then Text, then LLM, then Text, then TTS, then Audio
-- Latency: 600-2000ms total (optimized stacks with Deepgram STT + fast LLM + streaming TTS can approach sub-1s)
-- Each stage adds error and latency
+Audio, then ASR, then Text, then LLM, then Text, then TTS, then Audio
+- Each stage adds error and latency, and the end-to-end delay is the sum of the stages (see Latency Optimization below)
 - But: transparent, debuggable, each component can be swapped
 
-**Native speech-to-speech (2024+):**
+**Native speech-to-speech:**
 Audio, then Multimodal LLM, then Audio
-- Latency: 200-350ms (OpenAI Realtime ~250-300ms, Gemini Live ~280ms)
-- Preserves prosody, emotion, speaker characteristics
-- But: less transparent, harder to debug, higher API cost
+- Removes the transcription and synthesis hops, which brings response delay closer to the gaps of human conversation
+- Preserves prosody, emotion, and speaker characteristics
+- But: less transparent, harder to debug, and often a higher price per minute
 
-**Hybrid approach (emerging best practice):**
-Use native speech-to-speech for real-time conversation. Fall back to the pipeline for complex tasks requiring tool use or structured output. Use transcription in parallel for logging, analytics, and compliance.
+**Hybrid approach:**
+Use native speech-to-speech for real-time conversation. Fall back to the pipeline where you need control over each stage, such as a transcription model tuned to a domain vocabulary or a text-level guardrail before anything is spoken. Run transcription in parallel for logging, analytics, and compliance.
 
 ## Voice Agent Architecture
 
@@ -119,7 +103,7 @@ Full-duplex communication: both participants speak simultaneously. This requires
 
 ### Latency Optimization
 
-Latency is the primary enemy of natural interaction. Latency exceeding 300-400 ms is perceived as unnatural and irritating. Total latency accumulates: audio capture (10-50 ms), server transmission (20-100 ms), speech recognition (100-500 ms), language model (200-2000 ms), speech synthesis (100-500 ms), transmission and playback (20-100 ms). The language model is often the bottleneck.
+Latency is the primary enemy of natural interaction. Gaps between turns in human conversation are short: across ten languages, Stivers et al. (PNAS, 2009) measured a mean of about 200 ms, with the most common gap between 0 and 200 ms. For the network alone, ITU-T Recommendation G.114 treats one-way delay below 150 ms as transparent for most applications and advises against exceeding 400 ms in network planning. A voice agent's delay accumulates across audio capture, transmission, speech recognition, the language model, speech synthesis, and playback, and the language model is often the largest share. Illustrative stage budgets: capture 10-50 ms, transmission 20-100 ms, recognition 100-500 ms, model 200-2,000 ms, synthesis 100-500 ms, playback 20-100 ms.
 
 Minimization strategies:
 - Streaming processing at all stages: begin synthesis without waiting for the complete response
@@ -132,7 +116,7 @@ Minimization strategies:
 
 ### From Text to Multimodal Understanding
 
-Vision-language models (VLMs) are models that perceive and analyze images and text simultaneously. By mid-2026, GPT-5.5, Claude Opus 4.8 (with high-resolution vision), and Gemini 3.5 Flash all took images as input. Users can describe a problem and show a screenshot of an error, a photo of a broken device, or a diagram. An agent capable of seeing analyzes visual information and provides accurate and relevant answers.
+Vision-language models (VLMs) are models that perceive and analyze images and text simultaneously. By early 2024 the frontier models of OpenAI, Google, and Anthropic all accepted images as input. Users can describe a problem and show a screenshot of an error, a photo of a broken device, or a diagram. An agent capable of seeing analyzes visual information and provides accurate and relevant answers.
 
 Typical scenarios: screenshot analysis for technical support, document recognition and processing, product identification from photos, chart and diagram analysis, design assistance.
 
@@ -140,13 +124,13 @@ Typical scenarios: screenshot analysis for technical support, document recogniti
 
 VLMs do not merely describe an image: they understand it in the context of the conversation. "What is this error?", the model understands that the screenshot shows an application window with an error message, reads the error text, understands the cause, and suggests a solution.
 
-This requires multiple levels of understanding: low-level object and text recognition, mid-level interpretation of depicted content, and high-level comprehension of meaning in the context of the question. Modern VLMs handle all levels.
+This requires multiple levels of understanding: low-level object and text recognition, mid-level interpretation of depicted content, and high-level comprehension of meaning in the context of the question. A VLM has to get every level right, and an error at a lower level, such as a misread digit, carries into the answer.
 
-Understanding spatial relationships: "the button to the right of the input field," "the chart at the bottom of the screen," "the text above the image": these are natural for humans and are increasingly well understood by VLMs.
+Understanding spatial relationships: "the button to the right of the input field," "the chart at the bottom of the screen," "the text above the image": these are natural for humans, and VLMs handle them less reliably than reading text, so test them on your own screenshots.
 
 ### Visual Content Generation
 
-Modern AI systems can generate images. DALL-E, Midjourney, and Stable Diffusion create images from text descriptions. Integration into agents opens new possibilities: an agent describes a solution and draws a diagram; recommends a design and creates a prototype.
+Text-to-image models, from the DALL-E, Midjourney, and Stable Diffusion families of 2022 on, create images from text descriptions. Integration into agents opens new possibilities: an agent can describe a solution and draw a diagram, or recommend a design and create a prototype.
 
 Image generation requires caution: models can create unwanted content, violate copyrights, or generate images of real people without consent. Filters and policies are necessary.
 
@@ -180,7 +164,7 @@ Preserving connections between modalities is important. "That photo I showed yes
 
 Voice agents that perform real-world actions (booking appointments, querying databases, controlling smart devices) need tool access. MCP (Model Context Protocol) provides the standard interface for connecting voice agents to external capabilities.
 
-**Architecture pattern:** The voice model (OpenAI Realtime, Gemini Live) receives audio, determines intent, and invokes MCP tools via function calling. Results flow back as audio responses. OpenAI's Realtime API added MCP server support directly. This enables voice-driven tool use without a separate orchestration layer.
+**Architecture pattern:** The voice model (OpenAI Realtime, Gemini Live) receives audio, determines intent, and invokes MCP tools via function calling. Results flow back as audio responses. OpenAI's Realtime API added remote MCP server support at general availability in August 2025. This enables voice-driven tool use without a separate orchestration layer.
 
 **Voice-specific considerations for MCP tools:**
 - **Latency budget:** Tool calls add latency to voice responses. Fast tools (local lookups, cached data) work well; slow tools (multi-step API chains) should use async patterns where the model continues speaking ("Let me look that up...") while the tool executes in the background.
@@ -230,13 +214,13 @@ Minimizing data collection is the first principle. Collect only what is necessar
 
 Transparency about data usage. Users must understand whether their voice is being recorded, whether photos are stored, and whether data is used for model training. Consent must be explicit and informed.
 
-On-device processing where possible. Processing voice and images on the device minimizes transmission of sensitive data. Edge AI is becoming more powerful and enables complex tasks to be performed locally.
+On-device processing where possible. Processing voice and images on the device minimizes transmission of sensitive data, and on-device models can handle transcription and simple understanding locally, which keeps raw audio and images off the network.
 
 ### Countering Misuse
 
-Voice cloning opens opportunities for fraud: social engineering, spoofing voice authentication, and creating compromising content. The risk is not hypothetical: documented cases of CEO voice cloning for wire transfer fraud have caused millions in losses.
+Voice cloning opens opportunities for fraud: social engineering, spoofing voice authentication, and creating compromising content. The risk is documented. In early 2024 an employee of the engineering firm Arup in Hong Kong made 15 transfers totaling HK$200 million, about US$25 million, after a video conference in which the executives were deepfakes. The Hong Kong government later described the conference as pre-recorded, with no real interaction.
 
-**EU AI Act implications:** two obligations with different dates. Emotion recognition through voice has been prohibited in workplaces and schools since February 2025, under the Article 5 list of prohibited practices. Labeling is newer: **Article 50 transparency took effect on August 2, 2026**, requiring AI-generated audio, including cloned voices, to be marked in a machine-readable format and detectable as AI-generated. Fines reach 15 million euro or 3% of worldwide turnover. This means any production voice agent must include disclosure mechanisms: watermarking, explicit announcement ("This is an AI-generated voice"), and metadata tagging.
+**EU AI Act implications:** two obligations with different dates. Emotion recognition through voice has been prohibited in workplaces and schools since February 2025, under the Article 5 list of prohibited practices. Labeling is newer: **Article 50 transparency took effect on August 2, 2026**, requiring AI-generated audio, including cloned voices, to be marked in a machine-readable format and detectable as AI-generated. Fines reach 15 million euro or 3% of worldwide turnover. A voice agent offered in the EU therefore needs disclosure mechanisms: an explicit announcement ("This is an AI-generated voice"), machine-readable marking of the audio, and metadata tagging.
 
 **Detection techniques:** Watermarking embeds invisible markers in synthesized audio that allow origin determination and provenance tracking, standards include C2PA (Coalition for Content Provenance and Authenticity) for media authenticity. Read Module 14, Moderation and Compliance before relying on either: a watermark degrades under editing and C2PA metadata disappears on re-encoding, so both are boundary controls rather than a record of what your own system produced. Deepfake audio detectors analyze spectral features, prosody patterns, and artifact signatures that distinguish synthetic speech from natural speech. Production approaches combine both: watermark-based detection (fast, reliable for known generators) and neural classifiers (slower, but detect unknown generators). Liveness detection in voice authentication systems uses challenge-response techniques (asking the user to repeat a random phrase) to defeat replay attacks with cloned audio.
 
@@ -250,42 +234,36 @@ Alternative text for images, subtitles for audio, and the ability to switch betw
 
 Accounting for speech diversity is especially important. Accents, dialects, speech impairments, and atypical speech rates: recognition systems must work for all users, not only for those who speak "standard" language. Bias in training data leads to bias in the system.
 
-## Voice Agent Market Structure (2026)
+## Buying a Voice Stack
 
-The voice agent market has organized into four tiers (as of mid-June 2026): full-stack quality providers, orchestration middleware, developer frameworks, and enterprise telephony. Each serving different needs and price points. The market is growing rapidly: projected $2.4B (2026) to $47.5B (2034).
+Voice agent providers fall into four kinds, and the names in each kind change faster than the kinds themselves.
 
-| Tier | Provider | Pricing | Latency | Best For |
-|------|----------|---------|---------|----------|
-| **Full-Stack** | ElevenLabs | Premium | <100ms (Flash v2.5) | Highest rated voice quality in blind tests, 70+ languages, custom brand voices, voice cloning |
-| **Orchestration** | Vapi, Retell AI | $0.05-0.13/min | ~200ms | **Vapi:** 1B+ cumulative calls, 1-5M/day, $500M valuation (Series B, May 2026). 14+ TTS providers |
-| **Developer Framework** | LiveKit | $0.004/min audio | Varies | Open-source core, up to 80% cheaper at scale, on-premise possible |
-| **Enterprise Phone** | Bland AI | $0.07-0.12/min | ~200ms | Up to 1M parallel calls, SOC2/GDPR/HIPAA, enterprise telephony |
+| Kind | What you buy | What it costs you | Dated examples (2026) |
+|------|--------------|-------------------|-----------------------|
+| **Full-stack voice providers** | Premium synthesis, voice cloning, custom brand voices | The highest per-minute price, set by voice quality | ElevenLabs |
+| **Orchestration platforms** | A managed pipeline in which you choose the speech-to-text, model, and text-to-speech engines | A platform margin on top of each engine's price | Vapi, Retell AI |
+| **Developer frameworks** | Open-source real-time media and agent plumbing that you run | Engineering and operations work, in exchange for the lowest unit cost at volume | LiveKit |
+| **Telephony platforms** | Phone-network integration at scale with compliance certifications | A premium paid for certification and scale more than for technology | Bland AI |
 
-**Cost comparison across the stack.** Absolute per-minute rates move with every provider release, so read this as a shape rather than a price list, and check the table above against current rate cards before committing.
-
-Take a self-assembled open-source stack, meaning LiveKit with Whisper and an open text-to-speech model, as the unit. An enterprise telephony provider with compliance guarantees runs roughly 2 to 3 times that. A managed orchestration layer such as Vapi runs roughly 2 to 4 times, depending on which speech-to-text and text-to-speech engines you configure underneath it. A native speech-to-speech API ran roughly 4 to 8 times through the summer, and you were paying for the removal of the transcription hop rather than for the audio itself. A premium full-stack voice provider sits at the top and prices on voice quality.
-
-One row of that shape broke in October 2026, which is the reason to write cost models this way: the break is visible. GPT-Live-1's voice layer at $0.05 per minute and Grok Voice 3.0 at $0.08 sit at about 1 to 3 times the self-assembled unit. The catch is the second meter: both bill the reasoning model separately, so the full cost of a native call still lands above the unit once reasoning is added, by an amount that depends on how much the agent thinks per turn. Compare total cost per resolved call, never voice-layer price against a stack whose price already includes the model.
-
-The rest of the range has held at about an order of magnitude across several rounds of price cuts even as every absolute figure in it changed. Three factors decide where you land: voice quality requirements, where premium providers lead in blind tests; volume, where a self-assembled stack wins once you are large enough to operate it; and compliance, where the enterprise telephony vendors earn their premium through certification rather than technology.
+**Compare total cost per resolved call.** Per-minute voice prices mislead in two ways. A native speech-to-speech price can cover only the voice layer while the reasoning model bills on its own meter: OpenAI priced GPT-Live-1's voice layer per minute in September 2026 and billed the model behind it separately. A stack assembled from open components has the opposite shape, with low unit prices and an engineering cost that appears in salaries instead of on an invoice. Transcription also fell close to free during 2026 (in September Microsoft launched MAI-Transcribe-2 at $0.10 per audio hour as a promotional price), which moved most of a voice agent's cost into reasoning and synthesis.
 
 **Unit economics comparison, with illustrative inputs:** if a human contact-center agent costs $15-40 per resolution and a voice AI agent $0.50-2.00, the gap is 7.5x to 80x, before counting the cases the AI escalates and the cost of its errors. The hybrid model (AI for routine, human for complex) follows from that arithmetic, consistent with the Klarna case study pattern. See Module 18, Enterprise AI Adoption for production case studies.
 
-**Cost optimization thresholds:** Below 10K minutes/month, use a managed orchestration service (Vapi). Above 50K minutes/month, a custom stack built on LiveKit becomes cost-effective. The crossover point is 30-50K minutes/month: evaluate build effort vs managed pricing.
+**Build or buy.** The volume at which a self-assembled stack beats a managed platform follows from three numbers: the platform's per-minute margin over the raw engine prices, the monthly cost of the people who build and run the alternative, and your monthly call minutes. As an illustration, if the platform adds $0.05 per minute and running your own stack costs $10,000 a month in engineering time, the crossover sits at 200,000 minutes a month, and below it buying is cheaper. Re-run the calculation whenever a price changes, because the margin is the number that moves.
 
-**Retell AI** deserves special mention for its **emotion detection** capability, detecting frustration, satisfaction, and confusion in real-time from voice signals. This enables automated escalation to human agents based on emotional state, not just explicit requests for help.
+**Emotion detection.** Some platforms detect frustration or confusion from the voice signal and escalate to a person when they find it. In the EU emotion recognition is a regulated category, prohibited in workplaces and education and treated as high-risk elsewhere (AI Act, Article 5 and Annex III), so check where and on whom such a feature runs before switching it on.
 
 ---
 
 ## Key Takeaways
 
-Multimodality is the natural direction of AI agent evolution. Human communication is inherently multimodal; restricting it to text impoverishes the interaction.
+Human communication is multimodal, and an agent limited to text misses what voice, images, and video carry.
 
-Native speech-to-speech is a paradigm shift. OpenAI Realtime API (now at GPT-Realtime-2 with GPT-5-class reasoning, 128K context, and MCP support) and Gemini Live process audio directly: no ASR/TTS pipeline needed. 200-350ms latency enables truly natural conversation. The traditional pipeline remains valuable for debugging, compliance, and complex workflows.
+Native speech-to-speech models process audio directly, with no transcription or synthesis hop, which brings response delay toward the gaps of human conversation. The traditional pipeline remains valuable for control, debugging, and compliance, and a hybrid keeps a transcript in parallel.
 
-Voice now has two meters. Full-duplex models such as GPT-Live-1 ($0.05 per minute) and Grok Voice 3.0 ($0.08) price the voice layer separately from the reasoning model behind it, and transcription has fallen close to free, so compare total cost per resolved call rather than per-minute voice prices (as of October 2026).
+Voice has two meters. Full-duplex models such as GPT-Live-1 (September 2026) priced the voice layer separately from the reasoning model behind it, and transcription fell close to free during 2026, so compare total cost per resolved call instead of per-minute voice prices.
 
-Voice interfaces require a fundamental rethinking of design. Brevity, structure, error tolerance, and natural interruptions distinguish voice interaction from text interaction. Latency is a critical factor: hundreds of milliseconds determine the difference between a natural conversation and an irritating wait.
+Voice interfaces require a fundamental rethinking of design. Brevity, structure, error tolerance, and natural interruptions distinguish voice interaction from text interaction. Latency decides the experience: human turn gaps average about 200 ms, so a few hundred milliseconds separate a natural conversation from an irritating wait.
 
 Vision-language models open new scenarios. Showing instead of describing, seeing context that cannot be conveyed in words, and combining visual and textual information expand agent capabilities.
 
@@ -293,6 +271,6 @@ Modality integration matters more than modality availability. A multimodal agent
 
 Safety and ethics gain a new dimension. Voice and images are biometric data requiring special protection. Voice cloning and deepfake technologies create risks of misuse. Accessibility and inclusivity require support for alternative modalities.
 
-The platform landscape shifted dramatically in June 2026. Apple's Siri AI rebuild on Gemini and iOS 27 Extensions enabling third-party AI assistants mark the transition to a multi-model world where users choose their AI, not platforms.
+Realtime sessions have their own limits on length and context, so keep conversation state outside the session and design for reconnection.
 
 Technical challenges: minimizing latency, operating in noisy conditions, adapting to accents and speech styles, and efficiently storing and retrieving multimodal context. Solving these challenges determines the quality of user experience.

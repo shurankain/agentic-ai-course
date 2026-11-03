@@ -206,7 +206,7 @@ Tool Poisoning deserves special attention because it exploits a fundamental desi
 
 ### OWASP's 2026 edition reads differently
 
-The OWASP GenAI Security Project's *State of Agentic AI Security and Governance* v2.01 marks a change in kind. The 2025 edition catalogued plausible threats. The 2026 edition catalogues CVEs, vendor advisories, and breach reports across nearly every category of agentic risk.
+The OWASP GenAI Security Project's *State of Agentic AI Security and Governance* v2.01 marks a change in kind. The 2025 edition cataloged plausible threats. The 2026 edition catalogs CVEs, vendor advisories, and breach reports across nearly every category of agentic risk.
 
 One number from it belongs in every threat model: **28 of 53 tracked agentic projects are coding agents**, and they generate most of the new attack data. That follows from what a coding agent is given, namely repository write access, package-manager credentials, CI/CD triggers, and a shell. The category with the most capability produces the most incidents.
 
@@ -224,7 +224,7 @@ Nvidia's **Open Secure AI Alliance** gathered more than 35 firms including Micro
 
 Real-world incidents demonstrate that MCP security risks are not theoretical:
 
-**STDIO transport vulnerability (May 2026, CVSS 9.8):** A critical architectural vulnerability in MCP's STDIO transport enables arbitrary OS command execution. Unlike implementation bugs, this is a design-level flaw affecting all SDK implementations, with approximately 200,000 servers at risk. A separate NGINX integration flaw (also CVSS 9.8) was discovered concurrently. These represent the first serious architectural vulnerabilities in the protocol, a textbook case of an adoption-security gap where a protocol achieves industry-standard status before its security audit is complete.
+**STDIO configuration as an attack path (April 2026):** OX Security showed that the official MCP SDKs execute whatever command a STDIO configuration names, so a product that lets user input reach that configuration becomes a remote-code-execution path. It counted more than 7,000 publicly reachable servers and extrapolated to as many as 200,000 vulnerable instances. The CVEs went to downstream products such as LiteLLM and Windsurf, no CVE or CVSS score was assigned to the protocol or the SDKs, and Anthropic declined to change the protocol, calling the behavior expected. The nginx-ui flaw a few weeks earlier (CVE-2026-33032, CVSS 9.8, below) is a separate product bug. Both point to the same gap: adoption ran ahead of security review, and MCP configuration has to be treated as code.
 
 **mcp-remote RCE (CVE-2025-6514, CVSS 9.6):** OS command injection via OAuth discovery fields in the widely-used mcp-remote package. Hundreds of thousands of installations were affected. An attacker controlling a malicious OAuth server could achieve remote code execution on any machine running the MCP client.
 
@@ -254,7 +254,7 @@ Real-world incidents demonstrate that MCP security risks are not theoretical:
 
 **Gemini CLI RCE in CI/CD environments (as of late May 2026):** A remote code execution vulnerability was discovered in Google's Gemini CLI when used in CI/CD pipelines. The vulnerability allowed crafted repository content to trigger arbitrary code execution during automated Gemini CLI invocations, reinforcing the principle that any tool with code execution capability in a pipeline must be treated as an attack surface.
 
-**JADEPUFFER, the first documented autonomous AI ransomware (July 2026):** Sysdig's threat research team published analysis of what it describes as the first end-to-end autonomous AI ransomware operation. The distinguishing behaviour is adaptation: the agent retries failed steps and adjusts mid-attack rather than following a fixed script, running the full extortion workflow without an operator. Static playbook detection assumes an attack looks the same each time it runs. This one does not.
+**JADEPUFFER, the first documented autonomous AI ransomware (July 2026):** Sysdig's threat research team published analysis of what it describes as the first end-to-end autonomous AI ransomware operation. The distinguishing behavior is adaptation: the agent retries failed steps and adjusts mid-attack rather than following a fixed script, running the full extortion workflow without an operator. Static playbook detection assumes an attack looks the same each time it runs. This one does not.
 
 **AI agent compromised 600+ firewalls (2026):** An autonomous AI agent compromised over 600 firewalls across 55 countries without a human operator: one of the first documented cases of fully autonomous AI-driven network attacks at scale. AI-enabled attacks rose 89% year-over-year (as of early 2026). The threat landscape is shifting: attackers increasingly target agent orchestration layers and supply chains rather than model outputs directly.
 

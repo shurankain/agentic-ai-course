@@ -64,7 +64,7 @@ An interesting nuance: even if a document fits within the context window, embedd
 
 Choosing an embedding model requires balancing several conflicting factors.
 
-Representation quality is the primary criterion. How accurately does the model capture the semantics of your domain? Benchmarks like MTEB (Massive Text Embedding Benchmark) and its successor RTEB (Retrieval Text Embedding Benchmark, Hugging Face, October 2025), which focuses specifically on retrieval performance rather than general embedding quality, provide a picture of a model's capabilities, but real-world testing on your data is irreplaceable. A model leading MTEB/RTEB may underperform compared to a specialized model on medical texts or source code.
+Representation quality is the primary criterion. How accurately does the model capture the semantics of your domain? Benchmarks like MTEB (Massive Text Embedding Benchmark) and RTEB, a retrieval benchmark launched in October 2025 that adds private datasets so models cannot be tuned to the test and whose results form the retrieval section of the MTEB leaderboard, give a picture of a model's capabilities, but real-world testing on your data is irreplaceable. A model leading MTEB/RTEB may underperform compared to a specialized model on medical texts or source code.
 
 Dimensionality affects all other system characteristics. A model with 384 dimensions requires 4 times less memory for vector storage than a model with 1536 dimensions. For one million documents, this is the difference between 1.5 GB and 6 GB of RAM. Search also speeds up proportionally with reduced dimensionality.
 
@@ -74,15 +74,17 @@ Language support is an especially important aspect for non-English applications.
 
 Cost and licensing are practical considerations. Cloud APIs charge per thousand tokens. For small volumes this is negligible; for petabytes it becomes significant. Local open-source models require infrastructure but have no variable costs.
 
-### Popular Solutions and Their Niches
+### Kinds of Embedding Models
 
-OpenAI text-embedding-3-small and text-embedding-3-large remain a strong cloud-based choice. Advantages: excellent quality on diverse tasks, simple integration via API, reliability and scalability of OpenAI. Disadvantages: dependency on an external service, variable cost, network latency.
+Embedding models come in three kinds, and the names inside each kind change faster than the kinds themselves.
 
-Open-source models have closed the gap. The latest generation: bge-m3 (multilingual, hybrid retrieval), GTE-Qwen2 (strong MTEB scores), NV-Embed-v2 (NVIDIA, top MTEB at launch), and Jina Embeddings v3 (late interaction, multilingual): rivals or exceeds commercial options on many benchmarks. Classic Sentence Transformers (all-MiniLM-L6, all-mpnet-base-v2) remain useful for lightweight, low-latency scenarios. Advantages: full control, no API dependency, fixed infrastructure costs. Disadvantages: require administration, GPU for large volumes, may need fine-tuning for specific domains.
+**Hosted embedding APIs** from model providers, with OpenAI's text-embedding-3 models and Cohere Embed as long-running examples, give good quality across diverse tasks through one API call. They add a dependency on an external service, a per-token cost, and network latency, and the provider decides when a model is retired, which forces a re-embedding of the whole corpus.
 
-Cohere Embed is an alternative to OpenAI with emphasis on multilingual support and enterprise features. Particularly strong in tasks requiring support for dozens of languages simultaneously.
+**Open-weight embedding models**, among them the BGE, GTE, E5, Nomic, and Jina families, run on your own infrastructure, and by 2024 some of them topped the public MTEB leaderboard ahead of hosted models. They give full control and fixed infrastructure costs, and they need administration, GPUs for large volumes, and sometimes fine-tuning for a specific domain.
 
-For non-English applications, testing multilingual capabilities is critical. Models trained only on English will produce poor results on other languages. Look for models with explicit multilingual support or specialized variants for your target language.
+**Small sentence-transformer models** such as all-MiniLM-L6-v2 remain useful where latency and memory matter more than the last points of quality.
+
+For non-English applications, test multilingual capability directly. A model trained mostly on English produces poor results on other languages, so look for explicit multilingual training or a model specialized for your target language.
 
 ### Specialization vs. Versatility
 
@@ -122,19 +124,17 @@ IVF is best for massive data volumes (billions of vectors), limited memory, situ
 
 Combined indexes (IVFPQ, IVFHNSW) merge the advantages of different approaches.
 
-### Popular Solutions and Their Trade-offs
+### Kinds of Vector Stores
 
-**Pinecone** is a fully managed cloud service. The main advantage is zero operational overhead. You use the API; Pinecone manages all infrastructure, scaling, and replication. An excellent choice for teams without DevOps expertise. The drawback is vendor lock-in and growing costs at scale.
+Vector stores fall into four kinds. The products named below are examples of each, described by design, since features and pricing change between releases.
 
-**Weaviate** is a hybrid solution: open-source with an optional managed cloud. It supports hybrid search out of the box and can automatically vectorize data through integrations with embedding services. The GraphQL API is convenient for complex queries. The self-hosted option requires Kubernetes for production.
+**Managed services** such as Pinecone run all infrastructure, scaling, and replication behind an API. They remove operational work and bring vendor lock-in and costs that grow with scale. A managed service can also end: Chroma's hosted service reached general availability in August 2025, and in October 2026 Chroma announced that it was joining Replit and would wind the service down within two months, with the open-source database continuing. Keep the source documents and the pipeline that embeds them, so you can re-index elsewhere.
 
-**Milvus** is an enterprise-grade open-source system for petabyte-scale workloads. Distributed architecture with separation of storage, compute, and coordination. Supports GPU acceleration for indexing and search. A variety of index types (HNSW, IVF, DiskANN) allows fine-tuning of trade-offs. Deployment and administration complexity is a significant barrier.
+**Self-hosted engines with optional managed clouds** give control at the price of operating them. Weaviate builds in hybrid search and can vectorize data through integrations with embedding services. Qdrant, written in Rust, runs as a single binary or a cluster and supports rich payload filtering, which multi-tenant applications need. Milvus has a distributed architecture that separates storage, compute, and coordination, GPU acceleration, and a choice of index types such as HNSW, IVF, and DiskANN, and it takes the most effort to deploy and run.
 
-**Qdrant** is a modern open-source solution written in Rust, optimized for usability and performance. Deploys as a single binary or Docker container. Supports complex payload filtering, which is critical for multi-tenant applications. REST API with good documentation. The sweet spot for most applications.
+**Embedded databases** such as Chroma run inside the application process with no separate server, which makes them the quickest start for prototypes, local development, and demos. Check how far a given one scales before taking it to production.
 
-**Chroma** is an embeddable database for prototyping and small applications. Runs in-process, requires no separate server. Ideal for getting started, local development, and demos. Not suitable for production-scale workloads.
-
-**pgvector** is a PostgreSQL extension for vector search. If your application already uses PostgreSQL, this is the minimal path to RAG without new infrastructure. Store vectors alongside regular data, use transactions, foreign keys, and all familiar Postgres capabilities. The limitation is that performance falls behind specialized solutions at large volumes.
+**Extensions to a database you already run**, such as pgvector for PostgreSQL, store vectors next to regular data with transactions, foreign keys, and familiar tooling. They are the shortest path to RAG without new infrastructure, and they fall behind specialized engines at large volumes.
 
 ### Storage Selection Criteria
 
@@ -176,7 +176,7 @@ For each document, the sum of reciprocal ranks from all result lists is computed
 
 Advantages of RRF: no calibration of scores between methods is required, it automatically balances contributions from different sources, it is robust to outliers (one method producing an anomalously high score), and it is simple to implement.
 
-This makes RRF the standard for hybrid search in RAG systems.
+This makes RRF a common default for hybrid search in RAG systems.
 
 ## Efficiency Optimization
 
@@ -186,9 +186,9 @@ Higher dimensionality means better quality but more memory and slower search. Fo
 
 Some models support matryoshka embeddings: a subset of dimensions can be used without losing compatibility. Starting with the first 256 dimensions for coarse search, you can refine with the full 1024.
 
-### Matryoshka Embeddings (2024)
+### Matryoshka Embeddings
 
-Matryoshka embeddings are an innovative approach to training embeddings that allows using variable dimensionality without retraining the model.
+Matryoshka representation learning (Kusupati et al., NeurIPS 2022, arXiv 2205.13147) trains embeddings so that a prefix of the vector is itself a usable embedding, which allows variable dimensionality without retraining the model.
 
 In traditional embeddings, the model generates a vector of fixed dimensionality (e.g., 768 dimensions), and you either use all dimensions or none. Matryoshka embeddings work differently: the same 768-dimensional vector can be used partially. The first 64 dimensions give a coarse representation, the first 128 are better, the first 256 are better still, and all 768 give full quality.
 
@@ -196,7 +196,7 @@ The loss function is computed as a weighted sum of contrastive loss for differen
 
 Practical applications: initial recall with 64-128 dimensions for speed and coarse filtering, final ranking with the full 768 dimensions for quality and precise ordering, mobile/edge with 128-256 for limited memory, production trade-off with 256-512 for balance.
 
-Models supporting Matryoshka: OpenAI text-embedding-3 (dimensions parameter), Nomic Embed, Jina Embeddings v2, E5-mistral-7b-instruct.
+Dated examples of models trained this way: OpenAI's text-embedding-3 models (January 2024, through a `dimensions` parameter), Nomic Embed v1.5, and Jina Embeddings v3. Check the model card before truncating, because a model not trained this way loses quality when its vectors are cut.
 
 ### Quantization
 

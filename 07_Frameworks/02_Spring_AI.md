@@ -56,11 +56,11 @@ Spring AI provides powerful mechanisms for obtaining structured responses from l
 
 **Evolution of Structured Output:**
 
-Before the advent of specialized APIs, developers faced significant challenges. They had to add prompt instructions like "return JSON in the format...", then hope the model would correctly interpret the request, write parsing with error handling, and implement retry logic for invalid formats. The successful parsing rate was 85-90 percent, requiring complex exception handling.
+Before providers offered dedicated modes, developers added instructions such as "return JSON in the format..." to the prompt, parsed the reply, and retried when parsing failed. That works most of the time and fails often enough to need error handling and a retry path.
 
-Since August 2024, OpenAI provides an API for guaranteed structured responses, changing the paradigm. Instead of prompt instructions, the developer passes a JSON Schema in the response_format parameter, and the model is guaranteed to return valid JSON matching the schema. This is achieved through constrained decoding at the model level: tokens are generated with constraints that prevent structural violations.
+In August 2024 OpenAI added Structured Outputs: the developer passes a JSON Schema in the `response_format` parameter, and constrained decoding limits generation to tokens that keep the output valid against the schema. Other providers added comparable modes. Constrained decoding settles the syntax and the schema and says nothing about whether the values are right (Module 08, Structured Output Techniques).
 
-Spring AI intelligently selects a strategy based on the provider's available capabilities. For OpenAI with Structured Outputs API support, the native mechanism is used with a 100 percent guarantee and minimal latency. For providers like Anthropic or Google, function calling is employed as an intermediate technique with approximately 99 percent reliability. For other models, the classic prompt-based approach with parsing and 90 percent success rate remains.
+An output converter can use one of three mechanisms: the provider's native structured-output mode, the arguments of a forced tool call, or format instructions in the prompt followed by parsing. Which one Spring AI uses depends on the provider, the model, and the options you set, so check it in the configuration you deploy, and keep validation and a retry path for providers without a native mode.
 
 This adaptability makes code portable: the same business logic works across different providers, automatically using the best available structuring method.
 

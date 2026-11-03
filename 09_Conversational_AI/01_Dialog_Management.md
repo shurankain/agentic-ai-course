@@ -64,7 +64,7 @@ Finite state machines (FSMs) remain valuable for structured dialog flows where t
 
 **Hierarchical state machines** handle complexity better than flat FSMs. A top-level machine manages the overall flow (booking, then payment, then confirmation), while nested machines handle sub-flows (booking: origin, then destination, then date, then passengers). The nested machine runs independently and returns control to the parent when complete. This is the "nested dialog" pattern formalized.
 
-**The hybrid approach (2026 standard).** Deterministic state machine for flow control (which phase are we in?), LLM for natural language understanding within each phase (extract slots from free text, generate natural responses, handle ambiguity). This gives the predictability of a state machine with the naturalness of LLM interaction, the best of both worlds. Anthropic's "Level 2: Workflows" pattern from the agent progression model follows this principle.
+**The hybrid approach.** A deterministic state machine controls the flow (which phase are we in?), and an LLM handles language within each phase (extract slots from free text, generate natural responses, handle ambiguity). The state machine supplies predictability, and the LLM supplies natural interaction. The "Level 2: Workflows" step of the augmented-LLM progression in Module 03, Agent Architectures follows the same principle.
 
 ### State Persistence
 
@@ -166,6 +166,6 @@ Slot filling extracts parameters. Slots are required or optional. Unfilled slots
 
 Multi-turn dialogs require context management, topic switching, nested dialogs, cancellations, and rollbacks. For long conversations: summarization, sliding window with anchors, and hierarchical memory.
 
-State machines provide predictability for structured flows; LLMs provide naturalness for open-ended interaction. The hybrid approach (state machine for flow control + LLM for understanding) is the 2026 production standard.
+State machines provide predictability for structured flows, and LLMs provide naturalness for open-ended interaction. The hybrid approach (state machine for flow control, LLM for understanding) gives regulated and transactional flows their predictability without giving up natural language.
 
 Handoff patterns (bot-to-human, agent-to-agent, cross-channel) must preserve full context. Users should never have to repeat information after a handoff.

@@ -2,7 +2,7 @@
 
 ## When Text Is Not Enough
 
-Consider an automated resume processing system. A candidate uploads a document, and the system must extract the name, contacts, experience, education, skills, and store them in a database for filtering and analysis. GPT-6 returns a response: "John Smith is an experienced developer with 10 years of experience. He worked at Google and Microsoft..." Excellent text for a human. But how do you structure it for programmatic processing?
+Consider an automated resume processing system. A candidate uploads a document, and the system must extract the name, contacts, experience, education, skills, and store them in a database for filtering and analysis. The model returns a response: "John Smith is an experienced developer with 10 years of experience. He worked at Google and Microsoft..." Excellent text for a human. But how do you structure it for programmatic processing?
 
 This is a fundamental problem of integrating language models into software systems. Models generate natural text: sentences, paragraphs, narratives. Programs operate on structures: objects, arrays, numbers. Structured output is the bridge between these worlds.
 
@@ -66,17 +66,18 @@ Different tasks require different levels of guarantees. Excessive complexity cre
 
 ## Provider Comparison for Structured Outputs
 
-Each major LLM provider offers a different mechanism for producing structured output, and the guarantees vary across the stack. The following table summarizes the available options so architects can choose the approach that matches their reliability requirements and deployment constraints.
+Providers and serving stacks produce structured output through four mechanisms, and the guarantee depends on the mechanism more than on the vendor. Providers moved between them quickly: Anthropic, for example, offered only the forced tool call until November 2025, when it added a JSON-schema output mode and strict tool inputs in beta. The table therefore names mechanisms and gives vendors as dated examples, so check the provider's current reference for the mode it offers and the subset of JSON Schema that mode accepts.
 
-| Provider | Mechanism | Schema Format | Guarantee Level | Notes |
-|----------|-----------|--------------|-----------------|-------|
-| **OpenAI** | Structured Outputs (`strict: true`) | JSON Schema | Syntactic + structural | Constrained decoding built into API. 200-500ms cold start per new schema |
-| **Anthropic** | Tool Use with schema | JSON Schema (via tool parameters) | Syntactic + structural | Uses the tool calling mechanism - the model "calls a tool" with structured arguments |
-| **Google** | Controlled generation | Pydantic schema or JSON Schema | Syntactic + structural | Available on Gemini via `response_schema` parameter |
-| **Open-source (Outlines)** | Constrained decoding via FSM | JSON Schema, regex, CFG | Syntactic + structural | Works with vLLM, HuggingFace Transformers, llama.cpp. No vendor lock-in |
-| **Open-source (Guidance)** | Template-based generation | Custom template language | Syntactic + structural | Microsoft-developed. Templates mix text and structured sections |
+| Mechanism | How it works | What it guarantees | Dated examples |
+|-----------|--------------|--------------------|----------------|
+| **Native structured-output mode** | The provider compiles the JSON Schema and constrains decoding to it | Syntax and schema | OpenAI Structured Outputs (August 2024), Gemini controlled generation through `response_schema`, Anthropic structured outputs (November 2025) |
+| **Forced tool call** | The model "calls a tool" whose parameters are the schema | Syntax, and the schema where the provider enforces it strictly | The usual route on Claude models before November 2025 |
+| **Constrained decoding in your own serving stack** | A finite-state machine or grammar masks invalid tokens during sampling | Syntax and schema, also regular expressions and grammars | Outlines with vLLM, Hugging Face Transformers, or llama.cpp |
+| **Template-based generation** | A template interleaves fixed text with constrained slots | Syntax and the template's structure | Microsoft's Guidance |
 
-**Recommendation:** For API-based systems, use the provider's native structured output (OpenAI Structured Outputs, Anthropic Tool Use). For self-hosted models, Outlines with vLLM provides equivalent guarantees without vendor dependency. All approaches guarantee structure; none guarantee semantic correctness: validation remains your responsibility.
+A native mode can add latency the first time it sees a schema: OpenAI's launch notes said a new schema was processed on its first request and later requests ran without the penalty, so warm up the schemas you use before traffic arrives.
+
+**Recommendation:** For API-based systems, use the provider's native structured-output mode where it exists and a forced tool call where it does not. For self-hosted models, constrained decoding in the serving stack gives the same structural guarantee without vendor dependency. Every mechanism guarantees structure at most and none guarantees semantic correctness, so validation remains your responsibility.
 
 ---
 
@@ -117,7 +118,7 @@ See Module 02, Context Engineering for the broader discussion of token budget ma
 
 ## Decision Models: Typed Answers Without Text
 
-Every technique above asks a generative model to write a structure. A category that appeared at the end of September 2026 skips the writing. A decision model takes text or an image plus a set of named questions and returns typed answers, meaning probabilities, a selected option, or a score, with no prose to parse.
+Every technique above asks a generative model to write a structure. A category that appeared in the autumn of 2026 skips the writing. A decision model takes text or an image plus a set of named questions and returns typed answers, meaning probabilities, a selected option, or a score, with no prose to parse.
 
 OpenAI's Decisions API, introduced on October 6, 2026, shows the shape. A request to `POST /v1/decisions` carries the input and a list of questions, each of one of three types:
 
@@ -125,9 +126,9 @@ OpenAI's Decisions API, introduced on October 6, 2026, shows the shape. A reques
 - **choice**: one option from a supplied set, with a probability for each option and a confidence
 - **score**: a rating against ordered levels, answered with a probability-weighted average that can fall between steps
 
-It runs only on `gpt-6-luna`, at $0.10 per million input tokens with no output or cache charges. OpenAI claims about ten times the speed of the same model through the Responses API, without a published benchmark.
+At launch it ran on one small model and charged for input tokens only, since the output is a handful of numbers. OpenAI claimed about ten times the speed of the same model through the Responses API and published no benchmark.
 
-Five other vendors shipped the same product within two weeks. Microsoft's Decision-1, a post-trained Qwen 3.5 9B, charges $0.042 per million input tokens with output free. AWS's Strands Decider 2B is open and runs in about 115 ms on an RTX 3090. Cloudflare's Clef is Apache 2.0 at about 39 ms. Liquid released d1, and the vLLM Semantic Router project released five Apache 2.0 decision models from 0.8B to 27B parameters. All prices and latencies are vendor-reported (as of October 2026).
+Within two weeks five other vendors shipped comparable models, three of them under open licenses, with vendor-reported latencies in the tens of milliseconds for the smallest (October 2026). That made the category a component a team can host itself as well as an API to call.
 
 **Where they fit.** An agent loop is full of closed questions: which tool, which route, whether an output passes the guardrail, how an answer ranks against a rubric. Asking a generative model to answer each one in prose and then parsing the prose pays for tokens nobody reads and adds a parsing failure. A decision endpoint answers the branch directly at a fraction of the cost. The first stage of a production router, the complexity classifier described in Module 03, Resource Optimization, has exactly this shape.
 
@@ -143,11 +144,13 @@ Streaming returns tokens one by one. This enables the user to see output as it i
 
 In conversational chat, streaming is straightforward, each token extends the visible text. But when the output must be a valid JSON object consumed by downstream code, showing partial results requires special handling.
 
-### Provider Solutions (as of mid-2026)
+### How Providers Stream Structured Output
 
-**OpenAI.** Streaming with `response_format: { type: "json_schema" }` produces valid partial JSON. Each streamed chunk is guaranteed to be a prefix of the final valid JSON object. Developers can parse progressively: field values become available as soon as the closing delimiter for that field is emitted. This works with both Structured Outputs (`strict: true`) and basic JSON Mode.
+The three large providers took different routes in 2025 and 2026. The patterns below last, and the parameter names are what to check in the current reference.
 
-**Anthropic.** Tool input streams as partial JSON: each `content_block_delta` event carries an `input_json_delta` fragment, and the client concatenates the fragments and parses the result when the `content_block_stop` event arrives. The fragments are not valid JSON on their own, so parse only at the end or use a tolerant incremental parser. For streaming structured data outside of tool use, the recommended pattern is text blocks with explicit JSON formatting instructions followed by post-stream parsing.
+**OpenAI.** Streaming with `response_format: { type: "json_schema" }` sends the JSON text in order, so the stream so far is always a prefix of the final valid object. Developers can parse progressively: field values become available as soon as the closing delimiter for that field is emitted. This works with both Structured Outputs (`strict: true`) and basic JSON Mode.
+
+**Anthropic.** Tool input streams as partial JSON: each `content_block_delta` event carries an `input_json_delta` fragment, and the client concatenates the fragments and parses the result when the `content_block_stop` event arrives. The fragments are not valid JSON on their own, so parse only at the end or use a tolerant incremental parser. Before Anthropic added its JSON-schema output mode in November 2025, structured data outside tool use came from text with explicit JSON formatting instructions and parsing after the stream ended.
 
 **Google Gemini.** Supports streaming with `response_mime_type: "application/json"` and an optional `response_schema`. Behavior is similar to OpenAI, the model streams valid partial JSON that can be progressively parsed.
 
@@ -177,4 +180,4 @@ The choice depends on criticality: prompts for prototypes, Function Calling for 
 
 Java ecosystem: LangChain4j AI Services (declarative approach), Spring AI (Spring integration). They hide the complexity of working with JSON Schema and parsing.
 
-Decision models answer closed questions with typed probabilities and no text, at a fraction of a generative call's cost, which suits routing, tool selection, guardrails, and rubric grading. No vendor published calibration data at launch, so measure calibration on your own labelled sample before choosing a threshold.
+Decision models answer closed questions with typed probabilities and no text, at a fraction of a generative call's cost, which suits routing, tool selection, guardrails, and rubric grading. No vendor published calibration data at launch, so measure calibration on your own labeled sample before choosing a threshold.

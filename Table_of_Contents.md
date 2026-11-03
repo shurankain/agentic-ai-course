@@ -447,7 +447,7 @@
 - Coordination challenges
 - Agent lifecycle
 - 8-question decision framework (including cost-focused criteria)
-- Market Reality (57% of surveyed respondents had agents in production; the survey did not count architectures)
+- Where multi-agent designs fit: a survey with no architecture counts, and task structure as the guide
 
 ### 04.2 [Multi-Agent System Patterns](04_Multi_Agent_Systems/02_MAS_Patterns.md)
 - Architectural patterns as a design language
@@ -506,12 +506,14 @@
 - MCP Architecture (Host, Client, Server)
 - MCP advantages
 - MCP in the context of agent systems
-- **MCP Apps (January 2026)**: interactive UI components in conversations
-- **MCP Server Cards**: `.well-known` metadata for automated discovery
-- **MCP Tasks (SEP-1686)**: long-running async operations with progress, cancellation, partial results
-- **MCP 2026-07-28 final specification**: stateless core, no handshake or sessions, MRTR replaces server-initiated requests, Tasks as an extension, mandatory caching fields, formal deprecation policy
-- **Protocol Landscape**: MCP (agent, then tool) / A2A (agent, then agent) / ANP (agent, then open network, experimental)
-- **Status as of October 2026**: 2026-07-28 still current; August 22 roadmap priorities
+- **Pinning revisions**: dated specification releases, two a year since October 2026, and SDK pinning
+- **STDIO configuration as code**: OX Security's April 2026 findings and the nginx-ui endpoint flaw
+- **MCP Apps**: interactive results in a sandboxed frame, the first official extension (January 2026)
+- **MCP Server Cards and the registry**: capabilities readable without a session, and a registry that holds metadata only
+- **MCP Tasks**: long-running operations with progress and cancellation, an extension since 2026-07-28
+- **MCP 2026-07-28 revision**: stateless core, no handshake or sessions, MRTR replaces server-initiated requests, Tasks as an extension, mandatory caching fields, formal deprecation policy
+- **Why MCP spread**: a shared pain, neutral governance, a two-sided network, and a published lifecycle
+- **Protocols at different layers**: MCP (agent to tool), A2A (agent to agent), ANP (agent to open network), and when to adopt each
 
 ### 05.2 [MCP Components](05_MCP_Protocol/02_MCP_Components.md)
 - Introduction to the MCP component model
@@ -521,16 +523,15 @@
   - Resource templates
 - Tools: executing actions
   - Input schemas
-  - Progress reporting
-  - Cancellation
+  - Annotations as untrusted hints (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`)
 - Prompts: interaction templates
 - Sampling: reverse model queries (**deprecated 2026-07-28**, migrate to a provider API)
 - Elicitation and **MRTR**: the server states what it needs, the client retries
-- Tasks: now the `io.modelcontextprotocol/tasks` extension, polled via `tasks/get`
-- **Agent Plugins 1.0**: `plugin.json`, `SKILL.md` skills, optional `mcp.json`, and why a plugin is a supply-chain dependency
-- **WebMCP**: a page declares its own tools through `document.modelContext`
+- Tasks: the `io.modelcontextprotocol/tasks` extension since 2026-07-28, polled via `tasks/get`
+- **Agent Plugins** (August 2026): `plugin.json`, `SKILL.md` skills, optional `mcp.json`, and why a plugin is a supply-chain dependency
+- **WebMCP**: a page declares its own tools through `document.modelContext`, a W3C community draft
 - Component interaction
-- Lifecycle and discovery
+- Lifecycle and discovery: four ways to find servers, and what a registry entry proves
 
 ### 05.3 [MCP Server Development](05_MCP_Protocol/03_MCP_Server_Development.md)
 - Introduction to server development
@@ -539,14 +540,13 @@
 - Transport mechanisms (stdio, Streamable HTTP)
 - Error handling
 - Security
-- **Modern MCP ecosystem**
-  - FastMCP: de facto standard Python SDK
-  - MCP Inspector (CVE warning for versions <0.14.1)
-  - Python SDK mcp v1.25.0+, TypeScript @modelcontextprotocol/sdk
-  - Support: Claude Desktop, VS Code, Cursor
-  - MCP transferred to Linux Foundation (December 2024)
 - Testing MCP servers
 - Monitoring and observability
+- **Tooling for MCP servers**
+  - FastMCP and the decorator model (`MCPServer` in Python SDK 2.0)
+  - MCP Inspector: the unauthenticated local proxy fixed in 0.14.1
+  - Choosing an SDK by conformance tier, and testing against the clients your users run
+- Migrating an existing server to 2026-07-28 in ten steps
 
 ### 05.4 [MCP Client Integration](05_MCP_Protocol/04_MCP_Client_Integration.md)
 - Introduction to client integration
@@ -555,7 +555,7 @@
 - Aggregating multiple servers
 - Integration with language models
 - User interface
-- Client-side security
+- Client-side security, including STDIO configuration as code
 
 ### 05.5 [Agent-to-Agent Protocol (A2A)](05_MCP_Protocol/05_A2A_Protocol.md)
 - Introduction: inter-agent communication
@@ -563,14 +563,13 @@
   - Vertical vs horizontal integration
   - Complementary protocols
 - A2A Architecture
-  - Agent Cards: Discovery and Capabilities
-  - Tasks: synchronous, asynchronous, streaming
+  - Agent Cards: JSON at `/.well-known/agent-card.json`, skills described by media types
+  - Identity and trust: TLS, declared authentication schemes, signed cards
+  - Tasks: states, polling, streaming, webhooks
   - Messages and Artifacts
-- Task lifecycle
-- Security model
-  - Authentication and Authorization
-  - Capability-based access
-- Comparison with alternatives
+- **Version and governance history**: Linux Foundation (June 2025), version 1.0 (March 2026), AAIF (August 2026)
+- Security: authentication, least privilege through scoped credentials, audit trails
+- Comparison with Agent Protocol, FIPA-ACL, and custom gRPC
 - MCP + A2A integration
 - **A third layer, agents signing in to businesses**: Personal Agent Protocol draft 0.1 (`poppy.json`, OAuth scopes, cross-channel tokens) and its gaps
 
@@ -588,13 +587,8 @@
   - Indexing pipeline
   - Retrieval pipeline
   - Generation pipeline
-- **Practical Pipeline**
-  - Ingest: Firecrawl, Crawl4AI, Unstructured.io
-  - Chunk: LlamaIndex, LangChain, Jina Late Chunking
-  - Embed: OpenAI, Cohere, bge-m3 (multilingual)
-  - Store: Qdrant, Weaviate, Pinecone, pgvector
-  - Rerank: Cohere Rerank, bge-reranker-v2-m3
-  - Evaluate: RAGAS, LangSmith, Phoenix
+- Where basic RAG fits, and when agentic RAG takes over
+- **Practical pipeline**: ingest, chunk, embed, store, rerank, evaluate, and the kind of tool each stage needs
 - Comparison with alternative approaches
 - RAG quality metrics
 
@@ -615,16 +609,14 @@
 - The nature of embeddings
 - How embedding models work
 - Choosing an embedding model
-  - OpenAI text-embedding-3
-  - Sentence Transformers
-  - Multilingual models
+  - Kinds: hosted APIs, open-weight models, small sentence-transformers
+  - Multilingual testing
 - Vector stores
-  - Pinecone, Weaviate, Milvus
-  - Chroma, Qdrant
-  - pgvector
+  - Kinds: managed services, self-hosted engines, embedded databases, database extensions
+  - Exit cost: the Chroma Cloud wind-down (October 2026)
 - Index types (HNSW, IVF, PQ)
 - Hybrid search
-- Efficiency optimization
+- Efficiency optimization, including Matryoshka embeddings (Kusupati et al., 2022)
 - Monitoring and metrics
 
 ### 06.4 [Retrieval Methods](06_RAG/04_Retrieval_Methods.md)
@@ -639,7 +631,7 @@
   - Multi-query retrieval
 - Reranking: refining results
   - Cross-encoder reranking
-  - Cohere Rerank
+  - Reranker options: hosted APIs, open-weight cross-encoders, LLM listwise rerankers
 - Contextual retrieval
 - Filtering and metadata
 - Iterative and multi-hop retrieval
@@ -656,7 +648,8 @@
   - Agentic RAG Multi-Agent (agent coordination)
 - Corrective RAG (CRAG)
 - Self-RAG
-- **Latest techniques**
+- GraphRAG's results (an LLM judge preferred it to naive RAG in 72-83% of comparisons on coverage) and cheaper graph approaches (LazyGraphRAG, LinearRAG)
+- **Techniques that target specific failures**
   - CAG (Cache-Augmented Generation), loading the database into extended context
   - Late Chunking (Jina AI), chunking after full embedding
   - Contextual Retrieval (Anthropic): LLM generates context for chunks
@@ -676,7 +669,7 @@
   - Efficient ANN search
 - Modern Late Interaction models
   - Jina-ColBERT-v2: multilingual, 8K context
-  - GTE-ModernColBERT: Alibaba, production-ready
+  - GTE-ModernColBERT: LightOn (2025), strongest on long documents
   - ColPali: Vision-Language Late Interaction
 - PyLate: Python library for Late Interaction
   - Inference and Training
@@ -774,11 +767,11 @@
   - Function calling
   - Grammar-constrained
 - Choosing the method for your task
-- **Provider Comparison** (OpenAI strict, Anthropic tool use, Google controlled generation, Outlines/Guidance)
+- **Mechanisms for structured output**: native modes, forced tool calls, constrained decoding in your own stack, and templates, with vendors as dated examples
 - **Structured Extraction Tooling** (Instructor, BAML, Outlines: dev/production/cost-critical)
 - **Token-Oriented Object Notation (TOON)**: fewer tokens than JSON for uniform arrays, less against compact JSON
 - Frameworks and libraries
-- **Decision models**: typed predicate, choice, and score answers without text; six vendors; how to measure calibration before choosing a threshold
+- **Decision models** (autumn 2026): typed predicate, choice, and score answers without text, and how to measure calibration before choosing a threshold
 
 ### 08.2 [Data Extraction](08_Structured_Outputs/02_Data_Extraction.md)
 - Introduction: turning chaos into order
@@ -835,12 +828,11 @@
 - Computer vision in conversational systems
 - Multimodal agents
 - **MCP Integration for Voice Agents** (latency budgets, speech-friendly tool responses)
-- **GPT-Realtime-2** (May 2026, GA): GPT-5-class reasoning in voice, 128K context, MCP support, SIP calling
-- **Siri AI** (WWDC June 9): rebuilt on Gemini, ~$1B/year; **iOS 27 Extensions** (BYOAI: Claude/Gemini/ChatGPT as default assistant)
-- **Voice Agent Market Structure (2026)**: 4 tiers: Full-Stack (ElevenLabs sub-100ms), Orchestration (Vapi 1B+ calls, $500M), Developer Framework (LiveKit), Enterprise Phone (Bland AI). Market $2.4B to $47.5B
+- **Native speech-to-speech**: the Realtime API's history, full duplex and the second meter, session limits, and leaderboards against your own calls
+- Latency against human turn gaps (Stivers et al., 2009) and ITU-T G.114
 - Voice interface design specifics
 - Security and ethics of multimodal systems
-- **Full duplex and the autumn price cuts**: GPT-Live-1, Grok Voice 3.0, Qwen-Audio 3.1; voice and reasoning as two meters; the cost ratio that broke
+- **Buying a voice stack**: four kinds of provider, total cost per resolved call, the build-or-buy crossover, and emotion detection under the EU AI Act
 
 ---
 

@@ -4,11 +4,11 @@
 
 Every application, service, and database uses its own API. Integrating an AI assistant with a calendar requires one integration code, email requires another, and the file system requires a third. Developers create unique adapters for each tool.
 
-Model Context Protocol (MCP) is an open standard: originally created by Anthropic (November 2024) and now governed by the Agentic AI Foundation (AAIF) under the Linux Foundation, that defines a universal way for AI models to interact with external systems. Instead of NxM integrations (N applications x M services), only N + M implementations are needed (N clients + M servers).
+Model Context Protocol (MCP) is an open protocol that defines one way for AI applications to connect to external systems. Anthropic released it in November 2024 and in December 2025 donated it to the Agentic AI Foundation (AAIF), a fund under the Linux Foundation, so no single vendor controls the specification. Instead of NxM integrations (N applications x M services), only N + M implementations are needed (N clients + M servers).
 
-MCP has rapidly become the cross-industry standard for AI tool integration. As of mid-June 2026, the ecosystem includes **97M+ monthly SDK downloads**, **9,400+ verified servers** (~9,652 in the official registry by late May), and native support from all major AI platforms (Claude, ChatGPT, Gemini, Copilot, Cursor, VS Code, and many others). Enterprise adoption: **28% of Fortune 500** companies have deployed dedicated MCP servers for production AI workflows. For context: 80% of F500 use AI agents in production generally: MCP is the dominant but not the only integration mechanism. **41% of surveyed software organizations** are in limited or broad MCP production (Stacklok 2026 report). ~1,000 new servers appear monthly. The official MCP Registry, now governed by the Linux Foundation's Agentic AI Foundation (AAIF, co-founded by Anthropic, Block, and OpenAI), grew from roughly 2,000 servers at its September 2025 launch to about 9,652 by late May 2026, with namespace verification via GitHub OAuth/OIDC and DNS/HTTP domain verification to prevent impersonation. MCP has transitioned from experiment to enterprise infrastructure.
+Adoption followed quickly. Within months of the release the major model providers, IDEs, and agent frameworks supported MCP, so a server written once reached most clients. The section "Why MCP Spread" below draws the lessons.
 
-**SDK version warning (as of August 2026):** the 2026-07-28 specification landed with support in all four Tier 1 SDKs on publication day, and the Python SDK v2 line carries the breaking changes: FastMCP renamed to `MCPServer`, no handshake, no session pinning. Migrating is a real project, so **pin your dependency** and move deliberately. The TypeScript SDK v1.29.0 dropped Zod from peerDependencies in favor of Standard Schema support (Zod v4, Valibot, ArkType) and added a Fastify middleware adapter.
+**Pin the specification revision and the SDK version.** MCP is revised in dated releases, and a revision can remove features a server relies on. When the 2026-07-28 revision was published, the Python SDK's v2 line renamed FastMCP to `MCPServer` and dropped the handshake and session pinning, which made migrating a project of its own. Record the revision your system implements, pin the dependency, and upgrade deliberately.
 
 This chapter covers MCP architecture, the problems it solves, and its impact on AI application development.
 
@@ -66,11 +66,11 @@ It is interesting to compare MCP with another successful standardization protoco
 - MCP is oriented toward AI interaction (tools, prompts, sampling)
 - LSP focuses on language semantics (completions, diagnostics, symbols)
 - MCP supports Sampling, callbacks to the model
-- LSP is more mature (since 2016); MCP launched in 2024 and has rapidly matured with AAIF governance and broad industry adoption
+- LSP dates from 2016 and MCP from November 2024
 
 ### Protocol Design Principles
 
-MCP developers followed several fundamental principles that shaped the protocol's architecture:
+MCP's designers followed five principles that shaped the protocol's architecture:
 
 **Loose Coupling Principle.** The client and server know about each other only through the abstract protocol interface. The server does not know which model runs on the client side. The client does not know the server's implementation details. This allows either side to be replaced without affecting the other.
 
@@ -86,7 +86,7 @@ These principles reflect lessons learned from other protocols: LSP, gRPC, GraphQ
 
 ### Core Concepts
 
-MCP is built around several key concepts.
+MCP is built around four concepts.
 
 **Client**: the AI application that needs access to external data and functions. Typical clients include chat interfaces (Claude Desktop), IDEs with AI capabilities (Cursor), and autonomous agents.
 
@@ -94,9 +94,9 @@ MCP is built around several key concepts.
 
 **Host**: the application in which the client runs. The host manages the client's lifecycle and can define security policies. For example, Claude Desktop is the host for an MCP client.
 
-**Transport**: the mechanism for transmitting messages between client and server. MCP supports several transports: stdio (standard input/output, for local servers) and Streamable HTTP (for remote servers). The earlier SSE-based HTTP transport was deprecated in March 2025 in favor of Streamable HTTP. The reason: SSE is unidirectional (server, then client only), requiring a separate HTTP endpoint for client, then server messages. Streamable HTTP provides true bidirectional communication over a single HTTP connection, simplifying deployment. It originally carried server-initiated requests such as Sampling and Elicitation; since the 2026-07-28 specification those travel as MRTR results on ordinary responses.
+**Transport**: the mechanism for transmitting messages between client and server. MCP defines two standard transports: stdio (standard input/output, for local servers) and Streamable HTTP (for remote servers). The earlier SSE-based HTTP transport was deprecated in March 2025 in favor of Streamable HTTP. The reason: SSE is unidirectional (server, then client only), requiring a separate HTTP endpoint for client, then server messages. Streamable HTTP carries both directions over a single HTTP endpoint, which simplifies deployment. It originally carried server-initiated requests such as Sampling and Elicitation. Since the 2026-07-28 specification those travel as MRTR results on ordinary responses.
 
-**STDIO transport security warning (May 2026):** A critical vulnerability (CVSS 9.8) was discovered in the STDIO transport mechanism. This enables arbitrary OS command execution. The vulnerability affects all MCP SDK implementations and puts an estimated 200,000+ servers at risk. This is a fundamental design issue in the transport layer, not an implementation bug in a specific SDK. A separate NGINX integration flaw (also CVSS 9.8) was discovered around the same time. These are the first serious architectural vulnerabilities in a protocol that had already become an industry standard: a classic example of adoption outpacing security review. Production deployments using STDIO transport should implement defense-in-depth: sandboxing, network policies, and input validation at every boundary. See Module 14, Agent Security for detailed MCP security analysis.
+**A STDIO server definition is a command line.** In April 2026 OX Security showed that the official SDKs execute whatever command a STDIO configuration names, so any product that lets user input reach that configuration turns into a remote-code-execution path. It counted more than 7,000 publicly reachable servers and extrapolated to as many as 200,000 vulnerable instances. The CVEs went to downstream products, LiteLLM and Windsurf among them, and Anthropic declined to change the protocol, calling the behavior expected. The specification's own position is that the stdio transport is not inherently vulnerable. Treat MCP configuration as code: never build it from user input, review it like a script, and sandbox servers you did not write. A separate flaw a few weeks earlier showed the other common failure. nginx-ui exposed an MCP endpoint without the authentication check its sibling endpoint had, and an empty IP allowlist admitted everyone by default (CVE-2026-33032, CVSS 9.8). See Module 14, Agent Security for MCP security in depth.
 
 ## MCP Architecture
 
@@ -170,35 +170,35 @@ A real-world task often requires data from multiple sources and actions across m
 
 MCP allows connecting multiple servers simultaneously. The agent sees a combined set of resources and tools from all servers and can combine them to solve complex tasks.
 
-## MCP Apps (January 2026)
+## MCP Apps: Interactive Results
 
-An evolution beyond data and actions: MCP tools can now return **interactive UI components**: forms, charts, filtered tables, maps, approval buttons: rendered directly in the conversation. When a tool returns an MCP App, the host application (Claude, an IDE, a custom agent UI) renders the component inline rather than displaying raw data.
+In January 2026 MCP Apps became the first official MCP extension. A tool can point to an HTML resource with a `ui://` address, which the host renders in a sandboxed frame inline in the conversation: forms, charts, filtered tables, maps, approval buttons. The app and the host talk JSON-RPC over the browser's message channel.
 
 This blurs the line between a tool call and an application. An MCP server for a database is no longer limited to returning query results as text. It can return an interactive table with sorting, filtering, and pagination. A monitoring MCP server can return a live chart. A workflow MCP server can return an approval form with Accept/Reject buttons.
 
-MCP Apps represent the evolution of MCP from a data protocol to an **application platform**. The implications for agent UX are significant: agents can provide rich, interactive responses rather than text-only outputs, without requiring custom frontend development for each integration.
+A server can then ship its own interface along with its data, and a host gains interactive results without custom frontend work for each integration. The sandbox is not optional: the HTML comes from the server, so the host has to treat it as untrusted content.
 
 ## MCP Server Cards and Discovery
 
-As the MCP ecosystem grew to 9,400+ verified servers (mid-June 2026), discovering the right server for a task became a challenge. **MCP Server Cards** address this by providing a standard for exposing structured server metadata via a `.well-known` URL. A browser, crawler, or registry can discover a server's capabilities: what tools it provides, what resources it exposes, what authentication it requires, without connecting to it or starting a session.
+As the number of MCP servers grew, finding the right one for a task became a problem of its own. **MCP Server Cards**, an official extension, describe a server in a structured document: the tools it provides, the resources it exposes, and the authentication it requires, readable by a browser, crawler, or registry without opening a session. The final design places the card under the server's own address (`<server-url>/server-card`), and domain-wide discovery goes through a catalog at `/.well-known/ai-catalog.json`.
 
-This is analogous to OpenAPI specification files for REST APIs: a machine-readable description of capabilities that enables automated discovery and cataloging. The **MCP Registry** (launched in the second half of 2025) is the single source of truth for available MCP servers, supporting both public servers and private sub-registries that organizations can customize for their specific needs.
+This is analogous to OpenAPI documents for REST APIs: a machine-readable description of capabilities that enables automated discovery and cataloging. The official **MCP Registry**, launched in preview in September 2025, holds metadata about public servers and lets organizations run private sub-registries. It hosts metadata only and leaves security scanning and curation to the package registries and downstream aggregators, so a listing is not a security review.
 
 ## MCP Tasks: Long-Running Operations
 
 **MCP Tasks** provide support for long-running asynchronous operations, needed wherever a tool call takes minutes or hours rather than milliseconds. As of the 2026-07-28 specification, Tasks live in the official `io.modelcontextprotocol/tasks` extension rather than in the core protocol, so a simple synchronous server stays lightweight and does not implement them at all.
 
-A Task represents an operation with a lifecycle: created, then running, then completed (or failed or cancelled). The client polls with `tasks/get` rather than blocking on a `tasks/result` call, sends input back through `tasks/update`, and cancels with `tasks/cancel`. Servers may hand back a task handle unsolicited, without the client opting in per request. There is no `tasks/list`: enumeration was removed, so a client tracks the handles it holds.
+A task moves through a small set of statuses: `working`, then `input_required` when it needs something from the client, and finally `completed`, `failed`, or `cancelled`. The client polls with `tasks/get` rather than blocking on a `tasks/result` call, sends input back through `tasks/update`, and cancels with `tasks/cancel`. Servers may hand back a task handle unsolicited, without the client opting in per request. There is no `tasks/list`: enumeration was removed, so a client tracks the handles it holds.
 
 **Why this matters for agents:** Without Tasks, an agent calling a long-running tool (generating a report, running a CI pipeline, processing a large document set) must either block (wasting context window time) or implement custom polling logic. Tasks make this a protocol-level concern, the agent issues a tool call, receives a task ID, and can continue other work while monitoring progress asynchronously.
 
 ## MCP 2026-07-28: the stateless specification
 
-The largest revision since MCP launched was published as final on **July 28, 2026**, replacing 2025-11-25 after a ten-week release-candidate period. All four Tier 1 SDKs shipped support on publication day. If you run an MCP server in production, this section is a list of what breaks.
+The largest revision since MCP launched was published on **July 28, 2026**, replacing 2025-11-25. If you run an MCP server in production, this section is a list of what breaks.
 
-**Stateless core (SEP-2575).** The `initialize` and `notifications/initialized` handshake is gone. Every request now carries its own protocol version and client capabilities in `_meta`, under `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities`. Clients should identify themselves on each request, servers should identify themselves in each result's `_meta`, and a version mismatch returns `UnsupportedProtocolVersionError`.
+**Stateless core.** The `initialize` and `notifications/initialized` handshake is gone. Every request now carries its own protocol version and client capabilities in `_meta`, under `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities`. Clients should identify themselves on each request, servers should identify themselves in each result's `_meta`, and a version mismatch returns `UnsupportedProtocolVersionError`.
 
-**Sessions removed (SEP-2567).** The `Mcp-Session-Id` header is retired and list endpoints no longer vary per connection. A server that needs state across calls now mints an explicit handle and passes it back as an ordinary tool argument. That is the migration path, and it is where most existing servers break: state that used to live implicitly in a session must become an explicit value the client carries.
+**Sessions removed.** The `Mcp-Session-Id` header is retired and list endpoints no longer vary per connection. A server that needs state across calls now mints an explicit handle and passes it back as an ordinary tool argument. That is the migration path, and it is where most existing servers break: state that used to live implicitly in a session must become an explicit value the client carries.
 
 **`server/discover`.** Servers **must** implement this RPC, advertising supported protocol versions, capabilities, and identity. Clients **may** call it before anything else for version selection, or use it as a backward-compatibility probe on stdio. Mandatory server-side, optional client-side.
 
@@ -206,39 +206,41 @@ The largest revision since MCP launched was published as final on **July 28, 202
 
 **Removed outright:** `ping`, `logging/setLevel`, and `notifications/roots/list_changed`. Log level is now set per request through `io.modelcontextprotocol/logLevel` in `_meta`, and a server must not emit `notifications/message` for a request that omitted that field.
 
-**Tasks moved to an extension (SEP-2663).** Tasks left the core protocol and became the official `io.modelcontextprotocol/tasks` extension. The blocking `tasks/result` method is replaced by polling through `tasks/get`, `tasks/update` was added for client-to-server input, `tasks/list` was removed, and servers may now return task handles unsolicited rather than requiring per-request opt-in.
+**Tasks moved to an extension.** Tasks left the core protocol and became the official `io.modelcontextprotocol/tasks` extension. The blocking `tasks/result` method is replaced by polling through `tasks/get`, `tasks/update` was added for client-to-server input, `tasks/list` was removed, and servers may now return task handles unsolicited rather than requiring per-request opt-in.
 
-**MRTR replaces server-initiated requests (SEP-2322).** Multi Round-Trip Requests remove the need for a server to call back into the client. Instead of `roots/list`, `sampling/createMessage`, or `elicitation/create`, the server returns an `InputRequiredResult` with `resultType: "input_required"` whose `inputRequests` field lists what it needs. The client retries the original request with `inputResponses` attached. Every result now carries a required `resultType`, either `"complete"` or `"input_required"`, and clients must treat a missing field from an older server as `"complete"`.
+**MRTR replaces server-initiated requests.** Multi Round-Trip Requests remove the need for a server to call back into the client. Instead of `roots/list`, `sampling/createMessage`, or `elicitation/create`, the server returns an `InputRequiredResult` with `resultType: "input_required"` whose `inputRequests` field lists what it needs. The client retries the original request with `inputResponses` attached. Every result now carries a required `resultType`, either `"complete"` or `"input_required"`, and clients must treat a missing field from an older server as `"complete"`.
 
 **SSE resumability removed.** `Last-Event-ID` and SSE event IDs are gone from Streamable HTTP. A broken response stream loses the in-flight request, and the client must re-issue it as a new request with a new request ID.
 
 That last change has a consequence worth stating plainly, because the specification will not state it for you. **Retry safety is now entirely your application's problem.** A re-issued `create_invoice`, payment, or merge will execute twice unless you prevent it. Statelessness at the protocol layer removes session bookkeeping; it does not remove the need for idempotency keys, deduplication, and transaction boundaries above it. A protocol that makes retries easy makes idempotency mandatory.
 
-**Caching becomes mandatory (SEP-2549).** Results from `tools/list`, `prompts/list`, `resources/list`, `resources/read`, and `resources/templates/list` must carry `ttlMs` (a freshness hint in milliseconds) and `cacheScope` (`"public"` or `"private"`, controlling whether shared intermediaries may cache the response).
+**Caching becomes mandatory.** Results from `tools/list`, `prompts/list`, `resources/list`, `resources/read`, and `resources/templates/list` must carry `ttlMs` (a freshness hint in milliseconds) and `cacheScope` (`"public"` or `"private"`, controlling whether shared intermediaries may cache the response).
 
-**Routing headers (SEP-2243).** `Mcp-Method` and `Mcp-Name` are now required on Streamable HTTP POSTs, so a proxy, firewall, or rate limiter can classify a call without parsing the request body. Combined with the stateless core, this is what lets MCP sit behind a plain round-robin load balancer.
+**Routing headers.** `Mcp-Method` and `Mcp-Name` are now required on Streamable HTTP POSTs, so a proxy, firewall, or rate limiter can classify a call without parsing the request body. Combined with the stateless core, this is what lets MCP sit behind a plain round-robin load balancer.
 
-**OpenTelemetry trace context (SEP-414).** Conventions for `traceparent`, `tracestate`, and `baggage` in `_meta` are now documented. This is the first standardized way to propagate trace context across an MCP boundary, and Module 12 covers what to do with it.
+**OpenTelemetry trace context.** Conventions for `traceparent`, `tracestate`, and `baggage` in `_meta` are now documented. This is the first standardized way to propagate trace context across an MCP boundary, and Module 12 covers what to do with it.
 
-**Deprecated with a twelve-month minimum window (SEP-2577, SEP-2596).** Roots, Sampling, and Logging are deprecated with documented migrations: pass directories through tool parameters, resource URIs, or server configuration instead of Roots; integrate directly with a provider API instead of Sampling; log to `stderr` or use OpenTelemetry instead of Logging. Also deprecated: the HTTP+SSE transport, the `includeContext` values `"thisServer"` and `"allServers"`, and OAuth 2.0 Dynamic Client Registration in favour of Client ID Metadata Documents.
+**Deprecated with a twelve-month minimum window.** Roots, Sampling, and Logging are deprecated with documented migrations. Pass directories through tool parameters, resource URIs, or server configuration instead of Roots, integrate directly with a provider API instead of Sampling, and log to `stderr` or use OpenTelemetry instead of Logging. Also deprecated: the HTTP+SSE transport, the `includeContext` values `"thisServer"` and `"allServers"`, and OAuth 2.0 Dynamic Client Registration in favor of Client ID Metadata Documents.
 
-**A formal feature lifecycle.** The specification now defines Active, Deprecated, and Removed states, a minimum twelve-month deprecation window, and a public registry of deprecated features. For a protocol two years old and carrying production traffic, adopting a deprecation policy is a larger signal of maturity than any individual feature in this list.
+**A formal feature lifecycle.** The specification now defines Active, Deprecated, and Removed states, a minimum twelve-month deprecation window, and a public registry of deprecated features. For a protocol carrying production traffic, the deprecation policy matters more than any single feature in this list, because it tells implementers how long they have to migrate.
 
 **MCP Apps and Enterprise Managed Authorization** join Tasks as official extensions under the same framework, which is what makes the core small enough to be stateless.
 
-**Status as of October 2026.** 2026-07-28 remains the current specification; no newer version has been published. The core maintainers released an updated roadmap on August 22 naming five priorities for review time: agentic messaging primitives, HTTP transport unification and hardening, agent identity and enterprise security, improved primitives, and SDK developer experience. Under the new lifecycle rules, anything those produce is likely to arrive first as an opt-in extension rather than as a change to the core.
+**Tracking revisions.** Record the specification revision a system implements, test against it, and read the registry of deprecated features before upgrading. In October 2026 the maintainers set a fixed cadence of two specification releases a year, in March and September, which turns an upgrade into a calendar item. Because the 2026-07-28 revision moved Tasks, MCP Apps, and Enterprise Managed Authorization into official extensions, a team can adopt one of them without waiting for a core revision, and the core revision is the event that needs a migration plan.
 
 ---
 
-## Why MCP Won: The Adoption Story
+## Why MCP Spread: Lessons for Protocol Adoption
 
-MCP's dominance was not inevitable. When Anthropic launched the protocol in November 2024, it was one of several competing approaches to AI tool integration: alongside OpenAI's function calling, Google's Vertex AI tools, and custom frameworks. By mid-2026, MCP became the universal standard. Understanding why illuminates what makes a protocol succeed.
+MCP's spread was not inevitable. When Anthropic released it in November 2024, tool integration already came in many shapes, from OpenAI's function calling to each framework's own tool interface. Within about six months OpenAI, Google, and Microsoft had announced support, and in December 2025 the protocol moved to a neutral foundation. Four conditions explain it, and they are the questions to ask of any protocol you are deciding whether to depend on.
 
-**The USB moment.** MCP solved a real pain point at the right time. By late 2024, every team building AI agents was writing custom integration code, different formats for LangChain tools, OpenAI function schemas, Anthropic tool_use, and framework-specific interfaces. The same GitHub integration was written dozens of times in slightly different ways. MCP provided "write once, use everywhere": a single server works with Claude, ChatGPT, Gemini, Copilot, Cursor, and any custom agent. The value proposition was immediately obvious.
+**A shared pain.** By late 2024 every team building agents wrote integration code for each framework's tool format, and the same GitHub integration existed in dozens of slightly different versions. MCP offered one server for many clients, and the value was obvious to anyone who had written the second copy.
 
-**Critical mass through openness.** Anthropic open-sourced MCP from day one and transferred governance to the Agentic AI Foundation (AAIF) under the Linux Foundation, co-founded with Block and OpenAI and joined by Google, Microsoft, and Amazon as members. No single company controls the protocol. This removed the adoption barrier: competitors adopted MCP because they were co-owners, not just consumers. When OpenAI added MCP support to ChatGPT (mid-2025), the last major holdout disappeared.
+**Neutral governance.** The specification and reference SDKs were open-source from the start, and governance moved to the AAIF, which Anthropic co-founded with Block and OpenAI and whose members include Google, Microsoft, and Amazon. A protocol that no single competitor controls is safer for rivals to adopt.
 
-**Network effects.** Each new MCP server makes the ecosystem more valuable for every client. Each new client makes it more worthwhile to build servers. By mid-2026: 9,400+ verified servers, 97M monthly SDK downloads, ~1,000 new servers per month. The flywheel is self-sustaining, building a new AI tool without MCP support is now a competitive disadvantage.
+**A two-sided network.** Each new server makes the protocol more valuable for every client, and each new client makes servers more worth writing. Once the major clients supported it, a new tool without an MCP server started at a disadvantage.
+
+**A published lifecycle.** The 2026-07-28 revision added formal deprecation states and a minimum twelve-month window, which lets implementers plan a migration instead of discovering a breakage.
 
 ## MCP vs Function Calling vs A2A: When to Use Which
 
@@ -252,32 +254,32 @@ Three mechanisms for connecting AI to the outside world serve different purposes
 
 **Decision shortcut:** If the tool is a function in your code, then function calling. If the tool should be reusable across AI applications, then MCP. If agents need to find and delegate to other agents, then A2A. Most production systems use function calling for simple cases AND MCP for the tool ecosystem. They are not mutually exclusive.
 
-## The Protocol Landscape: MCP, A2A, and ANP
+## Protocols at Different Layers: MCP, A2A, and ANP
 
-MCP exists alongside two complementary protocols at different layers of the agent communication stack. Each protocol addresses a distinct communication boundary: tool access, inter-agent coordination, and open-network discovery. Understanding which layer a given integration problem falls into prevents overengineering and ensures the right protocol is applied.
+MCP sits beside two protocols at other layers of agent communication. Each addresses a different boundary, and placing an integration problem at the right layer prevents overengineering.
 
-| Layer | Protocol | Purpose | Analogy | Maturity (early 2026) |
-|-------|----------|---------|---------|----------------------|
-| **Agent to Tool** | **MCP** | Agent accesses external data and actions | USB | Production (97M+ downloads) |
-| **Agent to Agent** | **A2A** | Agents coordinate with each other across organizations | LAN | Early production (150+ orgs, v1.0) |
-| **Agent to Open Network** | **ANP** | Peer-to-peer agent discovery in open networks | Internet | Experimental (watch, don't invest) |
+| Layer | Protocol | Purpose | Analogy | Adopt when |
+|-------|----------|---------|---------|------------|
+| **Agent to tool** | **MCP** | An agent reaches external data and actions | USB | Tools should be reusable across AI applications |
+| **Agent to agent** | **A2A** | Agents coordinate across teams, frameworks, and organizations | LAN | You must delegate to an agent you do not run |
+| **Agent to open network** | **ANP** | Agents find and trust each other on the open internet | Internet | The counterparts you need actually speak it |
 
-**A2A (Agent-to-Agent Protocol)**: created by Google, now under Linux Foundation governance. Enables agents from different teams, organizations, or frameworks to communicate. Uses Agent Cards (JSON-LD) for capability advertisement and supports long-running tasks (hours/days). See A2A Protocol for full coverage.
+**A2A (Agent2Agent protocol)**: created by Google in April 2025, donated to the Linux Foundation in June 2025, and part of the AAIF since August 2026. Agents describe themselves in Agent Cards, JSON documents published at a well-known URL, and A2A supports long-running tasks that last hours or days. Module 05, A2A Protocol covers it in full.
 
-**ANP (Agent Network Protocol)**: an early-stage protocol for peer-to-peer agent communication in open, untrusted networks. Uses W3C Decentralized Identifiers (DIDs) for agent identity and discovery. Conceptually important, it addresses how agents will find and trust each other on the open internet, but not yet ready for production investment. Monitor progress; do not build on it today.
+**ANP (Agent Network Protocol)**: an early-stage protocol for peer-to-peer agent communication in open, untrusted networks, using W3C Decentralized Identifiers (DIDs) for identity and discovery. It addresses how agents might find and trust each other on the open internet, and its adoption is the test: build on it when the counterparts you need speak it.
 
-The three protocols are complementary: MCP for what an agent can do (tools), A2A for who an agent can work with (other agents in known organizations), and ANP for how agents will discover each other (open network, future). A production agent in 2026 uses MCP (mandatory), may use A2A (if cross-organization coordination is needed), and does not yet need ANP.
+The three protocols are complementary: MCP for what an agent can do, A2A for which agents it can work with, ANP for how agents might discover each other in an open network. Most agent systems need MCP, add A2A when they coordinate across organizational or framework boundaries, and can leave ANP until a counterpart requires it.
 
 ---
 
 ## Key Takeaways
 
-Model Context Protocol has become the industry standard for AI tool integration. Instead of chaotic individual integrations, MCP provides a common language for interaction between AI applications and external services: now adopted by all major AI platforms and backed by cross-industry governance under the AAIF.
+Model Context Protocol replaces one-off integrations with a common protocol between AI applications and external services. Within months of its November 2024 release the major platforms supported it, and since December 2025 a neutral foundation, the AAIF, has governed it.
 
 MCP architecture follows proven principles: separation of clients and servers, a standard message protocol (JSON-RPC 2.0), and capability declaration. The 2026-07-28 specification made the core stateless, removing the handshake and sessions so that any request can be served by any instance. The trade is explicit: the protocol stopped carrying state, and the application now carries it, including the idempotency that retries demand. Capability declaration keeps clients and servers of different versions compatible.
 
-Key benefits of standardization: a radical reduction in integration costs (N + M instead of N x M), uniform security, and the ability to form an ecosystem with reusable components.
+Standardization cuts integration work from N x M to N + M, makes security patterns uniform, and lets reusable servers accumulate.
 
 For agentic systems, MCP is particularly valuable. This gives unified access to data (resources) and the ability to execute actions (tools) through a standard interface.
 
-MCP is the established foundation on which AI tools combine and interact, much like USB devices work with any computer.
+MCP spread because it met a shared pain, came under neutral governance, built a two-sided network, and published a deprecation policy. Ask the same four questions of any protocol before depending on it, and record the specification revision your system implements.

@@ -92,7 +92,7 @@ A single agent failing in a multi-agent pipeline can cascade unpredictably. Erro
 
 Multi-agent systems multiply resource consumption. Without explicit budgeting, costs and latency grow uncontrollably.
 
-**Token budgets per agent.** Each agent should have a maximum token budget per invocation. A research agent that is allowed unlimited tokens will produce exhaustive but expensive results. Setting a budget forces the agent to be concise. LangGraph allows setting per-node timeouts and token limits. The total session budget should be the sum of individual agent budgets plus overhead for orchestration.
+**Token budgets per agent.** Each agent should have a maximum token budget per invocation. A research agent that is allowed unlimited tokens will produce exhaustive but expensive results. Setting a budget forces the agent to be concise. Frameworks differ in what they enforce: some offer per-step timeouts and recursion or step limits, and a token cap usually has to be set on the model call or enforced by the orchestrator. The total session budget should be the sum of individual agent budgets plus overhead for orchestration.
 
 **Rate limit sharing.** If all agents use the same LLM provider, they share the same rate limits. A supervisor + 5 workers making simultaneous API calls can exceed rate limits that a single agent would not. Solutions: a shared rate limiter that all agents check before making API calls, or a proxy (LiteLLM) that manages rate limiting centrally.
 

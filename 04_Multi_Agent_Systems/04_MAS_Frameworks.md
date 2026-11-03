@@ -194,7 +194,7 @@ The framework combines AutoGen's event-driven multi-agent patterns with Semantic
 
 ### When to Use
 
-Microsoft released version 1.0 in April 2026 with stable APIs and a commitment to long-term support. The release supports MCP for tool discovery and invocation and A2A for collaboration with agents built on other frameworks, includes a browser-based debugger that shows agent execution, message flows, and tool calls, and connects to several model providers. The .NET and Python SDKs share one API design.
+Microsoft released version 1.0 in April 2026 with stable APIs and a commitment to long-term support. The 1.0 release supported MCP for tool discovery and invocation and A2A for collaboration with agents built on other frameworks, shipped a browser-based debugger for agent execution, message flows, and tool calls, and worked with models from more than one provider through one interface. Its .NET and Python SDKs shared one API design.
 
 For new projects in the Microsoft stack, Agent Framework is the path Microsoft supports. Organizations with AutoGen or Semantic Kernel code have a migration to plan, covered below.
 
@@ -216,7 +216,7 @@ Google ADK is a toolkit for building agents on Google Cloud, with deep integrati
 
 ### Key Features
 
-**Gemini integration:** native access to Gemini models, including long context, multimodal input, and grounding through Google Search. **A2A support:** built-in support for the Agent-to-Agent protocol for inter-agent communication. **Vertex AI deployment:** managed deployment with auto-scaling and monitoring. ADK has SDKs in several languages, Go among them, which matters to infrastructure teams that build agents next to their Go services.
+**Gemini integration:** native access to Gemini models, including long context, multimodal input, and grounding through Google Search. **A2A support:** built-in support for the Agent-to-Agent protocol for inter-agent communication. **Vertex AI deployment:** managed deployment with auto-scaling and monitoring. ADK is not Python-only, and its Go SDK lets infrastructure teams build agents next to their Go services.
 
 ADK can also load domain skills on demand instead of putting every capability into the prompt up front. The agent discovers and loads the skill modules it needs, which is the ADK form of the just-in-time tool loading pattern (see Module 02, Context Engineering).
 
@@ -257,14 +257,12 @@ Reasoning models moved multi-step logic that once needed an agent pipeline into 
 
 ## Framework Decision Matrix
 
-Selecting a framework requires weighing pattern expressiveness, maturity, operational fit, and exit cost. The matrix below compares the leading frameworks across the dimensions that matter most in production. Use it as a starting point, then validate against your specific requirements for state management, observability, and deployment infrastructure.
+Selecting a framework requires weighing pattern expressiveness, maturity, operational fit, and exit cost. The matrix below compares the frameworks covered in this lesson on the dimensions that change least between releases. Use it as a starting point, then validate against your specific requirements for state management, observability, and deployment infrastructure.
 
 | Criterion | LangGraph | CrewAI | OpenAI Agents SDK | MS Agent Framework | Google ADK |
 |-----------|----------|--------|-------------------|-------------------|-----------|
 | **Pattern support** | All (graph = arbitrary flow) | Supervisor, hierarchical, flows | Handoff, routing | All (event-driven) | Supervisor, A2A |
-| **Language** | Python (primary), JS | Python | Python, TypeScript | .NET, Python | Python, TS, Java, Go |
 | **State management** | Explicit (reducers, checkpoints) | Implicit (crew context) | Typed context objects | Event-driven state | Session-based |
-| **Observability** | LangSmith (deep) | Built-in + Langfuse | Built-in tracing | DevUI + Azure Monitor | Cloud Trace |
 | **Learning curve** | Steep | Low | Low | Medium | Medium |
 | **Best for** | Complex flows, checkpointing | Role-based teams, fast prototyping | Handoff routing on OpenAI | Enterprise Microsoft stack | Google Cloud + Gemini |
 
@@ -275,7 +273,6 @@ Selecting a framework requires weighing pattern expressiveness, maturity, operat
 - Enterprise Microsoft stack? Use Microsoft Agent Framework.
 - GCP + Gemini + A2A? Use Google ADK.
 - Type-safe Python? Use Pydantic AI.
-- Go infrastructure team? Use Google ADK for Go.
 
 ## Key Takeaways
 
