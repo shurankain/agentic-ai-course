@@ -209,7 +209,7 @@ Model-Based RL builds a transition model and plans on top of it (Dyna, MCTS, MuZ
 
 ### LLM as a World Model
 
-The LLM is a world model: predicting action outcomes, estimating their value. Why this works: pretraining provides implicit world knowledge, in-context learning adapts the model, Chain-of-Thought functions as a rollout in the world model.
+An LLM can serve as an approximate world model: asked what an action will lead to, it predicts outcomes and estimates their value from knowledge absorbed in pretraining, and a chain of thought can play the role of a rollout. Treat this as an analogy with a limit. The model's imagined transitions are hypotheses until something independent supports them: a domain model, a simulator, a tool observation, or the result of actually executing the step. A planner that acts on unverified predictions inherits every error in them.
 
 ### Monte Carlo Tree Search and LLMs
 

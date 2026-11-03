@@ -72,7 +72,7 @@ This page is the coarse map: seven parts, 21 modules, each link opening that mod
 
 ## About Code Examples
 
-The course teaches architecture and decisions rather than syntax, so most lessons carry tables, worked numbers, and prose walkthroughs instead of listings. Where a listing earns its place, meaning prompt structures, framework wiring, and guardrail configuration, it is in **Java** first, then **Python**. Module 19 and Module 21 are the two places with runnable end-to-end material.
+The course teaches architecture and decisions rather than syntax, so most lessons carry tables, worked numbers, and prose walkthroughs instead of listings. Where a listing earns its place, meaning prompt structures, framework wiring, and guardrail configuration, it is in **Java** first, then **Python**.
 
 ---
 

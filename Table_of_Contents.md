@@ -323,7 +323,7 @@
 - **Memory Storage Decision Guide** (file-based, then pgvector, then vector DB, then SQL, then MCP, then LanceDB, then JSON)
 - **Letta: From MemGPT to Production Memory** (LLM-as-OS, three-tier memory, agent editability, #1 on Terminal-Bench)
 - Mem0 (auto-fact extraction middleware), Amazon Bedrock Episodic Memory
-- **Memory Escalation Ladder** (sliding window, then summarization, then Mem0, then Letta, then Agentic RAG, then Graph RAG)
+- **Choosing memory by requirements**: scope, structure, write authority, retrieval need, privacy, consistency, and the measured failure, with a relational store often the right answer
 - **Summaries are a write path**: agents left instructions to successors in compaction summaries; three design rules for memory
 
 ### 03.6 [Computer Use Agents](03_AI_Agents_Core/06_Computer_Use_Agents.md)
@@ -850,7 +850,7 @@
 - Where fine-tuning fits in the methods ecosystem
 - When fine-tuning is justified
 - When fine-tuning is not appropriate
-- The decision-making process for choosing an approach
+- Choosing an intervention from the observed failure, and the targets an adaptation can change
 - Data requirements for fine-tuning
 - Cost and resources
 - Risks and limitations
@@ -1050,7 +1050,7 @@
 - Building an evaluation dataset
 
 ### 11.2 [Human Evaluation](11_Evaluation_Testing/02_Human_Evaluation.md)
-- Why human evaluation remains the gold standard
+- Where human judgment belongs, and where authoritative state and tests do better
 - Task design for evaluators
 - Rating scales (Likert, ordinal)
 - Pairwise comparison

@@ -241,7 +241,7 @@ In practice, parameters are often used together. The typical order of applicatio
 
 Three details in that pipeline decide whether your settings do what you think. Top-k finds the k-th largest probability and zeroes everything below it, then renormalizes, so the surviving probabilities are not the ones you saw before the cut. Top-p sorts descending and accumulates until the running sum reaches the threshold, which means the nucleus is a different size on every token: wide where the model is unsure, one or two tokens where it is confident. Selection is a roulette wheel over what is left, drawing a random number and walking the tokens until the cumulative probability passes it.
 
-At temperature 0 the rest of the pipeline stops mattering. The implementation takes the highest logit directly, so top-k and top-p are ignored and the output is reproducible. Setting `temperature=0, top_p=0.9` and expecting the top_p to do something is a common misreading.
+At temperature 0 the rest of the pipeline stops mattering. The implementation takes the highest logit directly, so top-k and top-p are ignored and sampling randomness is gone. Repeated calls can still differ, because serving systems batch requests together and many kernels change their reduction order with batch size, which can flip a near tie between two tokens. Thinking Machines Lab traced most of this nondeterminism to that missing batch invariance ("Defeating Nondeterminism in LLM Inference", September 2025). Do not promise identical outputs from temperature 0 alone. Setting `temperature=0, top_p=0.9` and expecting the top_p to do something is a common misreading.
 
 ### Recommended Combinations
 

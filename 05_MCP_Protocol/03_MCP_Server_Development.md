@@ -269,7 +269,7 @@ For MCP ecosystem security statistics (88% require credentials but 53% use insec
 When developing MCP servers, consider several critical security aspects:
 
 **Input Validation:**
-All tool parameters must undergo strict validation. For example, for a file reading function, it is necessary to use a Pydantic Field with a regular expression restricting allowed characters in the path. This protects against path injection attacks where a malicious user may attempt to access system files through constructs like `../../etc/passwd`.
+All tool parameters must undergo strict validation. For a file-reading tool, a Pydantic Field with a pattern on the path's characters is one layer, and it does not stop path traversal on its own: a path can still escape through `..` segments, symlinks, or encoding tricks to reach files like `../../etc/passwd`. Resolve the requested path against an allowed root and confirm the result stays inside it (in Python, `Path(root, requested).resolve()` checked with `is_relative_to` against the resolved root), decide deliberately how symlinks are handled, check that the calling user may read the file, and open it in a way that leaves no gap between the check and the use, since a file can be swapped in between.
 
 **Sandboxing:**
 Restrict server access to the file system to only the necessary directories. Use Docker containers or other isolation mechanisms for executing potentially dangerous operations. Apply the principle of least privilege: the server should have only those rights that are absolutely necessary for its operation.

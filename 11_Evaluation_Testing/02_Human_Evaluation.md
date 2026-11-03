@@ -1,12 +1,10 @@
 # Human Evaluation of LLMs
 
-## The Gold Standard of Evaluation
+## Where Human Judgment Belongs
 
-The end consumer of model outputs is a human. No metric can fully model human perception of usefulness, appropriateness, and quality.
+The end consumer of model outputs is usually a person, and some qualities only a person can judge: whether an answer helped with the task, whether it was clear, whether its tone fit, whether it earned trust. Automated metrics measure proxies for these, such as word overlap or embedding similarity, and only correlation with human judgments tells you what a BERTScore of 0.85 means.
 
-Automated metrics measure proxy characteristics: word overlap, semantic vector similarity. Humans evaluate the overall impression: whether the answer helped solve the task, whether it was clear, whether it inspired trust. These aspects cannot be reduced to numerical formulas.
-
-Automated metrics require calibration. What does a BERTScore of 0.85 mean? The only way to interpret numbers is to correlate them with human judgments. Human evaluation is the reference point for all other metrics.
+Human judgment is the wrong reference where something more authoritative exists. If an answer can be checked against a system of record, a calculation, or an executable test, check it that way: a person reading a refund amount is less reliable than a query against the ledger. People also disagree and make factual errors. Measure their disagreement and keep it, because an averaged "ground truth" built from evaluators who legitimately differ hides exactly what the evaluation should report.
 
 **Limitations:** expensive, slow, subjective, scales poorly. The art of building an evaluation system lies in finding the right balance between human and automated evaluation.
 
@@ -148,7 +146,7 @@ Statistical significance is verified through a binomial test on direct compariso
 
 ## Key Takeaways
 
-- **Human evaluation is the gold standard that all automated metrics must be calibrated against.** No metric fully models human perception of usefulness, appropriateness, and quality.
+- **Human evaluation is the reference for the qualities only people can judge.** Automated metrics for usefulness, clarity, and tone need calibration against it, while facts, calculations, and executable behavior are better checked against authoritative state and tests. People disagree and err, so keep their disagreement visible.
 
 - **Annotation guidelines determine evaluation quality.** A short rubric with a handful of annotated examples tends to produce better inter-annotator agreement than a long document without examples, and agreement measured after each revision confirms it.
 

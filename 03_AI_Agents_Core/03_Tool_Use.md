@@ -343,11 +343,11 @@ Tools that execute arbitrary code require special isolation. Code may contain in
 
 The typical solution is execution in an isolated container with restrictions: CPU and memory limits, disabled networking, read-only file system, and execution timeout.
 
-A container is created for each execution and destroyed afterward. This guarantees that one call cannot affect another.
+A container is created for each execution and destroyed afterward. That isolates calls from each other only as far as the setup allows: containers share the host kernel, so a kernel exploit crosses the boundary, and mounted volumes, network egress, and reused images can carry state or data from one call to the next. Write down the threat model, meaning what untrusted code might try and what it must never reach, and choose the isolation layers from it.
 
-Modern approaches to sandboxing include multiple layers of protection. The first layer: containerization (Docker, containerd) isolates the process from the host system. The second layer: virtual machines (gVisor, Firecracker) add an additional isolation layer with minimal overhead. The third layer: kernel-level restrictions (seccomp, AppArmor) block dangerous system calls.
+Modern approaches to sandboxing include multiple layers of protection. The first layer: containerization (Docker, containerd) isolates the process from the host system. The second layer: a user-space kernel (gVisor) or a microVM (Firecracker) puts a stronger boundary between the code and the host kernel, at some cost in startup time and compatibility. The third layer: kernel-level restrictions (seccomp, AppArmor) block dangerous system calls.
 
-For interpreted languages (Python, JavaScript), specialized sandboxing libraries exist that restrict available modules and functions. For example, RestrictedPython for Python allows prohibiting imports of dangerous modules (os, subprocess, socket) and restricting access to builtins.
+For interpreted languages (Python, JavaScript), libraries exist that restrict available modules and functions. RestrictedPython, for example, can block imports of modules such as os, subprocess, and socket and restrict access to builtins, and its own documentation says it is not a sandbox. Use such restrictions as a guard against mistakes inside a real isolation boundary, never as the boundary.
 
 It is critically important to set resource limits: maximum execution time (typically 30-60 seconds), maximum memory (256-512 MB for typical tasks), maximum output size (prevents memory bombs via stdout), and prohibition on creating child processes.
 

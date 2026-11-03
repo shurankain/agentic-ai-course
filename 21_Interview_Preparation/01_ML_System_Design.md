@@ -48,11 +48,11 @@ Constraints: data cannot leave the region (GDPR), some documents are confidentia
 
 ### Estimation
 
-With 10 million documents at an average size of 10 kilobytes after text extraction, we get 100 gigabytes of text data. Splitting into chunks of 500 tokens on average, we get approximately 5 chunks per document, totaling 50 million chunks.
+With 10 million documents at an average size of 10 kilobytes after text extraction, we get 100 gigabytes of text data. Assuming chunks of 500 tokens on average, we get approximately 5 chunks per document, totaling 50 million chunks.
 
 Using a model with dimensionality of 1536 (e.g., text-embedding-3-small), each embedding occupies 6 kilobytes when stored in float32 format. The total embedding volume will be 300 gigabytes for all chunks.
 
-At 1000 QPS with an average query of 500 input tokens plus 500 output tokens (response generation), the required LLM throughput is on the order of 1 million tokens per second. At the roughly 12-16K tokens per second an H100 sustains on an 8B model (Module 17, SGLang and Alternatives), that is 60-80 GPUs, and several hundred for a 70B model.
+At 1000 QPS with an average of 500 input and 500 output tokens per query, the system processes about 500K prompt tokens and generates about 500K output tokens every second. Every input here is an assumption to confirm, and the two kinds of token cost differently: prompt tokens are processed in parallel during prefill, while each output token is a sequential decode step. Size the fleet from measured prefill and decode throughput at the latency objective you must meet, time to first token and time per output token. One blended tokens-per-second figure hides the difference (Module 17, Inference Architecture). For a rough bound, an assumed 12-16K output tokens per second per H100 on an 8B model would put decode alone at 30 to 40 GPUs before prefill, peak headroom, and redundancy, and a 70B model needs a multiple of that.
 
 ### High-Level Architecture
 
@@ -74,7 +74,7 @@ The document processing pipeline consists of sequential stages:
 
 Extraction: Apache Tika or similar tools are used to extract text from formats (PDF, Word, HTML). Preserving the structural information of the document is important.
 
-Chunking: semantic chunking is applied with awareness of document structure. Optimal chunk size is 500 tokens with an overlap of 50 tokens to preserve context at boundaries. For long documents, hierarchical chunking is used, creating both fine and coarse chunks for multi-level retrieval.
+Chunking: semantic chunking is applied with awareness of document structure. Chunk size and overlap are parameters to measure on the corpus: start from a few hundred tokens with a small overlap, such as 500 and 50, and compare retrieval quality across two or three settings on your own queries. For long documents, hierarchical chunking creates both fine and coarse chunks for multi-level retrieval.
 
 Embedding: each chunk is converted into a vector representation using an embedding model (e.g., text-embedding-3-small with dimensionality of 1536). These vectors represent the semantic meaning of the text.
 
@@ -180,7 +180,7 @@ Collection is free and validation is not, so the audit is the annotation cost of
 
 Cascading Models: start with a cheap model; if confidence is low, use a more powerful model. The saving depends on the share of requests the cheap model settles and on the cost of the fallback calls.
 
-Caching: exact match cache with 100% hit at zero cost, semantic cache (embeddings plus similarity threshold), KV-cache sharing for common prefixes.
+Caching: an exact-match hit avoids a model call, but the hit rate is a measurement of the workload, and the cache still costs storage, invalidation, and a permission check on every hit. A hit is valid only when its key and lifetime preserve the answer's meaning: the same question, the same user scope, the same data version. A semantic cache (embeddings plus a similarity threshold) widens the hits and raises the risk of a wrong match. KV-cache sharing covers common prefixes.
 
 Batching: continuous batching for self-hosted, request coalescing for API providers.
 

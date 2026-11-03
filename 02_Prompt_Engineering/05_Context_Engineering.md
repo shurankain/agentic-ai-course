@@ -27,7 +27,7 @@ Karpathy proposed a powerful analogy for understanding LLMs:
 
 ### Key Insight
 
-The context window is the only "working memory" of an LLM. Everything the model "knows" at generation time must be present in the context. This creates a fundamental constraint and defines working strategies.
+The context window holds the task-visible working set. The model also draws on parametric knowledge learned in training and stored in its weights, and an agent can reach external state (files, databases, memory stores) and information behind tools that the context does not yet contain. Within one generation step, though, the model can attend only to what is in the context, which is why choosing what goes into it is an engineering problem.
 
 ---
 
@@ -146,11 +146,13 @@ Depending on available space in the context, the appropriate level of detail is 
 
 ## Context Engineering Metrics
 
-- **Context Utilization**: % of context window used; target 70-90%
-- **Relevance Score**: relevance of retrieved context; target above 0.8
-- **Memory Hit Rate**: % of queries where memory helped; target above 60%
-- **Compression Ratio**: compression without quality loss; target 3-5x
-- **Token Efficiency**: useful tokens / total tokens; target above 0.7
+No target on these metrics transfers between projects. Optimize task quality and cost under a budget, define each metric operationally before measuring it, and set any threshold from your own data.
+
+- **Context Utilization**: share of the window used per call. Track it to see where compaction triggers and what long contexts cost. The useful ceiling is the point where your own quality measurements start to drop
+- **Relevance Score**: relevance of retrieved context, scored by a defined judge or by labels. Set the threshold from a labeled sample
+- **Memory Hit Rate**: share of queries where retrieved memory was used in the answer. Define "used" before measuring
+- **Compression Ratio**: input-to-output size of a compression step, read together with task quality on a held-out set
+- **Token Efficiency**: tokens that contributed to the answer over total tokens, an estimate that depends on how "contributed" is judged
 
 ---
 

@@ -81,13 +81,13 @@ Example structure: "Evaluate the following response. Question: [question]. Respo
 
 **Chain-of-thought**: requiring reasoning before the score. Improves quality through "thinking it through." Prompt: "First explain your considerations for each criterion, then provide the score."
 
-**Self-Consistency**: running multiple evaluations with temperature > 0, obtaining a set of scores [s₁, s₂,..., sₖ], with the final score as the median (or mode for categorical). Confidence = 1 - std(scores) / range. Useful for edge cases where the model is uncertain.
+**Self-Consistency**: running multiple evaluations with temperature > 0, obtaining a set of scores [s₁, s₂,..., sₖ], with the final score as the median (or mode for categorical). The spread of the scores measures how stable the judge is on that item, and a judge can be stable and wrong, repeating the same mistaken verdict every time. Use the spread to route unstable items to review, and calibrate the judge against human-reviewed cases before reading any of its numbers as confidence.
 
-**Randomized position**: in pairwise comparisons, randomize A/B order and average. Run two comparisons: "A vs B," then "B vs A." If both runs yield the same result: high confidence. Contradiction: responses are equal.
+**Randomized position**: in pairwise comparisons, randomize A/B order. Run two comparisons: "A vs B," then "B vs A." If both runs pick the same response, the verdict survived the swap. If they contradict each other, the cause may be position bias, an unstable judge, or responses that really are close, so report the pair as inconclusive or send it to review. Recording it as a tie hides the bias.
 
 **Explicit criteria decomposition**: evaluating by individual criteria instead of a single overall score. Instead of "rate quality 1-5," ask to evaluate correctness, completeness, clarity, relevance separately. Reduces the influence of dominant factors (verbosity).
 
-**Confidence estimation**: ask the judge to rate its own confidence 0-1. Low confidence signals the need for human review.
+**Confidence estimation**: a judge asked to rate its own confidence 0-1 returns a number whose calibration is unknown. Compare stated confidence with accuracy on human-reviewed cases before using it to route items to review.
 
 **Reference grounding**: when evaluating correctness, provide the judge with sources for fact-checking rather than relying on internal knowledge. Important for domain specifics and current information beyond the knowledge cutoff.
 
@@ -119,7 +119,7 @@ Parsing extracts JSON from text, processes scores as a Map, reasoning as textual
 
 Reference-based evaluation adds a "Reference Answer (Gold Standard)" section to the prompt and reformulates the task as a comparison.
 
-Pairwise judge implements a dual run: (A vs B), then (B vs A) with aggregation. The prompt requests JSON with analysis_a, analysis_b, comparison, decision (A_BETTER/B_BETTER/TIE), confidence (0-1), reasoning. Aggregation: if both runs agree, high confidence, average the confidence values. One TIE and one preference: take the preference, reduce confidence (x0.7). Opposing decisions: likely TIE with confidence 0.3.
+Pairwise judge implements a dual run: (A vs B), then (B vs A) with aggregation. The prompt requests JSON with analysis_a, analysis_b, comparison, decision (A_BETTER/B_BETTER/TIE), confidence (0-1), reasoning. Aggregation: if both runs agree, keep the decision and record that it survived the swap. One TIE and one preference: take the preference and flag the pair. Opposing decisions: return INCONCLUSIVE and route the pair to review, since the disagreement can come from position bias. Any confidence value the code reports stays uncalibrated until it is compared with human-reviewed cases.
 
 Faithfulness for RAG includes source documents, question, response. The task is to break the response into claims, for each determine a verdict: SUPPORTED (confirmed by sources), NOT_SUPPORTED (unverifiable), CONTRADICTED (conflicts with sources). The result contains a list of claims with evidence, overall_faithfulness score (0-1), summary of issues, counts of supportedCount, unsupportedCount, contradictedCount.
 
@@ -137,7 +137,7 @@ Multi-judge aggregation runs evaluation with several models in parallel via Comp
 
 - **Multi-judge aggregation smooths out individual model biases.** Using 2-3 different judge models (e.g., GPT-6 Astra, Claude Opus 5.5, and Gemini 4 Argon) and taking the median produces more stable scores than any single judge.
 
-- **Pairwise comparison is the most reliable LLM judge mode.** Randomizing A/B order and averaging two runs eliminates position bias and avoids the scale calibration problem of absolute ratings.
+- **Pairwise comparison is the most reliable LLM judge mode.** Randomizing A/B order and running both orders mitigates position bias and avoids the scale calibration problem of absolute ratings, and pairs whose verdict flips with the order belong in review.
 
 ## Practical Prompt Examples
 

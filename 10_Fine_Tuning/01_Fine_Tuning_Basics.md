@@ -20,9 +20,41 @@ During fine-tuning, model weights are adjusted based on examples of desired beha
 
 **RAG** loads relevant context from an external knowledge base. The model remains unchanged but receives up-to-date information.
 
-**Fine-tuning** modifies the model itself. Appropriate when the change you need is in behaviour: style, format, reasoning sequence, domain terminology.
+**Fine-tuning** modifies the model itself. Appropriate when the change you need is in behavior: style, format, reasoning sequence, domain terminology.
 
 **RAG + fine-tuning** provides maximum flexibility for complex enterprise applications.
+
+## Choosing an Intervention from the Observed Failure
+
+No fixed order of methods fits every problem. A team that always tries prompting, then few-shot examples, then retrieval, then fine-tuning will sometimes fine-tune a model to cover a data pipeline that drops documents, or rewrite prompts to cover a permission bug. Start from the failure you observed, investigate the intervention that matches it, and escalate only when the evidence in the last column exists.
+
+| Observed failure | Intervention to investigate first | Evidence needed before escalating |
+|---|---|---|
+| Required information never reaches the model | Repair context selection or ingestion | A trace shows the relevant evidence missing or damaged |
+| The evidence is present, but the output format is unstable | Schema-constrained output and validation | Format failures are separated from factual or domain failures |
+| An action is repeated after a timeout | Repair execution and reconciliation | Action records show the uncertain or duplicated effect |
+| A repeatable task has poor instructions or examples | Prompt or program optimization (Module 02, Prompt Optimization covers DSPy and GEPA) | A representative development set and a protected holdout exist |
+| Stable domain behavior stays inadequate despite a sound application design | Supervised fine-tuning or distillation | Enough quality data, a measured gain, and a plan for serving and maintenance |
+| The task has a trustworthy executable reward and environment | Controlled experiments with verifier-based optimization or agent training | Reward quality, exploration limits, contamination risk, and out-of-distribution tests are addressed |
+| Facts change often | Retrieval or a trusted data service | Update latency and source correctness meet the task's needs |
+| The workflow itself is needlessly complicated | Process redesign or deterministic automation | The revised workflow removes work without losing required control |
+
+The matrix guards against one familiar error: trying to fix an orchestration, permission, or data problem by changing the model.
+
+A second view helps when the failure is clear but its location is not. The matrix above asks what to try first, and the map below asks where a change lands. Each adaptation target changes something different and needs its own independent check.
+
+| Adaptation target | What changes | What must be checked independently |
+|---|---|---|
+| Project context | Facts and constraints visible for the current task | Relevance, authority, freshness, and interference |
+| Reusable procedure | Instructions and supporting resources for a class of tasks | Transfer to held-out cases and correct activation |
+| Persistent memory | Retained observations, preferences, or strategies | Scope, conflicts, deletion, permissions, and harmful recall |
+| Prompt or program | The language-model component or its composition | Regressions, cost, leakage, and stability under varied inputs |
+| Retrieval and index | How evidence is represented and selected | Recall, authority, freshness, and access control |
+| Tools and environment | The affordances and feedback available to the model | Contract correctness, isolation, and the consequences of actions |
+| Model weights | The learned policy or behavior | Data quality, reward validity, generalization, serving, and maintenance |
+| Human workflow | Which work is performed and who verifies it | Outcome value, accountability, review effort, and failure handling |
+
+Two terms collide here. An RL policy is learned action-selection behavior inside the model, while an authorization policy is the set of permissions and constraints the application enforces. Training improves the first and never grants authority to change the second.
 
 ## When Fine-Tuning Is Justified
 
@@ -38,7 +70,7 @@ During fine-tuning, model weights are adjusted based on examples of desired beha
 
 ## When Fine-Tuning Is Not Suitable
 
-**Adding new knowledge**: use RAG. Fine-tuning handles factual knowledge injection poorly.
+**Maintaining facts that change**: use retrieval or a trusted data service. Fine-tuning does change factual behavior, though not reliably: in a controlled closed-book study, examples carrying facts the model did not know were learned slowly and, once learned, raised its tendency to hallucinate (Gekhman et al., EMNLP 2024). Every update also needs a new training run and evaluation, and the weights give no source to cite.
 
 **Frequently changing information**: data is updated regularly, fine-tuning cannot keep up.
 
@@ -82,9 +114,9 @@ During fine-tuning, model weights are adjusted based on examples of desired beha
 
 ## Key Takeaways
 
-Fine-tuning is a tool for changing model behavior, not its knowledge.
+Fine-tuning changes model behavior, including factual behavior, and it is a poor way to keep facts current: new facts are learned slowly, can raise hallucination, and need retraining at every change.
 
-The correct order: prompt engineering, then few-shot, then RAG, then fine-tuning.
+Choose the intervention from the observed failure with the matrix in this lesson. A fixed order of methods sends data, permission, and orchestration problems to the model.
 
 Data quality determines result quality.
 

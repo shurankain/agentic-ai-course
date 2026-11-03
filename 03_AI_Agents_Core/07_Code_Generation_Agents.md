@@ -343,9 +343,11 @@ Before examining the components, it is important to understand the fundamental c
 ### Critical Decisions in the Loop
 
 **When to stop?**
-- All tests pass: success
+- The acceptance contract holds: success
 - Iteration limit reached: partial success or failure
 - Stuck in a loop (repeating errors): human assistance needed
+
+Passing tests are evidence for the first case and never sufficient on their own. The contract asks for evidence that the requirement is met, relevant tests that pass without having been weakened, changes within the agreed scope, and the intended artifact or state in place. Tests the agent wrote from the same misreading as its code will pass along with it.
 
 **How to avoid infinite loops?**
 - Tracking attempts and error patterns

@@ -89,7 +89,7 @@ The rDPO paper measured the same effect. With 40% random flips on IMDb sentiment
 **When human evaluation is necessary:** subjective preferences, safety-critical domains, novel/edge cases, final validation.
 
 **Best practices:**
-- Model selection: the judge must be more powerful than the student model
+- Model selection: a judge stronger than the student is a common heuristic. Validate the judge against a human-labeled sample on the task, and check for self-preference when judge and student come from the same model family (Module 11, LLM as Judge)
 - Prompting for consistency: clear criteria, structured output
 - Reducing position bias: compare twice with reversed order
 
