@@ -85,7 +85,7 @@ Standard DPO trains on a static preference dataset collected once. This creates 
 
 **Variants:** Online IPO (uses IPO loss instead of DPO), Self-Play Preference Optimization (SPPO, the model generates both responses and judges), iterative DPO with periodic data refresh.
 
-**OpenAI Reinforcement Fine-Tuning (RFT):** OpenAI's API offering (2025) that provides RL-style fine-tuning without requiring users to manage training infrastructure. Users provide a grading function (automated verifier for their domain), and OpenAI applies RL optimization to their models. Particularly effective for domain-specific reasoning: legal analysis, scientific reasoning, medical diagnosis. RFT bridges the gap between simple SFT (easy but limited) and full RLHF (powerful but complex).
+**OpenAI Reinforcement Fine-Tuning (RFT):** OpenAI opened reinforcement fine-tuning in its API in May 2025, for o4-mini only. Users supplied a grading function, an automated verifier for their domain, and OpenAI ran RL optimization on its own model. It suited domain-specific reasoning with checkable answers, and it sat between SFT and full RLHF in effort. It also shows the exit risk of hosted training: OpenAI closed its fine-tuning platform to new organizations in May 2026, shut o4-mini and its fine-tunes down in October 2026, and set January 6, 2027 as the last day for new jobs. Keep the training data and the grader, so the work can move to an open-weight model.
 
 ## Comparative Analysis of Methods
 

@@ -162,7 +162,7 @@ This mirrors CI/CD pipelines, where a build that passes functional tests and fai
 
 Generate hundreds of synthetic multi-turn conversations with diverse personas (aggressive, confused, adversarial, non-native speakers) to stress-test user-facing agents before each deployment. Tools such as Maxim AI and DeepEval supported persona-based simulation at scale in 2026.
 
-This complements benchmarks: benchmarks measure capability in isolation, and simulation measures robustness under realistic and adversarial conditions.
+This complements benchmarks: benchmarks measure capability in isolation, and simulation measures how the agent holds up under realistic and adversarial conditions.
 
 ### What Benchmarks Don't Measure
 

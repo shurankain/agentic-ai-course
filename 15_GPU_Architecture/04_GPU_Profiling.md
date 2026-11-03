@@ -271,7 +271,7 @@ Result: 4x improvement in throughput for batch inference.
 
 ## Reading a Profile: Bottlenecks, Memory, and Latency
 
-Profile a training loop on a schedule rather than end to end: skip the first iterations, which are dominated by kernel compilation and allocator warm-up, then warm up, then record. A profile that includes the cold iterations reports the startup cost as if it were steady-state behaviour, and the largest entry in the table will be something you never pay again.
+Profile a training loop on a schedule rather than end to end: skip the first iterations, which are dominated by kernel compilation and allocator warm-up, then warm up, then record. A profile that includes the cold iterations reports the startup cost as if it were steady-state behavior, and the largest entry in the table will be something you never pay again.
 
 Turn on FLOP counting when you collect. It is what lets you compute arithmetic intensity per operation, and that number decides which of the two categories below you are in.
 

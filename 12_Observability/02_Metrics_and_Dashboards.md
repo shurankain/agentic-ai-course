@@ -22,7 +22,7 @@ A support system operating in a non-Latin-script language can consume 50-200% mo
 
 Cost is calculated as: input tokens x input price + output tokens x output price (prices are quoted per 1M tokens by most providers).
 
-For GPT-6 Sol, input tokens cost $2/1M and output $10/1M (high-volume GPT-6 Luna: $0.10/$0.50, as of October 2026). The 1:5 ratio makes limiting generation length for brief responses especially important.
+Output tokens cost about four to eight times as much as input tokens at the major providers in 2025 and 2026, which makes limiting generation length for brief responses especially important.
 
 **Optimization Strategies:**
 

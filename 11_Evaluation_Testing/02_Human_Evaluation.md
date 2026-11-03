@@ -140,7 +140,7 @@ Result analysis aggregates evaluations by task. For numerical ratings, the mean,
 
 Inter-annotator agreement is computed via Krippendorff's alpha: observed disagreement and expected disagreement are calculated, alpha = 1 - observed/expected. Krippendorff's own guidance (Content Analysis: An Introduction to Its Methodology, 2nd edition, 2004) is to rely on data with alpha of at least 0.800, to use data between 0.667 and 0.800 for tentative conclusions only, to discard data below 0.667, and to raise the bar when a wrong conclusion is costly.
 
-Pairwise comparison scales through Elo. Randomize which system is shown first on every pair and restore the true order only when recording the result, because evaluators favour the left or first option at a measurable rate and an unrandomized harness turns that bias into a ranking. Update with `new = old + K x (actual - expected)`, where expected is `1 / (1 + 10^((opponent - own)/400))`.
+Pairwise comparison scales through Elo. Randomize which system is shown first on every pair and restore the true order only when recording the result, because evaluators favor the left or first option at a measurable rate and an unrandomized harness turns that bias into a ranking. Update with `new = old + K x (actual - expected)`, where expected is `1 / (1 + 10^((opponent - own)/400))`.
 
 Statistical significance is verified through a binomial test on direct comparisons between systems. With fewer than 10 direct matches: insufficient data. A p-value < 0.05 is considered significant.
 

@@ -46,7 +46,7 @@ QLoRA enables fine-tuning 7B models on GPUs with 4-8GB of memory, and 65-70B mod
 
 ### PEFT Comparison Table
 
-Choosing the right PEFT method depends on the trade-off between memory efficiency, quality, and training speed. The table below summarizes how each method performs across these dimensions, helping practitioners select the approach that fits their hardware constraints and quality requirements.
+Choosing a PEFT method trades memory, quality, and training speed. The figures below are rough planning ranges, as fractions of full fine-tuning's memory and quality, and they shift with model size, rank, and task.
 
 | Method | Memory | Quality | Training Speed | Best For |
 |-------|--------|---------|----------------|----------|
@@ -56,9 +56,9 @@ Choosing the right PEFT method depends on the trade-off between memory efficienc
 | DoRA | 5-15% | 97-99% | Medium | Low-rank quality boost |
 | GaLore | 20-40% | 98-100% | Medium | Full FT alternative |
 
-## OpenAI Fine-Tuning API
+## Hosted Fine-Tuning APIs
 
-For production scenarios, managed services offer the simplest path. The OpenAI API allows fine-tuning GPT-4o-mini and GPT-5.6 without managing infrastructure.
+For production scenarios, managed services offer the simplest path: model providers have tuned their own hosted models without any infrastructure on the customer's side. Which models can be tuned changes with each model generation, and the service itself can end. OpenAI closed its fine-tuning platform to new organizations in May 2026 and set January 6, 2027 as the last day for new jobs. Keep the training data, the evaluation set, and the recipe, so the work can move to another provider or to an open-weight model.
 
 Process: prepare data in JSONL, then upload file via API, then create fine-tuning job, then monitor, then obtain model ID.
 
@@ -90,7 +90,7 @@ Without thorough evaluation, it is impossible to determine whether fine-tuning h
 
 **Human evaluation**: the gold standard.
 
-**LLM-as-judge**: using a powerful model (GPT-6 Astra, Claude Opus 5.5) for evaluating answers.
+**LLM-as-judge**: using a stronger model to evaluate answers (Module 11, LLM as Judge).
 
 ## Iterative Improvement Process
 

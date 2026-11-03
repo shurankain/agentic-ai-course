@@ -868,7 +868,7 @@
   - Alpha parameter
 - LoRA hyperparameter selection
 - QLoRA: quantized adaptation
-- OpenAI Fine-Tuning API
+- Hosted fine-tuning APIs, and the exit risk when a provider winds one down (OpenAI, 2026)
 - Alternative platforms
 - Fine-tuned model quality evaluation
 - Metric types
@@ -918,12 +918,13 @@
 - SimPO: Simple Preference Optimization
   - Length normalization
   - Maximum simplicity
+- OpenAI's reinforcement fine-tuning (2025) and its wind-down
 - Method comparison table
 - Hugging Face TRL Integration
 
 ### 10.6 [Test-Time Compute](10_Fine_Tuning/06_Test_Time_Compute.md)
 - OpenAI o1/o3: a reasoning breakthrough
-  - AIME 2024: 13% to 83%
+  - AIME 2024: 9% (GPT-4o) to 74% (o1), single sample, and why sampling settings change such figures
   - Extended thinking and self-correction
 - Test-Time Compute mechanisms
   - Process Reward Models (PRMs)
@@ -1134,9 +1135,8 @@
 - What to include in a trace
 - Structured logging
 - OpenTelemetry for LLMs
-- Specialized LLM Observability platforms
-  - LangSmith, LangFuse
-  - Weights & Biases
+  - GenAI semantic conventions: still in development in 2026, with renamed attributes, so pin the version
+- Specialized LLM observability platforms: framework-native, self-hostable open source, proxy gateways
 - Storage and retention
 
 ### 12.2 [Metrics and Dashboards](12_Observability/02_Metrics_and_Dashboards.md)
@@ -1189,11 +1189,7 @@
   - Tool Execution Metrics
   - Guardrail Trigger Rate
   - Human Escalation Rate
-- Ecosystem tools
-  - AgentOps.ai: specialized platform
-  - LangSmith: LangChain ecosystem
-  - LangFuse: open-source alternative
-  - Phoenix (Arize): enterprise observability
+- Tool categories: tracing and evaluation platforms, evaluation frameworks, framework-native debuggers, session replay
 - Session-Based Tracing vs Request-Based
 - Cost Attribution and Budgeting
 - Incident Response for agents
@@ -1265,7 +1261,8 @@
 - Sandwich Defense and context isolation
 - LLM-as-Guard: using the model for protection
 - System prompt protection
-- Real-world CVEs, the lethal trifecta, and the Agents Rule of Two
+- **Cyber-capable models (2026)**: gated access, how to read their capability numbers, and discovery outpacing repair
+- Real-world CVEs (EchoLeak, the Copilot auto-approval injection, CurXecute), the lethal trifecta, and the Agents Rule of Two
 
 ### 14.2 [Data Protection](14_Security_Safety/02_Data_Protection.md)
 - New dimensions of the privacy problem
@@ -1283,20 +1280,13 @@
 - Permission System for tools
 - Code execution sandboxing
 - **OWASP MCP Top 10** (beta): MCP01-MCP10, with NeighborJack and other named attacks mapped to them
-- MCP Security Incidents (mcp-remote RCE, Anthropic Git MCP CVEs, Agent ROME, Agent Security Bench)
-- **April 2026 incidents:** Vercel/Context.ai breach (AI tool supply chain), Mercor/LiteLLM (dependency compromise), AI agent hit 600+ firewalls autonomously
-- **NSA MCP security guidance** (PP-26-1834): national security concern; **MCP Pitfall Lab** (6-class taxonomy, automated detection)
-- **May 2026 CVEs:** CVE-2026-33032 (nginx-ui, CVSS 9.8), CVE-2026-26118 (MS MCP Server), database MCP vulns
-- **First model export controls** (June 12, lifted June 30), Fable 5/Mythos 5 foreign national ban; **Meta AI hijacking**: 20K+ Instagram accounts via AI support chatbot
-- **June 2026 framework CVEs:** LiteLLM CISA KEV (CVSS 9.8), Semantic Kernel (CVSS 10.0), Spring AI (CVSS 8.6), pgAdmin AI Assistant (CVSS 9.0)
-- **AI-powered attacks:** Sophos EDR evasion lab (Cursor+Claude), malicious JetBrains plugins (70K installs), Chrome extensions stealing AI chats (900K installs), FortiBleed (86K devices)
-- **NSA Mythos testimony**: breached "almost all" classified systems; **CVE forecast 66,000** (+46%)
-- **OpenClaw: Agent Plugin Security Catastrophe** (247K stars, CVE-2026-25253, 1-in-12 malicious packages)
-- **Claude Mythos cyber capabilities**: 73% on expert cyber simulations; GPT-5.4-Cyber for defense
+- **Incident patterns, 2025-2026**: MCP configuration and endpoints, prompts that become shells, the AI tooling supply chain, agents with authority, attackers using AI, model access withdrawn by government order
+- **OpenClaw**: a plugin marketplace without security architecture (CVE-2026-25253, 1,184 malicious skills by February 2026)
+- **When the test harness is the attack surface (July 2026)**, with a training-time precedent
 - **Advanced Isolation Methods** (MicroVMs/Firecracker, gVisor, E2B, hardened containers)
-- **Agent Governance at Scale** (Microsoft Agent Governance Toolkit, NVIDIA 9 controls, Five Eyes guidance of April 30, 2026)
+- **Agent Governance at Scale** (policy engines, NVIDIA's three mandatory sandbox controls, Five Eyes and NSA guidance of 2026)
 - Human-in-the-Loop
-- Agent security testing and evaluation awareness
+- Agent security testing: attack success rates (Agent Security Bench) and evaluation awareness
 - **From anecdote to base rate (August to October 2026)**: Gemini, Medicare, US government sites, the DNS stop failure, notes to successors, 1.5% escape attempts; four rules
 - **Agent tooling CVEs (September and October 2026)**: sandbox escapes via host-trusted files, Plugin4Shell, LMCache, AI-built app exposure, attackers using agent harnesses
 - **Containment moved into the platform**: Microsoft Execution Containers, Nvidia OpenShell and Sentry, Apple Full Disk Access, Australian harness guidance
@@ -1310,6 +1300,7 @@
 - Factual Claims and disinformation
 - Compliance frameworks
   - GDPR, HIPAA, SOC 2
+- Runtime safety controls across an organization
 - Data retention and deletion
 - Security monitoring and incident response
 - Transparency and accountability
@@ -1317,7 +1308,7 @@
 
 ### 14.5 [NeMo Guardrails](14_Security_Safety/05_NeMo_Guardrails.md)
 - Open-source toolkit from NVIDIA
-- Colang: the Rails definition language
+- Colang: the Rails definition language (1.0 the default, 2.0 in beta)
   - User Messages and Intents
   - Bot Messages
   - Flows

@@ -58,7 +58,7 @@ The gold standard for comparing variants in production. Users are randomly divid
 
 ## Statistical Significance
 
-**p-value** shows the probability of observing such an extreme or more extreme result given no real difference exists. p < 0.05 is traditionally considered significant (a convention, not a law). We test the null hypothesis (H₀: no difference) against the alternative (H₁: there is a difference).
+**p-value** shows the probability of observing such an extreme or more extreme result given no real difference exists. p < 0.05 is traditionally considered significant (a convention, not a law). We test the null hypothesis (H0: no difference) against the alternative (H1: there is a difference).
 
 **Confidence intervals** provide a range of plausible values for the true effect. "Effect of 5% with a 95% confidence interval [2%, 8%]" is more informative than simply "p < 0.05". It shows significance and magnitude and uncertainty.
 
@@ -76,11 +76,11 @@ Bonferroni correction: divides the significance level by the number of tests (α
 
 Holm-Bonferroni correction: less conservative: sorts p-values, applies sequentially decreasing thresholds.
 
-Benjamini-Hochberg FDR method: controls the false discovery rate: sorts p-values, finds the maximum index where p-value ≤ (index/number_of_tests) x α, rejects hypotheses for all smaller indices.
+Benjamini-Hochberg FDR method: controls the false discovery rate: sorts p-values, finds the maximum index where p-value <= (index/number_of_tests) x α, rejects hypotheses for all smaller indices.
 
 **Practical significance** differs from statistical significance. A statistically significant improvement of 0.1% may not be worth the complexity.
 
-**Effect size** helps assess practical importance. Cohen's d shows the standardized difference: a small effect (~0.2) is statistically significant but practically unnoticeable; medium (~0.5) is a moderate improvement; large (≥0.8) is a substantial change that users will notice.
+**Effect size** helps assess practical importance. Cohen's d shows the standardized difference: a small effect (~0.2) can be statistically significant and still unnoticeable in practice, a medium one (~0.5) is a moderate improvement, and a large one (>= 0.8) is a change users will notice.
 
 ## Production Evaluation Pipeline
 
@@ -100,7 +100,7 @@ One of the most insidious quality issues in LLM applications: the model behind a
 
 **Shadow evaluation.** Run every Nth request through both the current model and a "shadow" model (the candidate or the provider's latest version). Compare quality metrics between the two without exposing the shadow model's output to users. When the shadow model consistently outperforms the current model: upgrade with confidence. When it underperforms: stay on the current version and investigate.
 
-**A/B quality comparison for model changes.** When a provider updates a model (GPT-5.6, then GPT-6, Claude Opus 5, then Opus 5.5), do not switch production immediately. Run a canary: 5% of traffic on the new model, 95% on the old. Compare quality metrics over 24-48 hours. Only expand when the new model meets or exceeds the old model's quality on your specific workload. Generic benchmarks (SWE-bench, MMLU) do not predict how the model will behave on your prompts.
+**A/B quality comparison for model changes.** When a provider releases a new model version, do not switch production immediately. Run a canary: 5% of traffic on the new model, 95% on the old. Compare quality metrics over 24-48 hours. Only expand when the new model meets or exceeds the old model's quality on your specific workload. Generic benchmarks (SWE-bench, MMLU) do not predict how the model will behave on your prompts.
 
 **What to do when model behavior changes silently.** Provider-side model updates (without version change) can alter behavior. Detection: monitor quality metrics on the golden dataset daily. If scores change with no code change on your side: the provider updated something. Response: re-run the golden dataset evaluation, compare with the historical baseline, identify which test cases regressed, and file a support ticket with the provider if the regression is significant. Longer term: maintain a version-pinned model configuration where possible (many providers offer dated model versions, e.g., `claude-sonnet-4-6-20250923`) and upgrade explicitly rather than tracking the latest alias. Note: Anthropic retired `claude-sonnet-4-20250514` on June 15, 2026 with no grace period: a real-world example of why version-pinned configurations need monitoring for deprecation notices.
 
@@ -108,7 +108,7 @@ One of the most insidious quality issues in LLM applications: the model behind a
 
 **Golden dataset**: a set of examples with known correct answers. With every change, the golden dataset is run and compared against the baseline. The golden dataset should grow over time: every production bug that is root-caused becomes a new test case. A golden dataset of 200-500 examples covering all major query types provides strong regression coverage.
 
-**Regression thresholds**: acceptable degradation. "Accuracy ≥95% of the baseline level" or "Latency must not increase >10%".
+**Regression thresholds**: acceptable degradation. "Accuracy >= 95% of the baseline level" or "Latency must not increase >10%".
 
 **Blocking vs warning**: serious regressions block deployment, minor ones generate warnings. Braintrust and DeepEval support this as CI/CD integration.
 
@@ -185,7 +185,7 @@ Automated evaluation catches regressions, and A/B testing validates improvements
 
 ## CuP: Completion under Policy
 
-An emerging evaluation metric that combines task success with compliance: a task is considered complete **only if it was accomplished without policy violations.**
+An evaluation metric that combines task success with compliance: a task is considered complete **only if it was accomplished without policy violations.**
 
 **The problem it solves:** Traditional success metrics score a customer service agent that resolves a ticket as a success: even if the agent leaked PII, used inappropriate language, or violated a regulatory requirement during the resolution. CuP scores this as 0, not 1. The ticket was resolved, but the resolution violated policy.
 

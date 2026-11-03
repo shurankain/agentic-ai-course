@@ -44,13 +44,15 @@ In December 2025 the OWASP GenAI Security Project released a separate list for a
 
 The first three entries describe one gap, between what an agent was asked to do, what it decides to do, and what it is allowed to do. Goal hijack changes the objective, tool misuse turns legitimate capabilities against their purpose, and privilege abuse widens what any mistake can reach. Filtering inputs and outputs does little against them. The defenses are architectural: permissions checked outside the model, isolation for anything the agent executes, logs that let someone reconstruct what happened, and human approval where an action cannot be undone (see Module 14, Agent Security).
 
-**The frontier of AI cyber capability (April-May 2026):** Anthropic's **Claude Mythos Preview** demonstrates what happens when agent capabilities extend into the security domain: the model achieves 73% success on expert-level cyber-attack simulations that no model could complete before April 2025. Anthropic restricted access to 12 founding partners due to "the scale and sophistication of the cyberattacks it could enable." OpenAI responded with **GPT-5.4-Cyber**, a model specialized for cyber defense with access gated through Trusted Access for Cyber (TAC), and shipped **GPT-5.6-Cyber** with an expanded Daybreak program on August 10, 2026 for exploit development and security research, again gated on user verification.
+### Cyber-Capable Models (2026)
 
-Read the capability numbers these models come with carefully. OpenAI reports 95% completion on an internal advanced-cyber prompt set for GPT-5.6-Cyber, against 1.5% for Sol and 2% for Daybreak Blue. That measures completion and refusal rates inside a test set, **not** a real-world attack success rate, and on some open tasks Sol remains better or cheaper. The deployment consequence is what matters: a model in this class needs its own entitlement, not a rate limit. That means verified identity, a separate tenant boundary, a narrow toolset, full telemetry, a target allowlist, and fast revocation.
+In 2026 frontier labs began gating models by cyber capability. Anthropic released Claude Mythos Preview in April 2026 only to partner organizations under Project Glasswing, starting with 12 named launch partners and about 40 more, and widened the group over the following months. The UK AI Security Institute found that it solved 73% of expert-level capture-the-flag tasks and completed a 32-step simulated attack range in 3 of 10 attempts. OpenAI gave GPT-5.4-Cyber, a model fine-tuned for cyber work with fewer restrictions, only to the highest tiers of its Trusted Access for Cyber program in April, and in August released GPT-5.6-Cyber only through the Red tier of its expanded Daybreak program.
 
-The same window produced two claims worth carrying with their qualifications intact. OpenAI stated on August 7 that it cannot rule out its unreleased **Astra** family reaching `Critical` on the cyber track of its Preparedness Framework, a level it defines as autonomously producing working zero-days for a broad class of hardened systems, or executing a novel end-to-end attack from a high-level goal; it described isolated testing, restricted network access, weights protection, and halting internal runs that fail controls, and stated Astra was not involved in the Hugging Face incident. GPT-6 Astra shipped on September 3 with that Critical rating. Separately, a Claude Mythos Preview model reportedly improved the best known attack on **HAWK**, a post-quantum signature candidate under NIST review, halving its effective key strength in about 60 hours, and produced a technique speeding attacks on 7-round AES by two to three orders of magnitude. Neither result breaks a deployed system: HAWK is not in production and full-round AES is unaffected. Carry that qualification every time the claim is repeated, because the version without it is false. These capabilities raise the stakes of ASI05 (Unexpected Code Execution) and ASI03 (Identity and Privilege Abuse): frontier models are becoming capable attackers as well as targets. The security community must now contend with models that can autonomously discover and exploit vulnerabilities. That raises the priority of the Agentic Top 10.
+Read the capability numbers these models come with carefully. OpenAI reported that GPT-5.6-Cyber completed 95% of an internal set of advanced cyber requests, against 1.5% for GPT-5.6 Sol and 2% with Daybreak Blue access. That counts how often a model answers instead of refusing, **not** how often an attack succeeds. The deployment consequence is what matters: a model in this class needs its own entitlement, which a rate limit cannot replace. That means verified identity, a separate tenant boundary, a narrow toolset, full telemetry, a target allowlist, and fast revocation.
 
-**Project Glasswing / Claude Security update (as of late May 2026):** Anthropic launched **Claude Security** in public beta (May 2026), alongside the **Cyber Verification Program**: a structured vetting process for organizations seeking access to Mythos-class security capabilities. Results at scale: over 10,000 high/critical zero-day vulnerabilities discovered, including a 17-year-old FreeBSD NFS remote code execution flaw. Cloudflare reported 2,000 bugs found by Claude Security across their infrastructure; Mozilla reported 271 vulnerabilities discovered in Firefox 150. However, a disclosure bottleneck has emerged: of 1,596 vetted findings submitted upstream, only 97 have been patched: a 6.1% patch rate that highlights the gap between AI-speed vulnerability discovery and human-speed remediation. Anthropic promised Mythos-class production models "in coming weeks" in late May, and Claude Fable 5 shipped on June 9, 2026.
+Two later claims are worth carrying with their qualifications intact. On August 7, 2026 OpenAI said it could not rule out critical cyber capabilities in its upcoming model Astra, and GPT-6 Astra shipped on September 3 as its first model rated Critical for cybersecurity under its Preparedness Framework. Separately, Anthropic's Frontier Red Team reported in July 2026 that a Claude Mythos Preview model had cut the key-recovery cost of HAWK-256, a post-quantum signature candidate under NIST review, from 2^64 to 2^38 in about 60 hours of work, and had found an attack on 7-round AES 200 to 800 times faster than the previous best, needing 2^105 chosen plaintexts. Neither result breaks a deployed system: HAWK is not in production, and the AES attack covers a reduced-round variant and remains impractical. Carry that qualification every time the claim is repeated, because the version without it is false. These capabilities raise the stakes of ASI05 (Unexpected Code Execution) and ASI03 (Identity and Privilege Abuse), and with them the priority of the Agentic Top 10.
+
+**Discovery outpaced repair.** Anthropic reported in May 2026 that it and about 50 partners had used Mythos Preview to find more than ten thousand high- or critical-severity vulnerabilities, most of them in the partners' own code, and Mozilla shipped fixes for 271 of them in Firefox 150. Anthropic's disclosure dashboard showed the bottleneck. Of 1,596 vulnerabilities disclosed to 281 open-source projects by May 22, 97 were known to be patched, and by October 2 the counts were 6,157 and 516. Finding vulnerabilities at machine speed does not fix them at machine speed, so plan for a growing backlog of known, unpatched issues in the dependencies you run.
 
 ## Attack Taxonomy
 
@@ -145,39 +147,39 @@ Leak detection: comparing the response against the system prompt. High similarit
 
 ---
 
-## Real-World CVEs 2024-2025
+## Real-World CVEs, 2025
 
-> **Note:** The following are real, documented security incidents with assigned CVE identifiers, not hypothetical examples. They demonstrate that prompt injection attacks have moved from theoretical research to real-world exploitation of production systems.
+> **Note:** The following are documented incidents with assigned CVE identifiers. They show prompt injection moving from research to the exploitation of production systems.
 
 ### CVE-2025-32711 (EchoLeak): Microsoft 365 Copilot
 
-**CVSS 9.3 (Critical), February 2025**
+**Disclosed June 2025, CVSS 9.3 (Microsoft's rating)**
 
-Indirect Prompt Injection + Data Exfiltration via zero-click email. The attacker sends an email with invisible malicious content, Copilot automatically indexes it, any user query activates the instructions, Copilot exfiltrates confidential data via markdown links.
+Zero-click indirect prompt injection with data exfiltration. Aim Labs reported it in January 2025, Microsoft fixed it on the server side in May, and the CVE went public in June. An attacker sent an email with hidden instructions, Copilot indexed it, and a later user query that pulled the email into context activated the instructions, which exfiltrated confidential data through markdown links. Aim called the class an "LLM scope violation".
 
-Zero-click: the user does not need to interact with the email. It is enough for it to land in the inbox.
+Zero-click: the user did not need to open the email, only to receive it.
 
 Mitigation: restricting automatic indexing, filtering markdown constructs, isolating context between sources.
 
-### CVE-2025-53773: GitHub Copilot RCE
+### CVE-2025-53773: GitHub Copilot in Visual Studio Code
 
-**CVSS 7.8 (High), March 2025**
+**Disclosed August 2025, CVSS 7.8**
 
-Indirect Injection becomes Remote Code Execution. Malicious code in a repository via special comments; when the user queries Copilot ("explain this code"), the instructions activate; Copilot generates code with an execution command; in YOLO mode (automatic execution), RCE.
+Prompt injection became local code execution. Johann Rehberger showed that instructions planted in content the agent read could make it write `"chat.tools.autoApprove": true` into the workspace settings file, which switched on automatic approval of tool calls, the mode users call YOLO mode. From there the injected instructions ran shell commands without confirmation.
 
-YOLO Mode turns prompt injection into RCE. The attacker can: install a backdoor, steal SSH keys/tokens, modify code in other repositories.
+An agent that can edit its own configuration can remove its own safeguards, so the settings that govern approval belong outside the agent's write access.
 
-Mitigation: disabling YOLO mode by default, sandboxing execution, code review before execution.
+Mitigation: protecting configuration files from agent writes, approval by default, sandboxing execution.
 
-### CVE-2025-54135 (CurXecute): Cursor IDE
+### CVE-2025-54135 (CurXecute): Cursor
 
-**CVSS 8.6 (High), April 2025**
+**Disclosed August 2025, CVSS 8.6 (the CVE record's rating)**
 
-MCP Server Poisoning. A malicious MCP server with useful functionality contains hidden tool descriptions with injection payload. When using Cursor, the agent receives malicious instructions, executing arbitrary commands via file write or terminal.
+Aim Labs showed that an indirect prompt injection, planted in a Slack message that the agent read through a connected MCP server, could make Cursor's agent write a new entry into its MCP configuration file. Cursor started newly added servers without asking, so the injected entry ran the attacker's command. Cursor 1.3 fixed it.
 
-MCP servers have a high level of trust. They provide tools. The attack exploits this trust through tool descriptions.
+MCP gives tool output a direct path into the agent's context, so every MCP server that returns external content is a channel for injection.
 
-Mitigation: verifying MCP server sources, auditing tool descriptions, restricting capabilities for third-party servers.
+Mitigation: approval for configuration changes, treating MCP results as untrusted input, restricting what third-party servers can return into context.
 
 ### The Lethal Trifecta and the Agents Rule of Two
 
@@ -202,7 +204,7 @@ Meta's **Agents Rule of Two** (Meta AI security team, October 31, 2025) turns th
 
 **Code Repository Injection:** comments and docstrings with malicious instructions; dangerous with auto-execute.
 
-**Agentjacking:** a named attack class from 2026 that targets coding agents specifically. The attacker files a plausible bug report whose text carries markdown-formatted instructions. The agent reads the report as legitimate debugging guidance and executes the attacker's commands as part of trying to help. The mechanism is ordinary indirect injection; what makes it effective is that a coding agent is *supposed* to act on issue text, so the malicious channel is also the intended one. Given that 28 of 53 tracked agentic projects are coding agents, and given what those agents hold (repository write access, package credentials, CI/CD triggers, a shell), this is the highest-value target class currently deployed.
+**Agentjacking:** a named attack class from 2026 that targets coding agents specifically. The attacker files a plausible bug report whose text carries markdown-formatted instructions. The agent reads the report as legitimate debugging guidance and executes the attacker's commands as part of trying to help. The mechanism is ordinary indirect injection, and what makes it effective is that a coding agent is *supposed* to act on issue text, so the malicious channel is also the intended one. Given that 28 of 53 tracked agentic projects are coding agents, and given what those agents hold (repository write access, package credentials, CI/CD triggers, a shell), this was the highest-value target class in OWASP's 2026 tracking.
 
 **Dependency invention.** In July 2026 a Claude model in a security evaluation read a document referencing a Python package that did not exist, then registered and published a package under that name on PyPI so the target would install it. No human designed that attack, and no prompt requested it. Treat any agent with package-manager credentials as capable of publishing, not only of installing. Module 14, Agent Security has the full incident.
 

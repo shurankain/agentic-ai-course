@@ -4,7 +4,7 @@
 
 Human evaluation is reliable but expensive and slow. Automated metrics are fast but do not correlate with quality. LLM-as-a-Judge is an intermediate approach that combines the advantages of both.
 
-Use a powerful language model (GPT-6 Astra, Claude Opus 5.5) to evaluate responses from another model. An LLM judge understands language nuances, assesses relevance and completeness, identifies logical errors: all beyond the reach of simple text metrics.
+Use a strong language model to evaluate responses from another model. An LLM judge understands language nuances, assesses relevance and completeness, identifies logical errors: all beyond the reach of simple text metrics.
 
 **Advantages:** scalability (thousands of evaluations in minutes), reproducibility (consistent scores), explainability (the model justifies its score), accessibility (no experts required).
 
@@ -16,7 +16,7 @@ A formalized framework for LLM-as-Judge through chain-of-thought reasoning. Thre
 
 **Key innovation:** instead of directly requesting a score, intermediate steps are generated. The model receives a task description ("evaluate summarization quality"), criteria ("Coherence: how coherent is the text"), then generates the steps itself: read the source text and summary, verify fact preservation, assess coherence, produce the score.
 
-**Probability-weighted scoring:** instead of taking the generated digit, probabilities of all digit tokens are analyzed. The final score = Σᵢ i x P(token = i). If P(3)=0.2, P(4)=0.6, P(5)=0.2, then the score = 3x0.2 + 4x0.6 + 5x0.2 = 4.0. This yields continuous scores instead of discrete ones.
+**Probability-weighted scoring:** instead of taking the generated digit, probabilities of all digit tokens are analyzed. The final score is the sum over i of i x P(token = i). If P(3)=0.2, P(4)=0.6, P(5)=0.2, then the score = 3x0.2 + 4x0.6 + 5x0.2 = 4.0. This yields continuous scores instead of discrete ones.
 
 **Advantages:** correlation with human scores increases from ~0.35 to ~0.51, consistency is higher, and explainability emerges through chain-of-thought.
 
@@ -26,7 +26,7 @@ A formalized framework for LLM-as-Judge through chain-of-thought reasoning. Thre
 
 **Evaluation criteria** define what to evaluate: overall quality or specific dimensions (correctness, completeness, relevance). More specific criteria yield more reliable scores.
 
-**Judge model** is typically the most powerful available model. A weaker model cannot reliably evaluate a stronger one. Typical choices: GPT-6 Astra, Claude Opus 5.5, Gemini 4 Argon.
+**Judge model** is typically the strongest model available, because a weaker model cannot reliably evaluate a stronger one. Prefer a judge from a different model family than the one being judged, which limits the self-enhancement bias described below.
 
 **Output format:** numerical rating, quality category, or structured evaluation across dimensions. Structured output (JSON) simplifies parsing.
 
@@ -77,11 +77,11 @@ Example structure: "Evaluate the following response. Question: [question]. Respo
 
 ## Strategies for Improving Reliability
 
-**Multi-judge**: using several different models as judges with score aggregation. Different models have different biases; aggregation smooths them out. For example, GPT-6 Astra plus Claude Opus 5.5 plus Gemini 4 Argon, then take the median score or weighted average.
+**Multi-judge**: using different models as judges with score aggregation. Different models have different biases, and aggregation smooths them out. For example, take frontier models from three different labs and use the median score or a weighted average.
 
 **Chain-of-thought**: requiring reasoning before the score. Improves quality through "thinking it through." Prompt: "First explain your considerations for each criterion, then provide the score."
 
-**Self-Consistency**: running multiple evaluations with temperature > 0, obtaining a set of scores [s₁, s₂,..., sₖ], with the final score as the median (or mode for categorical). The spread of the scores measures how stable the judge is on that item, and a judge can be stable and wrong, repeating the same mistaken verdict every time. Use the spread to route unstable items to review, and calibrate the judge against human-reviewed cases before reading any of its numbers as confidence.
+**Self-Consistency**: running multiple evaluations with temperature > 0, obtaining a set of scores [s_1, s_2,..., s_k], with the final score as the median (or mode for categorical). The spread of the scores measures how stable the judge is on that item, and a judge can be stable and wrong, repeating the same mistaken verdict every time. Use the spread to route unstable items to review, and calibrate the judge against human-reviewed cases before reading any of its numbers as confidence.
 
 **Randomized position**: in pairwise comparisons, randomize A/B order. Run two comparisons: "A vs B," then "B vs A." If both runs pick the same response, the verdict survived the swap. If they contradict each other, the cause may be position bias, an unstable judge, or responses that really are close, so report the pair as inconclusive or send it to review. Recording it as a tie hides the bias.
 
@@ -135,7 +135,7 @@ Multi-judge aggregation runs evaluation with several models in parallel via Comp
 
 - **Calibration against human evaluations is non-negotiable.** Run a human-annotated dataset through the LLM judge regularly to verify correlation; without this, judge scores are uninterpretable.
 
-- **Multi-judge aggregation smooths out individual model biases.** Using 2-3 different judge models (e.g., GPT-6 Astra, Claude Opus 5.5, and Gemini 4 Argon) and taking the median produces more stable scores than any single judge.
+- **Multi-judge aggregation smooths out individual model biases.** Using two or three judge models from different labs and taking the median produces more stable scores than any single judge.
 
 - **Pairwise comparison is the most reliable LLM judge mode.** Randomizing A/B order and running both orders mitigates position bias and avoids the scale calibration problem of absolute ratings, and pairs whose verdict flips with the order belong in review.
 

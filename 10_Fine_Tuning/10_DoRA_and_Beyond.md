@@ -23,7 +23,7 @@ DoRA trains:
 1. magnitude update: m' = m + Δm
 2. directional update: V' = V + BA
 
-Final weights: W' = m' · (V + BA) / ||V + BA||.
+Final weights: W' = m' * (V + BA) / ||V + BA||.
 
 DoRA can better approximate full fine-tuning with the same number of parameters.
 
@@ -87,15 +87,15 @@ For configuration, BitsAndBytesConfig is used: load_in_4bit=True, bnb_4bit_quant
 
 ## LongLoRA: Efficient Long Context
 
-**Problem:** fine-tuning for long context (32K+) requires O(L²) memory for attention.
+**Problem:** fine-tuning for long context (32K+) requires O(L^2) memory for attention.
 
-**Shift Short Attention (S²-Attn):**
+**Shift Short Attention (S2-Attn):**
 1. The sequence is split into groups (of 2048 tokens each)
 2. Half of the heads are applied to standard groups
 3. The other half of the heads are applied to shifted groups (offset by group_size/2)
 4. Attention is computed only within each group
 
-Reduces complexity from O(L²) to approximately O(L).
+Reduces complexity from O(L^2) to approximately O(L).
 
 The Shift Short Attention technique enables fine-tuning on context lengths that would cause out-of-memory errors with full attention. The results below show that LongLoRA handles 32K and 100K contexts on a single GPU while maintaining competitive perplexity.
 
@@ -105,11 +105,11 @@ The Shift Short Attention technique enables fine-tuning on context lengths that 
 | 32K | LongLoRA | 28GB | 4.52 |
 | 100K | LongLoRA | 48GB | 4.71 |
 
-LongLoRA enables fine-tuning LLaMA-2-7B on 100K context on a single 48GB GPU. Results shown are from the original paper (2023); newer models (Llama 3.x) natively support longer contexts, but the S²-Attn technique remains applicable for extending context beyond native limits.
+LongLoRA enables fine-tuning LLaMA-2-7B on 100K context on a single 48GB GPU. Results shown are from the original paper (2023). Newer models (Llama 3.x) natively support longer contexts, but the S2-Attn technique remains applicable for extending context beyond native limits.
 
 ## Comparison Table
 
-With several PEFT methods now available, selecting the right one requires weighing memory savings, inference overhead, and production readiness. The table below consolidates these trade-offs across all methods discussed in this lesson. This gives a quick reference for architecture decisions.
+With many PEFT methods available, selecting one means weighing memory savings, inference overhead, and production readiness. The table below consolidates these trade-offs across the methods in this lesson as a quick reference for architecture decisions.
 
 | Method | Memory | Quality | Inference | Complexity | Maturity |
 |--------|--------|---------|-----------|------------|----------|

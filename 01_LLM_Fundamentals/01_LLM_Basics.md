@@ -10,7 +10,7 @@ Large Language Models (LLMs) have become a revolution in artificial intelligence
 
 A language model is a statistical model that predicts the probability of the next word (token) in a sequence based on the preceding words. Behind this simple formulation lies tremendous power.
 
-The "large" prefix refers to the scale of these models. Modern LLMs contain billions of parameters, numbers that the model has "learned" during training on massive volumes of text data. GPT-4, for example, is estimated to contain over a trillion parameters.
+The "large" prefix refers to the scale of these models. Modern LLMs contain billions of parameters, numbers that the model has "learned" during training on massive volumes of text data. Open models have reached hundreds of billions (DeepSeek-V3 has 671B in total), and closed labs stopped publishing parameter counts when OpenAI's GPT-4 technical report withheld its size in 2023.
 
 Parameter count is half the story. These models are trained on unprecedented volumes of data, trillions of text tokens, including books, scientific papers, code, and web pages. This allows them to learn grammar and syntax, factual knowledge, logical relationships, and elements of common sense.
 

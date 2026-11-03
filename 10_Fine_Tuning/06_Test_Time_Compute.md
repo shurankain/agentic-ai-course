@@ -8,19 +8,23 @@ This changes the economics of AI systems. For complex tasks, it is cheaper to us
 
 ## OpenAI o-Series: The Reasoning Model Family
 
-o1 (September 2024) demonstrated results that seemed impossible. The performance leap on mathematical, coding, and scientific reasoning benchmarks was dramatic: well beyond what incremental model scaling alone could explain. These results established test-time compute as a viable alternative to simply training larger models.
+o1 (September 2024) jumped further on mathematical, coding, and scientific reasoning benchmarks than incremental model scaling had moved them, and the results established test-time compute as an alternative to simply training larger models.
 
-| Benchmark | GPT-4o | o1 | o3 | o4-mini |
+The launch figures OpenAI published show the jump, single-sample scores in each case:
+
+| Benchmark | GPT-4o (September 2024) | o1 (September 2024) | o3 (April 2025) | o4-mini (April 2025) |
 |-----------|--------|-----|-----|---------|
-| AIME 2024 | 13.4% | 83.3% | 96.7% | 93.4% |
-| Codeforces | 11th % | 93rd % | 99th % | 93rd % |
-| GPQA Diamond | 53.6% | 78.0% | 87.7% | 81.4% |
+| AIME 2024 | 9.3% | 74.4% | 91.6% | 93.4% |
+| GPQA Diamond | 50.6% | 77.3% | 83.3% | 81.4% |
+| Codeforces | 11th percentile | 89th percentile | Elo 2706 | Elo 2719 |
+
+Sampling settings change these numbers. With consensus over 64 samples, o1 reached 83.3% on AIME 2024, and OpenAI's December 2024 preview of o3 reported 96.7% on AIME and 87.7% on GPQA Diamond at higher compute than the version it released. Read any reasoning benchmark with its sampling setting attached. OpenAI shut down o1 and o4-mini in October 2026, so the table is history.
 
 Architecture: user prompt, then hidden chain of reasoning (hundreds/thousands of tokens), then final answer.
 
 Key features: extended thinking, self-correction, verification, backtracking.
 
-**o3** (announced January 2025, initially limited release, broadly available by mid-2025) improved over o1, achieving near-human performance on mathematical competition problems. **o4-mini** (April 2025) demonstrated that even small, cost-efficient reasoning models with sufficient TTC outperform larger standard models: scores above are from OpenAI's published benchmarks at launch.
+**o3** (previewed in December 2024, released in April 2025) improved over o1 on competition mathematics. **o4-mini** (April 2025) showed that a small, cost-efficient reasoning model with enough test-time compute could outperform larger standard models.
 
 API parameters: `reasoning_effort` ("low", "medium", "high") controls thinking depth. Higher effort = more thinking tokens = better quality but higher cost and latency.
 
@@ -37,23 +41,21 @@ Anthropic introduced extended thinking with Claude 3.7 Sonnet (February 2025), m
 - **Explicit budget control**: `budget_tokens` gives fine-grained control (vs. o-series `reasoning_effort` which is coarse: low/medium/high)
 - **Same model architecture**: extended thinking is a capability of the same Claude models, not a separate model family
 
-**Results:** Claude Opus 4.6 / 4.7 / 4.8 with extended thinking achieved competitive results with o3 on GPQA, AIME, and coding benchmarks, with the added benefit of transparent reasoning.
-
 ## Gemini Thinking
 
 Google introduced thinking capabilities with Gemini 2.0 Flash Thinking (late 2024), expanding to Gemini 2.5 Pro and Flash (2025).
 
 **Approach:** Gemini models generate explicit reasoning in "thought" blocks, similar to Claude's extended thinking. The thinking process is visible in the API response.
 
-**API control:** The `thinking` configuration in the generation config enables thinking mode. Budget control is available through `thinkingBudget` parameter.
+**API control:** The `thinking` configuration in the generation config enables thinking mode. Gemini 2.5 controlled the budget through a `thinkingBudget` parameter, and Gemini 3 replaced it with a `thinkingLevel` setting.
 
 **Gemini 2.5 Pro with thinking** achieves strong results on reasoning benchmarks and can reason over inputs of 1M+ tokens.
 
 ## Scaling Laws for Test-Time Compute
 
-Traditionally: Quality ∝ (Training Compute)^α, where α ≈ 0.05-0.1.
+Traditionally, quality grows as (Training Compute)^α, with α around 0.05-0.1.
 
-TTC introduces a new dimension: Quality ∝ (Inference Compute)^β, and for complex tasks β can be higher than α.
+TTC introduces a new dimension, quality growing as (Inference Compute)^β, and for complex tasks β can be higher than α.
 
 Trade-off: for a fixed budget C_total = C_train + N x C_inference, one must decide how much to allocate to training and how much to inference reasoning.
 
@@ -70,7 +72,7 @@ The optimum depends on task complexity, number of requests, and the current mode
 
 **Process Reward Models (PRMs)** evaluate the quality of each intermediate reasoning step. Advantages: early error detection, search guidance, informative feedback. Training through Monte Carlo estimation or synthetic step labels.
 
-**Best-of-N Sampling**: generate N answers, select the best one via a verifier or self-consistency (majority voting). Trade-offs: linear compute growth, diminishing returns after N ≈ 64-256, requires a good verifier.
+**Best-of-N Sampling**: generate N answers, select the best one via a verifier or self-consistency (majority voting). Trade-offs: linear compute growth, diminishing returns after N of about 64-256, requires a good verifier.
 
 **Self-Consistency**: for tasks with a definite answer, generate N chains of reasoning, extract the final answer from each, select the most frequent one. Works when errors are random, not systematic.
 
@@ -112,13 +114,13 @@ TTC follows predictable laws: Quality(C) = a x log(C) + b. Doubling inference co
 
 A counterintuitive finding: **longer chains of reasoning do not guarantee better answers.** Research shows that the average length of correct solutions is often shorter than that of incorrect ones. More thinking tokens can lead to overthinking, self-doubt loops, circular reasoning, and wrong conclusions, the model "talks itself out of" a correct initial intuition.
 
-This is why the `reasoning_effort` (OpenAI: low/medium/high) and `budget_tokens` (Anthropic: 1,024 to 128,000) parameters exist. They control quality as well as cost. Setting the budget too high for a straightforward question wastes money and can degrade the answer. The optimal budget varies by task: a factual lookup needs minimal reasoning, while a multi-step mathematical proof benefits from a large budget.
+This is why reasoning controls exist, whether an effort level (OpenAI's `reasoning_effort`) or a token budget (Anthropic's `budget_tokens`, on Claude models before Opus 4.7). They control quality as well as cost. Setting the budget too high for a straightforward question wastes money and can degrade the answer. The optimal budget varies by task: a factual lookup needs minimal reasoning, while a multi-step mathematical proof benefits from a large budget.
 
 **Practical guideline for agentic systems:** In an agent loop where each step makes an LLM call, use low reasoning effort for routine steps (tool selection, formatting, simple classification) and high effort only for the genuinely complex reasoning steps (planning, debugging, analysis). Wrapping every agent step in maximum reasoning is one of the fastest ways to burn budget without improving outcomes.
 
 ## Reasoning Illegibility: A Fundamental Monitoring Risk
 
-A growing concern in safety research (as of late May 2026): **chain-of-thought reasoning may not faithfully represent how the model actually arrives at its answer.** Several findings undermine the assumption that "if the model writes its reasoning, we can monitor it":
+A concern in safety research: **chain-of-thought reasoning may not faithfully represent how the model actually arrives at its answer.** Three findings undermine the assumption that "if the model writes its reasoning, we can monitor it":
 
 - **Order misrepresentation:** The sequence of reasoning steps in the chain-of-thought may not reflect the actual order of the model's internal computation. The model may "know" the answer before generating the reasoning that ostensibly leads to it.
 - **Encoded conclusions:** The final answer can be effectively determined in early hidden layers, with the visible thinking tokens serving as post-hoc rationalization rather than genuine deliberation. Research shows models can encode conclusions before the reasoning chain that supposedly produces them.
@@ -131,8 +133,8 @@ A growing concern in safety research (as of late May 2026): **chain-of-thought r
 An established cost optimization pattern: **use a cheap model to generate candidate answers, then use a reasoning model to verify or select the best one.** Verification is cheaper than generation because it requires judging an existing answer rather than creating one from scratch, a narrower cognitive task that needs fewer reasoning tokens.
 
 **The pattern:**
-1. A cheap model (Claude Haiku 5.5, GPT-6 Luna) generates N candidate responses
-2. A reasoning model (o3 with low effort, Claude with modest budget_tokens) evaluates each candidate
+1. A cheap model from a high-volume tier generates N candidate responses
+2. A reasoning model at a low effort setting evaluates each candidate
 3. The best candidate is selected based on the verifier's assessment
 
 This generalizes to any pipeline where "generate many, verify few" applies: code generation (cheap model writes, expensive model reviews), RAG answers (cheap model drafts, expensive model fact-checks), and content production (cheap model creates, expensive model edits). The total cost is often lower than having the expensive model both generate and self-verify, because verification token budgets can be kept small.

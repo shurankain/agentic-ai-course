@@ -218,7 +218,7 @@ A policy built at only one of those layers has a blind spot. The same tooling al
 
 ### Server Trust Levels
 
-Not all servers deserve equal trust. The client should categorize servers into trust tiers: **first-party servers** (built by your team, full trust, unrestricted capabilities), **verified third-party servers** (from MCP registries with review processes, medium trust, restrict sensitive operations), **unverified third-party servers** (unknown provenance, low trust, strict sandboxing required). Tool descriptions from untrusted servers are a prompt injection vector: a malicious server can embed instructions in tool descriptions that redirect the agent's behavior. See Module 14, Agent Security for the CurXecute CVE and Tool Poisoning attack taxonomy.
+Not all servers deserve equal trust. The client should categorize servers into trust tiers: **first-party servers** (built by your team, full trust, unrestricted capabilities), **verified third-party servers** (from MCP registries with review processes, medium trust, restrict sensitive operations), **unverified third-party servers** (unknown provenance, low trust, strict sandboxing required). Tool descriptions from untrusted servers are a prompt injection vector: a malicious server can embed instructions in tool descriptions that redirect the agent's behavior. Module 14, Prompt Injection covers the CurXecute CVE, and Module 14, Agent Security covers tool poisoning and the OWASP MCP Top 10.
 
 ### OAuth 2.1 Integration
 

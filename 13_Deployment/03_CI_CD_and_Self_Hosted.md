@@ -14,7 +14,7 @@ Prompt versioning deserves special attention. A prompt is an artifact like code 
 
 **Second stage**: unit tests. Executed with mocked LLM clients, no API keys required. Tests cover request and response processing logic, prompt construction, result parsing, and error handling. High coverage is critically important.
 
-**Third stage**: integration tests with real APIs. A small set of smoke tests verifies basic integration functionality. API keys are provided through CI system secrets. To save costs, run them on a high-volume tier such as GPT-6 Luna or Claude Haiku 5.5 rather than the frontier model.
+**Third stage**: integration tests with real APIs. A small set of smoke tests verifies basic integration functionality. API keys are provided through CI system secrets. To save costs, run them on a provider's high-volume tier instead of the frontier model.
 
 **Fourth stage**: building and publishing the Docker image. Tagged with commit SHA for unique identification. The latest tag is updated only for the main branch. Parallel execution of independent stages accelerates the pipeline. Integration tests wait for unit test success.
 
@@ -44,7 +44,7 @@ Quality gates define criteria for a successful deployment. Quantitative gates: e
 
 Deterministic checks use test cases with precisely known answers. Math problems, JSON formatting, information extraction: verified programmatically. The regression suite accumulates over time; each bug becomes a test case.
 
-LLM-as-Judge uses another (more powerful) model to evaluate quality. GPT-6 Astra or Claude Opus 5.5 evaluates responses by criteria: relevance, coherence, correctness, helpfulness. Scoring is 1-5, aggregated across dozens of cases. If the average score < 4.0, the deployment fails.
+LLM-as-Judge uses a stronger model to evaluate responses by criteria: relevance, coherence, correctness, helpfulness. Scoring is 1-5, aggregated across dozens of cases. If the average score < 4.0, the deployment fails.
 
 **Policy gates for generated infrastructure.** When a model scaffolds the backend, the access policy is part of what it wrote, and it needs the same gate as the code. UpGuard found 16,326 Supabase databases with publicly readable tables in September 2026, concentrated in AI-built apps whose row-level security nobody had reviewed. The platform was not at fault; the pipeline had no step that looked. Add one: fail the build when a table lacks a row-level security policy, when a storage bucket is public, or when a service key appears in client code. These checks are deterministic, cheap, and catch the class of mistake a generated scaffold makes most often.
 
@@ -70,9 +70,9 @@ A self-hosted LLM means running models on your own infrastructure instead of clo
 
 **Latency and throughput** for high-load systems. At very high volumes, self-hosted is more economical than cloud APIs. Network latency to the provider is eliminated.
 
-**Economics:** OpenAI API costs $0.10/1M input tokens for GPT-6 Luna and $2/1M for GPT-6 Sol (as of October 2026). The high-volume tier halved in a quarter, and each cut like that raises the volume at which self-hosting starts to pay. A million requests per day at 500 tokens each is 500M tokens, about $50 a day on Luna and $1,000 a day on Sol. A self-hosted Llama-70B on a dedicated GPU server ($1,500-3,000/month for an A100, depending on provider) breaks even against Sol at roughly 25-50M tokens/day, and against Luna only at 500M-1B tokens/day, before counting the engineers who run it.
+**Economics:** The break-even volume for self-hosting moves every time API prices change, and in 2026 a provider's high-volume tier could halve within a quarter, so compute it instead of remembering it. An illustration with round prices: a million requests a day at 500 tokens each is 500M tokens, which costs $1,000 a day at $2 per million tokens and $50 a day at $0.10. A self-hosted 70B model on a dedicated GPU server at $1,500 to $3,000 a month breaks even against the $2 tier at roughly 25 to 50 million tokens a day, and against the $0.10 tier only at 500 million to 1 billion, before counting the engineers who run it.
 
-**Customization and fine-tuning.** Self-hosted infrastructure allows running custom fine-tuned models that are better than base models for specific tasks. A fine-tuned model for medical diagnostics, legal analysis, or technical support can outperform frontier models on domain-specific tasks at a smaller size. OpenAI now offers fine-tuning for GPT-5.6, but with limited control over the process. Self-hosted Llama 3.x/4, Mistral, and Qwen 2.5/3 can be fully fine-tuned with complete control over hyperparameters, data, and training process.
+**Customization and fine-tuning.** Self-hosted infrastructure allows running custom fine-tuned models that are better than base models for specific tasks. A fine-tuned model for medical diagnostics, legal analysis, or technical support can outperform frontier models on domain-specific tasks at a smaller size. Hosted fine-tuning APIs tune a provider's models with limited control over the process, while open-weight models can be fully fine-tuned with complete control over hyperparameters, data, and training.
 
 **Control over availability.** Dependence on an external provider is a risk. An OpenAI outage means an outage of your service. Historical examples: an OpenAI outage in November 2023 lasting several hours, Anthropic rate limiting during peak loads. For critical systems (emergency response, financial trading, production control), such dependence is unacceptable. A self-hosted model with proper redundancy guarantees availability under your control.
 
@@ -124,7 +124,7 @@ Dynamic batching parameters affect the latency-throughput trade-off. A small bat
 
 The optimal architecture often combines self-hosted and cloud models. Self-hosted for high-frequency operations and privacy-critical data. Cloud APIs for complex tasks requiring frontier models.
 
-A router determines where to direct a request. Criteria include: task complexity, data sensitivity, required model, and current load. Simple classifications go to the local Llama; complex reasoning tasks go to GPT-6 Astra or Claude Opus 5.5.
+A router determines where to direct a request. Criteria include: task complexity, data sensitivity, required model, and current load. Simple classifications go to the local open-weight model, and complex reasoning goes to a frontier model behind an API.
 
 **Router logic:** A privacy flag in the metadata immediately routes to self-hosted. Complexity estimation is based on heuristics: prompt length, required capabilities (code generation, complex reasoning), and expected output length. Scoring system: prompt > 4000 chars (+2), code generation (+2), reasoning (+3), output > 2000 tokens (+1). Score 0-1 = simple (self-hosted), 2-3 = medium (self-hosted if available), 4+ = complex (cloud).
 
@@ -154,7 +154,7 @@ Traditional disaster recovery focuses on database backups and application state.
 
 **RTO/RPO targets for AI-dependent services.** The blast radius of a model provider outage depends on your failover architecture. With multi-provider failover (Anthropic, then OpenAI, then self-hosted): RTO < 30 seconds (automatic circuit breaker switch), RPO = 0 (stateless failover, no data loss). Without failover: RTO = provider's recovery time (potentially hours), RPO = lost sessions. The lesson: multi-provider architecture doubles as a disaster recovery strategy. See Deployment Strategies for multi-provider failover architecture.
 
-**Provider outage scenario.** On June 12, 2026, Anthropic abruptly disabled Fable 5 and Mythos 5 for all customers following a government export control directive: at 5:21 PM on a Friday. Any system hard-coded to use these models went down with no warning. Systems with model-agnostic abstractions (LiteLLM, framework-level model routing) failed over to alternative providers within seconds. It is the canonical case for mandatory multi-provider failover in production AI systems.
+**Provider outage scenario.** On the evening of Friday, June 12, 2026, a US export control directive barred foreign nationals from Claude Fable 5 and Mythos 5, and Anthropic, unable to check nationality in real time, removed both models for every customer. Fable 5 returned worldwide on July 1. A system hard-coded to those models went down with no warning, while one with a model-agnostic abstraction and a tested fallback could switch providers. It is the clearest case for multi-provider failover in production AI systems (Module 14, Agent Security).
 
 ## Key Takeaways
 

@@ -47,7 +47,7 @@ Triton does not fit every case. There are scenarios where CUDA wins:
 
 **Specific hardware features.** The newest GPU capabilities (asynchronous copies, special instructions) appear in CUDA first.
 
-For most practical tasks, Triton is the right choice. Development time shrinks from weeks to hours, and performance reaches 80-90% of optimal CUDA.
+For most practical tasks, Triton is the right choice. Development time shrinks from weeks to hours, and performance on common kernels comes close to hand-tuned CUDA, so benchmark your own shapes before deciding a kernel needs CUDA.
 
 ## Block-Level Programming Model
 
@@ -105,7 +105,7 @@ Fused version: loads x once, computes normalization in registers, immediately pe
 
 ### Matrix Multiplication
 
-Matrix multiply is the king of deep learning operations. An optimized GEMM is an art form. But Triton allows achieving 80-90% of cuBLAS performance with relatively compact code.
+Matrix multiply is the central operation of deep learning, and an optimized GEMM takes expert work. Triton's matrix-multiplication tutorial reaches performance in the range of cuBLAS on common shapes with relatively compact code.
 
 The basic idea: classic tiled matrix multiplication. Matrices are partitioned into blocks, blocks are loaded into fast SRAM, partial products are computed, and results are accumulated.
 

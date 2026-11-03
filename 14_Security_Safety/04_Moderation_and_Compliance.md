@@ -110,21 +110,21 @@ The EU AI Act is no longer future regulation. It is active law with enforcement:
 
 Industry-specific regulations in finance (SEC, FINRA), insurance, and education add additional requirements.
 
-## Runtime Safety Controls (as of late May 2026)
+## Runtime Safety Controls Across an Organization
 
-Safety enforcement is shifting from application-level configuration to centralized organizational policy. This represents a significant architectural change: instead of each team configuring safety guardrails in their own application code, the platform enforces safety controls uniformly across all workloads.
+Safety enforcement can live in each application's configuration or in a central policy that the platform applies to every workload. Central enforcement closes the gap left when one team forgets a control, and cloud platforms added it for AI content safety in 2026.
 
 ### AWS Bedrock Guardrails: Organizational Enforcement
 
-AWS Bedrock Guardrails (April 3, 2026 update) are now enforceable cross-account and at the AWS Organizations level. Previously, guardrails were configured per-application by individual development teams. Now, a central security team can define content policies, PII filters, and topic restrictions that apply to all Bedrock invocations across all accounts in the organization: regardless of what the application code does.
+In April 2026 AWS made Bedrock Guardrails enforceable across all accounts in an organization through a Bedrock policy type in AWS Organizations. Before that, each development team configured guardrails in its own application. With central enforcement, a security team can define content policies, PII filters, and topic restrictions that apply to every Bedrock invocation in the organization, whatever the application code does.
 
-**Architectural implication:** Safety controls have moved from "each team configures safety" to "platform enforces safety." Individual applications cannot bypass organizational guardrails even if their code does not explicitly reference them. This is analogous to how AWS SCPs (Service Control Policies) restrict IAM permissions organization-wide: guardrails now work the same way for AI content safety.
+**Architectural implication:** "each team configures safety" becomes "the platform enforces safety". Applications cannot bypass organizational guardrails even when their code does not reference them, much as AWS Service Control Policies restrict IAM permissions across an organization.
 
 ### Anthropic Runtime Controls, Beyond Refusals
 
-Anthropic introduced runtime controls that go beyond traditional model refusals: **cyber-risk blocks** prevent the model from executing actions that could cause security harm (blocking dangerous tool calls and code execution at the runtime level, on top of refusing to answer). The **Cyber Verification Program** provides a pathway for legitimate security researchers and professionals to access capabilities that are blocked for general users.
+Model providers added controls beyond refusals in 2026. Anthropic's **cyber-risk blocks** stop dangerous tool calls and code execution at the runtime level, on top of refusing to answer, and gated programs give vetted security professionals access to capabilities blocked for general users (Module 14, Prompt Injection covers the gated cyber models).
 
-**Architectural implication:** Safety has moved beyond the prompt-response layer into runtime control. The model does not just refuse dangerous requests: the runtime prevents them from executing. This is the difference between a firewall that logs bad packets (refusals) and a firewall that drops them (runtime controls). For architects building agent systems with tool use, this means safety enforcement happens at the execution layer, not just the generation layer.
+**Architectural implication:** Safety extends past the prompt-response layer into runtime control: the model refuses dangerous requests, and the runtime also prevents them from executing. This is the difference between a firewall that logs bad packets (refusals) and a firewall that drops them (runtime controls). For architects building agent systems with tool use, this means safety enforcement happens at the execution layer as well as at generation.
 
 ---
 
@@ -222,7 +222,7 @@ Factual claims and misinformation are especially dangerous in sensitive domains 
 
 The EU AI Act is actively enforced: prohibited practices banned (Feb 2025), GPAI obligations in force (Aug 2025) with penalty powers activated August 2, 2026, Article 50 transparency enforceable since August 2, 2026 at up to 15 million euro or 3% of turnover, standalone high-risk moved to Dec 2027 and product-embedded to Aug 2028 by Regulation (EU) 2026/1744. The US landscape is fragmented: federal EO rescinded, EO 14409 setting a voluntary review framework (June 2026), state laws (Colorado repealed and reenacted, Illinois SB 315 audit law signed July 2026, California's AI Transparency Act operative August 2026 and widened by SB 1000) create a compliance patchwork. GDPR, CCPA/CPRA, HIPAA, SOC 2, and industry-specific regulations continue to define data protection standards.
 
-Runtime safety controls are shifting from application-level to organizational-level enforcement (as of late May 2026): AWS Bedrock Guardrails now enforce cross-account at the Organizations level; Anthropic runtime controls block dangerous actions at the execution layer, not just at the generation layer.
+Runtime safety controls belong at the organization level as well as in each application. AWS made Bedrock Guardrails enforceable across an organization's accounts in April 2026, and providers block dangerous actions at the execution layer as well as at generation.
 
 Data retention policies differ for conversation data, audit logs, and training data. Right to be forgotten requires deletion.
 

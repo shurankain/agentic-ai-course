@@ -30,7 +30,7 @@ Self-Instruct generates medium-difficulty examples. Evol-Instruct applies "mutat
 - Add constraints: "Write a poem" becomes "Write a sonnet in iambic pentameter"
 - Deepen: "Explain ML" becomes "Explain mathematical foundations of gradient descent"
 - Concretize: "Write code" becomes "Write Python function implementing merge sort O(n log n)"
-- Increase reasoning: "Solve 2+2" becomes "Prove √2 is irrational"
+- Increase reasoning: "Solve 2+2" becomes "Prove that the square root of 2 is irrational"
 - Complicate input: adding edge cases, ambiguity
 
 **WizardLM Results:** 250K evolved instructions, significant improvement on complex tasks, outperforms Alpaca.

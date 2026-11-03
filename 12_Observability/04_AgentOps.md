@@ -50,45 +50,30 @@ Required fields: session_id, trace_id, span_id, agent_id, timestamp, event_type.
 
 Contextual fields: user_id, task_type, model, tokens_in, tokens_out, latency_ms, success.
 
-## Tools Ecosystem
+## Tool Categories
 
-### Observability Platforms
+Agent observability tools fall into four categories. The products named are dated examples, because this market saw acquisitions, license changes, and maintenance-mode announcements through 2025 and 2026 (Module 12, Tracing and Logging).
 
-**LangSmith (LangChain):** Trace visualization, dataset management, prompt hub, LangChain native. Use if you already use LangChain, need prompt versioning, dataset management. Per-trace pricing.
+**Tracing and evaluation platforms** record multi-step traces, manage datasets, and run evaluations. Framework-native platforms such as LangSmith integrate most deeply with their own framework. Open-source platforms such as Langfuse and Arize Phoenix can be self-hosted for data-residency and budget reasons, with Phoenix strongest on embedding analysis and RAG. Evaluation-centered platforms such as Braintrust add **merge-blocking quality gates**: a pull request is blocked when evaluation quality drops below a threshold, which puts evaluation directly into CI/CD.
 
-**Langfuse:** Open-source alternative. Acquired by ClickHouse (January 2026), now fully MIT-licensed. Self-hostable, provider agnostic, cost-effective. Use for data residency requirements, budget constraints, customization. Free/Self pricing.
+**Evaluation frameworks for agents** score the reasoning process as well as the output. DeepEval, an open-source framework, offers plan-quality and plan-adherence metrics: is the agent's plan reasonable, and did the agent follow it? These catch agents that reach correct results through unreliable paths.
 
-**Phoenix (Arize):** Enterprise observability. Embedding analysis, LLM evaluation, RAG analysis, production scale. Use for enterprise deployment, RAG-heavy systems, embedding monitoring. Freemium pricing.
+**Framework-native debuggers** show one framework's execution in its own terms. LangGraph Studio visualizes graph execution, with state inspection at each node and time-travel replay from any checkpoint. CrewAI's built-in traces show delegation between agents, tasks completed, tools used, and tokens consumed. AG2, the fork that original AutoGen developers started in late 2024, kept AutoGen 0.4's conversation logging after Microsoft archived AutoGen in October 2026.
 
-**Braintrust:** End-to-end evaluation and observability platform. Logging, evals, prompt playground, dataset management. Growing adoption in 2025 for its unified evaluation-observability approach. Supports **merge-blocking quality gates**: PRs are blocked if evaluation quality drops below a threshold, integrating eval directly into CI/CD.
-
-**DeepEval:** Open-source evaluation framework specifically designed for agent evaluation. Key differentiator: **PlanQualityMetric** and **PlanAdherenceMetric**: metrics that evaluate the quality of an agent's plan (is the plan reasonable?) and whether the agent adhered to its plan during execution (did it follow through?). These evaluate the reasoning process, not just the final output. Essential for debugging agents that produce correct results through unreliable paths.
-
-### Framework-Native Observability (2024-2025)
-
-**LangGraph Studio:** LangChain's visual debugging environment for LangGraph agents. Provides: real-time visualization of graph execution (nodes, edges, state transitions), step-through debugging of agent reasoning, state inspection at each node, time-travel debugging (replay from any checkpoint). Particularly valuable for complex multi-step agents where understanding the execution flow is critical.
-
-**CrewAI Observability:** CrewAI added built-in observability features: crew execution traces, agent-level metrics (tasks completed, tools used, tokens consumed), delegation tracking between agents, and integration with external platforms (Langfuse, LangSmith) via callbacks. The multi-agent visibility, seeing how agents delegate, collaborate, and hand off tasks, fills a gap that general-purpose observability tools miss.
-
-**AG2 (formerly AutoGen):** Microsoft's AutoGen was forked and rebranded as AG2 in late 2024 by the original AutoGen team, who continued development independently. AG2 includes: conversation logging across agent groups, structured message tracing, cost tracking per agent, and integration with observability backends. Note the distinction: **AutoGen** (the Microsoft repo) is now in maintenance mode with Microsoft's investment shifting to Microsoft Agent Framework, while **AG2** (the community fork at ag2ai/ag2) continues active development as an independent project. For observability purposes, both share similar tracing patterns inherited from AutoGen 0.4.
-
-### AgentOps.ai Evolution
-
-AgentOps.ai (the dedicated agent observability tool) has evolved alongside the broader ecosystem. It now provides: session replay with full tool call visualization, multi-agent session tracking, LLM cost analytics with provider breakdown, benchmark tracking over time, and webhook integrations for alerting. Its 2-line integration remains its key differentiator for rapid adoption.
+**Session replay tools** such as AgentOps.ai record whole agent sessions with tool calls, cost, and multi-agent tracking, and attach to an application with a few lines of setup.
 
 ### Choosing an Observability Tool
 
-The right observability tool depends on the agent framework in use, deployment model, and whether self-hosting is required. The table below maps common needs to the tool best suited to address them, helping teams avoid evaluating every option in the market.
+The right tool depends on the agent framework, the deployment model, and whether self-hosting is required. Prefer tools that ingest OpenTelemetry, so the instrumentation survives a change of tool.
 
-| Need | Recommended Tool |
-|------|-----------------|
-| LangChain/LangGraph ecosystem | LangSmith + LangGraph Studio |
-| Open-source / self-hosted | Langfuse |
-| Multi-agent (CrewAI) | CrewAI built-in + Langfuse |
-| Multi-agent (AG2/AutoGen) | AG2 built-in logging |
-| Enterprise RAG | Phoenix (Arize) |
-| Quick agent debugging | AgentOps.ai |
-| Unified eval + observability | Braintrust |
+| Need | Kind of tool | Dated examples |
+|------|--------------|----------------|
+| LangChain or LangGraph users | Framework-native platform and debugger | LangSmith, LangGraph Studio |
+| Data residency or a limited budget | Self-hosted open-source platform | Langfuse, Phoenix |
+| Visibility into delegation between agents | Framework-native traces exported to a platform | CrewAI traces, AG2 logging |
+| RAG-heavy systems | Platform with embedding and retrieval analysis | Phoenix |
+| Quick agent debugging | Session replay | AgentOps.ai |
+| Evaluation gates in CI | Evaluation-centered platform | Braintrust |
 
 ## Automation Pipeline
 
@@ -156,11 +141,7 @@ As agent fleets grow, individual agent monitoring becomes impractical. An aggreg
 
 **Basic Observability Integration:**
 
-AgentOps.ai requires just 2 lines for initialization. All LLM model calls are automatically intercepted regardless of the library, tool calls are tracked with parameters and results, session metrics are collected (duration, tokens, cost, iterations), errors are captured, and a full trace is created for reproduction.
-
-LangSmith integration uses a callback mechanism. You create a LangChainTracer with a project name and pass it into callbacks when creating the agent executor.
-
-Langfuse uses a decorator approach. You annotate agent functions with the observe decorator, and all calls are automatically traced. Alternatively, you can explicitly create trace objects with metadata.
+Tools attach in one of three ways. An SDK can patch the model client and intercept every call, as AgentOps.ai's two-line setup does. A framework can send events to a callback, as LangChain does for LangSmith. Or decorators on your own functions can open spans, as Langfuse's `observe` decorator does. Whichever you choose, the result should be one trace per session that records model calls, tool calls with parameters and results, errors, and cost, and that can reproduce the run.
 
 **What to record per session:**
 

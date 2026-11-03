@@ -85,7 +85,7 @@ Data mixing with English helps preserve multilingual capabilities.
 
 **Data preparation:** quality over quantity, deduplication, filtering, source balance. Long documents are better than short ones, diversity of styles and sources.
 
-**Base model selection:** 7B models are often optimal for domain-specific tasks. Modern architectures (Llama 3.x/4, Mistral, Qwen 2.5/3) are preferred.
+**Base model selection:** 7B models are often optimal for domain-specific tasks. Prefer a recent open-weight base model from a family with active tooling and a license that fits the use.
 
 **Training monitoring:**
 - Domain perplexity (should decrease)

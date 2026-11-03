@@ -86,7 +86,7 @@ H100 performs ~1000 teraflops in FP16. HBM3 memory provides ~3.35 TB/s. To feed 
 - HBM3: 80GB, 3.35 TB/s, ~400 cycles
 - PCIe/NVLink: Host RAM, 64-900 GB/s, ~10000 cycles
 
-**Critical Rule:** The Bandwidth Ratio is Registers: Shared: L2: HBM ≈ 6x: 6x: 3x: 1x. Moving data from HBM to Shared provides approximately a 6x access speedup.
+**Rule of thumb:** Bandwidth falls at each level, roughly in the ratio 6x : 6x : 3x : 1x for registers, shared memory, L2, and HBM. Moving data from HBM to Shared provides approximately a 6x access speedup.
 
 ### Arithmetic Intensity and Roofline Model
 
@@ -94,7 +94,7 @@ Arithmetic intensity is the ratio of the number of compute operations to the num
 
 Element-wise vector addition has low intensity: 1 operation / 8 bytes = 0.125 FLOP/byte. Such operations are always memory-bound.
 
-Matrix multiplication has high intensity. For NxNxN matrices, the number of operations scales as N³, while data scales as N². Intensity grows with size.
+Matrix multiplication has high intensity. For NxNxN matrices, the number of operations scales as N^3, while data scales as N^2. Intensity grows with size.
 
 **Attention in Transformers** is an example of a memory-bound operation. The standard implementation requires materializing a (sequence_length x sequence_length) matrix, creating a massive volume of reads and writes.
 

@@ -2,7 +2,7 @@
 
 ## The Quadratic Complexity Problem of Attention
 
-The attention mechanism in Transformer requires computing interactions between every pair of positions, N² values. At N = 512, that is 262 thousand values. At N = 4096: 16 million. At N = 32768: over a billion. At N = 128000 (Claude, GPT-5): 16 billion.
+The attention mechanism in Transformer requires computing interactions between every pair of positions, N^2 values. At N = 512, that is 262 thousand values. At N = 4096: 16 million. At N = 32768: over a billion. At N = 128000 (Claude, GPT-5): 16 billion.
 
 Quadratic complexity created a dual problem: computation time grew quadratically, and memory for storing the attention matrix also grew quadratically. For a 32K token sequence, the attention matrix occupied gigabytes of memory for each layer, for each head.
 
@@ -22,7 +22,7 @@ The standard attention implementation performs the following steps:
 5. Multiplies the result by V
 6. Writes the final result to HBM
 
-Each step requires reading from and writing to HBM: O(N²) memory accesses. With HBM bandwidth of ~2-3 TB/s and matrix sizes in the gigabytes, these transfers determine execution time.
+Each step requires reading from and writing to HBM: O(N^2) memory accesses. With HBM bandwidth of ~2-3 TB/s and matrix sizes in the gigabytes, these transfers determine execution time.
 
 A GPU with teraflops of performance sits idle, waiting for data.
 
@@ -30,7 +30,7 @@ The solution: rewrite the algorithm to minimize HBM accesses, even at the cost o
 
 ### The Math Stays the Same, IO Changes
 
-The key observation: softmax can be computed incrementally. Instead of obtaining all N² values, data can be processed in blocks, updating the intermediate result.
+The central observation: softmax can be computed incrementally. Instead of obtaining all N^2 values, data can be processed in blocks, updating the intermediate result.
 
 Softmax admits decomposition. Online softmax, an algorithm known since the 1960s, allows recalculating softmax as new data arrives by correcting through the difference of maxima.
 
@@ -41,7 +41,7 @@ Flash Attention uses online softmax to process small blocks that fit in SRAM:
 4. Updates running statistics for online softmax
 5. Writes only the final result to HBM
 
-The N x N matrix never exists in full: only small blocks in fast SRAM. IO is reduced from O(N²) to O(N).
+The N x N matrix never exists in full: only small blocks in fast SRAM. IO is reduced from O(N^2) to O(N).
 
 ## How Flash Attention Works
 
@@ -69,20 +69,20 @@ When processing a new block:
 
 **Online Softmax Mathematics:**
 
-The algorithm processes blocks B₁, B₂,..., Bₖ sequentially. The maximum m is initialized to negative infinity, the sum l to zero, and the output O to zero.
+The algorithm processes blocks B_1, B_2,..., B_k sequentially. The maximum m is initialized to negative infinity, the sum l to zero, and the output O to zero.
 
 For each block j, three steps are performed:
-1. Maximum update: the new maximum m⁽ʲ⁾ is computed as the maximum between the previous value and the maximum element of the current scores Sⱼ
-2. Sum correction: the sum l⁽ʲ⁾ is corrected by multiplying by the exponential of the difference between old and new maxima, then the contribution of the current block is added
-3. Output update: the output vector O⁽ʲ⁾ is recalculated accounting for the change in maximum and new data
+1. Maximum update: the new maximum m^(j) is computed as the maximum between the previous value and the maximum element of the current scores S_j
+2. Sum correction: the sum l^(j) is corrected by multiplying by the exponential of the difference between old and new maxima, then the contribution of the current block is added
+3. Output update: the output vector O^(j) is recalculated accounting for the change in maximum and new data
 
-The final result O⁽ᵏ⁾ is mathematically equivalent to the full computation of softmax(QKᵀ) x V, but obtained without materializing the entire N x N matrix.
+The final result O^(k) is mathematically equivalent to the full computation of softmax(QK^T) x V, but obtained without materializing the entire N x N matrix.
 
 The key insight: the exponential multiplier of the maximum difference corrects all previous computations when a new maximum appears.
 
 ### Recomputation Instead of Storage
 
-For the backward pass, standard attention stores the softmax matrix, O(N²) memory for each layer.
+For the backward pass, standard attention stores the softmax matrix, O(N^2) memory for each layer.
 
 Flash Attention uses a radical approach: instead of storing this matrix, it recomputes it during the backward pass. Yes, this doubles the computation. But computation is cheap, and memory is expensive.
 
@@ -282,7 +282,7 @@ The solution: numerically stable softmax: softmax(x_i) = exp(x_i - max(x)) / sum
 Flash Attention implements stable softmax in its online algorithm, tracking the running maximum.
 
 Additional considerations:
-- Scaling QxK: divide by √d_k before softmax to control magnitude
+- Scaling QxK: divide by sqrt(d_k) before softmax to control magnitude
 - Accumulated values: accumulator in FP32 even when operands are in FP16
 - Residual connections: FP32 to preserve information during addition
 

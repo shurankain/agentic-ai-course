@@ -2,7 +2,7 @@
 
 ## Why Quantization Is Critical
 
-Modern LLMs are staggering in size. LLaMA-70B requires 140 GB of memory just for weights in FP16. GPT-4 presumably contains over a trillion parameters. Running such models on commodity hardware would seem impossible, if not for quantization.
+LLMs are large. A 70B model needs 140 GB of memory for its weights in FP16 alone, open models have reached hundreds of billions of parameters (DeepSeek-V3 has 671B in total), and closed labs stopped publishing parameter counts when OpenAI's GPT-4 technical report withheld its size in 2023. Running such models on commodity hardware would seem impossible, if not for quantization.
 
 Quantization is a technique for reducing the precision of number representation: instead of 16 or 32 bits per parameter, we use 8, 4, or even 2 bits. Mathematically, this means information loss. In practice: with the right approach, the model preserves quality while its weights take 2-8x less memory, by bit width, and it often runs faster.
 
@@ -32,7 +32,7 @@ Scale and zero point are chosen to minimize the quantization error on calibratio
 - Simpler to implement, faster at inference
 - Inefficient for asymmetric distributions (e.g., ReLU outputs)
 
-**Asymmetric quantization** (z ≠ 0):
+**Asymmetric quantization** (z != 0):
 - Range [β_min, β_max]
 - Scale: s = (β_max - β_min) / (2^K - 1)
 - Zero point: z = round(-β_min / s)
@@ -109,12 +109,12 @@ OBQ: the predecessor to GPTQ: quantizes weights sequentially, compensating for e
 
 1. Quantize weight w_i
 2. Quantization error: δ = w_i - Q(w_i)
-3. Distribute the error to remaining weights: w_j += δ · (H^(-1))_{ij} / (H^(-1))_{ii}
+3. Distribute the error to remaining weights: w_j += δ * (H^(-1))_{ij} / (H^(-1))_{ii}
 4. Repeat for the next weight
 
 Where H is the Hessian of the loss function. Intuition: adjust weights to minimize the increase in loss from quantization.
 
-Problem with OBQ: O(n³) complexity, impractical for large layers.
+Problem with OBQ: O(n^3) complexity, impractical for large layers.
 
 ### GPTQ Algorithm
 
@@ -129,7 +129,7 @@ GPTQ quantizes LLaMA-65B to 4 bits in ~4 GPU-hours on an A100, preserving nearly
 
 ### Hessian Computation
 
-For a linear layer y = Wx, the error L = ||y - y_q||²
+For a linear layer y = Wx, the error L = ||y - y_q||^2
 
 Hessian: H = 2X^T X, where X is the matrix of input activations.
 
@@ -153,10 +153,10 @@ Instead of uniform quantization, AWQ:
 For weight matrix W and input X:
 - Find the importance of each input channel: importance_i = ||X[:, i]||
 - Compute scaling factors: s_i = importance_i^α (α is typically 0.5)
-- Scale: W' = W · diag(s), X' = X · diag(1/s)
+- Scale: W' = W * diag(s), X' = X * diag(1/s)
 - Quantize W' (now salient weights have larger magnitude)
 
-After quantization: W_q · X = (W'_q / s) · (X · s) ≈ W · X
+After quantization: W_q * X = (W'_q / s) * (X * s), approximately W * X
 
 Scaling does not change the result (mathematically), but improves quantization quality by protecting important weights.
 
@@ -230,7 +230,7 @@ Similar to GPTQ, but includes:
 
 Problem: quantize() is a step function with zero gradient almost everywhere.
 
-STE solution: during the backward pass, pretend that quantize() is an identity function: ∂quantize(x)/∂x ≈ 1
+STE solution: during the backward pass, pretend that quantize() is an identity function, with a derivative of about 1
 
 This is a rough approximation, but it works in practice. The model learns to keep weights in "good" ranges for quantization.
 
@@ -379,7 +379,7 @@ KV-cache grows with sequence length and batch size, often consuming more memory 
 
 **Results:** In the paper, BitNet b1.58 at 3B parameters matched FP16 LLaMA-3B in perplexity and end tasks while running 2.71 times faster and using 3.55 times less GPU memory (Ma et al., arXiv 2402.17764). Compute: matrix multiplication becomes addition/subtraction (no actual multiplications needed). Energy: the authors' energy model estimated 71.4 times less arithmetic-operation energy for matrix multiplication on 7 nm chips.
 
-**Limitations:** Requires training from scratch (cannot convert existing models), smaller models show more degradation, ecosystem tooling is improving: Microsoft released BitNet.cpp v2 (February 2025) for CPU inference and published BitNet b1.58 2B4T (April 2025) as a reference model. However, BitNet remains a research direction rather than a production-recommended solution, major inference frameworks (vLLM, TGI) do not yet support ternary weights natively.
+**Limitations:** BitNet requires training from scratch, since existing models cannot be converted, and smaller models show more degradation. The tooling came from Microsoft itself: bitnet.cpp, its inference framework for ternary models (October 2024), and BitNet b1.58 2B4T (April 2025), an open 2B-parameter model trained on 4 trillion tokens as a reference. General-purpose inference engines lacked native ternary kernels at the time, which kept BitNet a research direction more than a production default.
 
 ### AQLM: Additive Quantization
 
@@ -393,7 +393,7 @@ KV-cache grows with sequence length and batch size, often consuming more memory 
 
 ### QuIP#: Incoherence Processing
 
-**QuIP#** (Quantization with Incoherence Processing, 2024) achieves state-of-the-art 2-bit quantization through incoherent weight processing.
+**QuIP#** (Quantization with Incoherence Processing, 2024) reported the best 2-bit quantization results at its publication, through incoherent weight processing.
 
 **Key idea:** Before quantization, apply random orthogonal transformations (Hadamard rotations) to weight matrices. This spreads outlier values across all dimensions. This makes the weight distribution more uniform and easier to quantize. After quantization, the inverse transformation is applied during inference.
 

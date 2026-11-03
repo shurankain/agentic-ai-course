@@ -25,7 +25,7 @@ In practice, these assumptions are violated.
 
 Update formula: new rating = old + K x (actual outcome - expected outcome). K (typically 16-32) determines the rate of rating change.
 
-**Elo for preference data curation:** can be applied for efficient curation within a single model. Instead of N² comparisons for full ranking, O(N log N) strategically selected comparisons suffice.
+**Elo for preference data curation:** can be applied for efficient curation within a single model. Instead of N^2 comparisons for full ranking, O(N log N) strategically selected comparisons suffice.
 
 Advantages: dramatically more efficient, provides full ranking, robust to noise, adaptive pair selection.
 
@@ -97,7 +97,7 @@ The rDPO paper measured the same effect. With 40% random flips on IMDb sentiment
 
 The Bradley-Terry model is the mathematical foundation of preference learning.
 
-Elo ratings are effective for ranking responses and prioritizing annotation. O(N log N) instead of O(N²).
+Elo ratings are effective for ranking responses and prioritizing annotation. O(N log N) instead of O(N^2).
 
 Low inter-annotator agreement has two causes that need different fixes: an ambiguous guideline (rewrite it and measure again) or legitimate disagreement (keep per-annotator labels or condition on the policy). A kappa threshold alone cannot tell them apart.
 

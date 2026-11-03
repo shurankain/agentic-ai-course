@@ -98,7 +98,7 @@ Anomaly detection requires statistical methods adapted to the specifics of gener
 
 **EWMA (Exponential Weighted Moving Average)**: smoothed tracking with priority on recent data. Formula: `EWMA_t = lambda * x_t + (1 - lambda) * EWMA_{t-1}`, where lambda (typically 0.2-0.3 for LLMs). Balances between fast response and noise resilience.
 
-**PSI (Population Stability Index)**: detection of changes in input data distribution. Computed as: PSI = Σᵢ (Actual_i - Expected_i) x ln(Actual_i / Expected_i). Interpretation: PSI < 0.1: no changes, 0.1 ≤ PSI < 0.2: moderate changes require investigation, PSI ≥ 0.2: significant changes require action. Critical for RAG systems, where query drift indicates the need to update the knowledge base.
+**PSI (Population Stability Index)**: detection of changes in input data distribution. Computed as: PSI is the sum over bins i of (Actual_i - Expected_i) x ln(Actual_i / Expected_i). Interpretation: PSI < 0.1: no changes, 0.1 <= PSI < 0.2: moderate changes require investigation, PSI >= 0.2: significant changes require action. It matters most for RAG systems, where query drift indicates the need to update the knowledge base.
 
 ## Debugging in Production
 

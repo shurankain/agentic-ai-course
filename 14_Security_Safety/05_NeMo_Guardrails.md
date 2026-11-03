@@ -1,8 +1,8 @@
 # NeMo Guardrails
 
-NeMo Guardrails (v0.20+ as of early 2026) is an open-source toolkit from NVIDIA for adding programmable safety controls to LLM applications. It is the leading tool for production-ready protection. This gives a programmatic control layer on top of probabilistic models.
+NeMo Guardrails is an open-source toolkit from NVIDIA for adding programmable safety controls to LLM applications: a programmatic control layer on top of probabilistic models.
 
-**Recent capabilities (2025+):** Colang 2.0 is now the recommended standard for new projects (Python-like syntax, event-driven programming). Reasoning-capable safety models (e.g., Llama Guard 3, ShieldGemma) can be used as rail backends for faster, cheaper classification. GLiNER-based PII detection provides entity recognition without external API calls. OpenTelemetry tracing integration enables connecting guardrails telemetry to existing observability stacks.
+**Capabilities added in 2025 and 2026:** Colang 2.0, a Python-like and event-driven version of the rail language, became available beside the default Colang 1.0. Dedicated safety classifiers such as Llama Guard and ShieldGemma can serve as rail backends for faster, cheaper classification. GLiNER-based PII detection recognizes entities without external API calls, and OpenTelemetry tracing connects guardrail telemetry to existing observability stacks.
 
 ### Key Difference from Prompt-Based Approaches
 
@@ -204,9 +204,9 @@ Three deployment methods:
 
 ---
 
-## Colang 2.0: The Next Generation (2024-2025)
+## Colang 2.0: A Redesigned Rail Language
 
-NeMo Guardrails has evolved with **Colang 2.0**, a major redesign of the DSL that brings Python-like syntax, event-driven programming, and improved expressiveness.
+NeMo Guardrails added **Colang 2.0**, a redesign of the DSL that brings Python-like syntax, event-driven programming, and more expressiveness, while keeping Colang 1.0 as the default.
 
 ### Key Changes from Colang 1.0 to 2.0
 
@@ -244,11 +244,11 @@ flow prevent jailbreak
     abort
 ```
 
-**Migration:** NeMo Guardrails supports both Colang 1.0 and 2.0. The 1.0 syntax continues to work, but 2.0 is recommended for new projects. Key migration steps: `define user` -> `match` patterns, `define bot` -> `bot say`, `define flow` -> `flow`, and `execute` -> `await`.
+**Migration:** NeMo Guardrails supports both Colang 1.0 and 2.0. Colang 1.0 remained the default through 2026, and NVIDIA's guide labeled 2.0 as beta and noted that its guardrails library was not yet fully usable from Colang 2.0, so check both before moving a production configuration. Key migration steps: `define user` -> `match` patterns, `define bot` -> `bot say`, `define flow` -> `flow`, and `execute` -> `await`.
 
 ## Dedicated Safety Models: Llama Guard and ShieldGemma
 
-Beyond NeMo Guardrails' LLM-based checking (which uses general-purpose LLMs like GPT-6 for safety evaluation), dedicated safety classification models have emerged: purpose-trained for content moderation at lower cost and latency.
+Beyond NeMo Guardrails' LLM-based checking, which uses a general-purpose LLM for safety evaluation, dedicated safety classification models appeared from late 2023, trained for content moderation at lower cost and latency.
 
 ### Llama Guard Family (Meta)
 
@@ -256,7 +256,7 @@ Beyond NeMo Guardrails' LLM-based checking (which uses general-purpose LLMs like
 
 **Llama Guard 2 (April 2024):** Improved taxonomy alignment with industry standards (MLCommons AI Safety taxonomy). Better multilingual support. Reduced false positive rates.
 
-**Llama Guard 3 (July 2024):** Based on Llama 3.1, with improved quality. Available in 1B and 8B variants. The 1B variant enables on-device safety classification. Supports customizable safety taxonomies: organizations can define their own categories and severity levels. Integrates with Llama's prompt format for use in Llama-based applications.
+**Llama Guard 3 (July 2024):** Based on Llama 3.1 at 8B parameters, with improved quality. A pruned and quantized 1B variant followed with Llama 3.2 in September 2024 and enables on-device safety classification. Supports customizable safety taxonomies: organizations can define their own categories and severity levels. Integrates with Llama's prompt format for use in Llama-based applications.
 
 **Integration with NeMo Guardrails:** Llama Guard models can be used as the LLM for input/output rails, replacing general-purpose models. This is faster (specialized model), cheaper (smaller model), and often more accurate for safety classification.
 
@@ -276,7 +276,9 @@ Dedicated safety models differ in size, latency, and customization capabilities.
 | Llama Guard 3 8B | 8B | ~100ms | Yes | Production API, Llama apps |
 | ShieldGemma 2B | 2B | <50ms | Limited | Real-time filtering, Gemma/Gemini apps |
 | ShieldGemma 27B | 27B | ~200ms | Limited | High-accuracy classification |
-| General LLM (GPT-6) | Large | 200-500ms | Fully flexible | Complex policies, nuanced judgment |
+| General LLM | Large | 200-500ms | Fully flexible | Complex policies, nuanced judgment |
+
+The latencies are rough orders of magnitude on a GPU, so measure them on your own hardware. Meta's family continued with Llama Guard 4 in April 2025, a single safeguard for text and image inputs.
 
 **Recommendation:** Use dedicated safety models (Llama Guard, ShieldGemma) for fast, cheap input/output rails. Reserve general-purpose LLMs for complex semantic checks that require nuanced judgment or custom reasoning.
 
@@ -408,9 +410,9 @@ Rails should be tested like any security-critical code:
 
 **Five rail types cover the full request lifecycle:** Input Rails block harmful requests before the LLM, Output Rails filter responses, Dialog Rails manage conversation flow, Retrieval Rails control knowledge access, Execution Rails check tool and action calls.
 
-**Colang as a safety DSL:** Colang 2.0 brings Python-like syntax, event-driven programming, and improved expressiveness. As of early 2026, Colang 2.0 is recommended for new projects, though Colang 1.0 remains supported. The declarative language separates security policies from code and prompts, simplifying auditing, versioning, and testing.
+**Colang as a safety DSL:** Colang 2.0 brings Python-like syntax, event-driven programming, and improved expressiveness. Colang 1.0 remained the default through 2026, with 2.0 offered in beta. The declarative language separates security policies from code and prompts, simplifying auditing, versioning, and testing.
 
-**Dedicated safety models complement guardrails:** Llama Guard 3 (1B/8B) and ShieldGemma (2B/9B/27B) provide fast, cheap, purpose-trained safety classification. Use them for input/output rails instead of expensive general-purpose LLMs. Reserve general LLMs for complex semantic checks.
+**Dedicated safety models complement guardrails:** the Llama Guard and ShieldGemma families provide fast, cheap, purpose-trained safety classification. Use them for input/output rails instead of expensive general-purpose LLMs. Reserve general LLMs for complex semantic checks.
 
 **Layered defense is critical:** Do not rely on a single protection mechanism. Combine fast regex checks (1-5ms) for obvious patterns, LLM-based semantic checks (200-500ms) for sophisticated attacks, and domain-specific rules for business logic.
 
@@ -426,7 +428,7 @@ With security and safety patterns established, Modules 15-17 cover the hardware 
 
 ## Practical Colang Examples
 
-> **Note:** The examples below use **Colang 1.0 syntax**, which is still the most widely deployed. Colang 2.0 (recommended for new projects) replaces `define` blocks with `flow` blocks, uses `@active` and `@loop` decorators, calls actions with `await`, and matches events with `match` and `send`, as in the example above.
+> **Note:** The examples below use **Colang 1.0 syntax**, the default. Colang 2.0 replaces `define` blocks with `flow` blocks, uses `@active` and `@loop` decorators, calls actions with `await`, and matches events with `match` and `send`, as in the example above.
 
 ### User Intents and Bot Responses
 
