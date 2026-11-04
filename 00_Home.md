@@ -1,6 +1,6 @@
 # AI Agents & Agentic Systems: Complete Course
 
-Welcome to the course on AI agent and agentic system development. This curriculum is designed for Java engineers transitioning into AI agent development.
+This course is for engineers who build AI systems, whatever language those systems are written in. It teaches the decisions, mechanisms, and failure modes that hold across languages and frameworks, including the decision that comes first: whether a task needs a language model, an agent, or neither. Its code examples are in Python or Java, and [Languages and Code](#languages-and-code) below says where each language fits.
 
 This page is the coarse map: seven parts, 21 modules, each link opening that module's first lesson. For the full index, meaning all 120 lessons with the topics inside each one, go to the [Table of Contents](Table_of_Contents.md).
 
@@ -43,36 +43,49 @@ This page is the coarse map: seven parts, 21 modules, each link opening that mod
 
 ---
 
+## Depth Tracks
+
+Modules 15, 16, 17, and 20, together with Module 01, Interpretability, are depth tracks. They explain how models are built, trained, served, and studied, for a project that trains or serves its own models and for a reader who wants the mechanism under a behavior. A small application that calls a hosted model needs none of their infrastructure, such as a GPU cluster, distributed training, or a self-hosted inference engine, and it can be designed without reading them first.
+
+---
+
 ## Recommended Learning Path
 
 ### Level 1: Fundamentals (start here)
-1. LLM API (OpenAI, Anthropic)
+1. Model APIs: requests, streaming, tool calls, and cost
 2. Prompt Engineering
-3. Java frameworks (LangChain4j, Spring AI)
-4. Basic RAG with a vector database
+3. Problem framing and baselines: whether a task needs a model, an agent, or neither
+4. Retrieval basics: search, chunking, embeddings, and when a vector store earns its place
 5. Tool Use / Function Calling
 6. Simple ReAct agent implementation
 
 ### Level 2: Core Agent Development
 7. Agent architectures (ReAct, Plan-and-Execute)
-8. LangGraph for stateful agents
+8. Stateful agents: explicit state, checkpoints, and what a framework in your language adds
 9. Multi-agent patterns
 10. Advanced RAG techniques
 11. Structured outputs
-12. Agent evaluation
+12. Evaluation: metrics, judges, data validity, and context interventions
 
 ### Level 3: Production and Scaling
 13. MCP protocol
-14. Observability (LangSmith/Langfuse)
+14. Observability: tracing, metrics, and debugging
 15. Security and guardrails
 16. Deployment patterns
 17. Multi-agent system orchestration
 
 ---
 
-## About Code Examples
+## Languages and Code
 
-The course teaches architecture and decisions rather than syntax, so most lessons carry tables, worked numbers, and prose walkthroughs instead of listings. Where a listing earns its place, meaning prompt structures, framework wiring, and guardrail configuration, it is in **Java** first, then **Python**.
+The course teaches architecture and decisions rather than syntax, so most lessons carry tables, worked numbers, and prose walkthroughs instead of listings. Where a listing earns its place, such as a prompt structure, framework wiring, or a guardrail configuration, it is in Python or Java. The concepts hold in any language, and each language has its own place in the systems the lessons describe.
+
+| Language | Where the course places it | Boundary to keep explicit |
+|---|---|---|
+| Python | Experimentation, data pipelines, evaluation, AI application services, and training integrations | Prototype code still needs application contracts and production discipline |
+| Java | Existing enterprise services, domain transactions, established JVM operations, and integrations | A Python AI component does not justify rewriting a working Java domain system |
+| Rust | Resource-sensitive services, runtimes, isolated workers, parsers, and concurrency-sensitive components. Tokenizers, vector-database engines, and some inference engines are written in it, and verifiers such as Verus and Kani check Rust code | Introduced where its benefits justify the implementation and integration cost; the course has no Rust listings |
+| TypeScript, as literacy | Tool schemas, browser interfaces, and streaming client events | An interoperability topic unless a project needs a full TypeScript path |
 
 ---
 

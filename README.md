@@ -1,6 +1,6 @@
 # Agentic AI Course (2025-2026)
 
-> Comprehensive course on building production AI agents.
+> A course on building production AI agents, for engineers working in any language.
 > From Transformer fundamentals to multi-agent orchestration, RLHF, and production deployment.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -12,9 +12,11 @@
 - Architects designing enterprise agent systems
 - Anyone preparing for AI/ML engineering interviews
 
+The lessons teach concepts that hold in any language. Code examples are in Python or Java, and [00_Home](./00_Home.md#languages-and-code) sets out where Python, Java, Rust, and TypeScript fit.
+
 ## Why This Course
 
-- **Practical**: architecture, tradeoffs, and real numbers, with Java and Python listings where syntax is the point. Not toy demos.
+- **Practical**: architecture, trade-offs, and measured numbers with their setups, with Python or Java code where a concept needs it
 - **Deep**: From attention mechanism internals to RLHF pipelines and GPU optimization
 - **Durable**: the course keeps principles, mechanisms, and dated evidence told as history, and leaves prices, versions, rankings, and product status to the sources that own them. Each fact carries its date where it appears, and the most recent material dates from late 2026
 - **Production-focused**: Deployment, observability, security, cost optimization, and governance
@@ -54,24 +56,24 @@ Start with [01. LLM Basics](./01_LLM_Fundamentals/01_LLM_Basics.md) and follow t
 ### Recommended Learning Path
 
 **Level 1: Fundamentals**
-1. LLM APIs (OpenAI, Anthropic)
+1. Model APIs: requests, streaming, tool calls, and cost
 2. Prompt Engineering
-3. Java frameworks (LangChain4j, Spring AI)
-4. Basic RAG with a vector database
+3. Problem framing and baselines: whether a task needs a model, an agent, or neither
+4. Retrieval basics: search, chunking, embeddings, and when a vector store earns its place
 5. Tool Use / Function Calling
 6. Simple ReAct agent implementation
 
 **Level 2: Core Agent Development**
 1. Agent architectures (ReAct, Plan-and-Execute)
-2. LangGraph for stateful agents
+2. Stateful agents: explicit state, checkpoints, and what a framework in your language adds
 3. Multi-agent patterns
 4. Advanced RAG techniques
 5. Structured outputs
-6. Agent evaluation
+6. Evaluation: metrics, judges, data validity, and context interventions
 
 **Level 3: Production & Scaling**
 1. MCP protocol
-2. Observability (LangSmith / Langfuse)
+2. Observability: tracing, metrics, and debugging
 3. Security and guardrails
 4. Deployment patterns
 5. Multi-agent orchestration
