@@ -1,165 +1,101 @@
-# AWS Strands Agents
+# AWS Strands Agents: A Model-Driven Loop and a Tool Gateway
 
-AWS Strands Agents SDK is an open-source framework from AWS for building AI agents. Strands implements a model-driven approach, contrasting with the graph-driven architecture of LangGraph.
+Strands Agents is an open-source SDK from AWS for building agents, released under the Apache 2.0 license on May 16, 2025 (AWS Open Source Blog, "Introducing Strands Agents, an Open Source AI Agents SDK"). Several AWS teams, among them Amazon Q Developer and AWS Glue, already ran agents on it in production when it was released. Version 1.0 followed on July 15, 2025, with multi-agent primitives, and a TypeScript SDK joined the Python one, in preview from December 2025 and at version 1.0 in April 2026.
 
-AWS open-sourced Strands in May 2025 under the Apache 2.0 license (AWS Open Source Blog, "Introducing Strands Agents, an Open Source AI Agents SDK"). Several AWS teams, among them Amazon Q Developer and AWS Glue, already ran agents on it in production when it was released.
+This lesson studies two patterns through it. Strands is a clear example of a model-driven agent, in which the model chooses each next step in a loop and the developer supplies tools, instructions, and limits. Amazon Bedrock AgentCore, the managed agent platform AWS offers beside it, shows the second pattern: a gateway between agents and their tools that exposes the tools over MCP and checks a policy on every call before the tool runs. Class names and parameters change between releases, so the projects' documentation is the reference for them.
 
-Key characteristics: the model-driven approach means the LLM makes decisions about which actions to take. Code size for a basic agent is only 5-10 lines. Native MCP support. For enterprise use, integration with Bedrock AgentCore is available.
+## The Problem: How Much of the Flow to Write Down
 
-## Model-Driven vs Graph-Driven
+Every agent design decides who owns the control flow. In a graph-driven design, LangGraph being the common example, the developer defines the states, the transitions between them, and the conditions on each transition, and the model works inside the nodes. The flow is explicit, predictable, and easy to debug and audit, and it costs code and resists situations the graph did not anticipate. In a model-driven design the developer defines the tools and the instructions, and the model decides at each step which tool to call, in what order, and when to stop. The code is short and the agent adapts to unexpected requests, at the price of less predictable runs, harder debugging, and a result that depends on the model's quality.
 
-Two fundamentally different approaches to building agents:
+Neither is better in general. Customer support, research, and internal tooling, where requests vary and an occasional detour is cheap, suit the model-driven style. Regulated or audited workflows, where every run must follow the same steps, suit a graph, and a model-driven agent can still serve inside one of its nodes.
 
-### Graph-Driven (LangGraph, Traditional)
+## The Pattern: A Model-Driven Agent Loop
 
-The developer explicitly defines a graph of states and transitions. Nodes represent agent actions. Edges represent transition conditions. State is an explicit workflow state.
+A Strands agent combines a model, a system prompt, and a list of tools, each tool a typed function with a description the model reads. The loop around them is short: send the conversation and the tool definitions to the model; if the reply calls tools, run them and append the results; if it answers, return the answer. The sketch below writes that loop in plain Python with no framework. Everything an SDK adds, such as streaming, retries, tracing, and session storage, wraps this core.
 
-**Advantages**: predictable behavior, easier to debug, explicit control over flow.
+```python
+from dataclasses import dataclass, field
 
-**Disadvantages**: significant boilerplate code, rigid structure, difficult to adapt to unexpected situations.
+@dataclass
+class ToolCall:
+    id: str
+    name: str
+    args: dict
 
-### Model-Driven (Strands)
+@dataclass
+class Reply:
+    text: str = ""
+    tool_calls: list[ToolCall] = field(default_factory=list)
 
-The LLM independently decides which tools to use and in what order. Agent Loop is an iterative decision-making cycle. Tools are available instruments. Model makes all decisions about next steps.
+def run_agent(model, tools, system_prompt, task, max_steps=20):
+    """A model-driven loop: the model picks every next step; the code only runs it and bounds it."""
+    messages = [{"role": "user", "content": task}]
+    definitions = [tool.definition for tool in tools.values()]
+    for _ in range(max_steps):
+        reply = model(system_prompt, messages, definitions)
+        messages.append({"role": "assistant", "content": reply.text, "tool_calls": reply.tool_calls})
+        if not reply.tool_calls:
+            return reply.text                              # the model chose to answer
+        for call in reply.tool_calls:                      # the model chose the next actions
+            tool = tools.get(call.name)
+            result = tool.run(**call.args) if tool else f"error: unknown tool {call.name}"
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
+    raise RuntimeError(f"no answer after {max_steps} steps")   # every such loop needs a bound
+```
 
-**Advantages**: minimal code, runtime flexibility, adaptability to new situations.
-
-**Disadvantages**: less predictable, harder to control, depends on model quality.
-
-**Comparison of approaches**: graph-driven gives the developer control with high predictability but low flexibility, requires significant code, is easier to debug, and has low adaptability. Model-driven transfers control to the LLM with medium predictability but high flexibility, requires little code, is harder to debug, and has high adaptability.
-
-## Strands Architecture
-
-### Three Core Components
-
-**Agent** is the central object combining Model (LLM for decision-making), System Prompt (instructions and context), and Tools (available instruments).
-
-**Tool** is a function that the agent can invoke. It has strictly typed inputs/outputs, a description for the LLM, and automatic serialization of results.
-
-**Agentic Loop** is the execution cycle consisting of the following steps: receive a task from the user; the model decides whether to use a tool or respond directly; if a tool is needed, execute it and return to step two; if a response is ready, return it to the user. This cycle repeats until a final answer is reached.
+The developer's levers are all outside the loop: the tool descriptions, the system prompt, the step limit, timeouts on each tool, and what a tool returns when it fails. A production executor runs each call through validation and a policy check first (Module 03, Tool Use). The failure modes follow from the design: a model that never stops calling tools, a wrong tool chosen because two descriptions overlap, and a cost that grows with every step, since each round sends the whole conversation again.
 
 ## Multi-Agent Patterns in Strands
 
-Strands supports several patterns for multi-agent systems:
+Version 1.0 introduced four multi-agent primitives (AWS Open Source Blog, "Introducing Strands Agents 1.0: Production-Ready Multi-Agent Orchestration Made Simple", July 15, 2025), and they map onto the general patterns of Module 04, Multi-Agent System Patterns.
 
-### Agents-as-Tools
+**Agents as tools.** A specialist agent is wrapped as a tool of an orchestrator agent, which decides when to delegate. Control stays central and the hierarchy is clear.
 
-One agent can use another agent as a tool. Specialized agents are exposed as tools for an orchestrator agent.
+**Swarm.** Peer agents share context and hand work to one another without a central orchestrator. In the Python SDK the swarm gives each member a handoff tool; the receiving agent sees the original task, the chain of agents so far, and what earlier agents contributed. Because nothing central stops a swarm, its limits are part of its definition: a cap on handoffs and on iterations, a timeout for the whole run and for each agent, and an optional check for agents passing work back and forth.
 
-**When to use**: clear agent hierarchy, task specialization, centralized control needed.
+**Graph.** Nodes are agents, custom functions, or nested swarms and graphs; edges carry output from one node to the next, and an edge condition, written as a function over a node's result, decides which path runs. Cycles are allowed under a cap on node executions. This is the graph-driven design available inside the same SDK.
 
-### Agent Handoffs
+**Handoff to a person.** A tool pauses the agent with a question for a human and resumes with the answer, which is how a model-driven run reaches an approval or a clarification.
 
-An agent can transfer control to another agent. The agent determines that a task is better suited for another agent and "passes the baton."
+A workflow, a fixed graph of tasks in which independent tasks run in parallel, completes the set as a pattern written in code. The trade-off runs across them: agents as tools and graphs give the most control, a swarm the most flexibility and the hardest debugging.
 
-**When to use**: different domains of expertise, context switching in conversation, escalation of complex cases.
+## MCP and Deployment
 
-### Swarm Pattern
+Agents use MCP servers as tool sources: an MCP client goes into the agent's tool list, and the agent discovers the server's tools at runtime (Module 05, MCP Basics). Deployment to AgentCore keeps the agent code unchanged. A thin wrapper serves the agent over the runtime's HTTP contract, an invocation endpoint and a health check, and the session identifier that ties a user's requests together travels in the platform's invocation API, outside the agent's own code.
 
-Multiple peer agents work together. Agents can freely interact with each other without a central orchestrator.
+## The Gateway Pattern: Tools and Policy Outside the Agent
 
-**When to use**: complex collaborative tasks, no clear hierarchy, brainstorming and debate scenarios.
+AgentCore Gateway gives agents one endpoint for their tools. It turns Lambda functions, REST APIs described by OpenAPI or Smithy, and existing MCP servers into MCP tools behind a single virtual MCP server. It authenticates the agent on the way in, through OAuth or IAM, and holds the credentials each target needs on the way out, so the agent never sees them. For agents with large tool sets it offers a search tool that finds the relevant tools by meaning (AgentCore Developer Guide, Gateway).
 
-### Graph Orchestration
+AgentCore Policy adds the second half of the pattern. A policy engine attached to the gateway checks every agent-to-tool request before the tool runs, against policies written in Cedar, an open-source policy language from AWS that denies by default and lets an explicit forbid override any permit. Policies can also be drafted in natural language, from which the service generates Cedar and validates it against the tools' schemas, and every decision is logged. The Developer Guide describes Policy as integrating with the Gateway "to intercept every tool call before execution" (AgentCore Developer Guide, "What is Amazon Bedrock AgentCore?").
 
-For cases requiring explicit control, Strands supports integration with graph-based orchestration when needed.
+The design point is the placement, the same one Module 03, Tool Use makes for the executor. A check that runs outside the agent's process, in front of the tool, applies to every call whatever the model was persuaded to do. A prompt injection can still lead the agent to request a call the policy permits, so the policies have to be narrow. The check also covers agents built with any framework: AWS documents AgentCore as working with Strands, LangGraph, CrewAI, LlamaIndex, Google ADK, and the OpenAI Agents SDK, and with models inside or outside Bedrock. The gateway has limits too. It adds a network hop and a dependency, and its policies see tool calls only; what the model writes in its answer and what a tool returns need their own checks (Module 14, Agent Security).
 
-**When to use**: regulatory requirements, critical workflows, audit and compliance.
+AgentCore entered preview on July 16, 2025, with seven services (Runtime, Memory, Gateway, Browser, Code Interpreter, Observability, and Identity), and became generally available on October 13, 2025. Policy and Evaluations were announced in preview on December 2, 2025; Policy became generally available on March 3, 2026, and Evaluations on March 31, 2026. On August 6, 2026 AWS released Dogwood, an open-source superset of Cedar that adds conditions on session history (AWS What's New and AWS Open Source Blog posts of those dates).
 
-**Pattern comparison**: Agents-as-Tools provides high control with medium flexibility and low complexity for hierarchical systems. Agent Handoffs offers medium control with high flexibility and medium complexity for customer support. Swarm provides low control with very high flexibility and high complexity for research and brainstorming. Graph Orchestration delivers very high control with low flexibility and medium complexity for compliance workflows.
+## How to Evaluate It
 
-## MCP Support
+Apply the criteria of Module 07, AI Frameworks Overview, with these checks for a model-driven SDK and a managed gateway:
 
-Strands has native MCP (Model Context Protocol) support. Agents can use MCP servers as tool sources. Automatic discovery of available tools simplifies integration. Compatibility with the existing MCP ecosystem provides access to a growing library of MCP servers.
+- Whether the task's flow can be left to the model, or needs the explicit control of a graph because runs must be reproducible or audited.
+- The limits on every loop and swarm: steps, handoffs, timeouts, and repeated handoffs, set to values the task can justify.
+- Traces that show each model call and each tool call with its arguments, exported in a format your observability stack reads.
+- Where tool permissions are enforced. A policy at a gateway or in an executor in front of the tools holds when the model misbehaves; a rule in the system prompt does not.
+- The AWS coupling: IAM, the managed runtime, and hosted memory are convenient on AWS and become migration work elsewhere.
 
-**Advantages**: access to the growing MCP server ecosystem, a unified protocol for tools, and interoperability, working with tools from different sources.
+## How to Leave It
 
-## Bedrock AgentCore
-
-For enterprise deployment, AWS offers Bedrock AgentCore, a managed runtime for agents. It does not depend on Strands: AWS documents it as working with Strands, LangGraph, CrewAI, LlamaIndex, and other frameworks, and with models inside and outside Bedrock (AgentCore FAQ and samples repository).
-
-**Capabilities**: managed infrastructure with auto-scaling and monitoring. Security through IAM integration and encryption. Observability with built-in tracing and metrics. Guardrails for content filtering and safety checks. Multi-Model support for different LLM providers.
-
-### When to Use Strands SDK vs Bedrock AgentCore
-
-**Strands SDK**: full control over infrastructure, development and testing, on-premise deployment, custom requirements.
-
-**Bedrock AgentCore**: rapid production deployment, enterprise compliance, managed operations, AWS-native stack.
-
-## Comparison with LangGraph
-
-**Approach**: Strands uses model-driven where the LLM decides; LangGraph uses graph-driven where the developer defines.
-
-**Minimal agent**: Strands: 5-10 lines, LangGraph: 50-100 lines.
-
-**Flow control**: Strands: the LLM decides, LangGraph: the developer defines.
-
-**Debugging**: Strands is harder, LangGraph is easier.
-
-**Flexibility**: Strands is high, LangGraph is medium.
-
-**Enterprise**: Strands: Bedrock AgentCore, LangGraph: LangSmith.
-
-**MCP Support**: Strands is native, LangGraph uses adapters.
-
-**Vendor**: Strands: AWS, LangGraph: LangChain.
-
-### When to Choose Strands
-
-Prototyping and MVP. Flexible, adaptive agents. AWS-native infrastructure. Minimal boilerplate code.
-
-### When to Choose LangGraph
-
-Strict flow requirements. Compliance and audit. Complex state machines. Full control needed.
-
-## Practical Architecture
-
-### Working with Strands Basics
-
-**Creating the simplest agent**: a basic agent in Strands is created in just a few lines. You import the Agent class and the @tool decorator, define a tool function using the decorator, then create an agent instance passing a list of available tools. After that, you can call the agent like a regular function, passing a text query. The agent automatically decides whether to use a tool to answer.
-
-**Agent configuration with system prompt**: for more complex scenarios, an agent can be assigned a specific role via the system_prompt parameter, a model can be specified (e.g., anthropic.claude-sonnet-4-6), and multiple specialized tools can be provided. For example, for a research assistant, you can create tools for database search and document summarization, and specify in the system prompt that the agent should always cite sources.
-
-### Implementing Multi-Agent Patterns
-
-**Agents-as-Tools pattern**: specialized agents are created for specific tasks (e.g., data analyst and technical writer), each with its own set of tools and system prompt. These agents are then wrapped in tool functions using the @tool decorator. The main orchestrator agent gains access to these wrapped agents as its own tools. This allows it to delegate specialized tasks to the appropriate experts. When receiving a complex request, the orchestrator automatically decides which specialized agent to engage.
-
-**Agent Handoffs pattern**: the handoffs mechanism allows agents to transfer control to each other. This uses the @handoff decorator specifying the target agent. For example, in a customer support system, three agents are created: general support, technical support, and billing. For the general support agent, handoff functions are defined for escalation to technical support or billing. When a user describes a payment issue, the general support agent automatically recognizes the context and transfers the conversation to the billing agent, preserving the entire conversation history.
-
-**Swarm pattern**: for collaborative tasks, the Swarm class is used to combine multiple peer agents. Agents are created with different roles (researcher, critic, synthesizer), each with its own system prompt. Swarm can operate in round_robin mode (agents speak in turn) or free_form mode (free interaction). When a task is launched, agents iteratively exchange opinions, producing deeper analysis than a single agent could provide.
-
-### Ecosystem Integration
-
-**Connecting MCP servers**: Model Context Protocol is natively supported through the MCPToolProvider class. You specify the command to launch an MCP server (e.g., a filesystem server via npx) with the necessary arguments. This provider is then passed to the agent via the tool_providers parameter. The agent automatically discovers all tools provided by the MCP server and can use them without additional configuration.
-
-**Deployment via Bedrock AgentCore**: for production, the BedrockAgent class is used. During creation, a unique agent_id, model, guardrails settings (content filtering, personal data detection), and tracing parameters for monitoring are specified. The agent is invoked through the invoke() method with a session_id for tracking user sessions. All interactions are automatically logged, and traces are available for analysis and debugging.
-
-## AWS Strands in the Framework Landscape
-
-Strands exists alongside several agent frameworks, each occupying a different niche. Understanding the positioning helps choose correctly for a given project.
-
-**Strands vs Bedrock Agents (AWS-native managed service).** Bedrock Agents is a fully managed, no-code/low-code agent builder within the AWS console: define an agent's instructions and tools through the UI, and AWS handles orchestration, scaling, and state management. Strands SDK is the open-source, code-first alternative: full control, local development, testable outside AWS. The relationship: Strands is the SDK for developers who want to build custom agent logic; Bedrock Agents is the managed service for teams who want agents without writing orchestration code. Bedrock AgentCore bridges both: Strands agents can be deployed on AgentCore for production infrastructure.
-
-**Strands vs LangChain/LangGraph.** LangChain provides building blocks (chains, memory, retrieval); LangGraph adds explicit state machines. Strands takes the opposite approach: minimal abstractions, let the model decide. A basic LangGraph agent requires defining states, edges, and transitions (50-100 lines). A basic Strands agent requires defining tools and a system prompt (5-10 lines). The trade-off is control vs simplicity: LangGraph when you need explicit flow control and checkpointing; Strands when you want the model to handle orchestration and you are willing to accept less predictability.
-
-**Strands vs Spring AI (JVM ecosystem).** Spring AI provides AI integration for Java/Kotlin applications within the Spring ecosystem: dependency injection, auto-configuration, Spring Boot integration. Strands started as a Python SDK, and AWS later added TypeScript. For JVM teams already on Spring Boot, Spring AI is the natural choice (with LangChain4j as the alternative). For Python teams on AWS, Strands is simpler than LangChain while providing native AWS integration. The two do not compete directly. They serve different language ecosystems.
-
-**When to choose AWS-native.** Choose Strands when: your infrastructure is on AWS, you want Bedrock AgentCore for managed production deployment, IAM integration matters for security, and you prefer a model-driven approach. Choose Strands over LangGraph when predictability is less important than development speed and your agents are adaptive (customer support, research) rather than workflow-driven (compliance, audit). Do not choose Strands when: you need cross-cloud portability, you require explicit flow control for regulated workflows, or your team works in a language Strands does not support.
-
-## Adoption Patterns
-
-**Community growth:** Active ecosystem of contributed tools and MCP server integrations. AWS published reference architectures for common patterns (customer support, data analysis, code generation).
-
-**Production patterns:** Organizations report success with Strands for internal tooling agents where flexibility matters more than strict workflow control. The combination of Strands + MCP + Bedrock AgentCore provides a full stack from prototype to production within the AWS ecosystem.
-
-**Limitations in practice:** Model-driven agents can be unpredictable for compliance-critical workflows. Teams often start with Strands for prototyping and add graph-based guardrails (or switch to LangGraph) for production workflows requiring auditability.
+The model-driven core is small: a model, a prompt, tools, and limits, which any SDK or a hand-written loop like the sketch above can host. The tools are the larger asset, and exposing them over MCP, whether through the gateway or as standalone servers, keeps them usable from any framework. Policies written in Cedar move with an open language and an open evaluator, though the gateway that enforces them would need a replacement. Keep conversation and agent state in a store you control or export it on a schedule, since a hosted memory service holds it in the vendor's format.
 
 ## Key Takeaways
 
-Strands is a lightweight, model-driven alternative to graph-driven frameworks, open-sourced by AWS in May 2025.
+Strands is a model-driven agent SDK, open-sourced by AWS in May 2025: an agent is a model, a system prompt, and typed tools, and the loop lets the model choose each next step until it answers or hits a limit.
 
-Model-Driven approach means the LLM makes workflow decisions with minimal code. Three components (Agent, Tools, and Agentic Loop) form the architectural foundation.
+Model-driven and graph-driven designs trade adaptability for predictability. Varied requests where a detour is cheap suit the first; audited workflows that must follow fixed steps suit the second.
 
-Multi-Agent patterns include Agents-as-Tools for hierarchy, Handoffs for control transfer, Swarm for peer collaboration, and Graph when control is needed.
+Strands 1.0 added agents as tools, swarms that hand work between peer agents under explicit limits, graphs with conditional edges, and handoff to a person.
 
-Native MCP provides integration with the MCP server ecosystem. For Enterprise, Bedrock AgentCore offers a managed service for production.
+AgentCore Gateway and Policy put tools and permissions outside the agent: one MCP endpoint for many tools, and a Cedar policy checked on every tool call before it runs, for agents built with any framework.
+
+Keep the loop small, the tools behind MCP, the policies in an open language, and the state in your own store, and leaving costs little beyond the gateway itself.

@@ -326,20 +326,6 @@ Prompt injection is like "social engineering" for AI.
 
 ---
 
-## Key Takeaways
-
-1. **The system prompt is the agent's constitution**: it defines identity, capabilities, workflow, and constraints
-
-2. **Tool descriptions are critically important**: clear descriptions of what a tool does, when to use it, with examples, the foundation of correct selection
-
-3. **Planning structures complex tasks**: an explicit plan with steps, dependencies, and expected results increases success rates
-
-4. **Reflection and self-correction** allow the agent to learn from mistakes and adjust course
-
-5. **Multi-agent systems** require a clear communication protocol and a coordinator role
-
-6. **Anti-patterns are dangerous**: too much freedom, unclear tools, ignoring errors, missing limits
-
 ## Practical Prompt Examples
 
 ### Example 1: System Prompt for an AI Agent
@@ -370,45 +356,51 @@ QUALITY: Follow the project's code style. Always test after making changes.
 LIMITS: Maximum 10 files per task. If more are needed - break into subtasks.
 ```
 
-### Example 2: Tool Description in JSON Schema
+### Example 2: Tool Definition in MCP Form
 
-A standardized tool description format with parameters, return values, and examples.
+A tool definition in the shape the Model Context Protocol uses: a name, a description, a JSON Schema for the arguments, an optional schema for the result, and optional behavior hints. Provider APIs carry the same core parts, a name, a description, and an argument schema, under their own key names. The model reads only what the definition contains, so usage advice, limits, and an example belong in the description.
 
 ```json
 {
   "name": "search_codebase",
-  "description": "Search code by pattern. Use for functions, classes, TODOs. Do NOT use for documentation (see search_docs).",
-  "parameters": {
+  "description": "Search source code with a regular expression and return matching lines. Use it for functions, classes, and TODO comments; for documentation, use search_docs instead. Returns at most 1000 matches and skips files listed in .gitignore. Example: the pattern 'def authenticate' finds authentication functions.",
+  "inputSchema": {
     "type": "object",
     "properties": {
       "pattern": {
         "type": "string",
-        "description": "Regex pattern. Examples: 'def login', 'class.*Service'"
+        "description": "Regular expression, for example 'def login' or 'class .*Service'"
       },
       "path": {
         "type": "string",
-        "description": "Search path. Default: project root"
+        "description": "Directory to search; defaults to the project root"
       }
     },
     "required": ["pattern"]
   },
-  "returns": {
-    "type": "array",
-    "items": {
-      "type": "object",
-      "properties": {
-        "file": {"type": "string"},
-        "line": {"type": "integer"},
-        "match": {"type": "string"}
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "matches": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "file": {"type": "string"},
+            "line": {"type": "integer"},
+            "match": {"type": "string"}
+          },
+          "required": ["file", "line", "match"]
+        }
       }
-    }
+    },
+    "required": ["matches"]
   },
-  "examples": [
-    {"call": "search_codebase('def authenticate')", "scenario": "Find authentication functions"}
-  ],
-  "limitations": ["Maximum 1000 results", "Ignores .gitignore files"]
+  "annotations": {"readOnlyHint": true}
 }
 ```
+
+The `readOnlyHint` tells a client that the tool changes nothing, which can spare a confirmation prompt. The MCP specification calls annotations hints and requires clients to treat them as untrusted unless the server is trusted, so a client still enforces its own permission checks.
 
 ### Example 3: Planning Prompt
 
@@ -497,3 +489,19 @@ If 3 attempts are exhausted:
 
 IMPORTANT: Each iteration = a DIFFERENT approach, not a repeat of the same one.
 ```
+
+---
+
+## Key Takeaways
+
+1. **The system prompt is the agent's constitution**: it defines identity, capabilities, workflow, and constraints
+
+2. **Tool descriptions are critically important**: clear descriptions of what a tool does, when to use it, with examples, the foundation of correct selection
+
+3. **Planning structures complex tasks**: an explicit plan with steps, dependencies, and expected results increases success rates
+
+4. **Reflection and self-correction** allow the agent to learn from mistakes and adjust course
+
+5. **Multi-agent systems** require a clear communication protocol and a coordinator role
+
+6. **Anti-patterns are dangerous**: too much freedom, unclear tools, ignoring errors, missing limits

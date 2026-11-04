@@ -230,20 +230,6 @@ Even a carefully constructed prompt has limitations: the context window is finit
 
 ---
 
-## Key Takeaways
-
-**Self-Consistency** turns non-determinism into an advantage through majority voting (for tasks with a single correct answer).
-
-**Tree of Thoughts** explores the solution space with backtracking (when linear reasoning is insufficient).
-
-**ReAct** unifies reasoning and acting (the foundation for AI agents).
-
-**Meta-Prompting** uses the model to create and improve prompts (automating iterations).
-
-**Role-Based Prompting** activates expert knowledge through detailed roles.
-
-**Prompt Chaining** decomposes complex tasks into manageable steps (modularity, debugging).
-
 ## Practical Prompt Examples
 
 ### ReAct Prompt: Reasoning and Action Cycle
@@ -356,6 +342,22 @@ Confidence: HIGH (100% agreement)
 
 ### Practical Application
 
-**ReAct**: for tasks involving external tools where reasoning transparency is needed
-**Tree of Thoughts**: when alternatives exist and errors at early stages are critical
-**Self-Consistency**: for tasks with a definitive answer and a high cost of error
+- **ReAct**: for tasks involving external tools where reasoning transparency is needed
+- **Tree of Thoughts**: when alternatives exist and errors at early stages are critical
+- **Self-Consistency**: for tasks with a definitive answer and a high cost of error
+
+---
+
+## Key Takeaways
+
+**Self-Consistency** turns non-determinism into an advantage through majority voting (for tasks with a single correct answer).
+
+**Tree of Thoughts** explores the solution space with backtracking (when linear reasoning is insufficient).
+
+**ReAct** unifies reasoning and acting (the foundation for AI agents).
+
+**Meta-Prompting** uses the model to create and improve prompts (automating iterations).
+
+**Role-Based Prompting** activates expert knowledge through detailed roles.
+
+**Prompt Chaining** decomposes complex tasks into manageable steps (modularity, debugging).

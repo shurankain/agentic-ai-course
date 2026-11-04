@@ -12,11 +12,11 @@
 - Architects designing enterprise agent systems
 - Anyone preparing for AI/ML engineering interviews
 
-The lessons teach concepts that hold in any language. Code examples are in Python or Java, and [00_Home](./00_Home.md#languages-and-code) sets out where Python, Java, Rust, and TypeScript fit.
+The lessons teach concepts that hold in any language. Code examples are short Python or Java sketches built on standard libraries and protocol formats, and [00_Home](./00_Home.md#languages-and-code) sets out where Python, Java, Rust, and TypeScript fit.
 
 ## Why This Course
 
-- **Practical**: architecture, trade-offs, and measured numbers with their setups, with Python or Java code where a concept needs it
+- **Practical**: architecture, trade-offs, and measured numbers with their setups, with a short Python or Java sketch where a concept needs code and no listing tied to a framework's current API
 - **Deep**: From attention mechanism internals to RLHF pipelines and GPU optimization
 - **Durable**: the course keeps principles, mechanisms, and dated evidence told as history, and leaves prices, versions, rankings, and product status to the sources that own them. Each fact carries its date where it appears, and the most recent material dates from late 2026
 - **Production-focused**: Deployment, observability, security, cost optimization, and governance

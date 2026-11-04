@@ -117,43 +117,18 @@ Mathematically preserves output distribution: identical quality is guaranteed.
 **System constraints:**
 Tokenizer compatibility (a shared vocabulary, or a configured vocabulary intersection), hardware requirements (additional memory), implementation complexity.
 
-## Practice in vLLM
+## Configuring and Measuring Speculation in a Serving Engine
 
-Current vLLM releases take every speculative setting in one JSON object, `--speculative-config` on the command line and `speculative_config` in the Python API. The older `--speculative-model` and `--num-speculative-tokens` flags belong to the pre-V1 engine.
+Serving engines expose speculative decoding as server configuration, and the settings match across engines even where their names differ:
 
-```bash
-vllm serve meta-llama/Llama-3.1-70B-Instruct \
-  --tensor-parallel-size 4 \
-  --speculative-config '{
-    "method": "draft_model",
-    "model": "meta-llama/Llama-3.2-1B-Instruct",
-    "num_speculative_tokens": 4,
-    "draft_tensor_parallel_size": 1
-  }'
-```
+- **The method.** A separate draft model; a draft head trained on the target's hidden states, such as the EAGLE family, or the multi-token prediction heads some models ship with; or a draftless method that proposes tokens by matching the prompt and the text generated so far, as n-gram and suffix decoding do.
+- **The draft model or head**, which must share the target's tokenizer unless the engine can map between vocabularies.
+- **The number of speculative tokens per step**, often between 3 and 5 and found by testing on the workload. More tokens raise the possible gain and the waste when the draft is wrong.
+- **The draft's parallelism**, usually a single GPU even when the target is split across several.
 
-```python
-from vllm import LLM, SamplingParams
+The names of these settings change between releases. vLLM, for example, moved every speculative setting into one JSON configuration object in version 0.8.2 (March 2025) and removed the separate flags, `--speculative-model` and `--num-speculative-tokens` among them, in version 0.8.3 two weeks later, so commands copied from older guides stopped working. Take the syntax from the documentation of the version you run.
 
-llm = LLM(
-    model="meta-llama/Llama-3.1-70B-Instruct",
-    tensor_parallel_size=4,
-    speculative_config={
-        "method": "draft_model",
-        "model": "meta-llama/Llama-3.2-1B-Instruct",
-        "num_speculative_tokens": 4,
-    },
-)
-outputs = llm.generate(["Explain speculative decoding."], SamplingParams(max_tokens=256))
-```
-
-Key parameters:
-- `method`: `draft_model` for a separate small model; `eagle3`, `mtp`, `ngram`, and `suffix` select the draftless or head-based methods covered above
-- `model`: the draft model or EAGLE head; it should share the target's tokenizer, and a mismatched vocabulary needs `use_heterogeneous_vocab`, which only `draft_model` supports
-- `num_speculative_tokens`: 3-5 is the usual range, determined experimentally
-- `draft_tensor_parallel_size`: usually 1
-
-Monitoring: the `/metrics` endpoint exports the `vllm:spec_decode_num_draft_tokens_total` and `vllm:spec_decode_num_accepted_tokens_total` counters, and their ratio is the acceptance rate (above 70% is good for a draft model). Starting the server with `--per-request-spec-decode-metrics summary` also adds `mean_acceptance_length` and `draft_acceptance_rate` to each response, an experimental field whose shape may change between releases.
+Measure three numbers on your own traffic, with speculation off and on. The draft acceptance rate is the accepted draft tokens divided by the proposed ones; engines export both counts, and the ratio is the number to alert on. The mean acceptance length, the tokens emitted per verification step, says how much each step saves. Latency per output token at your real batch sizes shows whether the gain survives load, since it shrinks and can reverse as the batch grows, for the reason given in the section on batching above.
 
 ## Key Takeaways
 
@@ -171,4 +146,4 @@ Speculation raises cost per token even while lowering latency, since rejected to
 
 Trade-off: memory for latency: 10-30% memory overhead for 1.5-3x latency reduction.
 
-Production-ready in vLLM: simple activation, built-in monitoring.
+Serving engines turn speculation on through configuration and export the counts behind the acceptance rate. Take the setting names from the documentation of the version you run, because they change between releases.

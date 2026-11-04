@@ -1,406 +1,119 @@
-# Spring AI: The Official AI Framework of the Spring Ecosystem
+# Spring AI: Portable Model Interfaces and the Advisor Chain
 
-Spring AI is the official Spring ecosystem project for integrating applications with artificial intelligence systems. This framework continues the Spring tradition of providing unified, productive abstractions for complex technological challenges.
+Spring AI is the Spring project for calling language models from Spring applications. It declared its API stable with version 1.0 in May 2025, and its 2.0 release in June 2026 required the next generation of Spring Boot and Spring Framework, so a Spring AI upgrade can mean a platform upgrade. This lesson studies it as a design case for two patterns: model and store interfaces chosen by configuration, and an interceptor chain, which Spring AI calls advisors, wrapped around every model call. Class names and requirements change between releases, so the project's reference documentation and release notes are the source for them.
 
-Spring AI declared its API stable with version 1.0 in May 2025. Its 2.0 release in June 2026 required the next generation of Spring Boot and Spring Framework, so a Spring AI upgrade can mean a platform upgrade. Check the project's release notes for the current version and its requirements.
+## The Problem: AI Calls in a Spring Application
 
-Its vulnerability history in 2026 carries a lesson for any RAG system. Spring AI fixed at least four injection flaws in vector store filtering that year, among them CVE-2026-40967 (April), where filter expression converters did not escape keys and values, and CVE-2026-47835 (June, CVSS 8.6), where special characters in metadata filters could force arbitrary queries against Elasticsearch, OpenSearch, and GemFire stores (Spring security advisories). A metadata filter is a query language. When user input reaches a filter expression, treat it like user input in SQL: validate it against an allowed set of fields and values, and keep the vector store client patched.
+Spring teams expect every dependency to behave like the rest of the platform: configured through properties and profiles, created as beans, observed through Micrometer, and tested with Spring's test support. Provider SDKs each bring their own client, configuration, retries, and error types, and cross-cutting work such as conversation memory, retrieval, and request logging has no natural home in them. Spring AI applies the platform's existing answers to that problem, much as Spring Data did for data access and Spring Integration for messaging.
 
-Spring has a rich history of successful standardization: Spring Data unified data access, Spring Integration standardized integration patterns, Spring Cloud simplified cloud development. Spring AI applies this proven approach to the world of AI and LLMs.
+## Portable Interfaces Chosen by Configuration
 
-The key value of Spring AI lies in its deep integration with the Spring ecosystem. It is not a standalone library but an organic part of the Spring platform. Auto-configuration, dependency injection, configuration profiles, actuator metrics: all of these work with AI components just as naturally as with any other Spring beans.
+Spring AI defines one interface per kind of model, for chat, embeddings, and images, and one for vector stores, with an implementation per provider or database. Business logic depends on the interface, and Spring injects the implementation that the configuration selects. Auto-configuration creates the beans conditionally: when a provider's module is on the classpath and its key is configured, that provider's chat model appears. Profiles then choose a provider per environment, for example a local model through Ollama for development, Azure OpenAI in staging, and a direct provider API in production, with no code change between them. Several providers can coexist under qualifiers, and a bean the team defines itself replaces the auto-configured one.
 
-## Project Philosophy
+Prompts are typed objects rather than strings: templates with placeholders, kept in resource files and filled from parameters, plus an options object for generation settings. Structured output follows the same portable shape. An output converter can use the provider's native structured-output mode, the arguments of a forced tool call, or format instructions in the prompt followed by parsing, and which one Spring AI uses depends on the provider, the model, and the options set (Module 08, Structured Output Techniques).
 
-### Provider Portability
+Portability covers the call shape and stops short of behavior. A configuration switch to another provider can change the structured-output mechanism, the tool-calling quality, the context limit, and the meaning of the generation options, so rerun the evaluation set after any switch, and keep validation and a retry path for providers without a native schema mode.
 
-Spring AI declares portability as a first-class value. An application written for OpenAI should be able to switch to Anthropic, Azure, or a local model by changing configuration alone, without modifying code.
+## The Advisor Chain: An Interceptor Around Each Call
 
-This is achieved through careful interface design. ChatModel, EmbeddingModel, ImageModel, and other interfaces define contracts implemented for each provider. Business logic operates against interfaces, and specific implementations are injected by Spring.
+Advisors are interceptors around the whole chat call, modeled on Spring AOP's around advice and Spring Security's filter chain. Each advisor in the chain receives the request, can change it, passes it to the next advisor, and sees the response on the way back. The last link, added by the framework, calls the model. An advisor can also stop the chain by answering itself without calling the next link.
 
-Portability is especially valuable in the rapidly evolving AI market. New models emerge regularly, and the ability to switch quickly provides a competitive advantage.
+The sketch below builds the mechanism with plain Java and no framework. A list of advisors becomes a chain of links, the last of which calls the model, and two advisors show the two moves: a budget check that answers without calling the model, and a memory advisor that adds history on the way in and records the exchange on the way out.
 
-### Spring-Idiomatic Design
+```java
+import java.util.*;
+import java.util.function.Function;
 
-Spring AI follows Spring idioms and patterns. If you know Spring, you know Spring AI. Configuration through properties, conditional beans, profiles, testing: everything works in a familiar way.
+record ChatRequest(String user, List<String> messages) {}
+record ChatResponse(String text) {}
 
-This lowers the entry barrier for Spring developers. Instead of learning a new framework, they apply familiar concepts to a new domain.
+interface Chain { ChatResponse next(ChatRequest request); }
+interface Advisor { ChatResponse around(ChatRequest request, Chain chain); }
 
-### Production Readiness
+final class AdvisedClient {
+    private final List<Advisor> advisors;       // the first sees the request first and the response last
+    private final Function<ChatRequest, ChatResponse> model;
 
-Spring AI is developed with production use in mind. This means attention to reliability, observability, and performance.
+    AdvisedClient(List<Advisor> advisors, Function<ChatRequest, ChatResponse> model) {
+        this.advisors = List.copyOf(advisors);
+        this.model = model;
+    }
 
-Integration with Micrometer provides metrics. Structured logging simplifies debugging. Retry policies ensure resilience against transient provider failures.
+    ChatResponse call(ChatRequest request) { return link(0).next(request); }
 
-## Spring AI Architecture
+    private Chain link(int i) {
+        if (i == advisors.size()) return model::apply;          // the last link calls the model
+        return request -> advisors.get(i).around(request, link(i + 1));
+    }
+}
 
-### Model API
+class Advisors {
+    static Advisor budget(Set<String> overLimit) {
+        return (request, chain) -> overLimit.contains(request.user())
+            ? new ChatResponse("Daily limit reached.")          // answers without calling the model
+            : chain.next(request);
+    }
 
-The core of Spring AI consists of model abstractions. ChatModel represents conversational AI. EmbeddingModel handles embedding generation. ImageModel covers image generation.
+    static Advisor memory(Map<String, List<String>> history) {
+        return (request, chain) -> {
+            List<String> past = history.computeIfAbsent(request.user(), u -> new ArrayList<>());
+            List<String> all = new ArrayList<>(past);
+            all.addAll(request.messages());
+            ChatResponse response = chain.next(new ChatRequest(request.user(), all));
+            past.addAll(request.messages());                    // record the exchange on the way back
+            past.add(response.text());
+            return response;
+        };
+    }
+}
+```
 
-Each abstraction defines a minimal contract common to all providers. Provider-specific capabilities are accessible through options and extensions.
+With `List.of(Advisors.budget(limits), Advisors.memory(store), logger)`, a user over the limit gets an answer without a model call, and the logger, placed last, records the request as the model will receive it, history included.
 
-Models are created as Spring beans and automatically configured from properties. You declare a dependency on ChatModel, and Spring injects the appropriate implementation.
+Order is the main design decision. In Spring AI, advisors with lower order values run first on the request and last on the response. A memory advisor that runs before a retrieval advisor lets the search use the conversation so far, and a logger near the end of the chain records the final request.
 
-### Prompt API
+The built-in advisors show the kinds of work that fit this position. Chat memory advisors add conversation history to the prompt. Retrieval advisors add context from a vector store. A logging advisor records requests and responses. SafeGuardAdvisor blocks requests that contain listed sensitive words; it is a word filter, far short of a defense against prompt injection (Module 14, Prompt Injection: Attacks and Defense). Progressive tool disclosure fits the same slot: an advisor can index every registered tool, give the model only a search tool, and add the definitions it finds to later requests.
 
-Prompts in Spring AI are typed objects, not just strings. This enables structured work with prompts.
+Some concerns belong outside the chain. Retrying transient provider failures is configured on the model client, so one retry layer sits below the advisors. Where that layer lives changed in Spring AI 2.0: its OpenAI and Anthropic clients moved onto the vendors' own SDKs, which retry under a per-provider max-retries setting, while the shared `spring.ai.retry` properties kept governing the clients built on Spring's HTTP client (Spring AI 2.0.2 source, November 2026). Prompt caching is a provider feature set through the model's options. Retrieval has no counterpart in classic AOP, which is why it needed an interceptor of its own.
 
-PromptTemplate supports templating with placeholders. SystemPromptTemplate and UserPromptTemplate separate different prompt types. ChatOptions allows configuring generation parameters.
+## Tools, Retrieval, and MCP
 
-Typed prompts simplify testing and reuse. A prompt can be extracted into a separate file, loaded from configuration, and parameterized.
+Tools are methods on ordinary components, annotated with a description for the model and descriptions of their parameters. The model sends arguments as JSON, and Spring AI deserializes them and calls the method. Registration is explicit: tools attached to the client builder go with every request, tools passed to one call go only with that call, and defining the class as a bean is not enough on its own. That keeps destructive tools out of requests that should not see them, and a call can also be returned to the application unexecuted when a person or a policy has to approve it.
 
-### Structured Output
+Retrieval is a pipeline of document readers, transformers, and splitters, an embedding model, and a vector store, joined to the chat call by a retrieval advisor. The vector store interface supports similarity search, hybrid search where the store offers it, and metadata filters.
 
-Spring AI provides powerful mechanisms for obtaining structured responses from language models, solving one of the key problems of LLM applications, unpredictable response format.
+MCP support runs in both directions. As a client, a Spring AI application connects to MCP servers and their tools become available to the chat client. As a server, a Spring Boot application publishes its annotated tool methods, resources, and prompts as an MCP server over stdio or Streamable HTTP (Module 05, MCP Basics).
 
-**Evolution of Structured Output:**
+## A Metadata Filter Is a Query Language
 
-Before providers offered dedicated modes, developers added instructions such as "return JSON in the format..." to the prompt, parsed the reply, and retried when parsing failed. That works most of the time and fails often enough to need error handling and a retry path.
-
-In August 2024 OpenAI added Structured Outputs: the developer passes a JSON Schema in the `response_format` parameter, and constrained decoding limits generation to tokens that keep the output valid against the schema. Other providers added comparable modes. Constrained decoding settles the syntax and the schema and says nothing about whether the values are right (Module 08, Structured Output Techniques).
-
-An output converter can use one of three mechanisms: the provider's native structured-output mode, the arguments of a forced tool call, or format instructions in the prompt followed by parsing. Which one Spring AI uses depends on the provider, the model, and the options you set, so check it in the configuration you deploy, and keep validation and a retry path for providers without a native mode.
-
-This adaptability makes code portable: the same business logic works across different providers, automatically using the best available structuring method.
-
-### Advisors
-
-Advisors are request and response interceptors that allow modifying the behavior of LLM calls. The concept is directly inspired by Spring AOP and Spring Security, applying a familiar pattern to a new domain.
-
-**Advisors as AOP for Artificial Intelligence:**
-
-The analogy with traditional AOP is very direct. In classic Spring AOP, you use annotations like @Around to intercept business logic method execution, applying cross-cutting concerns, logging, security, transactions. In Spring AI, Advisors intercept calls to language models in exactly the same way.
-
-The join point in Spring AOP is method execution. In Spring AI, it is the LLM call. Around advice wraps execution. This gives control before and after. An Advisor does the same with the prompt (before) and the response (after). A pointcut defines which methods to intercept. In the AI context, this is the advisor chain configuration for a specific ChatClient.
-
-**Cross-Cutting Concerns Reimagined for AI:**
-
-An advisor wraps the whole chat call. Each advisor in the chain receives the request, can change it, passes it to the next advisor, and sees the response on the way back; the last link, added by the framework, calls the model. An advisor can also stop the chain by not calling the next link and answering itself. The built-in advisors show the kinds of work that fit this position. Chat memory advisors (MessageChatMemoryAdvisor, PromptChatMemoryAdvisor, VectorStoreChatMemoryAdvisor) add conversation history to the prompt. Retrieval advisors (QuestionAnswerAdvisor, RetrievalAugmentationAdvisor) add context from a vector store. SimpleLoggerAdvisor logs requests and responses. SafeGuardAdvisor blocks requests that contain listed sensitive words; it is a word filter, far short of a defense against prompt injection (Module 14, Prompt Injection: Attacks and Defense). Progressive tool disclosure fits the same slot: an advisor can index every registered tool and give the model only a search tool, adding the definitions it finds to later requests.
-
-Some concerns belong elsewhere. Retrying transient provider failures is configured on the model client, under the `spring.ai.retry` properties, so one retry layer sits below the advisors. Prompt caching is a provider feature set through the model's options.
-
-RAG has no counterpart in traditional AOP. Retrieval advisors are a category of cross-cutting concern specific to LLMs.
-
-**Composition and Execution Order:**
-
-Advisors are composed into a chain when creating a ChatClient, and order matters: lower order values run first on the request and last on the response. A memory advisor that runs before a retrieval advisor lets the search use the conversation so far, and a logger placed near the end of the chain records the request as the model will see it.
-
-This architecture makes behavior extension declarative and modular, fully in line with Spring philosophy.
-
-### Vector Store
-
-Spring AI provides VectorStore, a vector storage abstraction. Implementations exist for Pinecone, Milvus, Qdrant, pgvector, Redis, Chroma, and others.
-
-A unified interface allows switching stores without changing code. For development, InMemory can be used; for production: a distributed store.
-
-DocumentReader and DocumentTransformer form the document processing pipeline before indexing.
-
-### MCP Support
-
-Spring AI includes MCP (Model Context Protocol) client and server support:
-
-**MCP Client:** Spring AI applications can connect to MCP servers to discover and use external tools and resources. MCP tools are automatically registered as Spring AI function callbacks. This makes them available to ChatClient without additional wiring.
-
-**MCP Server:** Spring Boot applications can expose their own capabilities as MCP servers. Spring beans annotated with `@Tool` are automatically published as MCP tools. Resources and prompts are similarly exposed through standard Spring patterns.
-
-**Transport:** Supports both stdio (for local integrations like Claude Desktop) and Streamable HTTP (for remote server deployments). Auto-configuration creates the appropriate transport based on application properties.
-
-This means a Spring AI application can simultaneously act as an MCP client (consuming tools from external servers) and an MCP server (exposing its own tools to AI clients like Claude Desktop or Cursor).
-
-## Configuration and Auto-Configuration
-
-### Properties-Driven Configuration
-
-Spring AI is fully configured through standard Spring mechanisms: application.properties or YAML files. You define the provider, model, and generation parameters declaratively using structured configuration keys.
-
-A typical configuration includes the provider API key (usually via environment variables for security), the model ID, kept in configuration so a model change needs no code change, and generation parameters such as temperature for controlling creativity, max-tokens for limiting length, or top-p for nucleus sampling.
-
-This enables the powerful Spring profiles mechanism for different environments. Local development can use free Ollama with local models. A staging environment can use Azure OpenAI for corporate security. Production can use OpenAI or Anthropic directly for the best quality. Switching between environments requires only changing the active profile; the code remains unchanged.
-
-### Conditional Beans
-
-Spring AI auto-configuration creates beans conditionally. If the classpath contains an OpenAI dependency and an API key is configured, an OpenAI ChatModel is created. If Anthropic is present, an AnthropicChatModel is created.
-
-Multiple providers can coexist simultaneously, distinguished by qualifiers. This is useful for fallback scenarios or specialized tasks.
-
-### Customization
-
-When deep customization is needed, you can define your own beans. Spring AI uses the standard @ConditionalOnMissingBean mechanism: your bean takes priority over the auto-configured one.
-
-This allows fine-tuning clients, adding interceptors, and modifying behavior.
-
-## Function Calling
-
-### Defining Functions
-
-Spring AI turns ordinary methods into tools. A method annotated with `@Tool` carries a description for the model, and `@ToolParam` describes each argument.
-
-The tool description is taken from the annotation and passed to the model. The model can invoke a function by passing arguments as JSON. Spring AI deserializes the arguments and calls the method.
-
-### Registration
-
-Tools are registered explicitly. Pass a `@Tool`-annotated object to `defaultTools()` on the `ChatClient` builder to make it available on every request, or to `tools()` for a single call; per-call tools are added to the defaults. Defining the class as a Spring bean is not enough on its own, which keeps destructive tools out of requests that should not see them.
-
-This still fits the Spring approach to development: tools are grouped into components, tested in isolation, and injected through DI.
-
-### Execution Control
-
-Spring AI provides control over function execution. You can restrict the set of available functions for a specific request. You can receive a function call without automatic execution for manual handling.
-
-This is important for security, not all functions should be accessible to all users.
-
-## Retrieval Augmented Generation
-
-### RAG Components
-
-Spring AI provides a complete set of components for RAG. DocumentReader loads documents in formats. DocumentSplitter breaks them into chunks. EmbeddingModel generates embeddings. VectorStore stores and searches.
-
-QuestionAnswerAdvisor combines these components, automatically enriching queries with relevant context.
-
-### Document Pipeline
-
-Document loading and processing is organized as a pipeline. Documents pass through readers, transformers, and splitters, and are enriched with metadata.
-
-The pipeline is configured declaratively. A typical setup includes the document format, chunk size, and splitting strategy.
-
-### Search and Ranking
-
-Spring AI supports search strategies. Similarity search is the basic vector search. Hybrid search combines it with keyword search. Metadata filtering filters by document attributes.
-
-Search results are ranked by relevance. Thresholds and the number of returned documents can be configured.
+Spring AI's vulnerability history in 2026 carries a lesson for any RAG system. The project fixed at least four injection flaws in vector store filtering that year, among them CVE-2026-40967 (April), where filter expression converters did not escape keys and values, and CVE-2026-47835 (June, CVSS 8.6), where special characters in metadata filters could force arbitrary queries against Elasticsearch, OpenSearch, and GemFire stores (Spring security advisories). When user input reaches a filter expression, treat it like user input in SQL: validate it against an allowed set of fields and values, and keep the vector store client patched.
 
 ## Observability
 
-### Micrometer Integration
+Model calls report through Micrometer like the rest of a Spring application: request counts, latency, token usage, and errors, exported to whatever backend the application already uses, and spans in the distributed trace for each call. Logging at debug level can include prompts and responses, which helps debugging and puts user data in the logs, so mask it or keep that level out of production.
 
-Spring AI integrates with Micrometer for metrics collection. Automatically collected metrics include: request count, latency, tokens, and errors.
+## How to Evaluate It
 
-Metrics are exported to any Micrometer-supported system: Prometheus, Datadog, CloudWatch, and others.
+Apply the criteria of Module 07, AI Frameworks Overview, with these checks for an interface-and-interceptor framework:
 
-### Logging
+- For the provider and model you deploy, which features work through the portable interfaces: native structured output, tool calling, streaming, and the generation options you rely on.
+- The advisor order you configured, read as the order of operations on the request and on the response.
+- Where retries happen for each provider client, so that a retry in the vendor SDK, another in your own code, and a third in an HTTP library do not multiply (Module 07, Python Engineering for AI Systems makes the same point for Python).
+- The platform coupling: whether the next Spring AI release requires a Spring Boot or Spring Framework upgrade, as 2.0 did.
+- The project's security advisories, read for the components you use, especially vector store filtering.
 
-Structured logs contain request context: identifier, model, and parameters. This simplifies correlation and debugging.
+## How to Leave It
 
-Logging levels are configured in the standard way. DEBUG shows prompts and responses. INFO covers main operations. WARN and ERROR indicate problems.
-
-### Tracing
-
-Integration with Spring Cloud Sleuth and Micrometer Tracing provides distributed tracing. AI calls become spans in the overall trace.
-
-This is critical for understanding behavior in production, where AI is part of a larger workflow.
-
-## Practical Architecture
-
-A full-fledged Spring AI application combines several key components into a unified system. At the configuration level, a ChatClient is created with an advisor chain that includes QuestionAnswerAdvisor for RAG integration. This provides automatic prompt enrichment with context from the vector store.
-
-Tool calling is implemented through methods annotated with `@Tool` on a regular Spring component, registered on the `ChatClient` with `defaultTools()` or per call with `tools()`. For example, a weather retrieval tool is a method with typed parameters that returns a record. The model invokes it by passing arguments as JSON, and Spring AI deserializes them, executes the call, and returns the result to the model.
-
-The REST API is implemented using a standard Spring MVC controller. A basic chat endpoint accepts text, passes it to the ChatClient, and returns the response. A structured output endpoint uses the entity() method for automatic deserialization of the response into a typed class.
-
-The configuration creates a ChatClient via a builder specifying a VectorStore for RAG. This pattern demonstrates how dependency injection, provider auto-configuration, standard testing through Spring Test, and observability through Micrometer work as a unified ecosystem.
-
-## API Evolution
-
-**Pre-1.0 to 1.0 changes:** The API stabilized for the 1.0 release. Key renames: `EmbeddingClient` -> `EmbeddingModel` (aligning with the `*Model` naming convention), `AiClient` -> `ChatClient` (early alpha rename). The `ChatClient` fluent API became the primary entry point, replacing direct `ChatModel.call()` for most use cases.
-
-**ChatClient vs ChatModel:** `ChatModel` is the low-level interface (provider implementations). `ChatClient` is the high-level fluent API with advisor chains, structured output, and function calling integration. Production code should use `ChatClient`; `ChatModel` is for framework extensions and custom providers.
+Business logic that calls an interface of the application's own, with Spring AI behind it, needs only a new implementation of that interface. Advisors map onto interceptors or middleware in any other client, so keep each one small and its order documented. Prompts kept as resource files move unchanged. The vector index can be the costliest part to move, because a new embedding model means re-embedding the corpus, so record which model built each index. Tools published as MCP servers keep working for any MCP-capable host, whatever framework replaces Spring AI.
 
 ## Key Takeaways
 
-Spring AI brings modern AI capabilities to the Spring ecosystem in a natural and idiomatic way. Provider portability, deep Spring integration, and production readiness make it a strong choice for enterprise applications.
+Spring AI applies Spring's own answers to model calls: interfaces per kind of model and store, implementations chosen by auto-configuration and profiles, and the platform's metrics, tracing, and testing.
 
-Key advantages: unified model abstractions, typed prompts and structured output, the advisor pattern for extensibility, full-featured RAG, MCP client/server support, and deep observability.
+Portability covers the call shape and stops short of behavior. Rerun the evaluation set after a provider switch, because structured output, tool calling, and option semantics change with the provider.
 
-The advisor chain is an interceptor around the whole chat call. Memory, retrieval, logging, and request filtering fit there; retries belong to the model client, and caching to the provider's options.
+The advisor chain is an interceptor around the whole chat call. Memory, retrieval, logging, and request filtering fit there, and order decides what each one sees; retries belong to the model client, and caching to the provider's options.
 
 A vector store metadata filter is a query language. Validate any user input that reaches a filter expression, as Spring AI's 2026 filter-injection fixes showed.
 
-For teams already working with Spring, Spring AI is a natural extension of the platform. Familiar patterns and tools are applied to a new domain with a minimal entry barrier.
-
-## Practical Code Examples
-
-### Example 1: ChatClient with Fluent API
-
-```java
-@RestController
-@RequestMapping("/api/chat")
-public class ChatController {
-
-    private final ChatClient chatClient;
-
-    public ChatController(ChatClient.Builder chatClientBuilder) {
-        // Creating a ChatClient with default settings
-        this.chatClient = chatClientBuilder
-            .defaultSystem("You are a professional assistant. Respond concisely and to the point.")
-            .build();
-    }
-
-    @PostMapping("/simple")
-    public String simpleChat(@RequestBody String userMessage) {
-        // Basic call with fluent API
-        return chatClient.prompt()
-            .user(userMessage)
-            .call()
-            .content();
-    }
-
-    @PostMapping("/parametrized")
-    public String parametrizedChat(@RequestParam String topic,
-                                   @RequestParam String style) {
-        // Using parameterized prompts
-        return chatClient.prompt()
-            .user(u -> u.text("""
-                Tell me about the topic: {topic}
-                Presentation style: {style}
-                """)
-                .param("topic", topic)
-                .param("style", style))
-            .call()
-            .content();
-    }
-
-    @PostMapping("/structured")
-    public ProductReview getStructuredResponse(@RequestParam String reviewText) {
-        // Obtaining a structured response with automatic deserialization
-        return chatClient.prompt()
-            .user("Analyze the review and extract structured information: " + reviewText)
-            .call()
-            .entity(ProductReview.class);
-    }
-}
-
-// Record for structured output
-record ProductReview(
-    String sentiment,      // positive, negative, neutral
-    int rating,            // rating from 1 to 5
-    List<String> keyPoints // key points from the review
-) {}
-```
-
-### Example 2: QuestionAnswerAdvisor Implementation for RAG
-
-```java
-@Configuration
-public class RagConfiguration {
-
-    @Bean
-    public ChatClient ragChatClient(
-            ChatClient.Builder builder,
-            VectorStore vectorStore) {
-
-        // Creating a QuestionAnswerAdvisor for automatic context enrichment
-        QuestionAnswerAdvisor qaAdvisor = QuestionAnswerAdvisor.builder(vectorStore)
-            .searchRequest(SearchRequest.builder()
-                .topK(5)                    // Top 5 most relevant documents
-                .similarityThreshold(0.7)   // Similarity threshold of 0.7
-                .build())
-            .build();
-
-        return builder
-            .defaultAdvisors(qaAdvisor)  // Adding the advisor to the chain
-            .build();
-    }
-}
-
-@Service
-public class KnowledgeBaseService {
-
-    private final ChatClient ragChatClient;
-    private final VectorStore vectorStore;
-    private final EmbeddingModel embeddingModel;
-
-    public KnowledgeBaseService(ChatClient ragChatClient,
-                               VectorStore vectorStore,
-                               EmbeddingModel embeddingModel) {
-        this.ragChatClient = ragChatClient;
-        this.vectorStore = vectorStore;
-        this.embeddingModel = embeddingModel;
-    }
-
-    // Indexing documents into the vector store
-    public void indexDocuments(List<String> documents) {
-        List<Document> docs = documents.stream()
-            .map(content -> new Document(content))
-            .toList();
-
-        vectorStore.add(docs);
-    }
-
-    // Query with automatic RAG via QuestionAnswerAdvisor
-    public String askQuestion(String question) {
-        return ragChatClient.prompt()
-            .user(question)
-            .call()
-            .content();
-        // QuestionAnswerAdvisor automatically finds relevant documents
-        // and adds them to the context before sending the request to the model
-    }
-}
-```
-
-### Example 3: Tool Calling - Invoking External Functions
-
-```java
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.tool.annotation.Tool;
-import org.springframework.ai.tool.annotation.ToolParam;
-import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.*;
-
-@Component
-public class AssistantTools {
-
-    @Tool(description = "Gets the current weather for the specified city")
-    public WeatherResponse getCurrentWeather(
-            @ToolParam(description = "City name") String city,
-            @ToolParam(description = "Country code, for example DE") String country) {
-        // Simulating a real Weather API call
-        return new WeatherResponse(city, 22.5, "Sunny", 65);
-    }
-
-    @Tool(description = "Converts currency at the current exchange rate")
-    public CurrencyResponse convertCurrency(
-            @ToolParam(description = "Amount to convert") double amount,
-            @ToolParam(description = "Source currency code, for example EUR") String from,
-            @ToolParam(description = "Target currency code, for example USD") String to) {
-        double rate = getExchangeRate(from, to);
-        return new CurrencyResponse(amount, from, amount * rate, to, rate);
-    }
-
-    private double getExchangeRate(String from, String to) {
-        // Stub for the example: EUR to USD
-        return 1.08;
-    }
-}
-
-// Record classes for typed tool results
-record WeatherResponse(String city, double temperature, String condition, int humidity) {}
-record CurrencyResponse(double originalAmount, String fromCurrency,
-                       double convertedAmount, String toCurrency, double rate) {}
-
-@RestController
-@RequestMapping("/api/assistant")
-public class AssistantController {
-
-    private final ChatClient chatClient;
-
-    public AssistantController(ChatClient.Builder builder, AssistantTools tools) {
-        this.chatClient = builder
-            .defaultSystem("You are a helpful assistant with access to weather and currency conversion tools.")
-            // Tools are registered explicitly; a bean on the classpath is not enough
-            .defaultTools(tools)
-            .build();
-    }
-
-    @PostMapping("/query")
-    public String processQuery(@RequestBody String userQuery) {
-        // The model decides whether a tool call is needed,
-        // and Spring AI executes it and returns the result to the model
-        return chatClient.prompt()
-            .user(userQuery)
-            .call()
-            .content();
-    }
-}
-```
+Keep business logic behind an interface of your own, prompts in files, and tools behind MCP, and leaving the framework means a new implementation behind a contract you already own.

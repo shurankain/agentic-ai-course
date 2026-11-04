@@ -56,6 +56,8 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Indirect prompt injection.** Instructions planted in content the model reads during a task, such as a web page, a document, or a tool result, as opposed to text the user types. [Module 14, Prompt Injection: Indirect Injection](14_Security_Safety/01_Prompt_Injection.md#indirect-injection-the-hidden-threat)
 
+**Interceptor chain.** An ordered list of interceptors around a model call, each of which can change the request, pass it on, inspect the response on the way back, or answer without calling the model. Spring AI calls its interceptors advisors. [Module 07, Spring AI: The Advisor Chain](07_Frameworks/02_Spring_AI.md#the-advisor-chain-an-interceptor-around-each-call)
+
 **KV cache.** The keys and values computed for earlier tokens, kept in GPU memory so that each new token attends to them without recomputing them. It grows with sequence length and batch size. [Module 17, Inference Architecture: KV-Cache](17_Production_Inference/01_Inference_Architecture.md#kv-cache)
 
 **Label noise.** Errors in labels. Random flips cost data and leave the target in place, while errors correlated with length, tone, or agreement with the user move the target. [Module 11, Data Validity and Uncertainty: Label Noise](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#label-noise-random-flips-cost-data-systematic-errors-move-the-target)
@@ -65,6 +67,8 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 **Least privilege.** Giving an agent or a tool only the permissions its task needs, for only as long as it needs them. [Module 14, Agent Security: Principle of Least Privilege](14_Security_Safety/03_Agent_Security.md#principle-of-least-privilege)
 
 **Lost in the middle.** The drop in how well a model uses information placed in the middle of a long context, compared with the beginning and the end. [Module 02, Context Engineering: The Lost-in-the-Middle Problem](02_Prompt_Engineering/05_Context_Engineering.md#the-lost-in-the-middle-problem)
+
+**Model-driven agent.** An agent whose next step the model chooses in a loop, calling tools until it answers or a limit stops it, where a graph-driven design fixes the steps and their order in code. [Module 07, AWS Strands Agents: The Pattern: A Model-Driven Agent Loop](07_Frameworks/05_AWS_Strands_Agents.md#the-pattern-a-model-driven-agent-loop)
 
 **Noise band.** The spread between two runs of an unchanged configuration, for example the 90th percentile of the gap across tasks. A difference between conditions inside it does not count as an effect. [Module 11, Evaluating Context Interventions: Statistics for Few Tasks and Many Trials](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md#statistics-for-few-tasks-and-many-trials)
 
@@ -101,6 +105,10 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 **Test double.** A stand-in for a model or a tool in tests, which either fills every schema with valid placeholder values or replays scripted replies, so that unit tests make no model calls. [Module 07, Python Engineering for AI Systems: Testing Without Model Calls](07_Frameworks/06_Python_Engineering_for_AI_Systems.md#testing-without-model-calls)
 
 **Threshold.** The cut-off that turns a probability into an action. It encodes the costs of the two kinds of error and is set on data the model was not fitted on. [Module 11, Data Validity and Uncertainty: Thresholds Are Decisions](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#thresholds-are-decisions)
+
+**Tool gateway.** A service between agents and their tools that exposes the tools through one endpoint, holds the credentials they need, and checks a policy on every call before the tool runs. [Module 07, AWS Strands Agents: The Gateway Pattern](07_Frameworks/05_AWS_Strands_Agents.md#the-gateway-pattern-tools-and-policy-outside-the-agent)
+
+**Typed AI service.** An interface whose implementation a framework generates: each method's annotations supply the instructions and the prompt template, and its return type states what the model's reply is mapped to. [Module 07, LangChain4j: The Pattern: An Interface the Framework Implements](07_Frameworks/01_LangChain4j.md#the-pattern-an-interface-the-framework-implements)
 
 **Underspecification.** A training pipeline returning many models with equal held-out scores that behave differently in deployment. [Module 11, Data Validity and Uncertainty: Underspecification](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#underspecification-equal-test-scores-different-behavior)
 

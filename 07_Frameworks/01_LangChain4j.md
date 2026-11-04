@@ -1,371 +1,121 @@
-# LangChain4j: LLM Framework for Java
+# LangChain4j: Typed AI Services on the JVM
 
-LangChain4j is a full-featured framework for developing applications based on language models within the Java ecosystem. The project emerged as a response to the need of Java developers for tools comparable to the Python ecosystem, where LangChain has long been the de facto standard.
+LangChain4j is an open-source Java library for model calls, tools, memory, and retrieval. Dmytro Liubarskyi started it in early 2023 under the name ai4j, and version 1.0 of its core modules came out in May 2025. Its central idea, the typed AI service, is a pattern worth knowing in any typed language: the application declares an interface, and the framework implements it by calling a model. This lesson studies LangChain4j as a design case: the problem it addressed, the pattern, what the pattern hides, how to evaluate the library, and how to leave it. Class names and signatures change between releases, so the project's documentation is the reference for them.
 
-The philosophy of LangChain4j is built on several key principles. First, the framework strives to provide a unified interface for working with LLM providers: from OpenAI to local models via Ollama. A developer can switch models by changing a single configuration line rather than rewriting the entire codebase.
+## The Problem: Model Calls in a Typed Codebase
 
-Second, LangChain4j relies on a declarative approach through annotations. Instead of imperative code describing each step of interaction with the model, the developer declares interfaces with annotations, and the framework generates the implementation.
+A Java service works with types: requests, domain objects, enums, and records. A model API works with text and JSON. Code written straight against the API builds a message list, adds a system message, appends the conversation so far, attaches tool definitions, sends the request, runs the tool calls the model returns and sends their results back, parses the final reply, and stores the exchange for the next turn. Each call site repeats part of that work, and the parts a reviewer should read together, the instructions, the memory policy, and the tool set, end up spread over the service layer. Testing such code means faking HTTP responses.
 
-Third, the project actively integrates with the Spring ecosystem. This gives auto-configuration and starters for Spring Boot. This makes incorporating LLMs into existing Spring applications as straightforward as possible.
+LangChain4j's answer was to let the developer state what a call means and to generate the code that performs it.
 
-## Architecture and Core Components
+## The Pattern: An Interface the Framework Implements
 
-### Models and Providers
+The developer declares an interface. Annotations on a method carry the system instructions and a template for the user message, filled from the method's arguments, and the return type states what comes back: a string, an enum, a record, or a list. At startup the framework creates an implementation of the interface, which LangChain4j builds as a JDK dynamic proxy. On each call the implementation renders the messages, adds the conversation history kept under the call's memory id, attaches the definitions of the tools registered with the service, sends the request, runs the tool calls the model asks for until it answers, and maps the reply onto the return type, generating a JSON Schema when the type is a record or a class.
 
-The central element of LangChain4j is the language model abstraction. The ChatModel interface (called ChatLanguageModel before 1.0) defines the contract for interacting with any model that supports the chat-completion API.
+The sketch below builds the core of the pattern with the Java standard library alone, for a support queue that needs routing. Two annotations of its own carry the instructions and the template, a dynamic proxy implements the interface, and the reply is checked against the enum, so a label outside the contract fails loudly before it reaches the routing code.
 
-The framework provides implementations for providers: OpenAI, Azure OpenAI, Anthropic, Google Gemini, Amazon Bedrock, Mistral, Hugging Face, Ollama, and others. Each implementation adapts the provider's specifics to a unified interface.
+```java
+import java.lang.annotation.*;
+import java.lang.reflect.*;
+import java.text.MessageFormat;
+import java.util.Locale;
 
-Beyond chat models, LangChain4j supports embedding models through the EmbeddingModel interface, moderation models, image generation models, and other specialized types.
+@Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD)
+@interface Instructions { String value(); }
 
-### AI Services
+@Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD)
+@interface Prompt { String value(); }                    // {0}, {1}: the method's arguments
 
-AI Services are the flagship feature of LangChain4j. This enables declarative interaction with LLMs through Java interfaces.
+interface ChatModel { String complete(String system, String user); }
 
-A developer creates an interface with methods representing the desired operations. Annotations describe prompts, system messages, and expected response formats. The framework generates an implementation that constructs requests to the model and parses responses.
+enum Queue { BILLING, TECHNICAL, ACCOUNT, OTHER }
 
-This approach drastically reduces boilerplate code. Instead of dozens of lines for constructing a prompt, calling the API, and parsing the response, a single interface method with annotations.
+interface TicketRouter {                                 // the contract the application sees
+    @Instructions("You route support tickets. Answer with one word: BILLING, TECHNICAL, ACCOUNT, or OTHER.")
+    @Prompt("Ticket: {0}")
+    Queue route(String ticketText);
+}
 
-### Memory and State
+final class TypedServices {
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static <T> T create(Class<T> contract, ChatModel model) {
+        InvocationHandler handler = (proxy, method, args) -> {
+            String system = method.getAnnotation(Instructions.class).value();
+            String user = MessageFormat.format(method.getAnnotation(Prompt.class).value(), args);
+            // A framework adds memory by session id, tool definitions and the tool-call loop,
+            // retrieved context, and a JSON Schema for record return types at this point.
+            String reply = model.complete(system, user).strip();
+            Class<?> type = method.getReturnType();
+            if (type == String.class) return reply;
+            if (type.isEnum()) {
+                try {
+                    return Enum.valueOf((Class<? extends Enum>) type, reply.toUpperCase(Locale.ROOT));
+                } catch (IllegalArgumentException e) {        // a label outside the contract
+                    throw new IllegalStateException("model returned an unknown label: " + reply);
+                }
+            }
+            throw new UnsupportedOperationException("no mapping for " + type);
+        };
+        return (T) Proxy.newProxyInstance(contract.getClassLoader(), new Class<?>[] {contract}, handler);
+    }
+}
+```
 
-To support multi-turn conversations, LangChain4j provides the ChatMemory abstraction. Memory stores the message history and automatically includes it in each request to the model.
+`TypedServices.create(TicketRouter.class, model).route("I was charged twice")` returns `Queue.BILLING` when the model answers "billing", and throws when it answers "SHIPPING", which is not in the enum. The rest of the application sees only `TicketRouter`, so a test can pass a stub model or implement the interface by hand, and a reviewer reads the instructions next to the contract they serve.
 
-**Memory Types:**
+The pattern pays off in three ways. Each call's intent is stated in one place. Callers depend on an interface the application owns, which is dependency inversion applied to a model. And the cross-cutting work, memory, tools, retrieval, and parsing, is configured once per service instead of at every call site.
 
-**Conversation Memory (short-term)** answers the question "what were we just discussing?" and stores the message sequence of the current session. MessageWindowChatMemory retains the last N messages, TokenWindowChatMemory limits memory by token count, and SummarizingChatMemory periodically compresses history through summarization to fit within the model's context window.
+## Memory, Tools, and Retrieval Behind the Interface
 
-**Semantic Memory (long-term)** answers the question "what has the user ever mentioned about topic X?" and stores user facts and preferences. This information is stored in a vector store, retrieval is performed by semantic relevance, and the memory is not tied to a specific session.
+**Memory** answers "what were we just discussing?". A chat memory keeps the messages of one conversation and adds them to each request. A window by message count or by tokens bounds it, and summarizing older turns keeps more of the conversation in fewer tokens. Memory is keyed by an id, usually the user or the session, and stored wherever the application chooses. Long-term memory, "what has this user told us before?", is a different mechanism: retrieval over a store of facts, independent of any one session.
 
-**When to use which**: for a standard chatbot within a single session, use MessageWindow for current conversation context. For a personal assistant, combine Semantic memory for long-term preferences with Conversation memory for short-term context. In technical support, use Conversation memory for ticket context. For application personalization, use Semantic memory to store user preferences.
+**Tools** are methods on ordinary classes, marked as tools, with descriptions of the method and its parameters. The framework derives each tool's schema, offers the tools with every request, and routes the model's calls to the methods; Module 03, Tool Use covers what to check in such generated definitions. The tool set can also be chosen per request, so a user without the right permission never has a destructive tool offered on their behalf.
 
-Several memory implementations cover typical scenarios. Memory is associated with a session or user identifier. This enables independent conversations.
+**Retrieval** attaches a content retriever to the service: before the model call, the framework searches an embedding store and adds what it finds to the prompt. Adapters cover the common vector stores, and document splitters prepare content for indexing (Module 06, RAG Basics).
 
-### RAG Components
+**Guardrails** run before and after the model call: an input guardrail can reject or rewrite a request, and an output guardrail can check a reply and ask the model for a corrected one. LangChain4j added both in version 1.1.0 (June 2025), backported from its Quarkus extension, and still marked them experimental in late 2026.
 
-LangChain4j includes a complete set of components for building RAG systems. EmbeddingStore abstracts vector stores: Pinecone, Milvus, Qdrant, Chroma, pgvector, and in-memory implementations are supported.
+**Decision models** give closed questions a lighter path: a decision model returns typed probabilities instead of generated JSON. A routing or guardrail step that only needs "which category" or "pass or fail" can call one instead of a full AI service. LangChain4j added clients for OpenAI's Decisions API in October 2026. Module 08, Structured Output Techniques covers the category and its calibration caveat.
 
-DocumentSplitter provides document splitting strategies. ContentRetriever organizes relevant content retrieval. RetrievalAugmentor combines components into a ready-made RAG pipeline.
+**Spring Boot** integration turns all of this into configuration: a starter creates the model and store beans from application properties, and an AI service is injected like any other bean.
 
-RAG integration with AI Services is achieved through an annotation: simply specify a ContentRetriever, and the framework automatically enriches prompts with the retrieved context.
+## What the Pattern Hides
 
-### Tools and Function Calling
+The convenience moves decisions out of sight, and four of them cause most surprises.
 
-LangChain4j supports tools: functions that the model can invoke to perform actions or retrieve information.
+- **The request.** The interface shows the instructions and the template, and the model receives more: the history, the retrieved text, and the tool definitions. Log the assembled request in development and review it like any other generated artifact.
+- **The tool loop.** It runs inside a single method call. LangChain4j caps the number of model responses that contain tool calls and ends the call with an exception past the cap, so set the cap explicitly to what the task needs. Set timeouts on the tools, and decide what the model should see when a tool throws. Through 2026 LangChain4j's default sent the exception message back to the model as the tool result and let the call continue, and in October 2026 its documentation announced that the default would change, so set the behavior explicitly.
+- **The reply that does not fit.** When the model returns something the return type cannot hold, the call fails. Decide whether to retry with the error, fall back, or route the case to a person, and test that path with a stub model that returns a malformed reply.
+- **The memory id.** A service built with one shared memory, where it needed a memory per id, mixes every user's conversation into one history, and nothing fails until two users talk at the same time.
 
-Tools are defined as methods of a Java class annotated with @Tool. The method and parameter descriptions are extracted from annotations and passed to the model. When a tool is invoked, the framework automatically routes the call to the corresponding method.
+## How to Evaluate It
 
-This mechanism enables models to interact with the external world: querying data from APIs, performing calculations, managing systems.
+Apply the criteria of Module 07, AI Frameworks Overview, with these checks for a typed-service library:
 
-## Declarative AI Services
+- Whether you can see the exact request it sends, with the history, retrieved text, and tool definitions.
+- Whether a service runs against a stub model, so unit tests need no network.
+- Which structured-output mechanism it uses for your provider and model: a native schema mode, a forced tool call, or instructions plus parsing (Module 08, Structured Output Techniques).
+- Where memory lives, and whether you can export it.
+- How often the API changes. LangChain4j published five minor releases between mid-August and late October 2026, so pin the version and read the release notes before an upgrade.
 
-### Philosophy of the Declarative Approach
+## How to Leave It
 
-Traditional imperative code for working with LLMs quickly becomes cumbersome. Each request requires constructing a message list, calling the API, processing the response, and handling errors. When adding memory, tools, and RAG, the code grows exponentially.
+The contract is an interface the application owns, which makes leaving cheaper than with most frameworks: a replacement implements the same interface by hand or with another library, and callers do not change. Four habits keep it that way. Keep framework types out of the interface signatures, so that only the implementation depends on the library. Keep prompts in resource files the application owns, with the annotations pointing at them. Keep memory in a store you control. Expose tools as plain classes, or as MCP servers that any framework can call (Module 05, MCP Basics).
 
-AI Services offer an alternative: the developer describes what they want, not how to do it. The interface becomes the contract, and the framework handles the implementation.
+## How LangChain4j Changed, 2023 to 2026
 
-**Why the declarative approach is better for AI:**
+LangChain4j began in early 2023 as a project called ai4j and took its current name with release 0.4.0 in June 2023. Version 1.0.0 came out on May 14, 2025, for the core modules only, with the other integrations still in beta, and around it the main chat interface was renamed from ChatLanguageModel to ChatModel, a change every application had to follow. Input and output guardrails arrived in 1.1.0 in June 2025, and the setting that caps tool calling was renamed in 1.15.0 in May 2026. Between mid-August and late October 2026 the project published five minor releases, 1.19 through 1.23: an MCP client for the protocol's July 2026 revision, non-blocking AI services, reworked handling of tool errors, and decision models, with clients for OpenAI's Decisions API in 1.22.0 on October 8 (LangChain4j release notes on GitHub).
 
-In the imperative style, you create a message list, add a system message with expert instructions, add user input, check for memory and add history if available, call the model for generation, save the response to memory, and parse the result. This leads to boilerplate code, scattered logic, code that is hard to test, and violation of the single responsibility principle.
-
-In the declarative style, you define an interface with a SystemMessage annotation containing instructions and a method with a UserMessage annotation for the query parameter. This provides a clean abstraction that clearly expresses intent, is easily testable through interface substitution, and adheres to separation of concerns.
-
-**Relationship with SOLID principles:**
-
-Single Responsibility: the interface is responsible only for the contract, not the implementation. Open/Closed: extension through annotations without modifying code. Liskov Substitution: the implementation can be replaced. Interface Segregation: small, specialized interfaces. Dependency Inversion: dependency on abstraction, not implementation.
-
-This approach reduces code and makes the developer's intentions explicit. By reading the interface, one can understand all the capabilities of the AI service without studying implementation details.
-
-### System and User Prompts
-
-The @SystemMessage annotation defines the system prompt that sets the role and behavior of the model. This message is included at the beginning of each request and establishes the context for all subsequent interactions.
-
-The user prompt is defined by the @UserMessage annotation on the method. It can contain a template with placeholders that are populated from method parameters.
-
-The combination of system and user prompts allows precise control over model behavior for each operation.
-
-### Structured Responses
-
-AI Services support typed return values. If a method returns a specific class, the framework automatically instructs the model to return JSON and parses it into an object.
-
-This elegantly solves the problem of extracting structured data from model responses. Instead of manually parsing text, the developer receives a ready-made object.
-
-Complex types are supported: nested objects, collections, enums. The framework generates a JSON Schema from the return type and passes it to the model.
-
-Closed questions have a lighter path: a decision model, which returns typed probabilities instead of generated JSON. A routing or guardrail step that only needs "which category" or "pass or fail" can call one instead of a full AI Service. LangChain4j added clients for OpenAI's Decisions API in October 2026. Module 08, Structured Output Techniques covers the category and its calibration caveat.
-
-### Moderators and Guardrails
-
-AI Services can include moderators, components that verify requests and responses against policies. A moderator can block undesirable content, filter sensitive information, and ensure compliance with corporate standards.
-
-Moderators are integrated through annotations and executed automatically on each invocation.
-
-## Spring Integration
-
-### Spring Boot Starter
-
-LangChain4j provides a Spring Boot Starter that automates configuration. Simply add the dependency and specify the API key in application.properties: the framework creates and configures all necessary beans.
-
-The starter supports all major model providers, vector stores, and embedding models.
-
-### Auto-Configuration
-
-The Spring Boot auto-configuration mechanism allows LangChain4j to adapt to the environment. When certain dependencies are present, the corresponding beans are automatically created.
-
-If the PostgreSQL driver is on the classpath and a connection is configured: a pgvector EmbeddingStore is created. If an OpenAI API key is configured: an OpenAI ChatModel is created.
-
-### Dependency Injection
-
-AI Services become Spring beans through annotation or programmatic registration. They automatically receive dependencies: model, memory, RAG components, and tools.
-
-This provides natural integration into Spring applications. An AI service is injected like any other bean and used in controllers, services, and scheduled tasks.
-
-## Working with Tools
-
-### Defining Tools
-
-Tools in LangChain4j are methods that the model can invoke. Each tool has a name, description, and parameters.
-
-The @Tool annotation on a method makes it available to the model. The @P annotation on parameters describes their purpose. This information is passed to the model for invocation decisions.
-
-It is important that descriptions are clear and complete. The model decides whether to invoke a tool based on the description, not the code.
-
-### Dynamic Tools
-
-The set of tools can be formed dynamically depending on the context. A user with certain permissions gets access to some tools, while a user without permissions gets access to others.
-
-ToolProvider allows dynamically defining available tools for each request.
-
-### Handling Results
-
-The result of a tool invocation is automatically serialized and passed back to the model. The model uses this information to formulate the final response or decide on the next action.
-
-Both synchronous and asynchronous tools are supported. Long-running operations can execute asynchronously without blocking the thread.
-
-## Practical Architecture
-
-The basic structure of a LangChain4j application includes three main elements: a declarative AI Service interface, a class with tools, and initialization code.
-
-**The declarative AI Service interface** defines the contract for interaction with the model. Methods are annotated with @SystemMessage for context, @UserMessage for queries, and @MemoryId for binding to a user session. Return types can be strings for simple responses or specialized record classes for structured data that the framework automatically parses from the model's JSON response.
-
-**The tools class** contains methods annotated with @Tool that are available to the model for invocation. Each method has a description of its purpose and parameters annotated with @P explaining their meaning. For example, a time retrieval tool returns the current date via LocalDateTime, and a search tool accepts a string query and returns results from the database.
-
-**Initialization** creates the model via a builder specifying the API key and model name, configures memory with a message count limit, and assembles the AI Service through AiServices.builder, passing the model, memory, and tools class instance. After this, the service is ready for use, method calls automatically construct prompts, invoke the model, use tools when needed, and parse responses.
-
-This pattern demonstrates the core capabilities: declarativeness, memory management, function calling, and structured output.
+Each of these changes touched the implementation side of the pattern. An application whose callers depend only on its own interfaces absorbs them in the module that builds the services.
 
 ## Key Takeaways
 
-LangChain4j is a mature and feature-rich framework that brings LLM development to Java. Unified interfaces abstract providers, declarative AI Services reduce boilerplate code, and Spring integration simplifies adoption. It ships new releases every few weeks (five minor releases between mid-August and late October 2026), so pin the version and read the release notes before upgrading.
+A typed AI service is an interface the framework implements by calling a model: annotations carry the instructions and the template, and the return type states what comes back.
 
-Key advantages of the framework: broad provider support, declarative approach through annotations, complete set of RAG components, powerful tool system, and deep integration with Spring Boot.
+The pattern keeps each call's intent in one place, gives callers an interface the application owns, and configures memory, tools, retrieval, and parsing once per service.
 
-For Java teams building AI applications, LangChain4j is the natural choice, combining the capabilities of modern LLMs with familiar Java patterns and tools.
+It hides the assembled request, the tool loop, the handling of a reply that does not fit, and the memory id. Log the request, bound the loop, test the failure path with a stub model, and keep one memory per user.
 
-## Practical Code Examples
+With framework types kept out of the interface and prompts, memory, and tools kept where the application owns them, leaving costs a new implementation behind an unchanged interface.
 
-### 1. Defining an AI Service with Annotations
-
-```java
-import dev.langchain4j.service.SystemMessage;
-import dev.langchain4j.service.UserMessage;
-import dev.langchain4j.service.MemoryId;
-
-/**
- * AI Service for technical support
- * Demonstrates the use of system and user prompts
- */
-public interface SupportAssistant {
-
-    @SystemMessage("""
-        You are a technical support assistant for TechCorp.
-        Your task is to help users resolve technical issues.
-        Respond politely, professionally, and to the point.
-        If you do not know the answer, be honest and suggest contacting a specialist.
-        """)
-    String chat(@MemoryId String userId, @UserMessage String message);
-}
-
-/**
- * AI Service for extracting structured data
- * Demonstrates returning typed objects
- */
-public interface DataExtractor {
-
-    @SystemMessage("Extract information from the text and return it in a structured format.")
-    @UserMessage("Extract person information from the text: {{text}}")
-    PersonInfo extractPerson(String text);
-}
-
-/**
- * Record for structured data
- */
-record PersonInfo(
-    String name,
-    Integer age,
-    String occupation,
-    String email
-) {}
-```
-
-### 2. Defining Tools with @Tool
-
-```java
-import dev.langchain4j.agent.tool.Tool;
-import dev.langchain4j.agent.tool.P;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-
-/**
- * Class with tools for the agent
- * Demonstrates various types of tools
- */
-public class AgentTools {
-
-    /**
-     * Tool for getting the current time
-     */
-    @Tool("Get the current date and time")
-    public String getCurrentDateTime() {
-        LocalDateTime now = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
-        return "Current time: " + now.format(formatter);
-    }
-
-    /**
-     * Tool for searching product information
-     */
-    @Tool("Find product information by its name or SKU")
-    public String searchProduct(
-            @P("Product name or SKU") String query) {
-
-        // Simulating a database search
-        return switch (query.toLowerCase()) {
-            case "laptop" ->
-                "Laptop Pro X1: 1299 EUR, 15 units in stock. " +
-                "Specs: 16GB RAM, 512GB SSD, Intel i7";
-            case "mouse" ->
-                "Wireless Mouse Elite: 49 EUR, 50 units in stock. " +
-                "Wireless, ergonomic, 6 buttons";
-            default ->
-                "Product not found. Try a different query.";
-        };
-    }
-
-    /**
-     * Tool for calculating a discount
-     */
-    @Tool("Calculate the final price with a discount applied")
-    public String calculateDiscount(
-            @P("Original price in euros") double price,
-            @P("Discount percentage (0-100)") int discountPercent) {
-
-        if (discountPercent < 0 || discountPercent > 100) {
-            return "Error: discount percentage must be between 0 and 100";
-        }
-
-        double discount = price * discountPercent / 100.0;
-        double finalPrice = price - discount;
-
-        return String.format(
-            "Original price: %.2f EUR\n" +
-            "Discount %d%%: %.2f EUR\n" +
-            "Final price: %.2f EUR",
-            price, discountPercent, discount, finalPrice
-        );
-    }
-}
-```
-
-### 3. Full Integration with ChatModel
-
-```java
-import dev.langchain4j.memory.chat.MessageWindowChatMemory;
-import dev.langchain4j.model.chat.ChatModel;
-import dev.langchain4j.model.openai.OpenAiChatModel;
-import dev.langchain4j.service.AiServices;
-
-/**
- * Class demonstrating the full setup and usage of LangChain4j
- */
-public class LangChain4jDemo {
-
-    public static void main(String[] args) {
-        // 1. Creating a model. The model ID comes from configuration,
-        //    because provider IDs change with every release.
-        ChatModel model = OpenAiChatModel.builder()
-                .apiKey(System.getenv("OPENAI_API_KEY"))
-                .modelName(System.getenv().getOrDefault("OPENAI_MODEL", "gpt-6-sol"))
-                .maxCompletionTokens(1000)   // reasoning models reject maxTokens
-                .logRequests(true)
-                .logResponses(true)
-                .build();
-
-        // 2. Creating tools
-        AgentTools tools = new AgentTools();
-
-        // 3. Building the AI Service. SupportAssistant takes a @MemoryId,
-        //    so each user gets a separate window of the last 10 messages.
-        SupportAssistant assistant = AiServices.builder(SupportAssistant.class)
-                .chatModel(model)
-                .chatMemoryProvider(memoryId -> MessageWindowChatMemory.withMaxMessages(10))
-                .tools(tools)
-                .build();
-
-        // 4. Using the assistant
-        String userId = "user123";
-
-        // First request - the agent will use the getCurrentDateTime tool
-        String response1 = assistant.chat(userId,
-            "Hello! What time is it now?");
-        System.out.println("Assistant: " + response1);
-
-        // Second request - the agent will use the searchProduct tool
-        String response2 = assistant.chat(userId,
-            "Do you have any laptops in stock?");
-        System.out.println("Assistant: " + response2);
-
-        // Third request - the agent will use the calculateDiscount tool
-        String response3 = assistant.chat(userId,
-            "How much would the laptop cost with a 15% discount?");
-        System.out.println("Assistant: " + response3);
-
-        // 5. Example of extracting structured data
-        demonstrateStructuredOutput(model);
-    }
-
-    /**
-     * Demonstration of extracting structured data
-     */
-    private static void demonstrateStructuredOutput(ChatModel model) {
-        DataExtractor extractor = AiServices.builder(DataExtractor.class)
-                .chatModel(model)
-                .build();
-
-        String text = """
-            Ivan Petrov, 35 years old, works as a software developer at TechCorp.
-            His email: ivan.petrov@example.com
-            """;
-
-        PersonInfo person = extractor.extractPerson(text);
-
-        System.out.println("\nExtracted data:");
-        System.out.println("Name: " + person.name());
-        System.out.println("Age: " + person.age());
-        System.out.println("Occupation: " + person.occupation());
-        System.out.println("Email: " + person.email());
-    }
-}
-```
-
-### Key Implementation Points
-
-**Declarative approach**: The AI Service is defined as an interface with annotations. The framework automatically generates an implementation that handles prompts, model calls, and response parsing.
-
-**Tools**: Methods annotated with `@Tool` automatically become available to the model for invocation. The model independently decides when and which tool to use based on descriptions.
-
-**Memory**: `MessageWindowChatMemory` retains the last N messages to maintain conversation context. Memory is bound to `@MemoryId` for separate user sessions.
-
-**Structured output**: By returning typed objects (record, POJO), you automatically get JSON parsing. The framework generates the JSON Schema and instructs the model on its own.
-
-**Modularity**: Components (model, memory, tools) are created separately and assembled via the builder pattern. This ensures flexibility and testability.
+The library releases often, as its 2026 history shows, so pin the version and read the release notes before every upgrade.

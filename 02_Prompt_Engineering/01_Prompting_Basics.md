@@ -197,20 +197,6 @@ Effective cycle:
 
 ---
 
-## Key Takeaways
-
-1. **A prompt is a program** in natural language that demands serious treatment
-
-2. **Five components of an effective prompt**: role/context, instructions, input data, output format, examples
-
-3. **Three basic techniques**: zero-shot, few-shot, and Chain-of-Thought: solve different classes of tasks
-
-4. **Structuring via Markdown and XML** helps the model correctly parse complex prompts
-
-5. **Specificity is critical**: vague instructions produce vague results
-
-6. **Iterative development** is the only path to high-quality prompts
-
 ## Practical Prompt Examples
 
 ### Example 1: Zero-shot Prompt
@@ -314,3 +300,19 @@ Requirements: PEP 8, type hints, 80%+ test coverage, security
 - Priority: security > style
 - If the code is good, say so
 ```
+
+---
+
+## Key Takeaways
+
+1. **A prompt is a program** in natural language that demands serious treatment
+
+2. **Five components of an effective prompt**: role/context, instructions, input data, output format, examples
+
+3. **Three basic techniques**: zero-shot, few-shot, and Chain-of-Thought: solve different classes of tasks
+
+4. **Structuring via Markdown and XML** helps the model correctly parse complex prompts
+
+5. **Specificity is critical**: vague instructions produce vague results
+
+6. **Iterative development** is the only path to high-quality prompts

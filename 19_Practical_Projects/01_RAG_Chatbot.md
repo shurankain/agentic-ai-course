@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-We will build a full-featured RAG chatbot for enterprise documentation, from document ingestion to production deployment. The system processes thousands of documents, supports multiple users, and operates reliably in production.
+This project designs a RAG chatbot for enterprise documentation, from document ingestion to production deployment. The walkthrough covers the decisions at each stage and ends with the acceptance criteria that show the system works. The system processes thousands of documents, supports multiple users, and operates reliably in production.
 
 ### Functionality
 
@@ -116,13 +116,13 @@ RAG systems require specialized evaluation that measures both retrieval and gene
 
 RAGAS (Retrieval Augmented Generation Assessment) provides metrics specifically designed for RAG:
 
-**Faithfulness**: does the answer use only information from the retrieved context? Measures hallucination risk. Target: >0.9.
+**Faithfulness**: does the answer use only information from the retrieved context? Measures hallucination risk. Example target: above 0.9.
 
-**Answer Relevancy**: does the answer address the actual question? Penalizes off-topic responses. Target: >0.85.
+**Answer Relevancy**: does the answer address the actual question? Penalizes off-topic responses. Example target: above 0.85.
 
-**Context Precision**: are the retrieved documents relevant to the question? Measures retrieval quality. Target: >0.8.
+**Context Precision**: are the retrieved documents relevant to the question? Measures retrieval quality. Example target: above 0.8.
 
-**Context Recall**: does the retrieved context contain all the information needed to answer? Measures retrieval completeness. Target: >0.8.
+**Context Recall**: does the retrieved context contain all the information needed to answer? Measures retrieval completeness. Example target: above 0.8.
 
 ### Evaluation Pipeline
 
@@ -135,6 +135,18 @@ Human evaluation: sample 50-100 responses weekly. Domain experts rate correctnes
 ### Continuous Monitoring
 
 In production, track proxy metrics: thumbs up/down, follow-up question rate, escalation rate, retrieval score distribution. Thumbs come from a self-selected minority of users, and the follow-up rate needs reading by type before it means anything. Kim et al. built a taxonomy of 18 follow-up patterns from Naver's conversational search engine and, applying it to 2,061 logged exchanges, found clarifying queries and excluding or substituting a condition among the patterns associated with dissatisfaction (LLM4Eval workshop at SIGIR 2024, arXiv 2407.13166). The same taxonomy has follow-ups that extend a conversation, such as asking for a subjective opinion, so a raw follow-up rate mixes dissatisfaction with engagement. Check each proxy against the weekly human evaluation sample above, and alert on quality degradation before users notice.
+
+## Acceptance Criteria
+
+The project is done when it passes checks a reviewer can run. The team sets each threshold from its own baseline and records it before the first evaluation run, so a result cannot move the bar.
+
+- **Grounding.** On a held-out set of questions with known answers, every factual statement in an answer cites a retrieved chunk, and a sample checked by people agrees with the faithfulness score the pipeline reports.
+- **Refusal when the answer is missing.** Questions whose answer is not in the corpus get the "I don't have information about that" path instead of an invented answer.
+- **Retrieval.** Recall of the chunks that hold each answer is measured at the number of chunks the prompt includes, with hybrid retrieval compared against dense-only retrieval on the same set.
+- **Multi-turn context.** Follow-up questions that depend on an earlier turn, such as "and for the enterprise plan?", are rewritten correctly and retrieve the right chunks.
+- **Degraded operation.** With the vector store or the model API down, the service returns a clear error or a fallback within its timeout and recovers without a restart.
+- **Limits and latency.** Rate limits reject excess requests per user, and the 95th-percentile time to the first streamed token stays within the target set for the product.
+- **Regression gate.** The deployment pipeline runs the evaluation set on every candidate and blocks a release whose scores fall below the recorded thresholds.
 
 ## Key Takeaways
 
@@ -151,321 +163,3 @@ Conversation context is critical for multi-turn dialogs. Query rewriting handles
 Production hardening is not an afterthought. Error handling, observability, and rate limiting are designed from the start.
 
 Streaming responses improve perceived latency. The user sees progress and does not leave.
-
----
-
-## Practical Code Examples
-
-### Minimal RAG Pipeline on Spring AI
-
-```java
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.document.Document;
-import org.springframework.ai.embedding.EmbeddingModel;
-import org.springframework.ai.reader.TextReader;
-import org.springframework.ai.transformer.splitter.TokenTextSplitter;
-import org.springframework.ai.vectorstore.SearchRequest;
-import org.springframework.ai.vectorstore.SimpleVectorStore;
-import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.stereotype.Service;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
-
-/**
- * Service for performing RAG (Retrieval-Augmented Generation).
- * Loads documents, indexes them, and answers questions using context.
- */
-@Service
-public class RagChatbotService {
-
-    private static final Logger log = LoggerFactory.getLogger(RagChatbotService.class);
-
-    private static final String SYSTEM_PROMPT = """
-        You are an assistant for working with enterprise documentation.
-
-        RULES:
-        1. Answer ONLY based on the provided context
-        2. If the information is not in the context, honestly state that
-        3. ALWAYS cite sources in the format [Source: file_name]
-        4. Be concise yet informative
-        5. Use bulleted lists for better readability
-        """;
-
-    private final ChatClient chatClient;
-    private final VectorStore vectorStore;
-
-    public RagChatbotService(ChatClient.Builder chatClientBuilder, EmbeddingModel embeddingModel) {
-        this.chatClient = chatClientBuilder.defaultSystem(SYSTEM_PROMPT).build();
-        // In-memory vector store; the Qdrant version follows below
-        this.vectorStore = SimpleVectorStore.builder(embeddingModel).build();
-    }
-
-    /**
-     * Load and index documents.
-     *
-     * @param documentPaths list of document paths
-     */
-    public void indexDocuments(List<Path> documentPaths) {
-        // 512 tokens per chunk. TokenTextSplitter has no overlap setting,
-        // so a 64-token overlap needs a custom splitter.
-        TokenTextSplitter textSplitter = TokenTextSplitter.builder().withChunkSize(512).build();
-
-        for (Path path : documentPaths) {
-            try {
-                // Load document
-                TextReader reader = new TextReader(new FileSystemResource(path));
-                List<Document> documents = reader.get();
-
-                // Enrich with metadata for citation
-                documents.forEach(doc -> {
-                    doc.getMetadata().put("source", path.getFileName().toString());
-                    doc.getMetadata().put("file_path", path.toString());
-                });
-
-                // Split into chunks; metadata is copied to every chunk
-                List<Document> chunks = textSplitter.apply(documents);
-
-                // Generate embeddings and save to vector store
-                vectorStore.add(chunks);
-
-                log.info("Indexed: {} ({} chunks)", path.getFileName(), chunks.size());
-
-            } catch (Exception e) {
-                // Graceful error handling - continue with other documents
-                log.error("Error indexing {}: {}", path, e.getMessage(), e);
-            }
-        }
-    }
-
-    /**
-     * Search for relevant documents by query.
-     *
-     * @param query user query
-     * @param topK number of most relevant chunks
-     * @return list of found documents
-     */
-    public List<Document> retrieveRelevantDocuments(String query, int topK) {
-        // Semantic search via embeddings
-        return vectorStore.similaritySearch(SearchRequest.builder().query(query).topK(topK).build());
-    }
-
-    /**
-     * Generate an answer using retrieved context.
-     *
-     * @param userQuery user question
-     * @return answer with source citations
-     */
-    public String generateAnswer(String userQuery) {
-        // Stage 1: Retrieval - search for relevant chunks
-        List<Document> relevantDocs = retrieveRelevantDocuments(userQuery, 5);
-
-        if (relevantDocs.isEmpty()) {
-            return "Unfortunately, I could not find relevant information in the knowledge base.";
-        }
-
-        // Stage 2: Build context with metadata for citation
-        String context = buildContextWithSources(relevantDocs);
-
-        // Stage 3: Generation - the system prompt is set as the client default
-        return chatClient.prompt()
-            .user(buildUserPrompt(context, userQuery))
-            .call()
-            .content();
-    }
-
-    /**
-     * Streaming answer for responsive UX.
-     *
-     * @param userQuery user question
-     * @param callback receives tokens as they arrive
-     */
-    public void streamAnswer(String userQuery, StreamCallback callback) {
-        Objects.requireNonNull(callback, "StreamCallback must not be null");
-        List<Document> relevantDocs = retrieveRelevantDocuments(userQuery, 5);
-
-        if (relevantDocs.isEmpty()) {
-            callback.onToken("Unfortunately, I could not find relevant information in the knowledge base.");
-            callback.onComplete();
-            return;
-        }
-
-        String context = buildContextWithSources(relevantDocs);
-
-        // Same prompt as the synchronous version, delivered as a Flux<String>
-        chatClient.prompt()
-            .user(buildUserPrompt(context, userQuery))
-            .stream()
-            .content()
-            .subscribe(
-                callback::onToken,
-                callback::onError,
-                callback::onComplete
-            );
-    }
-
-    private String buildUserPrompt(String context, String userQuery) {
-        return String.format("""
-            CONTEXT:
-            %s
-
-            USER QUESTION:
-            %s
-
-            Provide an answer with mandatory source citations.
-            """, context, userQuery);
-    }
-
-    /**
-     * Build context with source information.
-     */
-    private String buildContextWithSources(List<Document> documents) {
-        return documents.stream()
-            .map(doc -> String.format("--- Source: %s ---\n%s\n",
-                doc.getMetadata().get("source"), doc.getText()))
-            .collect(Collectors.joining("\n"));
-    }
-
-    // Callback interface for streaming
-    public interface StreamCallback {
-        void onToken(String token);
-        void onComplete();
-        void onError(Throwable error);
-    }
-}
-```
-
-### Using Qdrant for Production
-
-```java
-import io.qdrant.client.QdrantClient;
-import io.qdrant.client.QdrantGrpcClient;
-import io.qdrant.client.grpc.Collections.Distance;
-import io.qdrant.client.grpc.Collections.VectorParams;
-import io.qdrant.client.grpc.Points.Filter;
-import io.qdrant.client.grpc.Points.PointStruct;
-import io.qdrant.client.grpc.Points.ScoredPoint;
-import io.qdrant.client.grpc.Points.SearchPoints;
-import org.springframework.ai.document.Document;
-import org.springframework.ai.embedding.EmbeddingModel;
-import org.springframework.stereotype.Component;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ExecutionException;
-
-import static io.qdrant.client.ConditionFactory.matchKeyword;
-import static io.qdrant.client.PointIdFactory.id;
-import static io.qdrant.client.ValueFactory.value;
-import static io.qdrant.client.VectorsFactory.vectors;
-import static io.qdrant.client.WithPayloadSelectorFactory.enable;
-
-/**
- * Production vector store on Qdrant with metadata filtering.
- * Named QdrantDocumentStore to avoid clashing with Spring AI's own QdrantVectorStore,
- * which is the simpler choice when you do not need the raw client.
- */
-@Component
-public class QdrantDocumentStore {
-
-    private static final Logger log = LoggerFactory.getLogger(QdrantDocumentStore.class);
-    private static final String COLLECTION_NAME = "documents";
-
-    private final QdrantClient client;
-    private final EmbeddingModel embeddingModel;
-
-    public QdrantDocumentStore(EmbeddingModel embeddingModel)
-            throws ExecutionException, InterruptedException {
-        // Connect to Qdrant (Docker: localhost:6334, gRPC port)
-        this.client = new QdrantClient(
-            QdrantGrpcClient.newBuilder("localhost", 6334, false).build()
-        );
-        this.embeddingModel = embeddingModel;
-
-        initializeCollection();
-    }
-
-    /**
-     * Create the collection once; vector size must match the embedding model.
-     */
-    private void initializeCollection() throws ExecutionException, InterruptedException {
-        if (client.collectionExistsAsync(COLLECTION_NAME).get()) {
-            return;
-        }
-        client.createCollectionAsync(COLLECTION_NAME,
-            VectorParams.newBuilder()
-                .setSize(1536)                  // text-embedding-3-small
-                .setDistance(Distance.Cosine)
-                .build())
-            .get();
-        log.info("Qdrant collection created: {}", COLLECTION_NAME);
-    }
-
-    /**
-     * Add documents to the vector store with metadata.
-     */
-    public void addDocuments(List<Document> documents)
-            throws ExecutionException, InterruptedException {
-        List<PointStruct> points = new ArrayList<>();
-        for (Document doc : documents) {
-            float[] embedding = embeddingModel.embed(doc.getText());
-            Object source = doc.getMetadata().getOrDefault("source", "unknown");
-
-            points.add(PointStruct.newBuilder()
-                .setId(id(UUID.randomUUID()))
-                .setVectors(vectors(embedding))
-                .putAllPayload(Map.of(
-                    "content", value(doc.getText()),
-                    "source", value(source.toString())
-                ))
-                .build());
-        }
-        // One batched upsert instead of one round trip per document
-        client.upsertAsync(COLLECTION_NAME, points).get();
-    }
-
-    /**
-     * Semantic search with metadata filtering.
-     *
-     * @param query user query
-     * @param limit number of results
-     * @param sourceFilter filter by source (optional)
-     */
-    public List<ScoredPoint> search(String query, int limit, String sourceFilter)
-            throws ExecutionException, InterruptedException {
-
-        Filter.Builder filter = Filter.newBuilder();
-        if (sourceFilter != null && !sourceFilter.isEmpty()) {
-            filter.addMust(matchKeyword("source", sourceFilter));
-        }
-
-        SearchPoints searchPoints = SearchPoints.newBuilder()
-            .setCollectionName(COLLECTION_NAME)
-            .addAllVector(toList(embeddingModel.embed(query)))
-            .setLimit(limit)
-            .setFilter(filter.build())
-            .setWithPayload(enable(true))
-            .build();
-
-        return client.searchAsync(searchPoints).get();
-    }
-
-    private static List<Float> toList(float[] values) {
-        List<Float> list = new ArrayList<>(values.length);
-        for (float v : values) {
-            list.add(v);
-        }
-        return list;
-    }
-}
-```

@@ -175,7 +175,7 @@
 - Assembling the Transformer Block
 - Text generation
   - Temperature and Top-K/Top-P sampling
-- Bridging theory and practice
+- Computing attention step by step: masking, a stable softmax, and the multi-head projection
 
 ---
 
@@ -194,6 +194,7 @@
 - Structuring prompts
 - Common mistakes and how to avoid them
 - Iterative development process
+- Practical prompt examples: zero-shot, few-shot, chain-of-thought, and an agent system prompt
 
 ### 02.2 [Advanced Prompting](02_Prompt_Engineering/02_Advanced_Prompting.md)
 - From basic techniques to mastery
@@ -204,6 +205,7 @@
 - Role-Based Prompting: expert roles
 - Structured Output: guaranteed formats
 - Prompt Chaining: decomposing complexity
+- Practical prompt examples: ReAct, Tree of Thoughts, and Self-Consistency
 
 ### 02.3 [Agent Prompts](02_Prompt_Engineering/03_Agent_Prompts.md)
 - The special nature of agent prompts
@@ -214,6 +216,7 @@
 - Prompts for reflection and self-correction
 - Multi-agent prompts
 - Agent prompt anti-patterns
+- Practical prompt examples, with a tool definition in MCP form and its read-only hint
 
 ### 02.4 [Prompt Optimization](02_Prompt_Engineering/04_Prompt_Optimization.md)
 - From a working prompt to production-ready
@@ -307,7 +310,8 @@
 - Tool selection strategies
 - Execution and error handling
 - Tool security
-- Integration with LangChain4j
+- An executor in plain Java: risk class and policy before the handler, timeouts, and unknown outcomes on writes
+- How frameworks turn methods into tools, and the four things to check: generated schema, errors, policy placement, loop limit
 - **Forcing a tool call**: `tool_choice` broke on a model upgrade (Opus 5.5, October 2026), so the executor enforces the shape instead
 
 ### 03.4 [Planning](03_AI_Agents_Core/04_Planning.md)
@@ -695,36 +699,27 @@
 - Red flags when choosing
 
 ### 07.1 [LangChain4j](07_Frameworks/01_LangChain4j.md)
-- Architecture and core components
-  - ChatLanguageModel
-  - AIServices
-  - Memory
-- Declarative AI Services
-- Spring integration
-- Working with tools
-- Decision models: a lighter path for closed questions
+- A design case for the typed AI service: an interface the framework implements by calling a model
+- The pattern built with the Java standard library: annotations, a dynamic proxy, and an enum return type checked against the reply
+- Memory, tools, retrieval, guardrails, and decision models behind the interface
+- What the pattern hides: the assembled request, the tool loop and its cap, tool exceptions, malformed replies, a shared memory by mistake
+- How to evaluate it and how to leave it: framework types kept out of the interface
+- How LangChain4j changed, 2023 to 2026, as dated history
 
 ### 07.2 [Spring AI](07_Frameworks/02_Spring_AI.md)
-- Project philosophy
-- Spring AI architecture
-  - ChatClient
-  - Prompt templates
-  - Advisors
-- Configuration and auto-configuration
-- Function Calling
-- Retrieval Augmented Generation
-- Observability
+- A design case for portable model interfaces chosen by configuration and for an interceptor chain around every model call
+- The advisor chain in plain Java: a budget check that answers without the model and a memory advisor, with the ordering rules
+- What belongs outside the chain: retries on the model client, which moved to vendor SDKs in Spring AI 2.0, and caching in provider options
+- Tools registered explicitly, retrieval, and MCP in both directions
+- A metadata filter is a query language: the 2026 filter-injection fixes
+- How to evaluate it and how to leave it
 
 ### 07.3 [Semantic Kernel](07_Frameworks/03_Semantic_Kernel.md)
-- Architectural concepts
-  - Kernel
-  - Plugins
-  - Functions
-- Plugin development
-- Planners, a retired feature: replaced by function calling
-- Provider integration
-- Connectors and extensions
-- Observability and debugging
+- A design case for a kernel that holds model services and plugins
+- Semantic and native functions with one shape, in a plain Python sketch
+- Planners, a retired feature: STRIPS and PDDL roots, and the move to automatic function calling
+- Memory as retrieval, and the move from memory stores to vector store connectors as dated history
+- How to evaluate it inside the support window, and the migration to Microsoft Agent Framework
 
 ### 07.4 [JAX Ecosystem](07_Frameworks/04_JAX_Ecosystem.md)
 - JAX philosophy: NumPy + Autodiff + XLA
@@ -735,25 +730,12 @@
 - Migrating from PyTorch
 
 ### 07.5 [AWS Strands Agents](07_Frameworks/05_AWS_Strands_Agents.md)
-- AWS Strands: open-source SDK for agents (open-sourced May 2025)
-- Model-Driven vs Graph-Driven approaches
-  - Model-Driven: LLM as orchestrator (Strands, Claude)
-  - Graph-Driven: Explicit workflows (LangGraph, Prefect)
-  - Trade-off comparison table
-- AWS Strands architecture
-  - Agent, then Model, then Tools lifecycle
-  - Automatic tool discovery
-  - Built-in conversation memory
-- Multi-Agent patterns
-  - Agents-as-Tools: agents as tools of other agents
-  - Handoffs: transferring control
-  - Swarm pattern: dynamic coalitions
-- MCP Support: native integration
-- AWS Bedrock AgentCore: managed runtime for agents from any framework
-  - Enterprise guardrails
-  - Identity propagation
-  - Unified observability
-- When to use Model-Driven vs Graph-Driven
+- A design case for the model-driven agent and for a gateway that mediates tools and policy
+- Model-driven against graph-driven designs, and the workloads that suit each
+- A bounded model-driven loop in plain Python, its levers, and its failure modes
+- Multi-agent patterns in Strands 1.0: agents as tools, swarms with explicit limits, graphs, and handoff to a person
+- AgentCore Gateway and Policy: one MCP endpoint, and a Cedar policy checked on every tool call before it runs
+- Dated history of Strands and AgentCore, 2025 and 2026; how to evaluate it and how to leave it
 
 ### 07.6 [Python Engineering for AI Systems](07_Frameworks/06_Python_Engineering_for_AI_Systems.md)
 - What an AI component adds to ordinary Python engineering, and a plain Python baseline
@@ -785,7 +767,7 @@
 - **Mechanisms for structured output**: native modes, forced tool calls, constrained decoding in your own stack, and templates, with vendors as dated examples
 - **Structured Extraction Tooling** (Instructor, BAML, Outlines: dev/production/cost-critical)
 - **Token-Oriented Object Notation (TOON)**: fewer tokens than JSON for uniform arrays, less against compact JSON
-- Frameworks and libraries
+- Typed mapping in application frameworks, and the two choices it hides
 - **Decision models** (autumn 2026): typed predicate, choice, and score answers without text, and how to measure calibration before choosing a threshold
 
 ### 08.2 [Data Extraction](08_Structured_Outputs/02_Data_Extraction.md)
@@ -1089,6 +1071,7 @@
 - When to use LLM-as-Judge
 - Specialized evaluation types
 - Scaling and automation
+- Practical judge prompts: single rating, pairwise comparison, and multi-aspect evaluation
 
 ### 11.4 [Continuous Evaluation](11_Evaluation_Testing/04_Continuous_Evaluation.md)
 - From one-time evaluation to continuous monitoring
@@ -1299,6 +1282,7 @@
 - Sandwich Defense and context isolation
 - LLM-as-Guard: using the model for protection
 - System prompt protection
+- Defense examples: attack strings, a sandwich prompt, a guard check that fails closed, and a sanitizer for invisible characters
 - **Cyber-capable models (2026)**: gated access, how to read their capability numbers, and discovery outpacing repair
 - Real-world CVEs (EchoLeak, the Copilot auto-approval injection, CurXecute), the lethal trifecta, and the Agents Rule of Two
 
@@ -1355,8 +1339,9 @@
   - Output Rails
   - Dialog Rails
   - Retrieval Rails
-- Practical configuration
+- Practical example: a customer support bot with rails
 - Production Deployment
+- Colang 2.0 as dated history: a preview in February 2024, still a beta in November 2026
 - Comparison with alternatives (Guardrails AI, Custom)
 - Best Practices: Layered Defense, Graceful Degradation
 
@@ -1539,7 +1524,7 @@
   - Multiple heads architecture
   - Tree attention
 - Acceptance rate and its significance
-- vLLM integration
+- Configuring and measuring speculation in a serving engine, with vLLM's 2025 flag change as history
 - Choosing the method for the task
 
 ### 17.4 [Model Quantization](17_Production_Inference/04_Model_Quantization.md)
@@ -1823,6 +1808,7 @@
   - Tracing all components
   - Quality metrics
   - Cost tracking
+- Acceptance criteria a reviewer can run, with thresholds recorded before the first evaluation
 
 ### 19.2 [Multi-Agent System](19_Practical_Projects/02_Multi_Agent_System.md)
 - Project overview
@@ -2017,20 +2003,18 @@
 - Red Flags in interviews
 
 ### 21.2 [Coding Exercises](21_Interview_Preparation/02_Coding_Exercises.md)
-- Category 1: Implementations from scratch
-  - Self-Attention (NumPy)
-  - Multi-Head Attention
+- Ten implementations from scratch, each with a conceptual solution and discussion points
+  - Self-Attention and Multi-Head Attention
   - LSTM Cell
   - K-Means Clustering
-  - Gradient Descent
+  - Gradient Descent with Backpropagation
   - BPE Tokenizer
-- Category 2: Debugging and optimization
-  - Distributed training issues
-  - Memory optimization
-- Category 3: Practical tasks
-  - RAG pipeline
-  - Prompt engineering
-- Tips for success
+  - Cosine Similarity Search
+  - LoRA Forward Pass
+  - Rotary Position Embeddings (RoPE)
+  - Sparse Attention Pattern
+- Reference implementations for self-attention (NumPy) and BPE training (standard library)
+- Interview tips
 
 ### 21.3 [Papers Reading Guide](21_Interview_Preparation/03_Papers_Reading_Guide.md)
 - Three-Pass Approach to reading papers
@@ -2083,8 +2067,8 @@
 
 ## Appendices
 
-### Code Examples
-Six lessons carry a "Practical Code Examples" section: Module 03, Tool Use; the LangChain4j, Spring AI, and Semantic Kernel lessons in Module 07; Module 19, RAG Chatbot; and Module 21, Coding Exercises. The rest of the course teaches through tables, worked numbers, and prose.
+### Code in the Course
+Code in the lessons is short illustration built from stable primitives: the standard library of Python or Java, a protocol's message shape, a data format, or pseudocode. No listing depends on a framework's current API. Each sketch sits next to the idea it illustrates, for example the tool executor in Module 03, Tool Use; the typed service, the advisor chain, and the kernel with plugins in the Module 07 design cases; structured concurrency and a test double in Module 07, Python Engineering for AI Systems; and reference implementations in Module 21, Coding Exercises. Prompt examples appear as plain text in Module 02 and in Module 11, LLM as Judge. The rest of the course teaches through tables, worked numbers, and prose.
 
 ---
 

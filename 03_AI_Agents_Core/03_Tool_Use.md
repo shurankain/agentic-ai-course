@@ -289,6 +289,60 @@ Placement is what makes this work. A permission check written into the tool impl
 
 Execution metrics are collected by the Executor automatically: latency of each call, success rate, error types, result sizes. These metrics are critical for monitoring system health and optimizing performance.
 
+The sketch below puts these duties in order for one call, in plain Java 21 with no framework: look up the tool, check the required arguments, decide by risk class and caller before anything runs, record the decision, run the handler under a timeout, and turn every failure into text the model can act on. The timeout branch treats reads and writes differently. A write that timed out is an unknown outcome: it may have happened, so its state is looked up before any retry, and a blind retry can apply it twice (Module 13, Deployment Strategies).
+
+```java
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.Function;
+
+enum Risk { READ, WRITE, CRITICAL }
+
+record Tool(String name, Risk risk, Set<String> required, Function<Map<String, Object>, String> handler) {}
+
+record ToolCall(String tool, Map<String, Object> args, String user, String session) {}
+
+interface Policy { Optional<String> deny(Tool tool, ToolCall call); }   // empty means allowed
+
+final class ToolExecutor {
+    private final Map<String, Tool> tools;
+    private final Policy policy;
+    private final ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
+
+    ToolExecutor(Map<String, Tool> tools, Policy policy) { this.tools = tools; this.policy = policy; }
+
+    /** Returns text for the model: a result or an error it can act on. Never throws. */
+    String execute(ToolCall call, long timeoutMs) {
+        Tool tool = tools.get(call.tool());
+        if (tool == null) return "error: unknown tool " + call.tool();
+        for (String field : tool.required())
+            if (!call.args().containsKey(field)) return "error: missing argument " + field;
+        Optional<String> denied = policy.deny(tool, call);    // decided before anything runs
+        audit(call, denied);                                  // who, which tool, which decision
+        if (denied.isPresent()) return "error: denied, " + denied.get();
+        Future<String> result = pool.submit(() -> tool.handler().apply(call.args()));
+        try {
+            String text = result.get(timeoutMs, TimeUnit.MILLISECONDS);
+            return text.length() > 4_000 ? text.substring(0, 4_000) + " [truncated]" : text;
+        } catch (TimeoutException e) {
+            result.cancel(true);
+            return tool.risk() == Risk.READ
+                ? "error: timed out; retry once or answer without this result"
+                : "error: timed out; the change may or may not have been applied, check before retrying";
+        } catch (ExecutionException e) {
+            return "error: " + call.tool() + " failed: " + e.getCause().getMessage();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return "error: interrupted";
+        }
+    }
+
+    private void audit(ToolCall call, Optional<String> denied) { /* append-only log entry */ }
+}
+```
+
+A refund tool registered as `CRITICAL` with a policy that requires an approval is denied before its handler runs, and the denial is in the audit log with the user and session that asked for it.
+
 ### Graceful Degradation
 
 Tools can fail. API unavailable, file not found, request exceeded a limit. The agent must be able to handle failures.
@@ -379,33 +433,18 @@ Conduct regular audit reviews of logs. Look for abuse patterns: path traversal a
 
 ---
 
-## Integration with LangChain4j
+## How Frameworks Turn Methods into Tools
 
-### Declarative Approach with Annotations
+Frameworks in every language offer the same shortcut: write an ordinary method or function, mark it as a tool, and let the framework build the definition the model sees. On the JVM, LangChain4j and Spring AI both mark tool methods with a `@Tool` annotation and describe parameters with annotations of their own; Python SDKs use a decorator and read the type hints and the docstring (examples from 2025 and 2026). The mechanism underneath is the same. The framework reads the name, the parameter types, and the descriptions, generates a JSON Schema, and sends it with each request. When the model returns a call, the framework parses the JSON arguments into the declared types, invokes the method, and serializes the return value as the tool result.
 
-LangChain4j offers a convenient way to create tools through annotations. An ordinary Java method becomes a tool by adding the `@Tool` annotation. Method parameters automatically become tool parameters.
+The shortcut moves part of the tool's contract into generated code, so check four things before relying on it:
 
-This approach minimizes boilerplate code. There is no need to create classes, implement interfaces, or describe schemas manually. The framework extracts all necessary information from the method signature and annotations.
+- **The generated schema.** Print it, or snapshot it in a test, and review it as you would hand-written JSON: types, required fields, enums, and descriptions. An upgrade that changes how the framework maps a type changes what the model sees with no change in your code.
+- **What happens when the method throws.** Some frameworks return the exception message to the model as the tool result, others end the call with an error, and many let you choose. The message the model receives should say what failed and what it can do next, and it must not carry stack traces or secrets.
+- **Where validation and policy run.** Schema validation of the arguments is the minimum. The risk and permission checks belong in front of the handler, in the Executor described above, whether the framework offers a hook for them or your code wraps the method.
+- **The loop limit.** A framework that runs the tool-call loop for you caps the number of rounds somewhere. Find the cap and set it to what the task needs.
 
-The `@P` annotation on parameters adds descriptions that the model uses for correct argument filling. The better these descriptions are, the more accurately the model will call tools.
-
-Advantages of the annotation approach: minimal boilerplate (focus on logic rather than infrastructure), automatic JSON Schema generation from Java types, type safety (the compiler checks types), and ease of testing (tools are ordinary Java methods).
-
-Annotations in LangChain4j also support additional parameters: description for a detailed tool description, name for explicitly specifying the name (if the method name is unsatisfactory), and return value descriptions for explaining the result format.
-
-### Automatic Integration
-
-When creating an agent via `AiServices.builder()`, tools are registered automatically. The framework analyzes the object with annotated methods, extracts schemas and descriptions, and formats them into a format the model understands.
-
-When the model generates a tool call, the framework automatically finds the corresponding method, converts arguments from JSON to Java types, calls the method, and formats the result back.
-
-The developer can focus on the business logic of tools without being distracted by infrastructure details.
-
-LangChain4j handles edge cases automatically: exceptions inside tool methods are caught and formatted into error messages understandable to the model, null values are handled correctly (if the parameter is nullable), and collections and complex objects are serialized to JSON automatically.
-
-The framework also supports advanced scenarios: async tools (methods can return CompletableFuture), streaming results (for long-running operations), and context injection (access to chat memory or user context inside a tool).
-
-Integration with Spring Boot is especially convenient: tools can be Spring beans with dependency injection, which simplifies access to services, repositories, and other application components.
+The same contract can live outside any framework: a method, its JSON Schema, and an executor that validates, authorizes, and runs it. An MCP server packages that contract so any MCP host can use it, which keeps the tools when the framework around them changes (Module 07, AI Frameworks Overview).
 
 ---
 
@@ -483,332 +522,4 @@ Reasoning models benefit from **descriptive tool schemas**: detailed parameter d
 
 9. **Reasoning models change tool use patterns**. Tool-integrated reasoning enables planning and execution within a single thinking chain, reducing the need for explicit orchestration frameworks.
 
----
-
-## Practical Code Examples
-
-Below are full implementation examples of tools in Java using LangChain4j. The examples demonstrate three categories of tools: information retrieval, database operations, and file operations.
-
-### Example 1: Web Search Tool
-
-```java
-import dev.langchain4j.agent.tool.Tool;
-import dev.langchain4j.agent.tool.P;
-import java.util.List;
-import java.util.concurrent.TimeoutException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-// SearchApiClient, SearchResult, and ApiException stand for your search provider's SDK.
-public class WebSearchTools {
-
-    private static final Logger logger = LoggerFactory.getLogger(WebSearchTools.class);
-
-    private final SearchApiClient searchClient;
-
-    public WebSearchTools(SearchApiClient searchClient) {
-        this.searchClient = searchClient;
-    }
-
-    @Tool("Searches for up-to-date information on the internet. Use for fresh news, " +
-          "current prices, events after the model's training cutoff. Do NOT use for historical facts.")
-    public String searchWeb(
-            @P("Search query in English, specific and concise")
-            String query,
-
-            @P("Number of results to return (1-10)")
-            int maxResults) {
-
-        try {
-            // Input parameter validation
-            if (query == null || query.trim().isEmpty()) {
-                return "Error: search query cannot be empty";
-            }
-
-            if (maxResults < 1 || maxResults > 10) {
-                maxResults = 3; // Default value
-            }
-
-            // Execute search with timeout
-            List<SearchResult> results = searchClient.search(query, maxResults);
-
-            // Format results for the model
-            StringBuilder response = new StringBuilder();
-            response.append(String.format("Found %d results for query '%s':\n\n",
-                                         results.size(), query));
-
-            for (int i = 0; i < results.size(); i++) {
-                SearchResult result = results.get(i);
-                response.append(String.format("%d. %s\n", i + 1, result.getTitle()));
-                response.append(String.format("   URL: %s\n", result.getUrl()));
-                response.append(String.format("   %s\n\n", result.getSnippet()));
-            }
-
-            return response.toString();
-
-        } catch (TimeoutException e) {
-            return "Error: search API response timed out. " +
-                   "Try rephrasing the query.";
-        } catch (ApiException e) {
-            return "Error: search service is temporarily unavailable. " +
-                   "Try using your own knowledge.";
-        } catch (Exception e) {
-            // Logging for debugging
-            logger.error("Unexpected error during search: {}", e.getMessage());
-            return "An unexpected error occurred while performing the search.";
-        }
-    }
-}
-```
-
-### Example 2: Database Tool
-
-```java
-import dev.langchain4j.agent.tool.Tool;
-import dev.langchain4j.agent.tool.P;
-import java.sql.*;
-import java.util.*;
-import javax.sql.DataSource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-public class DatabaseTools {
-
-    private static final Logger logger = LoggerFactory.getLogger(DatabaseTools.class);
-
-    private final DataSource dataSource;
-    private final Set<String> allowedTables = Set.of("users", "orders", "products");
-
-    public DatabaseTools(DataSource dataSource) {
-        this.dataSource = dataSource;
-    }
-
-    @Tool("Executes a SQL SELECT query against the database. Read-only access ONLY. " +
-          "Available tables: users, orders, products. INSERT/UPDATE/DELETE queries are forbidden.")
-    public String queryDatabase(
-            @P("SQL SELECT query. Use only SELECT, no data modifications")
-            String sqlQuery) {
-
-        try {
-            // Security validation: only SELECT queries allowed
-            String normalizedQuery = sqlQuery.trim().toLowerCase();
-            if (!normalizedQuery.startsWith("select")) {
-                return "Error: only SELECT queries are allowed. " +
-                       "Modifying operations (INSERT/UPDATE/DELETE) are forbidden.";
-            }
-
-            // Check for usage of allowed tables
-            boolean containsAllowedTable = allowedTables.stream()
-                .anyMatch(table -> normalizedQuery.contains(table));
-
-            if (!containsAllowedTable) {
-                return String.format("Error: query must use one of the allowed tables: %s",
-                                   String.join(", ", allowedTables));
-            }
-
-            // Execute query with time limit
-            try (Connection conn = dataSource.getConnection();
-                 Statement stmt = conn.createStatement()) {
-
-                stmt.setQueryTimeout(30); // 30 seconds maximum
-
-                // Limit row count to prevent context overload
-                String limitedQuery = sqlQuery;
-                if (!normalizedQuery.contains("limit")) {
-                    limitedQuery += " LIMIT 50";
-                }
-
-                try (ResultSet rs = stmt.executeQuery(limitedQuery)) {
-                    return formatResultSet(rs);
-                }
-            }
-
-        } catch (SQLTimeoutException e) {
-            return "Error: query is taking too long to execute. " +
-                   "Try simplifying the conditions or adding indexes.";
-        } catch (SQLException e) {
-            return String.format("SQL error: %s. Check the query syntax.",
-                               e.getMessage());
-        } catch (Exception e) {
-            logger.error("Error executing database query: {}", e.getMessage());
-            return "An error occurred while accessing the database.";
-        }
-    }
-
-    private String formatResultSet(ResultSet rs) throws SQLException {
-        ResultSetMetaData metaData = rs.getMetaData();
-        int columnCount = metaData.getColumnCount();
-
-        StringBuilder result = new StringBuilder();
-
-        // Column headers
-        for (int i = 1; i <= columnCount; i++) {
-            result.append(metaData.getColumnName(i));
-            if (i < columnCount) result.append(" | ");
-        }
-        result.append("\n");
-        result.append("-".repeat(50)).append("\n");
-
-        // Data (maximum 50 rows)
-        int rowCount = 0;
-        while (rs.next() && rowCount < 50) {
-            for (int i = 1; i <= columnCount; i++) {
-                result.append(rs.getString(i));
-                if (i < columnCount) result.append(" | ");
-            }
-            result.append("\n");
-            rowCount++;
-        }
-
-        result.append(String.format("\n(Rows displayed: %d)", rowCount));
-        return result.toString();
-    }
-}
-```
-
-### Example 3: File Tools
-
-```java
-import dev.langchain4j.agent.tool.Tool;
-import dev.langchain4j.agent.tool.P;
-import java.nio.file.*;
-import java.io.IOException;
-
-public class FileTools {
-
-    private final Path allowedDirectory;
-
-    public FileTools(String allowedDirectoryPath) {
-        this.allowedDirectory = Paths.get(allowedDirectoryPath).toAbsolutePath().normalize();
-    }
-
-    @Tool("Reads the contents of a text file. Read-only, does not modify the file.")
-    public String readFile(
-            @P("Relative path to the file within the allowed directory")
-            String relativePath) {
-
-        try {
-            // Protection against path traversal attacks
-            Path requestedPath = allowedDirectory.resolve(relativePath).normalize();
-
-            if (!requestedPath.startsWith(allowedDirectory)) {
-                return "Security error: attempted access outside the allowed directory.";
-            }
-
-            if (!Files.exists(requestedPath)) {
-                return String.format("Error: file '%s' not found.", relativePath);
-            }
-
-            if (!Files.isRegularFile(requestedPath)) {
-                return "Error: the specified path is not a file.";
-            }
-
-            // Check file size (maximum 1 MB)
-            long fileSize = Files.size(requestedPath);
-            if (fileSize > 1_000_000) {
-                return String.format("Error: file is too large (%d bytes). " +
-                                   "Maximum size: 1 MB.", fileSize);
-            }
-
-            // Read contents
-            String content = Files.readString(requestedPath);
-
-            return String.format("File contents '%s' (%d characters):\n\n%s",
-                               relativePath, content.length(), content);
-
-        } catch (IOException e) {
-            return String.format("Error reading file: %s", e.getMessage());
-        }
-    }
-
-    @Tool("Writes text to a file. WARNING: overwrites the existing file!")
-    public String writeFile(
-            @P("Relative path to the file to write")
-            String relativePath,
-
-            @P("Text content to write to the file")
-            String content) {
-
-        try {
-            Path targetPath = allowedDirectory.resolve(relativePath).normalize();
-
-            // Security validation
-            if (!targetPath.startsWith(allowedDirectory)) {
-                return "Security error: attempted write outside the allowed directory.";
-            }
-
-            // Create parent directories if needed
-            Path parentDir = targetPath.getParent();
-            if (parentDir != null && !Files.exists(parentDir)) {
-                Files.createDirectories(parentDir);
-            }
-
-            // Write the file
-            Files.writeString(targetPath, content, StandardOpenOption.CREATE,
-                            StandardOpenOption.TRUNCATE_EXISTING);
-
-            return String.format("File '%s' written successfully (%d characters).",
-                               relativePath, content.length());
-
-        } catch (IOException e) {
-            return String.format("Error writing file: %s", e.getMessage());
-        }
-    }
-}
-```
-
-### Tool Registration and Usage
-
-```java
-import com.zaxxer.hikari.HikariConfig;
-import com.zaxxer.hikari.HikariDataSource;
-import dev.langchain4j.memory.chat.MessageWindowChatMemory;
-import dev.langchain4j.model.chat.ChatModel;
-import dev.langchain4j.model.openai.OpenAiChatModel;
-import dev.langchain4j.service.AiServices;
-import javax.sql.DataSource;
-
-public class AgentApplication {
-
-    public static void main(String[] args) {
-        // Initialize the language model; the model ID comes from configuration
-        ChatModel model = OpenAiChatModel.builder()
-            .apiKey(System.getenv("OPENAI_API_KEY"))
-            .modelName(System.getenv().getOrDefault("OPENAI_MODEL", "gpt-6-sol"))
-            .build();
-
-        // Create tools
-        WebSearchTools webTools = new WebSearchTools(new SearchApiClient());
-        DatabaseTools dbTools = new DatabaseTools(createDataSource());
-        FileTools fileTools = new FileTools("/safe/workspace");
-
-        // Register the agent with tools
-        Assistant assistant = AiServices.builder(Assistant.class)
-            .chatModel(model)
-            .tools(webTools, dbTools, fileTools)
-            .chatMemory(MessageWindowChatMemory.withMaxMessages(10))
-            .build();
-
-        // Use the agent
-        String response = assistant.chat(
-            "Find the latest AI news and save a summary to the file ai_news.txt"
-        );
-
-        System.out.println(response);
-    }
-
-    // A read-only database role backs up the SELECT-only check in DatabaseTools
-    private static DataSource createDataSource() {
-        HikariConfig config = new HikariConfig();
-        config.setJdbcUrl(System.getenv("DB_URL"));
-        config.setUsername(System.getenv("DB_READONLY_USER"));
-        config.setPassword(System.getenv("DB_READONLY_PASSWORD"));
-        config.setReadOnly(true);
-        return new HikariDataSource(config);
-    }
-
-    interface Assistant {
-        String chat(String userMessage);
-    }
-}
-```
+10. **A framework's generated tool schema is part of your contract**. Snapshot it in a test, and find out what the framework does when a tool throws and how many tool rounds it allows.

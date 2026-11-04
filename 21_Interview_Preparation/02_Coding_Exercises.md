@@ -24,6 +24,31 @@ Step 3 Applying softmax: the softmax function is applied to the scores along the
 
 Step 4 Weighted summation: the final output is obtained by multiplying the attention weight matrix by the value matrix V. This creates a contextualized representation where each token is enriched with information from other tokens according to the attention weights.
 
+### Reference Implementation
+
+The weights arrive as arguments, as trained parameters would, and the optional causal mask covers the follow-up question interviewers usually ask next. The last line checks that each row of weights sums to one and that no token attends to a later one.
+
+```python
+import numpy as np
+
+def self_attention(X, W_q, W_k, W_v, causal=False):
+    """X: (seq_len, d_model); W_q, W_k, W_v: (d_model, d_k). Returns output and weights."""
+    Q, K, V = X @ W_q, X @ W_k, X @ W_v                 # each (seq_len, d_k)
+    scores = Q @ K.T / np.sqrt(K.shape[-1])            # (seq_len, seq_len)
+    if causal:                                         # token i sees positions 0..i only
+        scores = np.where(np.tril(np.ones_like(scores)) == 1, scores, -1e9)
+    scores = scores - scores.max(axis=-1, keepdims=True)   # stable softmax
+    weights = np.exp(scores)
+    weights = weights / weights.sum(axis=-1, keepdims=True)
+    return weights @ V, weights
+
+rng = np.random.default_rng(0)
+X = rng.standard_normal((5, 8))                        # 5 tokens, d_model = 8
+W_q, W_k, W_v = (rng.standard_normal((8, 4)) / np.sqrt(8) for _ in range(3))
+out, w = self_attention(X, W_q, W_k, W_v, causal=True)
+print(out.shape, np.allclose(w.sum(axis=-1), 1.0), np.allclose(np.triu(w, 1), 0.0))  # (5, 4) True True
+```
+
 ### Key Discussion Points
 
 Why divide by the square root of d_k: without this, dot products grow with dimensionality proportionally to d_k, softmax concentrates at extreme values (zero or one), gradients in flat regions of softmax become very small, scaling preserves the variance of scores regardless of dimensionality.
@@ -170,6 +195,41 @@ Tokenization with the trained model: to tokenize a new word, the saved merges ar
 
 Example on the corpus "low lower lowest": Merge 1 ("l", "o") produces "lo" (occurs in low, lower, lowest), Merge 2 ("lo", "w") produces "low" (occurs in all three), Merge 3 ("low", "e") produces "lowe" (only in lower, lowest). Result: the frequent word "low" becomes a single token, the rare word "lowest" is split into "low" plus "est" or a similar combination.
 
+### Reference Implementation
+
+The standard library is enough. The merge has to respect symbol boundaries: a plain string replace of "o w" would also fire inside "lo w", which is the bug this version avoids.
+
+```python
+import re
+from collections import Counter
+
+def train_bpe(corpus, num_merges):
+    """Learn merge rules from a list of words; returns the merges in the order learned."""
+    vocab = Counter(' '.join(list(word) + ['</w>']) for word in corpus)   # "l o w </w>": 3
+    merges = []
+    for _ in range(num_merges):
+        pairs = Counter()
+        for word, freq in vocab.items():
+            symbols = word.split()
+            for pair in zip(symbols, symbols[1:]):      # every occurrence, weighted by frequency
+                pairs[pair] += freq
+        if not pairs:
+            break
+        best = max(pairs, key=pairs.get)
+        merges.append(best)
+        vocab = merge_pair(best, vocab)
+    return merges
+
+def merge_pair(pair, vocab):
+    """Merge a pair only at symbol boundaries, so ("o", "w") never matches inside "lo w"."""
+    pattern = re.compile(r'(?<!\S)' + re.escape(' '.join(pair)) + r'(?!\S)')
+    return Counter({pattern.sub(''.join(pair), word): freq for word, freq in vocab.items()})
+
+corpus = ['low', 'low', 'low', 'lower', 'lower', 'lowest']
+print(train_bpe(corpus, num_merges=5))
+# [('l', 'o'), ('lo', 'w'), ('low', '</w>'), ('low', 'e'), ('lowe', 'r')]
+```
+
 ### Key Points
 
 Why BPE works: frequent words and subwords are compressed into single tokens (efficiency), rare words are split into known subtokens (coverage without a huge dictionary), balance between vocabulary size (memory, embedding matrix) and sequence length (compute), can represent any text through sufficient decomposition into characters (no UNK tokens), morphologically similar words receive similar tokenizations ("play", "playing", "player").
@@ -315,174 +375,3 @@ Practice on paper: interviews are often on a whiteboard. Know formulas by heart:
 6. **Know the complexity and trade-offs for every algorithm you implement.** Being able to state "attention is O(n^2 d) in time and O(n^2) in space, which is why sparse and linear alternatives exist" shows the depth interviewers expect at Senior/Staff+ level.
 
 7. **Practice all ten exercises until you can write them from memory.** Self-attention, multi-head attention, LSTM, K-Means, backpropagation, BPE tokenizer, cosine similarity search, LoRA, RoPE, and sparse attention form the canonical interview set.
-
----
-
-## Practical Code Examples
-
-### 1. Self-Attention Mechanism
-
-```python
-import numpy as np
-
-def self_attention(X, d_k):
-    """
-    Single-head self-attention implementation
-
-    Args:
-        X: input sequence (seq_len, d_model)
-        d_k: dimensionality for Q, K, V projections
-    Returns:
-        output: contextualized representation (seq_len, d_k)
-    """
-    seq_len, d_model = X.shape
-
-    # Initialize weight matrices (learnable parameters in practice)
-    W_q = np.random.randn(d_model, d_k) / np.sqrt(d_model)
-    W_k = np.random.randn(d_model, d_k) / np.sqrt(d_model)
-    W_v = np.random.randn(d_model, d_k) / np.sqrt(d_model)
-
-    # Step 1: Linear projections into Q, K, V
-    Q = X @ W_q  # (seq_len, d_k)
-    K = X @ W_k  # (seq_len, d_k)
-    V = X @ W_v  # (seq_len, d_k)
-
-    # Step 2: Compute attention scores with scaling
-    scores = Q @ K.T / np.sqrt(d_k)  # (seq_len, seq_len)
-
-    # Step 3: Apply softmax to obtain attention weights
-    # Subtract max for numerical stability
-    scores_shifted = scores - np.max(scores, axis=-1, keepdims=True)
-    exp_scores = np.exp(scores_shifted)
-    attention_weights = exp_scores / np.sum(exp_scores, axis=-1, keepdims=True)
-
-    # Step 4: Weighted summation of values
-    output = attention_weights @ V  # (seq_len, d_k)
-
-    return output, attention_weights
-
-# Usage example
-X = np.random.randn(5, 8)  # 5 tokens, dimensionality 8
-output, weights = self_attention(X, d_k=4)
-print(f"Output shape: {output.shape}")  # (5, 4)
-print(f"Attention weights:\n{weights}")
-```
-
-### 2. BPE Tokenizer Basic Implementation
-
-```python
-import re
-from collections import defaultdict, Counter
-
-def get_pairs(symbols):
-    """Get all adjacent symbol pairs, one entry per occurrence"""
-    return list(zip(symbols, symbols[1:]))
-
-def train_bpe(corpus, num_merges):
-    """
-    Train a BPE tokenizer
-
-    Args:
-        corpus: list of words for training
-        num_merges: number of merge operations
-    Returns:
-        merges: list of pairs to merge in execution order
-    """
-    # Initialization: each word as a sequence of characters
-    vocab = defaultdict(int)
-    for word in corpus:
-        # Add end-of-word marker
-        vocab[' '.join(list(word) + ['</w>'])] += 1
-
-    merges = []
-
-    for i in range(num_merges):
-        # Count frequency of all character pairs
-        pairs = defaultdict(int)
-        for word, freq in vocab.items():
-            symbols = word.split()
-            for pair in get_pairs(symbols):
-                pairs[pair] += freq
-
-        if not pairs:
-            break
-
-        # Find the most frequent pair
-        best_pair = max(pairs, key=pairs.get)
-        merges.append(best_pair)
-
-        # Merge this pair in all words
-        vocab = merge_vocab(best_pair, vocab)
-
-    return merges
-
-def merge_vocab(pair, vocab):
-    """Merge a symbol pair in all words, only at symbol boundaries"""
-    bigram = re.escape(' '.join(pair))
-    # Lookarounds stop the pair ("o", "w") from matching inside "lo w" or "o we"
-    pattern = re.compile(r'(?<!\S)' + bigram + r'(?!\S)')
-    replacement = ''.join(pair)
-    return {pattern.sub(replacement, word): freq for word, freq in vocab.items()}
-
-# Usage example
-corpus = ['low', 'low', 'low', 'lower', 'lower', 'lowest']
-merges = train_bpe(corpus, num_merges=5)
-print("Learned merges:", merges[:3])
-```
-
-### 3. Simple Gradient Descent
-
-```python
-import numpy as np
-
-def gradient_descent(X, y, learning_rate=0.01, epochs=100):
-    """
-    Gradient descent for linear regression
-
-    Args:
-        X: features (n_samples, n_features)
-        y: target values (n_samples,)
-        learning_rate: learning rate
-        epochs: number of epochs
-    Returns:
-        weights: learned weights (n_features,)
-        bias: learned bias (scalar)
-        losses: loss history
-    """
-    n_samples, n_features = X.shape
-
-    # Initialize parameters
-    weights = np.zeros(n_features)
-    bias = 0
-    losses = []
-
-    for epoch in range(epochs):
-        # Forward pass: compute predictions
-        y_pred = X @ weights + bias
-
-        # Compute loss (MSE)
-        loss = np.mean((y_pred - y) ** 2)
-        losses.append(loss)
-
-        # Backward pass: compute gradients
-        error = y_pred - y
-        dw = (2 / n_samples) * (X.T @ error)
-        db = (2 / n_samples) * np.sum(error)
-
-        # Update parameters
-        weights -= learning_rate * dw
-        bias -= learning_rate * db
-
-    return weights, bias, losses
-
-# Usage example
-np.random.seed(42)
-X = np.random.randn(100, 3)  # 100 samples, 3 features
-true_weights = np.array([2.5, -1.3, 0.8])
-y = X @ true_weights + np.random.randn(100) * 0.1  # small noise
-
-weights, bias, losses = gradient_descent(X, y, learning_rate=0.1, epochs=200)
-print(f"True weights: {true_weights}")
-print(f"Found weights: {weights}")
-print(f"Final loss: {losses[-1]:.4f}")
-```

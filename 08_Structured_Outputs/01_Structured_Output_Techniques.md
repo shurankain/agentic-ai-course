@@ -22,7 +22,7 @@ Structured output methods range on a scale from "hoping for the best" to "guaran
 
 **Level 1: Prompt engineering.** You ask the model to return JSON: "Please respond with a JSON object containing fields name, age, and occupation." Modern models understand JSON thanks to training on code and documentation. It works often but without guarantees. The model adds comments, uses single quotes, forgets brackets. This is a request, not a contract.
 
-**Level 2: JSON Mode.** Providers (OpenAI, Anthropic) offer a mode that guarantees valid JSON. The system forcibly closes brackets and fixes syntax. The result always parses. However, only syntactic correctness is guaranteed. It could be {"random": "data"} instead of {"name": "John", "age": 30}. Structure is not controlled.
+**Level 2: JSON Mode.** Some providers offer a mode that guarantees valid JSON; OpenAI's JSON mode, added in November 2023, was the first widely used one. Decoding is constrained to valid JSON, so the result always parses. However, only syntactic correctness is guaranteed. It could be {"random": "data"} instead of {"name": "John", "age": 30}. Structure is not controlled.
 
 **Level 3: JSON Schema / Function Calling.** An exact result schema is specified. In OpenAI: via Function Calling, in Anthropic: via Tool Use. It is guaranteed through **constrained decoding**, at each generation step, the model's logit probabilities are masked so that only tokens that are valid continuations of the schema can be sampled. A finite automaton tracks the current position in the schema: after an opening brace, only key tokens or a closing brace are allowed; after a key, a colon; after a colon: the start of a value of the correct type. The model literally cannot produce invalid JSON because invalid tokens have zero probability.
 
@@ -44,25 +44,21 @@ Different tasks require different levels of guarantees. Excessive complexity cre
 
 **Critical applications:** Finance, healthcare, legal documents: add validation and retry. Three requests with a correct result are better than one with an error that costs millions.
 
-## Frameworks for Java
+## Typed Mapping in Application Frameworks
 
-**LangChain4j AI Services**: a declarative approach through interfaces with methods that return Java objects. The framework automatically generates prompts, parses responses, and handles errors. Type safety at compile time. The most convenient approach for Java developers.
+Application frameworks add a route on top of these levels: the developer names a type, and the framework derives a JSON Schema from it, sends the request through a mechanism the provider supports, and returns an instance of the type. On the JVM, LangChain4j does this when an AI Service method returns a record or a class, and Spring AI when a chat call asks for an entity of a given class (Module 07, LangChain4j, and Module 07, Spring AI). In Python, libraries such as Instructor and Pydantic AI do the same from a Pydantic model.
 
-**Spring AI Output Converters**: integration into the Spring ecosystem. BeanOutputConverter generates instructions from Java classes, MapOutputConverter works with dynamic structures. Configuration through beans and configuration files.
+The convenience hides two choices that decide the guarantee. One is the mechanism the framework picked for the provider and model: a native structured-output mode, a forced tool call, or format instructions followed by parsing, which give different guarantees (Level 1 against Level 3). The other is what happens when the reply does not fit the type: an exception, a retry with the error sent back, or a partly filled object. Check both in the configuration you deploy. Direct use of the provider's API, with the schema written by hand and the reply parsed in your own code, gives full control at the cost of more code.
 
-**Direct API usage**: full control through OpenAI or Anthropic APIs with manual schema construction and parsing. More code, more flexibility. For non-standard scenarios and optimizations.
-
-## Choosing Between the Five Techniques
+## Choosing Between the Techniques
 
 **Prompt engineering** asks the model to return JSON with specific fields and a format example. Problems: the model wraps JSON in markdown blocks, adds preambles, uses single quotes, forgets brackets, adds comments. The solution is a response cleaning layer (remove markdown, extract JSON, parse). Works in 80-90% of cases, but the code is fragile. For prototypes and non-critical experiments.
 
-**JSON Mode** guarantees valid JSON: the system monitors brackets, quotes, commas. In OpenAI, this is the responseFormat("json_object") parameter; in Anthropic: a flag in the request. Syntax is guaranteed, but not structure: it could be {"random": "stuff"} instead of {"name": "John"}. For cases with flexible data schemas, such as extracting arbitrary facts.
+**JSON Mode** guarantees valid JSON: decoding keeps brackets, quotes, and commas valid. In OpenAI's API it is a response format setting. Syntax is guaranteed, but not structure: it could be {"random": "stuff"} instead of {"name": "John"}. For cases with flexible data schemas, such as extracting arbitrary facts.
 
-**Function Calling** describes an exact JSON Schema: fields, types, required properties, descriptions. In LangChain4j, a ToolSpecification with parameters is created. The model "calls a function" with the required arguments, and you intercept them. For example, for an invoice: invoiceNumber (string), vendorName (string), totalAmount (number), currency (string), dueDate (ISO string). The model must return exactly these fields. If information is unavailable. It returns null, but the structure is preserved. For integrations with databases, APIs, and financial systems.
+**Function Calling** describes an exact JSON Schema: fields, types, required properties, descriptions. The model "calls a function" with the required arguments, and you intercept them. For example, for an invoice: invoiceNumber (string), vendorName (string), totalAmount (number), currency (string), dueDate (ISO string). The model must return exactly these fields. If information is unavailable, it returns null, and the structure is preserved. For integrations with databases, APIs, and financial systems.
 
-**LangChain4j AI Services** uses a declarative approach through interfaces. A method is annotated with @UserMessage containing a prompt and returns the desired structure. The framework automatically: analyzes the return type, generates JSON Schema, creates a ToolSpecification, sends a request with Function Calling, parses the arguments, creates an object, and returns a type-safe result. Type safety at compile time, IDE autocompletion for fields, safe refactoring. The most convenient approach for Java applications.
-
-**Spring AI** integrates with ChatClient. The.entity(CustomerInfo.class) method automatically analyzes the class structure, generates instructions, converts the response, and handles errors. It supports ParameterizedTypeReference for collections: List<OrderItem>, Map<String, Product>. A natural choice for Spring applications with @Configuration setup and dependency injection.
+**Typed mapping in a framework** derives the schema from a class or record, sends the request through one of the mechanisms above, parses the reply, and returns a typed object, so the calling code never handles JSON. It suits applications whose types already exist. Its guarantee is that of the mechanism the framework chose, so check it per provider.
 
 ## Provider Comparison for Structured Outputs
 
@@ -178,6 +174,6 @@ Guarantee levels: prompt engineering (hope only), JSON Mode (syntax), Function C
 
 The choice depends on criticality: prompts for prototypes, Function Calling for integrations, and the full stack with validation for critical systems.
 
-Java ecosystem: LangChain4j AI Services (declarative approach), Spring AI (Spring integration). They hide the complexity of working with JSON Schema and parsing.
+Application frameworks map a reply to a type the developer names, in Java and Python alike. They hide the JSON Schema and the parsing, and with them the mechanism they chose and their behavior on a reply that does not fit, so check both.
 
 Decision models answer closed questions with typed probabilities and no text, at a fraction of a generative call's cost, which suits routing, tool selection, guardrails, and rubric grading. No vendor published calibration data at launch, so measure calibration on your own labeled sample before choosing a threshold.

@@ -78,7 +78,7 @@ Modules 15, 16, 17, and 20, together with Module 01, Interpretability, are depth
 
 ## Languages and Code
 
-The course teaches architecture and decisions rather than syntax, so most lessons carry tables, worked numbers, and prose walkthroughs instead of listings. Where a listing earns its place, such as a prompt structure, framework wiring, or a guardrail configuration, it is in Python or Java. The concepts hold in any language, and each language has its own place in the systems the lessons describe.
+The course teaches architecture and decisions rather than syntax, so most lessons carry tables, worked numbers, and prose walkthroughs instead of listings. Where code earns its place, it is a short sketch in Python or Java built from stable primitives: the language's standard library, a protocol's message shape such as an MCP tool definition, a data format, or pseudocode. No listing depends on a framework's current API, which can change within months; frameworks appear in Module 07 as design cases, each with its pattern and its dated history. Prompts appear as plain text. The concepts hold in any language, and each language has its own place in the systems the lessons describe.
 
 | Language | Where the course places it | Boundary to keep explicit |
 |---|---|---|

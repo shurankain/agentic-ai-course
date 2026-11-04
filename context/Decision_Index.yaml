@@ -363,7 +363,7 @@
       hash: de77a709a4f1
     - heading: Streaming Responses
       purpose: Why streaming shortens perceived wait, how server-sent events deliver tokens, and when a web client needs WebSocket instead
-      hash: 79c84974870a
+      hash: c65da9b19d0d
     - heading: Rate Limiting and Retry
       purpose: Request and token limits, exponential backoff with jitter, Retry-After, a token bucket for proactive control, and a pointer to queueing theory
       hash: 3db6f883290e
@@ -575,8 +575,8 @@
     - llm-basics
   sections:
     - heading: 'Self-Attention: Concept and Math'
-      purpose: The attention formula, why scores are divided by the square root of the key dimension, multi-head attention, and the causal mask
-      hash: 5cd551bc917d
+      purpose: The attention formula, why scores are divided by the square root of the key dimension, multi-head attention, the causal mask, and the four implementation steps with masking and a stable softmax
+      hash: 93ee8971fbc3
     - heading: Positional Encoding
       purpose: Sinusoidal encodings and RoPE, which rotates queries and keys to encode relative position
       hash: 2b95f32f3c42
@@ -602,18 +602,14 @@
       purpose: Why naive attention is bound by memory transfers, tiling in on-chip SRAM with online softmax, and the reported gains of later versions
       hash: 13c836dfacaf
     - heading: Text Generation
-      purpose: The autoregressive loop with temperature and top-p sampling, in brief
-      hash: bce96a19fe2a
+      purpose: The autoregressive loop with temperature and top-p sampling, and the top-p procedure step by step
+      hash: 0bc3b0d4fb35
     - heading: Interview Tips
       purpose: Four typical interview questions with expected answer points, and red flags interviewers watch for
       hash: c77402a988cf
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 8022e8e5cba3
-    - heading: Concepts in Action
-      purpose: Prose walkthroughs of scaled dot-product and multi-head attention code and of a top-p generation loop
-      hash: d19e951c22b7
-
+      hash: e6b818212d5e
 # Module 02: Prompt Engineering
 
 - id: prompting-basics
@@ -669,12 +665,12 @@
     - heading: Iterative Development Process
       purpose: A seven-step cycle from a minimal prompt through testing, error analysis, and simplification to documentation
       hash: e1e81ee7ef47
+    - heading: Practical Prompt Examples
+      purpose: Four sample prompts for zero-shot code analysis, few-shot review classification, chain-of-thought system design, and a code review agent
+      hash: 52cd662b6b43
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: b7a8da016304
-    - heading: Practical Prompt Examples
-      purpose: Four sample prompts for zero-shot code analysis, few-shot review classification, chain-of-thought system design, and a code review agent
-      hash: cd2edd408a2b
 - id: advanced-prompting
   kind: lesson
   source_path: 02_Prompt_Engineering/02_Advanced_Prompting.md
@@ -732,12 +728,12 @@
     - heading: 'Prompt Chaining: Decomposing Complexity'
       purpose: Splitting a task into chained prompts, gains in modularity and debugging, and costs in error accumulation and latency
       hash: 2f529673e59c
+    - heading: Practical Prompt Examples
+      purpose: Worked ReAct, tree of thoughts, and self-consistency prompts, with a note on when each applies
+      hash: 2cf29aba9a61
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 16e314ffb2df
-    - heading: Practical Prompt Examples
-      purpose: Worked ReAct, tree of thoughts, and self-consistency prompts, with a note on when each applies
-      hash: f4645d4daa6c
 - id: agent-prompts
   kind: lesson
   source_path: 02_Prompt_Engineering/03_Agent_Prompts.md
@@ -797,12 +793,12 @@
     - heading: 'Prompt Injection Resistance: Protecting Agent Systems'
       purpose: Why agents are exposed, four attack types, prompt-level defenses such as separation and sandwiching, and architectural controls like least privilege
       hash: 77d3035b4094
+    - heading: Practical Prompt Examples
+      purpose: Templates for a code agent system prompt, a tool definition in MCP form with a read-only hint that clients treat as untrusted, a planning prompt, and a self-correction prompt
+      hash: ba9939ec955a
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: ff10e8f4c953
-    - heading: Practical Prompt Examples
-      purpose: Templates for a code agent system prompt, a JSON tool description, a planning prompt, and a self-correction prompt
-      hash: b2defff37492
 - id: prompt-optimization
   kind: lesson
   source_path: 02_Prompt_Engineering/04_Prompt_Optimization.md
@@ -1204,14 +1200,14 @@
       purpose: Factors and errors in tool selection, plugin bundles, semantic search, hierarchies, adaptive selection, forcing a call, and when parallel calls are safe
       hash: 13e427278e77
     - heading: Execution and Error Handling
-      purpose: The executor as a protective layer with risk classes, policy before the handler, and caller identity, then retries, fallbacks, and result truncation
-      hash: f5ad14c8e528
+      purpose: The executor as a protective layer with risk classes, policy before the handler, and caller identity, a plain Java executor sketch that treats a timed-out write as an unknown outcome, then retries, fallbacks, and result truncation
+      hash: e460fc7a84b7
     - heading: Tool Security
       purpose: Least privilege and RBAC per tool, layered sandboxing with resource limits, four kinds of input validation, and audit logging with anomaly alerts
       hash: 710af4c8ee78
-    - heading: Integration with LangChain4j
-      purpose: How LangChain4j turns annotated Java methods into tools and registers them with an AI service
-      hash: 06520841899e
+    - heading: How Frameworks Turn Methods into Tools
+      purpose: How frameworks generate tool definitions from annotated methods or decorated functions, and the four things to check, the generated schema, exception handling, where validation and policy run, and the loop limit
+      hash: f3a31aeb8c82
     - heading: 'Model Context Protocol (MCP): Standardized Tool Interface'
       purpose: MCP hosts, clients, servers, and three primitives, the trust risk of untrusted tool descriptions, and how MCP tools differ from native function calling
       hash: ad43d968e2fa
@@ -1220,10 +1216,7 @@
       hash: 31ca5d2f0dab
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: a9e5c2792643
-    - heading: Practical Code Examples
-      purpose: Java listings in LangChain4j for a web search tool, a read-only database tool, file read and write tools, and agent registration
-      hash: 74c77859a760
+      hash: 0f2e7afc9897
 - id: planning
   kind: lesson
   source_path: 03_AI_Agents_Core/04_Planning.md
@@ -2685,7 +2678,7 @@
       hash: 689fcc8b4888
     - heading: Three Levels of Build Choice
       purpose: Three levels from a hand-written loop to a rented harness, and the needs, such as durable state or approval steps, that justify a framework
-      hash: fcc497898e62
+      hash: 09422435e439
     - heading: What a Framework Buys and What It Costs
       purpose: Shared problems a framework solves, its four costs of churn, leaky abstraction, built-in assumptions, and exit cost, and why gap-filling features age first
       hash: 7a8445e65194
@@ -2712,170 +2705,177 @@
   source_path: 07_Frameworks/01_LangChain4j.md
   title: LangChain4j
   teaches: >-
-    LangChain4j gives Java a ChatModel interface over many providers and declarative AI
-    Services, in which an annotated interface is the contract and the framework generates an
-    implementation that handles prompts, memory, tool calls, retrieval, and parsing into typed
-    return values. A Spring Boot starter turns these services into injectable beans.
+    LangChain4j is a design case for the typed AI service, an interface the framework
+    implements by calling a model, with annotations for the instructions and the template and
+    the return type for the result. The pattern keeps intent in one place and hides the
+    assembled request, the tool loop, malformed replies, and the memory id, and an application
+    that keeps framework types out of its interfaces can leave by reimplementing them.
   topics:
-    - declarative AI Services
-    - ChatModel
-    - ChatMemory
-    - MessageWindowChatMemory
-    - ToolProvider
-    - ContentRetriever
-    - Spring Boot Starter
-    - structured responses
+    - typed AI service
+    - dynamic proxy
+    - memory id
+    - tool loop
+    - guardrails
+    - decision models
+    - Spring Boot
+    - stub model
   use_when:
     - adding model calls, tools, or retrieval to a Java or Spring Boot application
-    - exposing Java methods as tools, with a tool set chosen per request
-    - mapping model output to Java records through a typed return value
-    - keeping a separate conversation window per user in a JVM service
+    - designing an interface whose implementation calls a model, in any typed language
+    - reviewing what a declarative AI service sends to the model and does when a tool throws
+    - planning how to replace a framework that implements your interfaces
   avoid_using_as:
-    - a current reference for LangChain4j class names, starters, or supported providers
+    - a current reference for LangChain4j class names, settings, or default values
     - evidence that LangChain4j is the right default for every Java team
   dependencies:
     - tool-use
     - rag-basics
+    - frameworks-overview
   sections:
-    - heading: Architecture and Core Components
-      purpose: The ChatModel and EmbeddingModel abstractions, AI Services, short-term and long-term memory with when to use each, RAG components, and @Tool methods
-      hash: b380e4729858
-    - heading: Declarative AI Services
-      purpose: Why an annotated interface replaces imperative prompt assembly, system and user message annotations, typed returns with a generated JSON Schema, and moderators
-      hash: 697cdaeed8db
-    - heading: Spring Integration
-      purpose: The Spring Boot starter, auto-configuration that creates beans from the classpath and properties, and AI Services injected as beans
-      hash: 3c952dcbef27
-    - heading: Working with Tools
-      purpose: Tool definitions with @Tool and @P descriptions the model decides from, per-request tool sets through ToolProvider, and how results return to the model
-      hash: 4cc11d502749
-    - heading: Practical Architecture
-      purpose: A typical application as an annotated AI Service interface, a tools class, and assembly through AiServices.builder
-      hash: 226d57112d33
+    - heading: 'The Problem: Model Calls in a Typed Codebase'
+      purpose: Why hand-written model calls scatter prompt assembly, history, tool dispatch, and parsing across a Java service layer
+      hash: 1c8503579581
+    - heading: 'The Pattern: An Interface the Framework Implements'
+      purpose: The typed AI service built as a dynamic proxy, a standard-library Java sketch for routing support tickets to an enum, and what the pattern pays off
+      hash: 46cfab6d35e3
+    - heading: Memory, Tools, and Retrieval Behind the Interface
+      purpose: Chat memory windows keyed by id, tools from annotated methods chosen per request, content retrievers, input and output guardrails, decision models, and Spring Boot starters
+      hash: ed58fc61a1cb
+    - heading: What the Pattern Hides
+      purpose: The assembled request, the capped tool loop and the default handling of tool exceptions, replies that do not fit the return type, and a memory shared by mistake
+      hash: bb595a077657
+    - heading: How to Evaluate It
+      purpose: Five checks for a typed-service library, from request visibility and stub models to the structured-output mechanism, memory export, and release cadence
+      hash: a9de881b3906
+    - heading: How to Leave It
+      purpose: Why an owned interface makes leaving cheap, and four habits that keep it cheap
+      hash: 0c53e4afa472
+    - heading: How LangChain4j Changed, 2023 to 2026
+      purpose: Dated history from the ai4j project to the 1.0 release, its interface rename, and the five minor releases of autumn 2026
+      hash: 2ac80ffaab12
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: c36412d80ff2
-    - heading: Practical Code Examples
-      purpose: Java listings for a support assistant and an extractor AI Service, a tools class, and full assembly with per-user message window memory
-      hash: c55beb0c4fcd
+      hash: 1a607876c5f5
+
 - id: spring-ai
   kind: lesson
   source_path: 07_Frameworks/02_Spring_AI.md
   title: Spring AI
   teaches: >-
-    Spring AI applies Spring idioms to model calls through portable ChatModel and VectorStore
-    interfaces chosen by configuration, a ChatClient whose ordered advisor chain wraps each call
-    for memory, retrieval, logging, and filtering, explicitly registered tools, and MCP client
-    and server support. A vector store metadata filter is a query language that user input must
-    not reach unvalidated.
+    Spring AI is a design case for two patterns, model and store interfaces chosen by
+    configuration and an advisor chain that intercepts every chat call. Portability covers the
+    call shape and stops short of behavior, advisor order decides what each interceptor sees,
+    retries belong to the model client, and a vector store metadata filter is a query language
+    that user input must not reach unvalidated.
   topics:
     - advisor chain
-    - ChatClient
-    - QuestionAnswerAdvisor
-    - provider portability
+    - portability
+    - auto-configuration
     - metadata filter
-    - structured output
-    - MCP client
+    - MCP
     - Micrometer
+    - spring.ai.retry
+    - interceptor chain
   use_when:
     - adding model calls, retrieval, or tools to an existing Spring Boot service
-    - user input can reach a vector store metadata filter expression
     - deciding where memory, retrieval, logging, retries, and caching sit around a chat call
-    - exposing Spring beans as MCP tools or calling MCP servers from a JVM application
+    - user input can reach a vector store metadata filter expression
+    - switching model providers by configuration and checking what changes
   avoid_using_as:
-    - a current reference for Spring AI class names, versions, or platform requirements
+    - a current reference for Spring AI class names, properties, versions, or platform requirements
     - evidence that SafeGuardAdvisor or any word filter stops prompt injection
     - proof that a provider switch by configuration leaves structured output behavior unchanged
   dependencies:
     - tool-use
     - rag-basics
     - mcp-basics
+    - frameworks-overview
   sections:
-    - heading: Project Philosophy
-      purpose: Provider portability through interfaces and configuration, Spring-idiomatic design, and production readiness through Micrometer metrics and retry policies
-      hash: 4c540b848314
-    - heading: Spring AI Architecture
-      purpose: Model and prompt APIs, the three structured-output mechanisms, the advisor chain and its order, what belongs outside it, VectorStore, and MCP support
-      hash: 19ed0e09aafe
-    - heading: Configuration and Auto-Configuration
-      purpose: Properties-driven setup with profiles per environment, conditional beans per provider with qualifiers, and overriding auto-configured beans
-      hash: 5fd0eade8e2c
-    - heading: Function Calling
-      purpose: Tool methods with @Tool and @ToolParam, explicit registration that keeps destructive tools out of requests, and calls returned for manual handling
-      hash: 8858a6007fdb
-    - heading: Retrieval Augmented Generation
-      purpose: RAG components joined by QuestionAnswerAdvisor, the declarative document pipeline, and similarity, hybrid, and metadata-filtered search
-      hash: 66228d887c53
+    - heading: 'The Problem: AI Calls in a Spring Application'
+      purpose: What Spring teams expect from any dependency and why provider SDKs leave memory, retrieval, and logging without a home
+      hash: 12bea98a1410
+    - heading: Portable Interfaces Chosen by Configuration
+      purpose: Interfaces per kind of model and store, conditional beans and profiles per environment, typed prompts, three structured-output mechanisms, and the limits of portability
+      hash: 9d0cc85c2174
+    - heading: 'The Advisor Chain: An Interceptor Around Each Call'
+      purpose: The interceptor chain with a plain Java sketch of a budget check and a memory advisor, ordering rules, built-in advisors, and the retry and caching concerns kept outside it
+      hash: 34fc74504dd6
+    - heading: Tools, Retrieval, and MCP
+      purpose: Explicitly registered tool methods, calls returned for approval, the retrieval pipeline joined by an advisor, and MCP in both directions
+      hash: eb648e1a0474
+    - heading: A Metadata Filter Is a Query Language
+      purpose: The 2026 filter-injection fixes and why user input reaching a filter expression needs validation against allowed fields and values
+      hash: 83907e2909d8
     - heading: Observability
-      purpose: Micrometer metrics for requests, latency, tokens, and errors, logging levels that expose prompts, and AI calls as spans in distributed traces
-      hash: 209cecff4c56
-    - heading: Practical Architecture
-      purpose: How a ChatClient with a QuestionAnswerAdvisor, a tools component, and a Spring MVC controller fit together, with entity() for typed responses
-      hash: d60945c69dd3
-    - heading: API Evolution
-      purpose: Renames made before the stable API, and why production code uses ChatClient while ChatModel is for framework extensions and custom providers
-      hash: 070f2fcaced5
+      purpose: Micrometer metrics and trace spans for model calls, and the user data that debug logging puts in the logs
+      hash: 503bb8258cce
+    - heading: How to Evaluate It
+      purpose: Five checks for an interface-and-interceptor framework, from per-provider feature support and advisor order to retry layers, platform coupling, and advisories
+      hash: 76ff369801f4
+    - heading: How to Leave It
+      purpose: Business logic on the low-level interfaces, advisors as portable middleware, prompts in files, re-embedding cost for the vector index, and tools behind MCP
+      hash: 1bf366012d3a
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 2ec34b33c7c8
-    - heading: Practical Code Examples
-      purpose: Java listings for a ChatClient controller with structured output, a QuestionAnswerAdvisor RAG setup, and explicitly registered weather and currency tools
-      hash: f05321f572c1
+      hash: bb7e5d020dd6
+
 - id: semantic-kernel
   kind: lesson
   source_path: 07_Frameworks/03_Semantic_Kernel.md
   title: Semantic Kernel
   teaches: >-
-    Semantic Kernel centers an application on a Kernel that holds services and plugins, whose
-    functions are prompt templates or native methods described for the model. Its planners,
-    which composed plans from those functions, gave way to plain function calling once models
-    called functions reliably, and its plugin model carried into Microsoft Agent Framework, its
-    successor.
+    Semantic Kernel is a design case for a kernel that holds model services and plugins, in
+    which prompt templates and native methods share one function shape, so code and the model
+    compose them alike. Its planners gave way to automatic function calling once models called
+    functions reliably, its memory stores to vector store connectors, and the framework itself
+    to Microsoft Agent Framework, into which its functions carry as tools.
   topics:
-    - semantic functions
-    - native plugin
+    - kernel
+    - plugins
+    - semantic function
+    - native function
     - planners
-    - Stepwise Planner
     - automatic function calling
     - STRIPS
     - Microsoft Agent Framework
-    - semantic memory
   use_when:
     - maintaining or migrating a Semantic Kernel application in .NET, Python, or Java
     - deciding whether a framework's planning layer is worth more than plain function calling
-    - organizing prompt templates and native methods as plugins a model can call
+    - organizing prompt templates and native methods as functions a model can call
     - relating LLM planning to classical planning such as STRIPS and PDDL
   avoid_using_as:
     - a recommendation to start a new Microsoft-stack project on Semantic Kernel
-    - a current reference for Semantic Kernel memory, connector, or planner APIs
+    - a current reference for Semantic Kernel or Agent Framework class names and migration steps
     - evidence that explicit planning has no value for agents
   dependencies:
     - tool-use
+    - frameworks-overview
   sections:
-    - heading: Architectural Concepts
-      purpose: The Kernel as single entry point, semantic and native functions, memory and context, and why the planners rooted in STRIPS and PDDL were retired
-      hash: bbb4feeca469
-    - heading: Plugin Development
-      purpose: Native plugins whose descriptions drive the model's choice, semantic plugins kept as prompt templates in files, and explicit or model-chosen composition
-      hash: 7ffdf0cd3d93
-    - heading: Provider Integration
-      purpose: Configuring Azure OpenAI by deployment name, direct OpenAI access, and Hugging Face and Ollama for local models
-      hash: 07f32e1b4d83
-    - heading: Connectors and Extensions
-      purpose: AI and memory connectors as extension points, built-in Microsoft integrations, and the agent and copilot patterns
-      hash: 780cfa7266d2
-    - heading: Observability and Debugging
-      purpose: OpenTelemetry traces and metrics for function calls and model requests, and structured logging of prompts, responses, and errors
-      hash: b62d927edcba
-    - heading: Practical Architecture
-      purpose: Kernel setup, prompt templates with arguments, native and semantic functions, semantic memory for RAG, and the automatic function-calling loop that replaced StepwisePlanner
-      hash: fdd8b588c200
+    - heading: 'The Problem: Prompts and Code in One Application'
+      purpose: Why language work done by a model and ordinary code end up apart, and Semantic Kernel's answer of one shape and one place to run
+      hash: 8bd226b8b8cd
+    - heading: 'The Pattern: A Kernel That Holds Services and Plugins'
+      purpose: The kernel configured once with services and plugins, semantic and native functions with one shape, and a plain Python sketch of a kernel with a support plugin
+      hash: ad36e59a0a5c
+    - heading: Planners, a Retired Feature
+      purpose: The planners and their roots in STRIPS and PDDL, the three planner types, and why plain function calling replaced them
+      hash: 442d271e57be
+    - heading: 'Automatic Function Calling: The Loop That Replaced the Planners'
+      purpose: The loop in which the model picks each function and the kernel runs it, with a cap on automatic calls and a decision point at every step
+      hash: dbcd2b2ea79e
+    - heading: Memory, Connectors, and Telemetry
+      purpose: Conversation history, long-term memory as retrieval, the move from memory stores to vector store connectors as dated history, connectors, Azure deployment names, and OpenTelemetry
+      hash: '859812209838'
+    - heading: How to Evaluate It
+      purpose: The support window of at least a year past Agent Framework's 1.0 release, features found only in Agent Framework, and the general framework criteria
+      hash: 0d964b1aac25
+    - heading: How to Leave It
+      purpose: What the migration guide keeps of the function model in Python and C#, a gradual migration plan, and habits that lower exit cost
+      hash: c5a9484df58f
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 88e13f339688
-    - heading: Practical Code Examples
-      purpose: Java listings for building a Kernel on Azure OpenAI, a native time plugin, invoking a function, and automatic function calling
-      hash: 51f359cf9cf4
+      hash: 1337effd88f3
+
 - id: jax-ecosystem
   kind: lesson
   source_path: 07_Frameworks/04_JAX_Ecosystem.md
@@ -2908,22 +2908,22 @@
   sections:
     - heading: JAX Philosophy
       purpose: JAX as NumPy API plus autodiff plus XLA compilation, and the functional style that passes parameters explicitly, contrasted with PyTorch modules
-      hash: d28d8f461736
+      hash: fda8aaefe574
     - heading: Key Transformations
       purpose: jit with its tracing limits, grad and value_and_grad, vmap for batching and per-example gradients, and pmap moving to jit over shard_map
-      hash: ff9b6760072d
+      hash: c2ddc228b49b
     - heading: 'Ecosystem: Flax, Optax, Orbax'
-      purpose: Flax's Linen and NNX APIs and where each keeps state, Optax optimizers composed with optax.chain, and Orbax checkpoint management
-      hash: 889579e513e3
+      purpose: Flax's Linen and NNX APIs and where each keeps state, Optax optimizers as pairs of pure functions that chain, and Orbax checkpoints of pytrees, described by role and design
+      hash: 42d8fa5ccf14
     - heading: JAX vs PyTorch
-      purpose: Workloads where each framework fits, the Hugging Face move to a PyTorch-only library, and the same MLP training step written both ways
-      hash: 3991e3b87016
+      purpose: Workloads where each framework fits, the Hugging Face move to a PyTorch-only library, and the same training step in the stateful and the functional style
+      hash: fefd50e84f1d
     - heading: Practical Patterns
-      purpose: Splitting PRNG keys per operation, mapping functions over pytrees with jax.tree.map, and debugging with disable_jit and jax.debug.print
-      hash: ac3befc17263
+      purpose: Splitting typed PRNG keys per operation, mapping functions over pytrees with jax.tree.map, and debugging with disable_jit and jax.debug.print
+      hash: bc63c766f848
     - heading: Migration from PyTorch
       purpose: A four-step checklist for porting PyTorch code, and the two common mistakes of mutating arrays and Python control flow under jit
-      hash: fad7c5cd6f7e
+      hash: cb063dcb5d52
     - heading: 'JAX in the AI Agent Landscape: Where It Matters'
       purpose: Why API-based agent builders need neither framework, the cases that call for JAX directly, and a decision by project type
       hash: 051220860553
@@ -2935,62 +2935,58 @@
   source_path: 07_Frameworks/05_AWS_Strands_Agents.md
   title: AWS Strands Agents
   teaches: >-
-    Strands is a model-driven agent SDK in which an Agent combines a model, a system prompt, and
-    typed tools, and the agentic loop lets the model choose each next step. Against graph-driven
-    frameworks such as LangGraph it trades predictability and easier debugging for less code and
-    runtime flexibility.
+    Strands is a design case for the model-driven agent, in which the model chooses each next
+    step in a bounded loop and the developer supplies tools, instructions, and limits, against
+    graph-driven designs that fix the flow. Bedrock AgentCore adds the gateway pattern, one MCP
+    endpoint for many tools with a Cedar policy checked on every tool call before it runs.
   topics:
     - model-driven
     - graph-driven
-    - agentic loop
-    - agents-as-tools
-    - agent handoffs
-    - swarm pattern
-    - Bedrock AgentCore
-    - graph orchestration
+    - swarm
+    - agents as tools
+    - handoff
+    - AgentCore Gateway
+    - AgentCore Policy
+    - Cedar
   use_when:
     - choosing between a model-driven agent loop and an explicit graph of states
-    - building Python or TypeScript agents on AWS with IAM and managed deployment
-    - picking a multi-agent pattern among agents-as-tools, handoffs, swarm, and graph orchestration
-    - deciding whether to run agents on a managed runtime such as Bedrock AgentCore
+    - picking a multi-agent pattern among agents as tools, swarm, graph, and handoff to a person
+    - enforcing tool permissions outside the agent, at a gateway or an executor
+    - deciding whether to run agents on a managed platform such as Bedrock AgentCore
   avoid_using_as:
-    - a reference for Strands class names, decorators, or parameters
-    - evidence for the code-size comparison or the reported production success, which carry no measured setup
-    - a current comparison of agent frameworks or AWS agent products
+    - a reference for Strands or AgentCore class names, parameters, or default limits
+    - a current comparison of agent frameworks or AWS agent services
+    - evidence that a gateway policy covers what the model writes or what a tool returns
   dependencies:
     - agent-architectures
+    - mas-patterns
+    - tool-use
     - mcp-basics
   sections:
-    - heading: Model-Driven vs Graph-Driven
-      purpose: Graph-driven and model-driven agents compared on control, predictability, code size, debugging, and adaptability
-      hash: 35fc0c6c220c
-    - heading: Strands Architecture
-      purpose: The Agent, the typed Tool, and the agentic loop that repeats tool calls until the model returns a final answer
-      hash: 283960ea664f
+    - heading: 'The Problem: How Much of the Flow to Write Down'
+      purpose: Graph-driven against model-driven designs on control, predictability, debugging, and adaptability, with the workloads that suit each
+      hash: 4ea5858b268d
+    - heading: 'The Pattern: A Model-Driven Agent Loop'
+      purpose: The agent as model, prompt, and tools, a plain Python sketch of a bounded model-driven loop, the developer's levers, and the loop's failure modes
+      hash: 9b3fae63e59f
     - heading: Multi-Agent Patterns in Strands
-      purpose: Agents-as-tools, handoffs, swarm, and graph orchestration, each with when to use it and its control, flexibility, and complexity
-      hash: db445f01862a
-    - heading: MCP Support
-      purpose: MCP servers as tool sources for Strands agents, with automatic discovery of their tools
-      hash: 93a7310e5d09
-    - heading: Bedrock AgentCore
-      purpose: AgentCore as a managed agent runtime that also runs other frameworks, its capabilities, and when to use it instead of the bare SDK
-      hash: 05ae5ef69fd6
-    - heading: Comparison with LangGraph
-      purpose: Strands and LangGraph compared point by point, with the project conditions that favor each
-      hash: 47427744f066
-    - heading: Practical Architecture
-      purpose: Prose walkthroughs of a minimal agent, a system-prompted agent, the three multi-agent patterns, MCP tool providers, and AgentCore deployment
-      hash: d1d314aaa3ca
-    - heading: AWS Strands in the Framework Landscape
-      purpose: How Strands relates to Bedrock Agents, LangChain and LangGraph, and Spring AI, and when an AWS-native choice fits or does not
-      hash: e83cc2f58b4c
-    - heading: Adoption Patterns
-      purpose: Reported community growth, internal-tooling use, and the common move to graph control or LangGraph for auditable production workflows
-      hash: 6e0c26205b5b
+      purpose: Agents as tools, swarms with a handoff tool and explicit limits, graphs with conditional edges and capped cycles, handoff to a person, and workflows
+      hash: c5c841754119
+    - heading: MCP and Deployment
+      purpose: MCP clients as tool sources, and deployment to AgentCore through the runtime's HTTP contract with the session identifier in the platform API
+      hash: 15e0c2ff7af8
+    - heading: 'The Gateway Pattern: Tools and Policy Outside the Agent'
+      purpose: AgentCore Gateway as one MCP endpoint with inbound and outbound authorization, Cedar policies checked before every tool call, why placement matters, and the platform's dated history
+      hash: 78509e3bfd9e
+    - heading: How to Evaluate It
+      purpose: Five checks, from whether the flow can be left to the model to loop limits, traces, where permissions are enforced, and AWS coupling
+      hash: 12c65afa5578
+    - heading: How to Leave It
+      purpose: A small model-driven core, tools behind MCP, Cedar policies in an open language, and state kept in your own store
+      hash: 9e4dfabcfebc
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 18f51deae15c
+      hash: 4a099837a993
 
 - id: python-engineering-for-ai-systems
   kind: lesson
@@ -3106,16 +3102,16 @@
       hash: 478baf138d7d
     - heading: Levels of Structured Output Guarantees
       purpose: Four guarantee levels from prompt request to validated retry, how constrained decoding masks invalid tokens, and why values still need checking
-      hash: b41ba9d72472
+      hash: 4d5131c14298
     - heading: Choosing a Method
       purpose: Matching the guarantee level to the task, from prompt-only for simple fields to validation and retry for finance, health, and legal work
       hash: 7afdaa140ae3
-    - heading: Frameworks for Java
-      purpose: LangChain4j AI Services, Spring AI output converters, and direct API calls as the Java routes to typed results
-      hash: 6dccef7c6641
-    - heading: Choosing Between the Five Techniques
-      purpose: Prompt engineering, JSON mode, function calling, LangChain4j AI Services, and Spring AI entity mapping, each with its failure modes and fit
-      hash: 2e1c287e6d2c
+    - heading: Typed Mapping in Application Frameworks
+      purpose: Frameworks that derive a schema from a type and return an instance, in Java and Python, and the two choices they hide, the mechanism picked for the provider and the behavior on a reply that does not fit
+      hash: 5b520cb4c7f9
+    - heading: Choosing Between the Techniques
+      purpose: Prompt engineering, JSON mode, function calling, and typed mapping in a framework, each with its failure modes and fit
+      hash: 2022b0703472
     - heading: Provider Comparison for Structured Outputs
       purpose: What native modes, forced tool calls, constrained decoding in a self-hosted stack, and templates each guarantee, and which to use where
       hash: 64160098506a
@@ -3133,7 +3129,7 @@
       hash: df32d1457693
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 4ed9b35a2080
+      hash: 943ca4d43ee0
 - id: data-extraction
   kind: lesson
   source_path: 08_Structured_Outputs/02_Data_Extraction.md
@@ -4210,12 +4206,12 @@
     - heading: Practical Implementation
       purpose: Prose walkthrough of judge code covering criteria with anchors, prompt assembly, JSON parsing, a dual-run pairwise judge, claim-level faithfulness, and multi-judge aggregation
       hash: e45bf3ca79c0
-    - heading: Key Takeaways
-      purpose: The lesson's claims in brief, for revision
-      hash: 706c5e0995d9
     - heading: Practical Prompt Examples
       purpose: Three judge prompt templates for a single rating on a ten-point scale, a pairwise comparison, and a five-aspect assessment
       hash: 2bb5b740be14
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: 706c5e0995d9
 - id: continuous-evaluation
   kind: lesson
   source_path: 11_Evaluation_Testing/04_Continuous_Evaluation.md
@@ -5074,22 +5070,19 @@
       hash: 20724ac34f6c
     - heading: System Prompt Protection
       purpose: Why confidentiality instructions fail, keeping secrets out of the prompt, and blocking responses that closely match the system prompt
-      hash: bd46f2aff30f
+      hash: beab0ec8afaa
+    - heading: Defense Examples in Prompts and Code
+      purpose: Public attack strings paired with the layer that catches each, a sandwich prompt, a guard check that fails closed, a sanitizer that strips invisible format characters, the layers in one call, and what to measure
+      hash: 1e4aac442f9c
     - heading: Real-World CVEs, 2025
       purpose: EchoLeak, the Copilot settings and Cursor MCP-config CVEs, the lethal trifecta, the Agents Rule of Two, production vectors, and a five-level mitigation plan
       hash: ac9df6ebae5f
     - heading: Production Safety with NeMo Guardrails
-      purpose: A pointer to the NeMo Guardrails lesson, naming its five rail types and the Colang language
-      hash: 38edbf2862f8
+      purpose: A pointer to the NeMo Guardrails lesson, naming its five rail types, the Colang language, and the safety classifiers its rails can call
+      hash: 9949b04fefce
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 70c9cd5583c9
-    - heading: Practical Implementation
-      purpose: Prose walkthrough of the five-layer pipeline, a scanner for hidden comments and invisible Unicode in RAG documents, and basic NeMo setup
-      hash: 83feffc2a087
-    - heading: Practical Examples
-      purpose: Example attack strings with their defenses, a sandwich prompt template, a guard prompt, and Python for RAG sanitization and the full pipeline
-      hash: ddb3d2a5ff59
+      hash: 3e855ae9e8a1
 - id: data-protection
   kind: lesson
   source_path: 14_Security_Safety/02_Data_Protection.md
@@ -5347,35 +5340,31 @@
       hash: bbe6a92b9948
     - heading: 'Rail Types: Detailed Breakdown'
       purpose: What input, output, dialog, and retrieval rails each check, with the built-in rails NeMo ships for each
-      hash: db940e4a38d3
+      hash: e9e8fce1d420
     - heading: 'Practical Example: Customer Support with Guardrails'
-      purpose: A support bot's intents, responses, and flows for off-topic, social engineering, and repeated questions, the config directory layout, and Python integration
-      hash: a3a07139beff
+      purpose: A support bot's intents, responses, and flows for off-topic, social engineering, and repeated questions, the config directory layout, and how an application wraps its model calls with the rails runtime
+      hash: 34cbf1315a61
     - heading: Production Deployment
-      purpose: Embedded, REST service, and sidecar deployment, rail latency, stateless scaling, rail monitoring, and fail-closed or fail-open fallbacks
-      hash: c65e8d8e6764
+      purpose: Embedded library, API server, and sidecar deployment, the latency of rails that call a model, stateless scaling, rail monitoring, and fail-closed or fail-open fallbacks
+      hash: 30606710f676
     - heading: 'Colang 2.0: A Redesigned Rail Language'
-      purpose: The event-driven, Python-like redesign of Colang with an example flow, and the mapping for migrating from the older syntax
-      hash: e46d041abf9a
+      purpose: Colang 2.0 from its February 2024 preview through November 2026, when 1.0 was still the default, and its four changes, flows as the single construct, event matching, explicit activation, and awaited actions
+      hash: fa99f6ca8b19
     - heading: 'Dedicated Safety Models: Llama Guard and ShieldGemma'
       purpose: Purpose-trained safety classifiers from Meta and Google, their sizes and harm categories, a latency comparison table, and when to keep a general model
       hash: bcb58df84668
     - heading: Comparison with Alternatives
       purpose: NeMo Guardrails against Guardrails AI for dialog control versus output validation, and against custom moderation code
-      hash: 2d1f3db1365e
+      hash: b4c0eec71e62
     - heading: Security Patterns and Best Practices
       purpose: Layered regex, semantic, and business-rule checks, fail-closed and fail-open handling, rail metrics, and unit, red-team, and regression tests
-      hash: 22f9998a647b
+      hash: 1e8bf8a303eb
     - heading: Real-World Use Cases
       purpose: Rail setups by rail type for a banking bot, a physician's assistant, and a retail support bot
       hash: 644c52e42797
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 2c909533ee2d
-    - heading: Practical Colang Examples
-      purpose: Colang listings for intents, flows, topical rails, and custom actions, a config.yml with rail settings, and Python action code
-      hash: 49c6a45388b2
-
+      hash: 549453747e46
 # Module 15: GPU Architecture
 
 - id: gpu-architecture
@@ -6118,12 +6107,12 @@
     - heading: Trade-offs
       purpose: Memory overhead of the draft, latency against aggregate throughput, the distribution guarantee, and tokenizer compatibility
       hash: 642f2cca9703
-    - heading: Practice in vLLM
-      purpose: Configuring speculation through one JSON object on the command line and in Python, its parameters, and the acceptance metrics to monitor
-      hash: a51191082633
+    - heading: Configuring and Measuring Speculation in a Serving Engine
+      purpose: The settings engines share (method, draft, speculative tokens, draft parallelism), vLLM's 2025 move to one JSON setting as history, and the three numbers to measure, acceptance rate, mean acceptance length, and latency at real batch sizes
+      hash: 6ce56d8866e9
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: c64a998bc560
+      hash: 2ca495d79bbe
 - id: model-quantization
   kind: lesson
   source_path: 17_Production_Inference/04_Model_Quantization.md
@@ -6845,8 +6834,8 @@
     - rag-evaluation
   sections:
     - heading: Project Overview
-      purpose: The target system, an enterprise documentation chatbot, with its five functions and five production characteristics
-      hash: 140c43be9439
+      purpose: The target system, an enterprise documentation chatbot designed as a walkthrough, with its five functions and five production characteristics
+      hash: eba0216d4edc
     - heading: Architecture
       purpose: Seven components from ingestion to conversation memory, with the stack and the chunk settings the project picks
       hash: 58ab2d0566fa
@@ -6863,14 +6852,14 @@
       purpose: Failure classes to handle, backoff retries, circuit breakers, fallbacks, structured logs, latency and token metrics, tracing, and token bucket rate limits
       hash: f15119ba1c7f
     - heading: Evaluation (RAGAS and Beyond)
-      purpose: Four RAGAS metrics with target values, a deployment quality gate, judge and human sampling, and why a follow-up rate must be read by type
-      hash: 710452f38796
+      purpose: Four RAGAS metrics with example targets, a deployment quality gate, judge and human sampling, and why a follow-up rate must be read by type
+      hash: 3add0a423801
+    - heading: Acceptance Criteria
+      purpose: Seven checks a reviewer can run, from grounding and refusal through retrieval recall, multi-turn context, degraded operation, and latency to a regression gate, with thresholds recorded before the first evaluation
+      hash: b453c4490683
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 1fed008e85b1
-    - heading: Practical Code Examples
-      purpose: Java listings for a minimal Spring AI RAG service with streaming and a Qdrant store with metadata filtering
-      hash: 2edf1bacee3b
+      hash: a0d8e7c942ff
 - id: multi-agent-system
   kind: lesson
   source_path: 19_Practical_Projects/02_Multi_Agent_System.md
@@ -7404,8 +7393,8 @@
     - llm-basics
   sections:
     - heading: 1. Self-Attention (Single Head)
-      purpose: Four steps of scaled dot-product attention, why scores are divided by the square root of the key dimension, quadratic cost, and stable softmax
-      hash: 49585bd20340
+      purpose: Four steps of scaled dot-product attention, a NumPy reference implementation with an optional causal mask, why scores are divided by the square root of the key dimension, quadratic cost, and stable softmax
+      hash: 2bb0beffe44f
     - heading: 2. Multi-Head Attention
       purpose: Splitting projections into heads with reshape and transpose, concatenation and output projection, and parameter and compute counts
       hash: 3dc437d488bb
@@ -7419,8 +7408,8 @@
       purpose: Forward and backward passes for a two-layer ReLU network, the softmax cross-entropy gradient, Xavier and He initialization, and mini-batches
       hash: 4d987e2cc8d1
     - heading: 6. BPE Tokenizer
-      purpose: Training BPE by merging the most frequent pairs, applying merges in learned order, end-of-word markers, and a worked merge example
-      hash: 6ec90d9881e0
+      purpose: Training BPE by merging the most frequent pairs, a standard-library reference implementation with boundary-safe merges, applying merges in learned order, end-of-word markers, and a worked merge example
+      hash: 159de961717e
     - heading: 7. Cosine Similarity Search
       purpose: Batch cosine search by normalizing once and taking dot products, top-k with argpartition, epsilon for zero vectors, and ANN indexes at scale
       hash: 96b970de1620
@@ -7438,10 +7427,7 @@
       hash: 957a2fbe8a95
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: b99bdfbe7e69
-    - heading: Practical Code Examples
-      purpose: Python listings for single-head self-attention, BPE training with boundary-safe merges, and gradient descent for linear regression
-      hash: 1e6a8f7dd1b7
+      hash: a822a29a14bc
 - id: papers-reading-guide
   kind: lesson
   source_path: 21_Interview_Preparation/03_Papers_Reading_Guide.md

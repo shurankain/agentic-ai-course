@@ -98,7 +98,7 @@ All major providers support streaming via Server-Sent Events (SSE):
 3. The connection remains open until the response is complete
 4. Each token is a separate SSE event
 
-LangChain4j provides `StreamingChatModel` with a callback interface for token processing.
+Frameworks wrap this in a callback interface: the application receives each partial response as it arrives, then a completion event with the full reply and token usage, or an error. LangChain4j on the JVM, for example, offers streaming model interfaces of this kind.
 
 ### Streaming in Web Applications
 

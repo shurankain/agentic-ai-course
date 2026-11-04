@@ -95,11 +95,11 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 ## Module 07: Frameworks
 
 - [AI Frameworks Overview](07_Frameworks/00_Frameworks_Overview.md): framework categories, build choice, exit cost, DSPy
-- [LangChain4j](07_Frameworks/01_LangChain4j.md): AI services, tools, Spring integration, Java
-- [Spring AI](07_Frameworks/02_Spring_AI.md): ChatClient, advisors, function calling, RAG
-- [Semantic Kernel](07_Frameworks/03_Semantic_Kernel.md): kernel, plugins, connectors, observability
+- [LangChain4j](07_Frameworks/01_LangChain4j.md): typed AI service, dynamic proxy, chat memory, guardrails, decision models
+- [Spring AI](07_Frameworks/02_Spring_AI.md): advisor chain, portability, metadata filter, MCP, Micrometer
+- [Semantic Kernel](07_Frameworks/03_Semantic_Kernel.md): kernel, plugins, planners, automatic function calling, Agent Framework
 - [JAX Ecosystem](07_Frameworks/04_JAX_Ecosystem.md): jit, grad, vmap, Flax, Optax
-- [AWS Strands Agents](07_Frameworks/05_AWS_Strands_Agents.md): model-driven agents, Bedrock AgentCore, MCP support
+- [AWS Strands Agents](07_Frameworks/05_AWS_Strands_Agents.md): model-driven agent, graph-driven, swarm, AgentCore Gateway, Cedar
 - [Python Engineering for AI Systems](07_Frameworks/06_Python_Engineering_for_AI_Systems.md): structured concurrency, test double, lockfile, constrained decoding, retry layer
 
 ## Module 08: Structured Outputs
@@ -196,7 +196,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 
 ## Module 19: Practical Projects
 
-- [RAG Chatbot](19_Practical_Projects/01_RAG_Chatbot.md): ingestion, retrieval, production hardening, RAGAS
+- [RAG Chatbot](19_Practical_Projects/01_RAG_Chatbot.md): ingestion, retrieval, production hardening, RAGAS, acceptance criteria
 - [Multi-Agent System](19_Practical_Projects/02_Multi_Agent_System.md): code review, framework selection, MCP tools, GitHub integration
 - [MCP Server](19_Practical_Projects/03_MCP_Server.md): knowledge base, resources, tools, prompts, production hardening
 - [Fine-Tuning Pipeline](19_Practical_Projects/04_Fine_Tuning_Pipeline.md): data collection, LoRA configuration, evaluation framework, deployment

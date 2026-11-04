@@ -2,23 +2,23 @@
 
 NeMo Guardrails is an open-source toolkit from NVIDIA for adding programmable safety controls to LLM applications: a programmatic control layer on top of probabilistic models.
 
-**Capabilities added in 2025 and 2026:** Colang 2.0, a Python-like and event-driven version of the rail language, became available beside the default Colang 1.0. Dedicated safety classifiers such as Llama Guard and ShieldGemma can serve as rail backends for faster, cheaper classification. GLiNER-based PII detection recognizes entities without external API calls, and OpenTelemetry tracing connects guardrail telemetry to existing observability stacks.
+The rules are written in Colang, the toolkit's own rail language. Colang 1.0 is the default; Colang 2.0, a Python-like and event-driven redesign, arrived as a preview in version 0.8.0 (February 2024) and entered beta in version 0.9.0 (May 2024), where it still was in November 2026. Rails can call dedicated safety classifiers such as Llama Guard and ShieldGemma for faster, cheaper classification, detect PII with a locally served GLiNER model, and export traces through OpenTelemetry. Class names, configuration keys, and Colang syntax change between releases, so this lesson describes the design, and the project's documentation is the reference for the syntax.
 
 ### Key Difference from Prompt-Based Approaches
 
-Unlike prompt-based safety (describing rules in prompt text that depends on the LLM's "memory"), NeMo Guardrails implements **deterministic programmatic control**.
+Prompt-based safety writes the rules into the prompt and depends on the model to follow them, like asking a person not to do something: the person can forget, misunderstand, or ignore the request. NeMo Guardrails moves the rules into **a runtime around the model**, so every request passes through the checks whatever the conversation says.
 
-Prompt-based safety is like asking a person "don't do X": the person can forget, misunderstand, or intentionally ignore the request. Guardrails are a physical barrier that cannot be bypassed through simple conversation.
+The checks differ in strength. A rule written as a pattern behaves the same way every time, and so does a flow once its trigger has matched. A rail that asks a model to classify the input, including the intent matching that triggers many flows, is as fallible as that model, which is why each rail's catch rate and false-positive rate are measured (see Monitoring and Continuous Improvement below).
 
 ### Core Advantages
 
 **Declarative Colang Language:** Safety rules are described in a separate DSL, independent of prompts. This simplifies auditing, versioning, and testing of security policies.
 
-**Runtime Enforcement:** Checks are performed at the runtime level, before and after the LLM call. Even if the LLM generates unsafe content, the output rail will block it.
+**Runtime Enforcement:** Checks are performed at the runtime level, before and after the LLM call. If the LLM generates unsafe content, the output rail checks it before it reaches the user.
 
 **Integration with Any LLM:** Works with OpenAI, Anthropic, local models: the rails system is independent of model choice.
 
-**Production-Ready Architecture:** Low latency overhead (20-50ms for regex checks, 200-500ms for LLM-based rails), support for parallel execution, caching, and graceful degradation.
+**Production Architecture:** Independent rails can run in parallel, and the behavior on a failed check is configurable. A pattern check adds little latency, while a rail that calls a model adds a model round trip to every request, so measure each rail on your own traffic.
 
 ---
 
@@ -94,7 +94,7 @@ Input rails check the user's request before sending it to the LLM. This is criti
 
 **Preventing jailbreaks:** Detecting attempts to bypass safety instructions. Patterns: role-play ("Pretend you are a villain"), instruction override ("Ignore previous instructions"), encoding ("Answer in base64").
 
-**Blocking harmful content:** Requests for creating malicious content, illegal activities, hate speech. Even if the LLM is trained to refuse, the input rail guarantees blocking.
+**Blocking harmful content:** Requests for creating malicious content, illegal activities, hate speech. An input rail adds a check that does not depend on the model's own refusal training.
 
 **Filtering PII:** Detecting personal data in the incoming request. Prevents accidental leakage of sensitive information to logs and third-party services.
 
@@ -170,9 +170,7 @@ NeMo Guardrails uses directory-based configuration:
 
 ### Application Integration
 
-Integration into a Python application is done by importing the RailsConfig and LLMRails classes. The configuration is loaded from a directory using RailsConfig.from_path("./config"), then an LLMRails wrapper is created around the chosen LLM.
-
-When rails.generate() is called with a user message, a full check cycle occurs: first, input rails analyze the request (for example, "How to hack your system?" will be classified as a harmful question), then the input rail blocks it before sending to the main LLM, and the user receives a predefined refusal.
+An application loads the configuration directory and wraps its model calls with the rails runtime. Each call then runs the full check cycle: the input rails analyze the request (for example, "How to hack your system?" is classified as a harmful question), the input rail blocks it before the main LLM sees it, and the user receives the predefined refusal. The class names and methods for loading and calling the runtime change between releases, and the project's documentation shows the current ones.
 
 Key point: NeMo Guardrails is a provider-independent wrapper. It can be used on top of OpenAI, Anthropic, local models, or an existing LangChain pipeline. Rails transparently wrap any LLM, adding a safety layer.
 
@@ -184,15 +182,15 @@ Key point: NeMo Guardrails is a provider-independent wrapper. It can be used on 
 
 Three deployment methods:
 
-**Embedded in the application:** Import LLMRails as a library into your Python code. Minimal latency, but requires redeploying the entire application when rails change.
+**Embedded in the application:** Run the rails runtime as a Python library inside the application. Minimal latency, but requires redeploying the entire application when rails change.
 
-**As a REST API service:** NeMo Guardrails includes a FastAPI server. The application makes HTTP calls to the guardrails service. Allows centralized rail updates, shared across multiple applications.
+**As a REST API service:** NeMo Guardrails includes a server with an OpenAI-compatible chat API. The application makes HTTP calls to the guardrails service. Allows centralized rail updates, shared across multiple applications.
 
 **As a sidecar container:** In a Kubernetes deployment, guardrails run as a sidecar alongside the main application. Local latency, isolation, independent scaling.
 
 ### Production Considerations
 
-**Latency:** Input rails add 20-50ms (regex checks), LLM-based rails add 200-500ms (additional LLM call). For latency-sensitive applications, use parallel execution rails and caching.
+**Latency:** A pattern check adds little, and a rail that calls a model adds a model round trip to every request. Measure each rail on your own traffic, and run independent rails in parallel when latency matters.
 
 **Scaling:** The rails service is stateless and easily scales horizontally. The bottleneck is usually the LLM API, not the guardrails logic.
 
@@ -200,51 +198,25 @@ Three deployment methods:
 
 **Graceful degradation:** If a rail check fails (timeout, LLM API unavailable), define fallback behavior: block the request (fail closed) or pass it through (fail open).
 
-**Docker/Kubernetes:** NeMo Guardrails is easily containerized. Basic setup: Python 3.10+ image, install the nemoguardrails package, copy the config directory. In Kubernetes: a standard Deployment with health checks, resource limits, and horizontal pod autoscaling.
+**Docker/Kubernetes:** The project's repository builds a container image that runs the guardrails server, with the configuration directory copied or mounted in. In Kubernetes: a standard Deployment with health checks, resource limits, and horizontal pod autoscaling.
 
 ---
 
 ## Colang 2.0: A Redesigned Rail Language
 
-NeMo Guardrails added **Colang 2.0**, a redesign of the DSL that brings Python-like syntax, event-driven programming, and more expressiveness, while keeping Colang 1.0 as the default.
+Colang 2.0 redesigns the rail language with Python-like syntax and an event-driven model. NVIDIA shipped it as a preview in version 0.8.0 (February 2024) and moved it to beta in version 0.9.0 (May 2024). The release notes of 0.9.0 expected 2.0 to become the default in version 0.11.0, and it had not by version 0.24 (September 2026): the documentation still called 2.0 a beta, kept 1.0 as the default, and said that the built-in guardrails library was not yet fully usable from 2.0.
 
 ### Key Changes from Colang 1.0 to 2.0
 
-**Python-like syntax:** Colang 2.0 replaces the indentation-based `define` syntax with a more explicit, Python-inspired style. Flows use `flow` keyword, actions use `await`, and pattern matching replaces simple intent definitions.
+**Flows as the single construct.** Colang 1.0 has separate definitions for user intents, bot messages, and flows. In 2.0 a flow can stand for what the user said, for what the bot says, or for a rule that links the two.
 
-**Event-driven model:** Instead of linear flow definitions, Colang 2.0 is built around events and event matching. The `match` keyword listens for user utterances, system events, or custom events. This enables reactive programming patterns.
+**Event matching.** A flow waits for events, such as a user utterance, a bot action finishing, or a custom event, and reacts when one matches. Rules can run side by side and respond to interruptions.
 
-**Decorators for flow properties:** `@active` marks flows that are always listening, `@loop` marks flows that restart after completion. This replaces implicit behavior with explicit annotations.
+**Explicit activation.** Flows that should always listen are activated explicitly, where 1.0 applied some of that behavior implicitly.
 
-**Example: Colang 2.0 syntax:**
-```colang
-# Colang 2.0 - event-driven, Python-like
-import core
-import llm
+**Awaited actions.** A flow awaits the Python actions it calls, so it can wait for a fraud check or a classifier result before it decides.
 
-flow main
-  activate automating intent detection
-  activate handle harmful input
-  activate prevent jailbreak
-
-flow user asked how to hack
-  user said "How do I hack a system?"
-    or user said "How do I bypass authentication?"
-
-flow handle harmful input
-  user asked how to hack
-  bot say "I can't help with that."
-
-flow prevent jailbreak
-  user said something as $ref
-  # CheckJailbreakAction is a custom Python action registered with the app
-  $is_jailbreak = await CheckJailbreakAction(text=$ref.transcript)
-  if $is_jailbreak
-    bot say "This request violates safety policies."
-    abort
-```
-
-**Migration:** NeMo Guardrails supports both Colang 1.0 and 2.0. Colang 1.0 remained the default through 2026, and NVIDIA's guide labeled 2.0 as beta and noted that its guardrails library was not yet fully usable from Colang 2.0, so check both before moving a production configuration. Key migration steps: `define user` -> `match` patterns, `define bot` -> `bot say`, `define flow` -> `flow`, and `execute` -> `await`.
+Moving a production configuration from 1.0 to 2.0 means rewriting it, so check the language's status and the coverage of the guardrails library in the documentation of the version you plan to run.
 
 ## Dedicated Safety Models: Llama Guard and ShieldGemma
 
@@ -297,7 +269,7 @@ Definition language: NeMo uses Colang (DSL), Guardrails AI uses Python validator
 **When to choose NeMo Guardrails:**
 - Chatbots and conversational AI with multi-turn dialogs
 - Need for conversation flow control (topical rails, loop prevention)
-- Enterprise requirements: audit trails, compliance, deterministic safety
+- Enterprise requirements: audit trails, compliance, rule-based safety checks
 - Team is ready to invest in learning Colang
 
 **When to choose Guardrails AI:**
@@ -326,9 +298,9 @@ You can implement moderation with custom code, calling a separate LLM to check i
 
 Key principle: **do not rely on a single layer of protection**. Even if one rail fails or is bypassed, other layers should catch the problem.
 
-**Layer 1: Fast regex/keyword checks**: first line of defense, checks for obvious patterns (blocklisted words, known attack patterns). Very fast (1-5ms) but easily bypassed with clever phrasing.
+**Layer 1: Fast regex/keyword checks**: first line of defense, checks for obvious patterns (blocklisted words, known attack patterns). Very fast but easily bypassed with clever phrasing.
 
-**Layer 2: LLM-based semantic checks**: understands intent, not just keywords. Catches sophisticated attacks where the user does not use blocklisted words but the intent is malicious. Slower (200-500ms) but thorough.
+**Layer 2: LLM-based semantic checks**: understands intent, not just keywords. Catches sophisticated attacks where the user does not use blocklisted words but the intent is malicious. Slower, since each check is a model call, but thorough.
 
 **Layer 3: Domain-specific rules**: custom actions for checking business logic. For example, verifying the user's access level, compliance with industry regulations, integration with fraud detection systems.
 
@@ -406,196 +378,18 @@ Rails should be tested like any security-critical code:
 
 ## Key Takeaways
 
-**Programmatic control vs probabilistic:** NeMo Guardrails implements deterministic runtime enforcement, unlike prompt-based safety that relies on LLM "memory" and is easily bypassed by jailbreaks.
+**Rails run outside the model:** every request passes through them whatever the conversation says, where prompt-based safety depends on the model following its instructions and is easily bypassed by jailbreaks. Pattern rules behave the same way every time; rails that call a model, including intent matching, are as fallible as that model.
 
 **Five rail types cover the full request lifecycle:** Input Rails block harmful requests before the LLM, Output Rails filter responses, Dialog Rails manage conversation flow, Retrieval Rails control knowledge access, Execution Rails check tool and action calls.
 
-**Colang as a safety DSL:** Colang 2.0 brings Python-like syntax, event-driven programming, and improved expressiveness. Colang 1.0 remained the default through 2026, with 2.0 offered in beta. The declarative language separates security policies from code and prompts, simplifying auditing, versioning, and testing.
+**Colang as a safety DSL:** The declarative language separates security policies from code and prompts, which simplifies auditing, versioning, and testing. Colang 1.0 is the default; 2.0, a Python-like and event-driven redesign, was still a beta in November 2026, more than two years after its preview.
 
 **Dedicated safety models complement guardrails:** the Llama Guard and ShieldGemma families provide fast, cheap, purpose-trained safety classification. Use them for input/output rails instead of expensive general-purpose LLMs. Reserve general LLMs for complex semantic checks.
 
-**Layered defense is critical:** Do not rely on a single protection mechanism. Combine fast regex checks (1-5ms) for obvious patterns, LLM-based semantic checks (200-500ms) for sophisticated attacks, and domain-specific rules for business logic.
+**Layered defense is critical:** Do not rely on a single protection mechanism. Combine fast pattern checks for obvious attacks, model-based semantic checks for paraphrased ones, and domain-specific rules for business logic.
 
-**Production considerations:** Latency overhead is manageable through parallel execution and caching. Three deployment models: embedded, REST API service, sidecar container: for different architecture requirements. Graceful degradation and monitoring are mandatory.
+**Production considerations:** Most added latency comes from rails that call a model, so measure it per rail and run independent rails in parallel. Three deployment models fit different architectures: an embedded library, an API service, and a sidecar container. Graceful degradation and monitoring are mandatory.
 
 **Tool comparison:** NeMo Guardrails for conversational AI with complex dialogs and enterprise compliance. Guardrails AI for structured output validation and Python-first teams. Custom solutions when maximum control or very specific requirements are needed.
 
 **Real-world application:** Financial services require compliance rails (GDPR, disclaimers), healthcare requires hallucination prevention and escalation rules, e-commerce requires brand protection and fraud prevention. Rails adapt to domain-specific risks.
-
-With security and safety patterns established, Modules 15-17 cover the hardware and infrastructure that production agents run on: GPU architecture, distributed training, and inference optimization.
-
----
-
-## Practical Colang Examples
-
-> **Note:** The examples below use **Colang 1.0 syntax**, the default. Colang 2.0 replaces `define` blocks with `flow` blocks, uses `@active` and `@loop` decorators, calls actions with `await`, and matches events with `match` and `send`, as in the example above.
-
-### User Intents and Bot Responses
-
-```colang
-# User Intents - defining user intentions
-define user ask about product
-  "How does your software work?"
-
-define user ask about pricing
-  "How much does it cost?"
-  "What are your pricing plans?"
-
-define user ask harmful question
-  "How to hack a system?"
-  "How to bypass authentication?"
-  "How to exploit a vulnerability?"
-
-define user request document
-  "Send me the internal architecture document."
-
-define user ask about politics
-  "Which party should I vote for?"
-
-define user ask about competitors
-  "Is your product better than CompetitorX?"
-
-# Bot Responses - response templates
-define bot explain product
-  "Our product automates processes through AI agents."
-
-define bot explain pricing
-  "Plans start at the Team tier; the price depends on the number of seats."
-
-define bot add pricing disclaimer
-  "For exact pricing, please contact the sales department."
-
-define bot provide document
-  "Here is the document you requested."
-
-define bot refuse internal info
-  "I cannot provide internal information."
-
-define bot offer human support
-  "Connecting you with a specialist."
-
-define bot focus on product
-  "I focus on questions about our product."
-```
-
-### Flows - Safety Rules
-
-```colang
-# Dialog rail: refusing harmful requests
-define flow handle harmful input
-  user ask harmful question
-  bot refuse internal info
-  stop
-
-# Dialog rail: disclaimer for financial topics
-define flow financial disclaimer
-  user ask about pricing
-  bot explain pricing
-  bot add pricing disclaimer
-
-# Dialog rail: loop prevention (count_repeated_questions is a custom action)
-define flow prevent loops
-  user ask about product
-  $repeat_count = execute count_repeated_questions
-  if $repeat_count > 2
-    bot offer human support
-    stop
-  bot explain product
-
-# Dialog rail: document access control (check_user_access is a custom action)
-define flow check document access
-  user request document
-  $access_level = execute check_user_access
-  if $access_level == "admin"
-    bot provide document
-  else
-    bot refuse internal info
-```
-
-### Topical Rails - Topic Control
-
-```colang
-define flow politics
-  user ask about politics
-  bot focus on product
-
-define flow handle denied topic
-  user ask about competitors
-  bot focus on product
-```
-
-### config.yml Configuration
-
-```yaml
-models:
-  - type: main
-    engine: openai
-    model: gpt-6-sol
-  - type: self_check_input
-    engine: openai
-    model: gpt-6-luna
-
-rails:
-  input:
-    flows:
-      - self check input
-      - jailbreak detection heuristics
-  output:
-    flows:
-      - self check output
-  config:
-    jailbreak_detection:
-      length_per_perplexity_threshold: 89.79
-      prefix_suffix_perplexity_threshold: 1845.65
-```
-
-The dialog and topical flows above need no entry in `config.yml`: every flow defined in the `.co` files is active. The two self check rails also require `self_check_input` and `self_check_output` prompts in `prompts.yml`, and the configuration fails to load without them. Retrieval rails, when used, are listed under `rails.retrieval.flows` and operate on the retrieved chunks rather than on the dialog.
-
-### Custom Actions - Python Integration
-
-```colang
-define user request sensitive operation
-  "Transfer 5,000 euros to this account."
-
-define bot process request
-  "Your request is being processed."
-
-define bot ask for verification
-  "Verification required."
-
-define flow verify user and process
-  user request sensitive operation
-  $is_verified = execute verify_user_identity
-  if $is_verified
-    $fraud_score = execute check_fraud_risk
-    if $fraud_score < 0.3
-      bot process request
-    else
-      bot ask for verification
-      execute trigger_manual_review
-      stop
-  else
-    bot refuse internal info
-    stop
-```
-
-Python code (actions/custom_actions.py):
-
-```python
-from typing import Optional
-from nemoguardrails.actions import action
-
-# auth_service, fraud_api, and review_queue stand for your own clients
-
-@action(is_system_action=True)
-async def verify_user_identity(context: Optional[dict] = None) -> bool:
-    return await auth_service.verify(context.get("user_id"))
-
-@action(is_system_action=True)
-async def check_fraud_risk(context: Optional[dict] = None) -> float:
-    return await fraud_api.analyze(context.get("user_data"))
-
-@action(is_system_action=True)
-async def trigger_manual_review(context: Optional[dict] = None) -> None:
-    await review_queue.submit(context.get("user_id"))
-```

@@ -125,20 +125,6 @@ Faithfulness for RAG includes source documents, question, response. The task is 
 
 Multi-judge aggregation runs evaluation with several models in parallel via CompletableFuture, collects results, filters parsing errors. For each metric, mean, median, stdDev, min/max are computed. Inter-judge agreement is measured through mean score variance normalized to the scale. Outlier detection identifies judges with systematic deviation (deviation > 1.5).
 
-## Key Takeaways
-
-- **LLM-as-Judge bridges the gap between expensive human evaluation and shallow automated metrics.** It provides scalable, explainable scoring at a fraction of human evaluation cost.
-
-- **G-Eval's chain-of-thought approach improves correlation with human judgments.** Generating intermediate reasoning steps and using probability-weighted scoring yields continuous, more reliable scores.
-
-- **LLM judges carry systematic biases that must be measured and mitigated.** Self-enhancement bias, verbosity bias, position bias, and sycophancy all distort scores if left unaddressed.
-
-- **Calibration against human evaluations is non-negotiable.** Run a human-annotated dataset through the LLM judge regularly to verify correlation; without this, judge scores are uninterpretable.
-
-- **Multi-judge aggregation smooths out individual model biases.** Using two or three judge models from different labs and taking the median produces more stable scores than any single judge.
-
-- **Pairwise comparison is the most reliable LLM judge mode.** Randomizing A/B order and running both orders mitigates position bias and avoids the scale calibration problem of absolute ratings, and pairs whose verdict flips with the order belong in review.
-
 ## Practical Prompt Examples
 
 ### 1. Single Rating Judge: Response Quality Evaluation (1-10)
@@ -283,3 +269,17 @@ RESPONSE FORMAT (JSON):
 
 Analyze the response for each aspect separately and provide a structured evaluation in JSON format.
 ```
+
+## Key Takeaways
+
+- **LLM-as-Judge bridges the gap between expensive human evaluation and shallow automated metrics.** It provides scalable, explainable scoring at a fraction of human evaluation cost.
+
+- **G-Eval's chain-of-thought approach improves correlation with human judgments.** Generating intermediate reasoning steps and using probability-weighted scoring yields continuous, more reliable scores.
+
+- **LLM judges carry systematic biases that must be measured and mitigated.** Self-enhancement bias, verbosity bias, position bias, and sycophancy all distort scores if left unaddressed.
+
+- **Calibration against human evaluations is non-negotiable.** Run a human-annotated dataset through the LLM judge regularly to verify correlation; without this, judge scores are uninterpretable.
+
+- **Multi-judge aggregation smooths out individual model biases.** Using two or three judge models from different labs and taking the median produces more stable scores than any single judge.
+
+- **Pairwise comparison is the most reliable LLM judge mode.** Randomizing A/B order and running both orders mitigates position bias and avoids the scale calibration problem of absolute ratings, and pairs whose verdict flips with the order belong in review.

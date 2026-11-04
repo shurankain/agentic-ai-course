@@ -32,6 +32,10 @@ Formula: MultiHead(Q, K, V) = Concat(head₁,..., headₕ)Wᴼ
 
 Autoregressive models (GPT) must not "peek" at future tokens during generation. The causal mask is a lower-triangular matrix where position i can only see positions ≤ i. It is implemented by masking attention scores with -∞ before softmax.
 
+### Computing Attention Step by Step
+
+An implementation runs four steps. It computes the scores as Q times the transpose of K, divided by the square root of d_k. Where a mask applies, it sets the masked scores to a large negative number, such as -1e9, so that softmax gives them zero weight. It subtracts each row's maximum before exponentiating, which leaves softmax unchanged and prevents overflow. Then it multiplies the weights by V. Multi-head attention runs these steps once per head with that head's W_q, W_k, and W_v, concatenates the results, and applies W_o. Module 21, Coding Exercises has a NumPy version to check your own against.
+
 ---
 
 ## Positional Encoding
@@ -238,7 +242,7 @@ Divides logits before softmax. T=1: original distribution. T<1: more determinist
 
 ### Top-p (Nucleus) Sampling
 
-Select the smallest set of tokens whose cumulative probability is ≥ p, then sample only from them. This adaptively cuts off unlikely tokens.
+Select the smallest set of tokens whose cumulative probability is at least p, then sample only from them. This adaptively cuts off unlikely tokens. In practice, divide the logits by the temperature, apply softmax, sort the probabilities in descending order, keep tokens until the running sum reaches p, renormalize the kept probabilities, and sample. Generation repeats until the model emits an end-of-sequence token or reaches the token limit.
 
 ---
 
@@ -292,15 +296,3 @@ Select the smallest set of tokens whose cumulative probability is ≥ p, then sa
 7. **Pre-LN architecture** is more stable than Post-LN for deep networks.
 
 8. **Residual connections** are critical, without them, deep networks fail to train.
-
----
-
-## Concepts in Action
-
-**Scaled Dot-Product Attention** is implemented by computing scores as the matrix product of Q and transposed K, divided by the square root of the dimension d_k. Before softmax, a numerically stable trick is applied, subtracting the maximum to prevent overflow. If a mask is provided (for causal attention), scores are masked with -1e9 at the appropriate positions. Softmax is then applied along the last axis to obtain attention weights, which are multiplied by V to produce the output values.
-
-Multi-head attention runs multiple such attention mechanisms in parallel with different projection matrices W_q, W_k, W_v for each head, then concatenates the results and applies a final projection through W_o.
-
-**Text Generation with Top-p Sampling** works autoregressively: at each generation step, all previous tokens are fed into the model to obtain logits for the next token, which are divided by temperature to control randomness. Probabilities are computed via softmax, then sorted in descending order to find the cutoff: the smallest set of tokens with cumulative probability ≥ p. The next token is sampled from this nucleus with renormalized probabilities. The token is appended to the sequence, and the process repeats until max_tokens is reached or an EOS token is generated.
-
-Now that you understand how LLMs work internally: from transformer architecture and attention mechanisms to scaling laws and implementation details: Module 2 teaches you to communicate with them effectively through prompt engineering.

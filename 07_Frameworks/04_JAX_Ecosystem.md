@@ -16,7 +16,7 @@ JAX can be described by a simple formula: JAX = NumPy API + Automatic Differenti
 
 **Automatic Differentiation** allows automatic computation of gradients for any Python functions. You wrap your function in grad(), and JAX returns a new function that computes the derivative. For example, for a quadratic function f(x) = x^2 + 3x + 1, the gradient is 2x + 3. JAX can compute first derivatives and higher-order derivatives: simply call grad(grad(f)) for the second derivative or use hessian() for the Hessian matrix.
 
-**XLA Compilation** (Accelerated Linear Algebra) is a just-in-time compiler that optimizes your code. You decorate a function with @jit, and on the first call JAX compiles it into optimized machine code. Subsequent calls execute tens of times faster. The first call may take 100ms (compilation + execution), but all subsequent ones take only 1ms (execution only).
+**XLA Compilation** (Accelerated Linear Algebra) is a just-in-time compiler that optimizes your code. You decorate a function with @jit, and on the first call JAX traces it and compiles it with XLA. Later calls with the same input shapes and types reuse the compiled program, so only the first call pays for compilation. Time both on your own function, because for a short job the compilation can cost more than it saves.
 
 ### Functional Paradigm
 
@@ -32,7 +32,7 @@ JAX provides four core function transformations that can be composed with each o
 
 ### jit: Just-in-Time Compilation
 
-The jit transformation compiles a Python function into optimized XLA code. You decorate a function with @jit or call jit(function). On the first call, JAX traces the function and compiles it. This takes time. On subsequent calls with the same shapes, the cached compiled version is used, running tens of times faster.
+The jit transformation compiles a Python function into optimized XLA code. You decorate a function with @jit or call jit(function). On the first call, JAX traces the function and compiles it. This takes time. On subsequent calls with the same shapes, the cached compiled version is used.
 
 **jit limitations**: the function must not have side effects (e.g., modifying global variables or printing). Array dimensions must be known at compile time; otherwise, use static_argnums to mark arguments that affect shapes. Python conditionals (if/else) with data-dependent conditions require special handling via jnp.where or lax.cond.
 
@@ -62,25 +62,19 @@ Since JAX 0.8 (October 2025), `pmap` is implemented on top of `jit` and `shard_m
 
 ## Ecosystem: Flax, Optax, Orbax
 
-JAX by itself is a low-level library for numerical computation. An ecosystem of specialized libraries is used for building neural networks.
+JAX by itself is a library for numerical computation, and three libraries in its ecosystem cover what training needs on top of it. Each follows the constraint JAX sets: state is data that functions take and return. Their documentation is the reference for the calls themselves, which have changed between versions.
 
 ### Flax: Neural Networks
 
-Flax is the primary library for building neural networks in JAX, and it has two APIs. In the original API, Linen, you define models as classes inheriting from nn.Module and use the @nn.compact decorator to define the architecture inside the __call__ method. NNX, released in 2024, lets a module hold its parameters as attributes, much as PyTorch does, and splits the module into a static graph definition and a state pytree (nnx.split and nnx.merge) when a JAX transformation needs a pure function. Both serve the same constraint: JAX transformations work on pure functions with explicit state, and the two APIs differ in where the developer handles that state.
-
-**Key difference from PyTorch in Linen**: parameters exist separately from the model. First, you call model.init(random_key, example_input), which returns a dictionary of parameters. Then for inference you call model.apply(params, input_batch) instead of simply model(input_batch). This follows the JAX functional paradigm: the model does not store state; everything is passed explicitly.
-
-Explicit management of random state via PRNG keys is also important: you create a key via random.PRNGKey(seed) and pass it during initialization for deterministic generation of initial weights.
+Flax builds neural network modules, and it has two APIs. In the original one, Linen, parameters live outside the module: initializing a model returns a pytree of parameters, and every forward pass takes that pytree as an argument. NNX, released in 2024, lets a module hold its parameters as attributes, much as PyTorch does, and splits the module into a static structure and a state pytree whenever a JAX transformation needs a pure function. The two differ in where the developer handles state and end in the same place: pure functions over explicit pytrees, which is what jit, grad, and vmap require.
 
 ### Optax: Optimizers
 
-Optax provides gradient optimizers in a functional style. You create an optimizer (e.g., optax.adam(learning_rate)), initialize its state via optimizer.init(params), and in the training step update parameters via optimizer.update(grads, opt_state), which returns updates and a new optimizer state.
-
-A powerful feature of Optax is composability via optax.chain(). You can combine gradient clipping, learning rate schedules (warmup, cosine decay), and the optimizer itself into a single pipeline. For example, adding gradient clipping before Adam with a cosine learning rate schedule is a single line of composition.
+Optax writes an optimizer as a pair of pure functions. One creates the optimizer state from the parameters; the other turns gradients and the current state into parameter updates and a new state. Because every piece has that shape, gradient clipping, learning-rate schedules such as warmup and cosine decay, and the optimizer itself chain into one transformation that behaves as a single optimizer.
 
 ### Orbax: Checkpointing
 
-Orbax solves the problem of saving and loading model state. Its checkpointers handle arbitrary nested structures (pytrees): when saving, you pass a dictionary with parameters and optimizer state; when loading, you get the same structure back. A checkpoint manager adds the bookkeeping that long runs need, such as saving every N steps and keeping only the most recent checkpoints, so state can be restored after an interruption.
+Orbax saves and restores pytrees, so the parameters and the optimizer state go to disk as one nested structure and come back in the same shape. A checkpoint manager adds what long runs need, such as saving every N steps and keeping only the most recent checkpoints, so training can resume after an interruption.
 
 ## JAX vs PyTorch
 
@@ -92,17 +86,17 @@ Orbax solves the problem of saving and loading model state. Its checkpointers ha
 
 The Hugging Face point grew sharper in 2026. Version 5 of the transformers library, released January 26, 2026, removed its TensorFlow and Flax model classes and kept PyTorch as its only backend (transformers v5 release notes and migration guide). A JAX project that wants a Hugging Face architecture now needs a separate JAX implementation of it or a conversion of the weights.
 
-### Comparison Using an MLP Example
+### The Same Training Step in Both Styles
 
-**PyTorch approach**: you create a model class with layers as attributes (self.fc1, self.fc2), instantiate the model and move it to GPU via.cuda(). You create an optimizer by passing model.parameters(). In the training loop, you perform a forward pass via model(x), call loss.backward() to compute gradients, optimizer.step() to update weights, and optimizer.zero_grad() to clear gradients.
+In PyTorch, the model object owns its parameters and the optimizer holds references to them. A training step runs the forward pass, calls backward to fill each parameter's gradient, and lets the optimizer update the parameters in place before the gradients are cleared for the next step.
 
-**JAX/Flax approach**: you define a model with the @nn.compact decorator, but the model does not contain parameters. Parameters are initialized separately via model.init(). The optimizer is created via Optax, and its state is also initialized separately. The training step is typically wrapped in @jax.jit for compilation. Inside, you define a loss function, compute gradients via value_and_grad, obtain updates from the optimizer, and apply them to parameters. Everything is explicit, with no hidden state. Device placement happens automatically.
+In JAX, the parameters, the optimizer state, and the random key are values that the step function takes and returns. The step computes the loss and its gradient with value_and_grad, asks the optimizer for updates, applies them, and returns the new parameters and state. Because the step is a pure function, jit compiles it whole, and vmap or shard_map can map it over examples or devices without changes to its body.
 
 ## Practical Patterns
 
 ### PRNG Handling
 
-JAX uses explicit random state management instead of a global random number generator. You create a key via random.PRNGKey(seed) and then "split" it via random.split(key) into several independent subkeys for different operations.
+JAX manages random state explicitly, through PRNG keys, instead of a global random number generator. You create a key with jax.random.key(seed) and then "split" it with jax.random.split(key) into several independent subkeys for different operations. Older code calls jax.random.PRNGKey, which returns a raw array of integers; the JAX documentation has recommended the typed keys from jax.random.key since typed key arrays arrived in version 0.4.16 (September 2023), and its design note plans to deprecate PRNGKey.
 
 This ensures determinism: the same key always produces the same sequence. A typical pattern for training: at the beginning of an epoch, split the main key; at each step, split again for dropout, data augmentation, and other stochastic operations.
 
@@ -124,7 +118,7 @@ To print values inside jit-compiled functions, use jax.debug.print() instead of 
 
 When transitioning from PyTorch to JAX, follow these steps:
 
-**Replace imports**: torch becomes jax.numpy as jnp, torch.nn becomes flax.nnx (flax.linen in older code), torch.optim becomes optax.
+**Replace the libraries**: array code moves to jax.numpy, modules to Flax, and optimizers to Optax.
 
 **Explicit state**: all state is now explicit. Parameters are not stored in the model but passed as arguments. Random keys must be created and split manually. Optimizer state is also passed explicitly at each step.
 
