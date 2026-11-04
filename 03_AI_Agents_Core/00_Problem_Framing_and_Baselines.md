@@ -119,7 +119,7 @@ A language model reading serialized rows is a stopgap. In a single-author prepri
 
 ### The Classical Machine-Learning Minimum
 
-A model working on an enterprise project needs a short list of classical checks. Module 11, Evaluation and Testing, treats them in depth.
+A model working on an enterprise project needs a short list of classical checks. Module 11, Data Validity and Uncertainty, treats leakage, splits, calibration, and thresholds in depth.
 
 - Leakage: preprocessing fitted on all the data before the split leaks the test set into training. In scikit-learn's own example, feature selection fitted on 200 samples of pure noise gave a test accuracy of 0.76 where the honest answer was 0.5
 - Temporal validation: when rows are ordered in time, train on the past and test on the future, and keep groups such as customers or stores on one side of the split

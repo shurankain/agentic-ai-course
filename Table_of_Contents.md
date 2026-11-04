@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 118 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 119 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -1138,6 +1138,17 @@
   - Edge cases
   - Adversarial queries
 
+### 11.7 [Data Validity and Uncertainty](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md)
+- The data contract and six review questions for labels
+- Leakage and splits: group and chronological, and the failure each prevents
+- Selective labels (contraction) and performative prediction
+- Behavioral signals as proxies: good abandonment, follow-up patterns, thumbs data, the April 2025 GPT-4o rollback; a five-step validation, the unobserved route, signal provenance
+- Label noise: four kinds of label problem, the 1 - 2e margin and the data cost of random flips, systematic bias
+- Underspecification and stress tests chosen from the project's failure mechanisms
+- Uncertainty that changes the action: calibration against discrimination, thresholds as decisions, deferral with coverage (selective classification, SimpleQA)
+- The value of another observation; the evidence record
+- Two design exercises
+
 ---
 
 ## 12. Observability
@@ -2079,7 +2090,7 @@ Six lessons carry a "Practical Code Examples" section: Module 03, Tool Use; the 
 | 08. Structured Outputs | 3 |
 | 09. Conversational AI | 3 |
 | 10. Fine-Tuning | 10 |
-| 11. Evaluation & Testing | 5 |
+| 11. Evaluation & Testing | 6 |
 | 12. Observability | 4 |
 | 13. Deployment | 3 |
 | 14. Security & Safety | 5 |
@@ -2090,6 +2101,6 @@ Six lessons carry a "Practical Code Examples" section: Module 03, Tool Use; the 
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **118 files** |
+| **Total** | **119 files** |
 
 ---

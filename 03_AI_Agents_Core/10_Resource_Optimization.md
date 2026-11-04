@@ -77,7 +77,7 @@ Cursor does track a delayed measure: its launch post lists keep rate, the share 
 
 The logs have a second gap. They hold an outcome only for the model the router chose, so an accepted answer from the cheap model says nothing about whether the expensive model would have done better on that turn, or worse. Comparing routes needs a small share of traffic routed at random with the choice probabilities logged, or an off-policy estimate computed from such logs. Li, Chu, Langford, and Wang showed the method on Yahoo front-page news recommendation (WSDM 2011, arXiv 1003.5956): replaying logs collected under uniformly random selection gave a provably unbiased offline estimate of a new policy, and the estimates agreed closely with online bucket tests of the same algorithms.
 
-Cursor's task mix, prompts, tools, cache policy, and audience are also specific to a coding product, and the underlying data is not independently accessible. Treat the method as transferable and the percentages as theirs.
+Cursor's task mix, prompts, tools, cache policy, and audience are also specific to a coding product, and the underlying data is not independently accessible. Treat the method as transferable and the percentages as theirs. Module 11, Data Validity and Uncertainty, gives the five steps that turn a proxy like this one into a checked label.
 
 ### The routing layer is changing hands
 

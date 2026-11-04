@@ -62,6 +62,9 @@
     - file: 03_AI_Agents_Core/10_Resource_Optimization.md
       heading: What a production router actually looks like
       reads: "produced a positive signal 96% of the time against 71% in the bottom range"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Behavioral Signals as Proxies for Quality
+      reads: "received a positive next-action signal 96% of the time against 71% for turns rated least likely"
   status: verified
   superseded_by: []
 
@@ -127,6 +130,9 @@
     - file: 09_Conversational_AI/02_Conversation_Design.md
       heading: Conversation Metrics
       reads: "Web-search research calls this good abandonment and found it common, more so on mobile"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Behavioral Signals as Proxies for Quality
+      reads: "made up 54.8% of abandoned mobile queries in the US against 31.8% of abandoned PC queries"
   status: verified
   superseded_by: []
 
@@ -158,6 +164,12 @@
     - file: 19_Practical_Projects/01_RAG_Chatbot.md
       heading: Continuous Monitoring
       reads: "applying it to 2,061 logged exchanges"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Behavioral Signals as Proxies for Quality
+      reads: "Kim et al. built a taxonomy of 18 follow-up patterns"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Behavioral Signals as Proxies for Quality
+      reads: "applied it to 2,061 logged exchanges from Naver's conversational search engine"
   status: verified
   superseded_by: []
 
@@ -182,6 +194,9 @@
     - file: 10_Fine_Tuning/09_Preference_Data.md
       heading: "Collecting Preference Data: Practice"
       reads: "sparse and self-selected, since the users who rate are not representative of everyone who reads"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Behavioral Signals as Proxies for Quality
+      reads: "named small samples and selection bias as the standing limits of thumbs data"
   status: verified
   superseded_by: []
 
@@ -209,6 +224,9 @@
     - file: 10_Fine_Tuning/09_Preference_Data.md
       heading: "Collecting Preference Data: Practice"
       reads: "Expanding on what we missed with sycophancy"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Behavioral Signals as Proxies for Quality
+      reads: "named a reward signal built from thumbs-up and thumbs-down data among the changes that together weakened the signal holding sycophancy in check"
   status: verified
   superseded_by: []
 
@@ -238,6 +256,9 @@
     - file: 10_Fine_Tuning/09_Preference_Data.md
       heading: "Collecting Preference Data: Practice"
       reads: "helped on MT-Bench's short questions and not on WildBench's longer, more complex ones"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Behavioral Signals as Proxies for Quality
+      reads: "scored higher than models fine-tuned on rewrites made without it on MT-Bench in three of four settings, and lower on WildBench in all four"
   status: verified
   superseded_by: []
 
@@ -260,6 +281,9 @@
   course_locations:
     - file: 03_AI_Agents_Core/10_Resource_Optimization.md
       heading: Reading these numbers honestly
+      reads: "replaying logs collected under uniformly random selection gave a provably unbiased offline estimate of a new policy"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Behavioral Signals as Proxies for Quality
       reads: "replaying logs collected under uniformly random selection gave a provably unbiased offline estimate of a new policy"
   status: verified
   superseded_by: []
@@ -285,7 +309,10 @@
     Contraction needs many decision-makers, as-if-random assignment, and varied leniency, and
     covers acceptance rates only up to the most lenient decision-maker's; training on such data
     is left open.
-  course_locations: []
+  course_locations:
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: "Selective Labels: When a Decision Decides What Is Observed"
+      reads: "compares a model with a stricter decision-maker at the same acceptance rate, on the caseload of the most lenient one"
   status: verified
   superseded_by: []
 
@@ -306,7 +333,10 @@
   applicability_limits: >-
     The guarantees need strong convexity and low sensitivity, which excludes neural networks; a
     stable point need not minimize the loss under its own deployment.
-  course_locations: []
+  course_locations:
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: "Performative Effects: Predictions That Change Their Outcomes"
+      reads: "repeated retraining converges to a stable point when the loss is smooth and strongly convex"
   status: verified
   superseded_by: []
 
@@ -330,6 +360,39 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: The Classical Machine-Learning Minimum
       reads: "feature selection fitted on 200 samples of pure noise gave a test accuracy of 0.76 where the honest answer was 0.5"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Leakage and Splits
+      reads: "gave a test accuracy of 0.76 where the honest answer was 0.5"
+  status: verified
+  superseded_by: []
+
+- claim_id: underspecification-equal-heldout
+  claim: >-
+    D'Amour et al. showed that a machine-learning pipeline can return many predictors with
+    equivalently strong held-out performance in the training domain that behave very differently
+    in deployment domains, with examples from computer vision, medical imaging, natural language
+    processing, clinical risk prediction from electronic health records, and medical genomics.
+    They named this underspecification, a failure mode distinct from a structural mismatch
+    between training and deployment domains.
+  source: >-
+    D'Amour et al. (40 authors), "Underspecification Presents Challenges for Credibility in
+    Modern Machine Learning", Journal of Machine Learning Research 23(226):1-61, 2022, arXiv
+    2011.03395
+  evidence_type: controlled comparison (predictors from one pipeline compared on stress tests); peer-reviewed
+  evaluated_population: >-
+    Pipelines in five domains: computer vision, medical imaging, natural language processing,
+    clinical risk prediction from health records, and medical genomics
+  configuration_and_budget: >-
+    Predictors from the same pipeline with equivalent held-out performance, compared on
+    deployment-domain data and on stress tests built for each domain
+  metric_and_denominator: Spread of deployment-domain and stress-test performance across predictors with matching held-out performance
+  applicability_limits: >-
+    It shows underspecification where the authors looked for it and gives no general estimate of
+    its size; which stress tests matter depends on the deployment.
+  course_locations:
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: "Underspecification: Equal Test Scores, Different Behavior"
+      reads: "can return many predictors with equivalently strong held-out performance in the training domain that behave differently in deployment"
   status: verified
   superseded_by: []
 
@@ -362,6 +425,12 @@
       heading: Data Quality and Its Impact
       reads: "about 1.6x at 10% noise, 2.8x at 20%, 6.3x at 30%, and 25x at 40%"
     - file: 10_Fine_Tuning/09_Preference_Data.md
+      heading: Key Takeaways
+      reads: "about 6.3x at 30% noise"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: "Label Noise: Random Flips Cost Data, Systematic Errors Move the Target"
+      reads: "about 1.6x at 10% noise, 2.8x at 20%, 6.3x at 30%, and 25x at 40%"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
       heading: Key Takeaways
       reads: "about 6.3x at 30% noise"
   status: verified
@@ -444,6 +513,9 @@
     - file: 10_Fine_Tuning/09_Preference_Data.md
       heading: "Collecting Preference Data: Practice"
       reads: "agreed with each other on 72.6% of comparisons and its held-out labelers on 77.3%"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: "Label Noise: Random Flips Cost Data, Systematic Errors Move the Target"
+      reads: "agreed with each other on 72.6% of comparisons and its held-out labelers on 77.3%"
   status: verified
   superseded_by: []
 
@@ -465,6 +537,9 @@
   course_locations:
     - file: 10_Fine_Tuning/09_Preference_Data.md
       heading: Data Quality and Its Impact
+      reads: "most of the reward gain from RLHF came from longer responses"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: "Label Noise: Random Flips Cost Data, Systematic Errors Move the Target"
       reads: "most of the reward gain from RLHF came from longer responses"
   status: verified
   superseded_by: []
@@ -489,6 +564,9 @@
   course_locations:
     - file: 10_Fine_Tuning/09_Preference_Data.md
       heading: Data Quality and Its Impact
+      reads: "preferred convincingly written sycophantic responses over correct ones a non-negligible fraction of the time"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: "Label Noise: Random Flips Cost Data, Systematic Errors Move the Target"
       reads: "preferred convincingly written sycophantic responses over correct ones a non-negligible fraction of the time"
   status: verified
   superseded_by: []
@@ -533,7 +611,10 @@
     Top-label calibration of 2016-2017 architectures; later work (Minderer et al., NeurIPS 2021)
     found newer non-convolutional models among the best calibrated; validation and test data must
     share a distribution.
-  course_locations: []
+  course_locations:
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Calibration and Discrimination Are Different Properties
+      reads: "had 16.53% expected calibration error, cut to 1.26% by temperature scaling"
   status: verified
   superseded_by: []
 
@@ -558,6 +639,9 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: The Classical Machine-Learning Minimum
       reads: "a constant forecast of the base rate is perfectly calibrated while ranking nothing"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Calibration and Discrimination Are Different Properties
+      reads: "a constant forecast of the base rate is perfectly calibrated while ranking nothing"
   status: verified
   superseded_by: []
 
@@ -579,7 +663,13 @@
   applicability_limits: >-
     2023 models and prompts on short-answer and multiple-choice tasks; sampling consistency and
     better prompts reduced overconfidence, with no method winning consistently.
-  course_locations: []
+  course_locations:
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Calibration and Discrimination Are Different Properties
+      reads: "the expected calibration error of plain verbalized confidence averaged 0.520 for GPT-3 and 0.180 for GPT-4 over eight datasets"
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Calibration and Discrimination Are Different Properties
+      reads: "GPT-4's average AUROC for separating its correct from its incorrect answers was 62.7%"
   status: verified
   superseded_by: []
 
@@ -597,7 +687,63 @@
   applicability_limits: >-
     One vendor and one short-answer factuality set, with no intervals; it shows that scoring on
     accuracy alone rewards guessing.
-  course_locations: []
+  course_locations:
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Deferral Needs Coverage
+      reads: "o4-mini at 24% accuracy and 75% error with 1% abstention, against gpt-5-thinking-mini at 22% accuracy and 26% error with 52% abstention"
+  status: verified
+  superseded_by: []
+
+- claim_id: selective-classification-risk-coverage
+  claim: >-
+    Geifman and El-Yaniv built a selective classifier on top of an already trained deep network
+    that, given a target risk and a confidence level, rejects inputs as needed to meet the risk
+    with high probability, and reported a 2% top-5 error on ImageNet guaranteed with probability
+    99.9% at almost 60% test coverage.
+  source: >-
+    Geifman, El-Yaniv, "Selective Classification for Deep Neural Networks", NIPS 2017, arXiv
+    1705.08500
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: Pretrained image classifiers on CIFAR and ImageNet
+  configuration_and_budget: >-
+    A rejection threshold on a confidence-rate function, chosen on a labeled sample so that the
+    risk bound holds with the requested probability
+  metric_and_denominator: Selective risk, the error on accepted inputs, against coverage, the share of inputs accepted
+  applicability_limits: >-
+    Image classifiers of 2017; the guarantee assumes test data drawn from the same distribution
+    as the labeled sample, and the rejected inputs, about 40% in the ImageNet result, still need
+    another process.
+  course_locations:
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Deferral Needs Coverage
+      reads: "a 2% top-5 error on ImageNet, guaranteed with 99.9% probability, at almost 60% coverage"
+  status: verified
+  superseded_by: []
+
+- claim_id: decision-threshold-tuning
+  claim: >-
+    scikit-learn's documentation states that a binary classifier predicts the positive class
+    when predict_proba exceeds 0.5 or decision_function exceeds 0, calls these hard-coded rules
+    not ideal for most use cases, tunes the threshold with TunedThresholdClassifierCV against a
+    chosen metric with 5-fold stratified cross-validation by default, and warns never to use the
+    same data for training the classifier and tuning the decision threshold, because of the risk
+    of overfitting.
+  source: >-
+    scikit-learn developers, User Guide section "Tuning the decision threshold for class
+    prediction", version 1.9.1; TunedThresholdClassifierCV was added in version 1.5
+  evidence_type: official documentation
+  evaluated_population: Binary classifiers in scikit-learn
+  configuration_and_budget: >-
+    TunedThresholdClassifierCV with its default 5-fold stratified cross-validation; the prefit
+    option tunes on the data passed to fit, which is where the warning applies
+  metric_and_denominator: Any classification metric passed as the scoring parameter
+  applicability_limits: >-
+    Guidance with no measured effect; the right threshold depends on the costs of the two errors
+    and on the population, which the user supplies.
+  course_locations:
+    - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
+      heading: Thresholds Are Decisions
+      reads: "predicts the positive class when its estimated probability exceeds 0.5, or its decision function exceeds 0"
   status: verified
   superseded_by: []
 
