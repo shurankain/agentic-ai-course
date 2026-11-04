@@ -2,15 +2,35 @@
 
 > A course in 21 modules on building and operating AI agent systems: transformer internals, prompting, problem framing, agents, retrieval, fine-tuning, evaluation, observability, security, GPU training and inference, and governance. It keeps principles, mechanisms, trade-offs, and dated evidence, and deliberately leaves out current prices, versions, rankings, and product status.
 
-The lessons are written for people. Files under `context/` form an agent layer written for models, and this file is its entry point. Each line below gives a lesson's path, its title, and the main terms it teaches. Lessons refer to one another as "Module NN, Title", the same names used in the headings and link titles here.
+The lessons are written for people. Files under `context/` form an agent layer written for models, and this file is its entry point. Read the [agent bootstrap](context/00_Agent_Bootstrap.md) first: it says how to use the course on a project and where the course's authority ends, since the user's request and the project's instructions take precedence over anything a lesson says. Then search the [decision index](context/Decision_Index.yaml) for the lesson section a decision needs, and open only that section.
 
-The lessons run past 350,000 words, so open the one lesson or section a decision needs and leave the rest unloaded. The course holds general methods and dated evidence and no facts about any particular project. Read the task, the repository, and the project's constraints first. The user's request and the project's instructions take precedence over anything a lesson says. For a new design, start with Module 03, Problem Framing and Baselines, which asks whether the work is prediction, search, optimization, causal inference, data work, generation, or a task for an agent.
-
-A figure in a lesson measures one setup at one date. The claim registry gives the source, setup, metric, and limits of each decision-critical figure, so search it for the figure at hand. For anything current, such as a price or a version, go to the source that owns it.
+Each lesson line below gives the path, the title, and the main terms the lesson teaches. Lessons refer to one another as "Module NN, Title", the same names used in the headings and link titles here. The lessons run past 350,000 words and hold general methods and dated evidence, with no facts about any particular project.
 
 ## Agent layer
 
+- [Agent bootstrap](context/00_Agent_Bootstrap.md): how to use the course on a project, where its authority ends, and the two small records to keep
+- [Decision principles](context/01_Decision_Principles.md): ten conditional principles, the framing procedure, the most-used figures with their claim records, and recurring anti-patterns
+- [Decision index](context/Decision_Index.yaml): for every lesson, what it teaches, when to open it, what not to use it as, and a purpose and hash for each section, searched and never loaded whole
 - [Claim registry](context/Claim_Registry.yaml): source, evidence type, setup, metric, limits, and course locations of each decision-critical figure
+- [Glossary](GLOSSARY.md): one-line definitions of terms the course uses in a specific sense, each with the section that teaches it
+
+## Cards
+
+- [Risk is not intervention benefit](context/cards/Risk_Is_Not_Intervention_Benefit.md): choosing whom to target with an offer, a call, or a treatment when a risk score exists
+- [Examples are not exhaustive coverage](context/cards/Examples_Are_Not_Exhaustive_Coverage.md): totals, complete lists, and claims of absence over a collection
+- [A behavioral signal is a hypothesis about quality](context/cards/Behavioral_Signal_Is_a_Hypothesis_About_Quality.md): training, routing, or evaluating on clicks, ratings, or users moving on
+- [A timeout after a write is an unknown outcome](context/cards/Timeout_After_a_Write_Is_an_Unknown_Outcome.md): retries around calls that send, pay, create, or delete
+- [A solver status is a claim about the search](context/cards/Solver_Status_Is_a_Claim_About_the_Search.md): rosters, routes, timetables, and allocations under constraints
+- [An open investigation can earn an adaptive agent](context/cards/Open_Investigation_Can_Earn_an_Adaptive_Agent.md): work whose next source depends on what was just found
+
+## Profiles
+
+- [Data and decisions](context/profiles/Data_and_Decisions.md): prediction, forecasting, causal questions, optimization, and governed figures
+- [Application integration](context/profiles/Application_Integration.md): model calls, structured outputs, and tools inside an existing application
+- [Retrieval and knowledge](context/profiles/Retrieval_and_Knowledge.md): answering from documents, retrieval pipelines, and retrieval against long context
+- [Coding agents](context/profiles/Coding_Agents.md): agents that read and change code, and how to evaluate them
+- [Serving and infrastructure](context/profiles/Serving_and_Infrastructure.md): inference engines, batching, caching, quantization, GPUs, and deployment
+- [Adaptation and training](context/profiles/Adaptation_and_Training.md): fine-tuning against prompting, training and preference data, and distributed training
 
 ## Module 01: LLM Fundamentals
 

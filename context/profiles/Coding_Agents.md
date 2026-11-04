@@ -1,0 +1,21 @@
+# Coding agents
+
+Load this profile when a project builds, configures, or evaluates an agent that reads and changes code. The agent that writes the code is separate from the product it delivers, which may need no agent at all.
+
+Cards:
+
+- [A timeout after a write is an unknown outcome](../cards/Timeout_After_a_Write_Is_an_Unknown_Outcome.md), for commits, merges, deployments, and ticket updates
+- [An open investigation can earn an adaptive agent](../cards/Open_Investigation_Can_Earn_an_Adaptive_Agent.md), for debugging whose next step depends on what was found
+- [A behavioral signal is a hypothesis about quality](../cards/Behavioral_Signal_Is_a_Hypothesis_About_Quality.md), when accepted suggestions or moving on serve as labels
+
+Lesson sections:
+
+- [Module 03, Code Generation Agents: Coding Agent Architecture](../../03_AI_Agents_Core/07_Code_Generation_Agents.md#coding-agent-architecture) and [Integration into the Development Workflow](../../03_AI_Agents_Core/07_Code_Generation_Agents.md#integration-into-the-development-workflow)
+- [Module 03, Code Generation Agents: AI Coding Agent Supply Chain Security](../../03_AI_Agents_Core/07_Code_Generation_Agents.md#ai-coding-agent-supply-chain-security)
+- [Module 03, Agent Architectures: Agent Loop Essentials](../../03_AI_Agents_Core/02_Agent_Architectures.md#agent-loop-essentials)
+- [Module 02, Context Engineering: Four Context Engineering Strategies](../../02_Prompt_Engineering/05_Context_Engineering.md#four-context-engineering-strategies)
+- [Module 11, Metrics and Benchmarks: Reading a Benchmark Result](../../11_Evaluation_Testing/01_Metrics_and_Benchmarks.md#reading-a-benchmark-result) and [The SWE-bench Record](../../11_Evaluation_Testing/01_Metrics_and_Benchmarks.md#the-swe-bench-record)
+- [Module 14, Agent Security: Permission System for Tools](../../14_Security_Safety/03_Agent_Security.md#permission-system-for-tools) and [Sandboxing Code Execution](../../14_Security_Safety/03_Agent_Security.md#sandboxing-code-execution)
+- [Module 18, Enterprise AI Adoption: Workforce Impact](../../18_AI_Governance/07_Enterprise_AI_Adoption.md#workforce-impact-augmentation-new-roles-and-the-productivity-reality), for what productivity studies did and did not measure
+
+Leave the GPU, distributed-training, and governance modules unloaded unless the agent's task is in those areas.

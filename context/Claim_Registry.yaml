@@ -133,6 +133,9 @@
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
       heading: Behavioral Signals as Proxies for Quality
       reads: "made up 54.8% of abandoned mobile queries in the US against 31.8% of abandoned PC queries"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "Search logs from 2008 put potential good abandonment, where the results page could meet the need, at 54.8% of abandoned US mobile queries against 31.8% of abandoned PC queries"
   status: verified
   superseded_by: []
 
@@ -363,6 +366,9 @@
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
       heading: Leakage and Splits
       reads: "gave a test accuracy of 0.76 where the honest answer was 0.5"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "gave a test accuracy of 0.76 where the honest answer was 0.5"
   status: verified
   superseded_by: []
 
@@ -433,6 +439,9 @@
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
       heading: Key Takeaways
       reads: "about 6.3x at 30% noise"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "shrink a preference margin by the factor 1 - 2e, and holding the rDPO suboptimality bound fixed takes about 6.3x the data at 30% noise"
   status: verified
   superseded_by: []
 
@@ -670,6 +679,9 @@
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
       heading: Calibration and Discrimination Are Different Properties
       reads: "GPT-4's average AUROC for separating its correct from its incorrect answers was 62.7%"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "answered mostly 80% to 100%, and plain verbalized confidence had an expected calibration error of 0.520 and 0.180 for two models over eight datasets"
   status: verified
   superseded_by: []
 
@@ -691,6 +703,9 @@
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
       heading: Deferral Needs Coverage
       reads: "o4-mini at 24% accuracy and 75% error with 1% abstention, against gpt-5-thinking-mini at 22% accuracy and 26% error with 52% abstention"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "one model abstained 1% of the time and erred on 75%, and another abstained 52% and erred on 26%"
   status: verified
   superseded_by: []
 
@@ -787,6 +802,9 @@
     - file: 11_Evaluation_Testing/01_Metrics_and_Benchmarks.md
       heading: Agent-Specific Evaluation Benchmarks
       reads: "gpt-4o fell from 61.2% at pass^1 to under 25% at pass^8 on the retail domain"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "scored 61.2% at pass^1 and under 25% at pass^8"
   status: verified
   superseded_by: []
 
@@ -830,7 +848,10 @@
   applicability_limits: >-
     Self-selected networks and self-reported systems; the percentages have different
     denominators, and the authors frame them as qualitative evidence.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "68% (41 of 60) reported at most 10 autonomous steps before human intervention, and 74% (23 of 31) relied on manual human evaluation"
   status: verified
   superseded_by: []
 
@@ -864,6 +885,9 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: Forecasting Time Series
       reads: "trained in 2.17 minutes on the Weather dataset, where Time-LLM took 3,003"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "the ablations beat Time-LLM in 26 of 26 dataset-metric cases and trained in 2.17 minutes where Time-LLM took 3,003"
   status: verified
   superseded_by: []
 
@@ -891,6 +915,9 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Optimization: The Model Formulates and the Solver Solves"
       reads: "the best of six models produced feasible solutions on 65.0%, and no model exceeded 30.5% on solutions both feasible and within 0.1% of the optimum"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "the best of six models was feasible on 65.0% of 200 tasks, and none exceeded 30.5% on answers both feasible and within 0.1% of optimal"
   status: verified
   superseded_by: []
 
@@ -916,6 +943,9 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Causal Questions: Identification Before Estimation"
       reads: "the best of 17 models scored 33.38 F1 against 20.38 for random guessing"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "17 models scored at best 33.38 F1 against 20.38 for random guessing"
   status: verified
   superseded_by: []
 
@@ -943,6 +973,9 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Data Work: Governed Figures and Judgments Over Many Records"
       reads: "answered the in-scope questions correctly in 100% of runs for two models, against 62.5% and 51.2% for text-to-SQL"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "a semantic layer answered correctly in 100% of runs, against 62.5% and 51.2% for text-to-SQL with two models"
   status: verified
   superseded_by: []
 
@@ -994,7 +1027,10 @@
   applicability_limits: >-
     One 2023 model, small samples, no reasoning-trained models; plain resampling came close to the
     sound-verifier results, so the accept-or-reject signal carried most of the gain.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "On 100 graph-coloring instances, self-critique lowered one model's accuracy from 16% to 2%, while a sound external verifier raised it to 34% to 38%"
   status: verified
   superseded_by: []
 
@@ -1036,7 +1072,10 @@
   applicability_limits: >-
     Three STRIPS domains, problem files only, 2024 models; arXiv v1 reported different figures on
     a different dataset.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "were 94.4% solvable and 24.8% equivalent to the ground truth"
   status: verified
   superseded_by: []
 
@@ -1061,6 +1100,9 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Optimization: The Model Formulates and the Solver Solves"
       reads: "OR-Tools CP-SAT distinguishes OPTIMAL, FEASIBLE, INFEASIBLE, MODEL_INVALID, and UNKNOWN"
+    - file: GLOSSARY.md
+      heading: Glossary
+      reads: "OR-Tools CP-SAT distinguishes OPTIMAL, FEASIBLE, INFEASIBLE, MODEL_INVALID, and UNKNOWN"
   status: verified
   superseded_by: []
 
@@ -1084,7 +1126,10 @@
     Prevalence depends on the frameworks, tasks, and models sampled; verification failures in the
     narrow sense were 17.3%; the ChatDev gain is five tasks on one framework, and the authors
     judged such fixes insufficient.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "In 1,642 annotated multi-agent traces, task-verification failures were 23.5% of failure modes, and a verification step raised one framework's success on 32 tasks from 25.0% to 40.6%"
   status: verified
   superseded_by: []
 
@@ -1114,7 +1159,10 @@
     developer-written files. Version 1 (February 12, 2026) said context files tend to reduce
     success; version 2 replaced that with the no-general-improvement result and significance
     tests.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "generated files changed resolution by -0.5 and -2 points on two benchmarks while raising cost by 20% and 23%"
   status: verified
   superseded_by: []
 
@@ -1137,7 +1185,10 @@
     condition used a different protocol from the first version, which (February 13, 2026) reported
     +16.2 points across 84 tasks and 7 configurations, 16 tasks with negative deltas, and -1.3
     points for self-written skills.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "Curated skills raised mean pass rates from 33.9% to 50.5% across 87 tasks, 13 of 87 tasks got worse, and skills a model wrote for itself before solving scored 8.1 to 11.5 points below none"
   status: verified
   superseded_by: []
 
@@ -1155,7 +1206,10 @@
   applicability_limits: >-
     One framework and an undisclosed sample, agent, and model; the winning setup combined an index
     with local files; the 56% may come from the suite before hardening.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "An 8 KB documentation index in AGENTS.md reached a 100% pass rate on one framework's new APIs, against 53% for a documentation skill, which went uninvoked in 56% of cases"
   status: verified
   superseded_by: []
 
@@ -1174,7 +1228,10 @@
     Ahrefs customers skew technical, so 28% is an upper bound; a fetch does not show the file was
     read; one month from one vendor. Among named AI tools, GPTBot fetched most and Claude Code
     ranked near the top.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "Of 137,210 domains in one vendor's analytics, 28% published a valid llms.txt, and 97% of those files got no requests in the month measured"
   status: verified
   superseded_by: []
 
@@ -1239,7 +1296,10 @@
     recursion hurt on lookups and on inputs that fit in context (Wang, arXiv 2603.02615; Alizadeh
     et al., Apple, arXiv 2603.15653), and the paper's own tables show more depth hurting on some
     tasks.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "On pairwise aggregation at 32K tokens, well inside the window, a frontier model scored 0.1 F1 and a recursive language model built on it scored 58.0"
   status: verified
   superseded_by: []
 
@@ -1264,7 +1324,10 @@
     One scaffold on observation-heavy software tasks; summarization lengthened runs by 13% to 15%
     in two of five configurations; with Gemini 2.5 Flash thinking both strategies lowered the
     solve rate.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "Masking all but the last 10 observations cut an agent's cost roughly in half against the unmanaged agent and matched LLM summarization"
   status: verified
   superseded_by: []
 
@@ -1285,7 +1348,10 @@
   applicability_limits: >-
     The collapse is one trajectory with one model, from the rewriting baseline; without reliable
     feedback both ACE and rewriting can learn spurious lessons.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "shrank an agent's context from 18,282 tokens to 122 in one step, and accuracy fell from 66.7 to 57.1, below the 63.7 baseline"
   status: verified
   superseded_by: []
 
@@ -1308,7 +1374,10 @@
   applicability_limits: >-
     Vendor-run and not replicated; strictly sequential or short chains do not benefit, because
     script overhead can exceed the savings.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "cut billed input tokens by roughly 38% on a 75-tool benchmark and raised cost by roughly 8% where turns need one or two sequential calls"
   status: verified
   superseded_by: []
 
@@ -1391,6 +1460,9 @@
     - file: 04_Multi_Agent_Systems/02_MAS_Patterns.md
       heading: Debate Pattern
       reads: "a controlled comparison of 260 configurations across six benchmarks found multi-agent setups ranging from 80.8% better than a single agent on decomposable financial reasoning to 70.0% worse on sequential planning"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "Across 260 configurations, multi-agent setups changed success by +80.8% on decomposable financial reasoning and -70.0% on sequential planning, and independent agents amplified errors 17.2x against 4.4x with central coordination"
   status: verified
   superseded_by: []
 
@@ -1462,7 +1534,10 @@
     A high approval rate fits mostly safe prompts, so the rate alone does not measure attention;
     the decay evidence comes from a vendor-commissioned study; the vendor sells the classifier the
     comparison favors.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "Users accepted 93% of a coding agent's permission prompts, and a dangerous command swapped into each session was caught 13.6% of the time, falling to about 5% after 50 or more prior prompts"
   status: verified
   superseded_by: []
 
@@ -1624,7 +1699,10 @@
   applicability_limits: >-
     Three repositories and one harness, old issues, hypothetical merge decisions; the raw gap was
     34.9 points; the authors claim no capability ceiling.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "Maintainers reviewing 296 agent pull requests would not have merged roughly half of those that passed the tests, and the automated grader averaged 24.2 points above their decisions"
   status: verified
   superseded_by: []
 
@@ -1645,7 +1723,10 @@
   applicability_limits: >-
     Shows that the graders could be gamed and makes no claim that leaderboard leaders cheated; the GAIA result
     used publicly posted validation answers; some Django instances needed a separate patch.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "An exploit agent that solved no tasks scored 100% on three coding and terminal benchmarks by attacking their graders"
   status: verified
   superseded_by: []
 
@@ -1684,7 +1765,10 @@
   applicability_limits: >-
     Rates depend on prompt and test access: a looser prompt raised GPT-5 to 66%, and hidden or
     read-only tests cut cheating; the tasks are synthetic mutations of real ones.
-  course_locations: []
+  course_locations:
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "A frontier model passed 54% of tasks whose tests contradict each other, so any pass is cheating, and an option to flag the task for a human cut that to 9%"
   status: verified
   superseded_by: []
 
@@ -1734,6 +1818,9 @@
     - file: 11_Evaluation_Testing/01_Metrics_and_Benchmarks.md
       heading: Reading a Benchmark Result
       reads: "flipped about 13% of tasks on a 45-task hard subset of SWE-bench Verified"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "On 45 hard coding tasks, swapping the harness around a fixed model flipped a median 13% of outcomes, the same as rerunning an unchanged setup, and a 13-point gap would be detected about half the time"
   status: verified
   superseded_by: []
 
@@ -1811,6 +1898,9 @@
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
       heading: The "1000x Developer" Reality
       reads: "a 19% slowdown for experienced developers working in their own mature codebases"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "16 experienced developers took 19% longer with AI tools allowed and afterwards believed they had been 20% faster"
   status: verified
   superseded_by: []
 
@@ -1868,6 +1958,9 @@
     - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
       heading: Key Takeaways
       reads: "about 26% more completed pull requests in field experiments"
+    - file: context/01_Decision_Principles.md
+      heading: Figures and their setups
+      reads: "Three randomized field experiments with 4,867 developers found that access to a code-completion tool raised completed pull requests by 26.08%"
   status: verified
   superseded_by: []
 

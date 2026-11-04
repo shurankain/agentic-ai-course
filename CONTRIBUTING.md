@@ -7,7 +7,7 @@ Thanks for your interest in improving the AI Agents Course. Typo fixes, correcti
 ### Report Issues
 - Factual errors
 - A price, a version, a ranking, or a product's status presented as current (the course keeps none of these; see "Write for Durability")
-- Broken links in `00_Home.md`, `Table_of_Contents.md`, or `llms.txt`
+- Broken links in `00_Home.md`, `Table_of_Contents.md`, `llms.txt`, `GLOSSARY.md`, or the files under `context/`
 - Unclear explanations
 - Missing topics you'd like to see covered
 
@@ -42,7 +42,7 @@ Open an [issue](https://github.com/shurankain/agentic-ai-course/issues) with a c
 
 - **Teach what lasts.** A lesson's substance is a principle, a mechanism, a trade-off, or a failure mode that will still hold next year. Concrete material illustrates it: a worked calculation, a dated case from the field, a short code sketch, or a design exercise.
 - **Be concise.** Respect the reader's time. Say it once, say it clearly.
-- **Follow existing structure.** A lesson opens on its H1 and its first real sentence, with no Introduction header, and closes with Key Takeaways. Do not add navigation blocks, Previous and Next lines, or `[[wiki-links]]`: GitHub does not render them and they break on every rename. Point at another lesson in plain prose, for example "see Module 14, Prompt Injection". Only `00_Home.md`, `Table_of_Contents.md`, and `llms.txt` carry Markdown links.
+- **Follow existing structure.** A lesson opens on its H1 and its first real sentence, with no Introduction header, and closes with Key Takeaways. Do not add navigation blocks, Previous and Next lines, or `[[wiki-links]]`: GitHub does not render them and they break on every rename. Point at another lesson in plain prose, for example "see Module 14, Prompt Injection". Only `00_Home.md`, `Table_of_Contents.md`, `llms.txt`, `GLOSSARY.md`, and the files under `context/` carry Markdown links.
 
 ## Write for Durability
 
@@ -72,12 +72,16 @@ This rules out price tables, model catalogues, version numbers, leaderboard posi
 
 Code in a lesson illustrates a durable concept with stable primitives: the language's standard library, a protocol's message shape, a data format, or pseudocode. It never depends on a framework's current API, which can change within months. Keep examples short, write them in Python or Java, and base them on a realistic case, such as a refund call that times out or a support queue that needs routing. The repository holds no runnable projects. A practical project is a design walkthrough with its acceptance criteria. Credentials come from environment variables (for example `OPENAI_API_KEY`), never from placeholder keys.
 
+## The Agent Layer
+
+`llms.txt`, `GLOSSARY.md`, and the files under `context/` give a model working on a project fast access to the course: a bootstrap, decision principles, a decision index, cards, profiles, and the claim registry. Every item is written by hand from the lessons and checked against its sources, and none is a generated summary. A card holds one decision: the inputs it needs, the options, a starting experiment, the evidence that justifies more machinery, failure modes, required checks, the nearby case where the advice changes, the cases where it should and should not be loaded, and its sources as lesson sections and claim records. The index stores a hash of every lesson section, so an edit to a section flags the cards, profiles, and glossary entries that cite it for review. A new card starts as a candidate and is loaded by default only after an evaluation shows that it helps the decision it targets.
+
 ## File Naming
 
 - Modules: `XX_Module_Name/` (e.g., `03_AI_Agents_Core/`)
 - Lessons: `XX_Lesson_Name.md` (e.g., `02_Agent_Architectures.md`)
 - Use underscores, not spaces or hyphens
-- A new or renamed lesson also needs its entries in `Table_of_Contents.md` and `llms.txt`, and the lesson counts in `README.md` and `00_Home.md`. Its line in `llms.txt` gives the path, the title, and three to five terms that appear in the lesson, so a search for those terms finds it
+- A new or renamed lesson also needs its entries in `Table_of_Contents.md`, `llms.txt`, and `context/Decision_Index.yaml`, and the lesson counts in `README.md` and `00_Home.md`. Its line in `llms.txt` gives the path, the title, and three to five terms that appear in the lesson, so a search for those terms finds it
 
 ## Questions
 
