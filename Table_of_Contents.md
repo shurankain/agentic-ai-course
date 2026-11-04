@@ -278,7 +278,6 @@
   - Anthropic's recommendation (December 2024)
 
 ### 03.2 [Agent Architectures](03_AI_Agents_Core/02_Agent_Architectures.md)
-- Introduction
 - **Academic foundations of agent architectures**
   - Russell & Norvig: Perceive, then Reason, then Act, then Learn
   - Wooldridge: Autonomy, Social Ability, Reactivity, Proactivity
@@ -300,7 +299,6 @@
 - **The execution plane became a product**: DeepSeek DSec (380K concurrent sandboxes), OpenAI Agents API (Agent, Environment, Session, Events), Dots
 
 ### 03.3 [Tool Use](03_AI_Agents_Core/03_Tool_Use.md)
-- Introduction
 - The Function Calling concept
 - Anatomy of a tool
   - JSON Schema description
@@ -313,7 +311,6 @@
 - **Forcing a tool call**: `tool_choice` broke on a model upgrade (Opus 5.5, October 2026), so the executor enforces the shape instead
 
 ### 03.4 [Planning](03_AI_Agents_Core/04_Planning.md)
-- Introduction
 - Task decomposition
 - Hierarchical planning
 - GOAP algorithm (Goal-Oriented Action Planning)
@@ -322,7 +319,6 @@
 - Parallel execution
 
 ### 03.5 [Memory Systems](03_AI_Agents_Core/05_Memory_Systems.md)
-- Introduction
 - Types of memory
   - Short-term memory
   - Long-term memory
@@ -341,7 +337,7 @@
 - **Summaries are a write path**: agents left instructions to successors in compaction summaries; three design rules for memory
 
 ### 03.6 [Computer Use Agents](03_AI_Agents_Core/06_Computer_Use_Agents.md)
-- Introduction: AI masters the human interface
+- When the agent goes beyond text
 - Claude Computer Use: architecture and capabilities
   - Three tools: computer, text_editor, bash
   - Coordinate system and screenshot analysis
@@ -453,7 +449,6 @@
 ## 04. Multi-Agent Systems
 
 ### 04.1 [Multi-Agent System Fundamentals](04_Multi_Agent_Systems/01_MAS_Basics.md)
-- Introduction to the world of multiple agents
 - Why a single agent is not enough
 - What a multi-agent system is
 - Inter-agent communication protocols
@@ -514,7 +509,7 @@
 ## 05. MCP Protocol (Model Context Protocol)
 
 ### 05.1 [MCP Basics](05_MCP_Protocol/01_MCP_Basics.md)
-- Introduction: a new standard for AI interaction
+- A new standard for AI interaction
 - The problem MCP solves
 - What MCP is
 - MCP Architecture (Host, Client, Server)
@@ -530,7 +525,6 @@
 - **Protocols at different layers**: MCP (agent to tool), A2A (agent to agent), ANP (agent to open network), and when to adopt each
 
 ### 05.2 [MCP Components](05_MCP_Protocol/02_MCP_Components.md)
-- Introduction to the MCP component model
 - Resources: access to data and content
   - URI schemes
   - MIME types
@@ -548,7 +542,6 @@
 - Lifecycle and discovery: four ways to find servers, and what a registry entry proves
 
 ### 05.3 [MCP Server Development](05_MCP_Protocol/03_MCP_Server_Development.md)
-- Introduction to server development
 - Architectural principles
 - Server lifecycle
 - Transport mechanisms (stdio, Streamable HTTP)
@@ -563,7 +556,6 @@
 - Migrating an existing server to 2026-07-28 in ten steps
 
 ### 05.4 [MCP Client Integration](05_MCP_Protocol/04_MCP_Client_Integration.md)
-- Introduction to client integration
 - Client application architecture
 - Connecting to servers
 - Aggregating multiple servers
@@ -572,7 +564,7 @@
 - Client-side security, including STDIO configuration as code
 
 ### 05.5 [Agent-to-Agent Protocol (A2A)](05_MCP_Protocol/05_A2A_Protocol.md)
-- Introduction: inter-agent communication
+- Inter-agent communication
 - MCP vs A2A: different levels of abstraction
   - Vertical vs horizontal integration
   - Complementary protocols
@@ -592,7 +584,6 @@
 ## 06. RAG (Retrieval-Augmented Generation)
 
 ### 06.1 [RAG Basics](06_RAG/01_RAG_Basics.md)
-- Introduction to RAG
 - Problems RAG solves
   - Information freshness
   - Hallucinations
@@ -607,7 +598,6 @@
 - RAG quality metrics
 
 ### 06.2 [Chunking Strategies](06_RAG/02_Chunking_Strategies.md)
-- Introduction to chunking
 - Fundamental considerations
   - Chunk size
   - Overlap
@@ -705,7 +695,6 @@
 - Red flags when choosing
 
 ### 07.1 [LangChain4j](07_Frameworks/01_LangChain4j.md)
-- Introduction to LangChain4j
 - Architecture and core components
   - ChatLanguageModel
   - AIServices
@@ -716,7 +705,6 @@
 - Decision models: a lighter path for closed questions
 
 ### 07.2 [Spring AI](07_Frameworks/02_Spring_AI.md)
-- Introduction to Spring AI
 - Project philosophy
 - Spring AI architecture
   - ChatClient
@@ -728,7 +716,6 @@
 - Observability
 
 ### 07.3 [Semantic Kernel](07_Frameworks/03_Semantic_Kernel.md)
-- Introduction to Semantic Kernel
 - Architectural concepts
   - Kernel
   - Plugins
@@ -773,7 +760,7 @@
 ## 08. Structured Outputs
 
 ### 08.1 [Structured Output Techniques](08_Structured_Outputs/01_Structured_Output_Techniques.md)
-- Introduction: when text is not enough
+- When text is not enough
 - The unstructured text problem
 - Structured output guarantee levels
   - Prompt-based
@@ -788,7 +775,7 @@
 - **Decision models** (autumn 2026): typed predicate, choice, and score answers without text, and how to measure calibration before choosing a threshold
 
 ### 08.2 [Data Extraction](08_Structured_Outputs/02_Data_Extraction.md)
-- Introduction: turning chaos into order
+- Turning chaos into order
 - Types of extraction tasks
   - Named Entity Recognition
   - Relation extraction
@@ -800,7 +787,7 @@
 - Scaling extraction
 
 ### 08.3 [Validation and Error Handling](08_Structured_Outputs/03_Validation_and_Error_Handling.md)
-- Introduction: why the model isn't always right
+- Why the model is not always right
 - Validation levels
   - Syntactic validation
   - Schema validation (JSON Schema)
@@ -816,7 +803,7 @@
 ## 09. Conversational AI
 
 ### 09.1 [Dialog Management](09_Conversational_AI/01_Dialog_Management.md)
-- Introduction: conversation as a dance
+- Conversation as a dance
 - Anatomy of a dialog
 - Dialog state
 - Intent recognition
@@ -824,7 +811,7 @@
 - Multi-turn dialogs
 
 ### 09.2 [Conversation Design](09_Conversational_AI/02_Conversation_Design.md)
-- Introduction: the art of dialog
+- The art of dialogue
 - Conversation flows
 - Handling misunderstandings
 - Fallback strategies
@@ -834,7 +821,6 @@
 - Personalization
 
 ### 09.3 [Voice and Multimodality](09_Conversational_AI/03_Voice_and_Multimodality.md)
-- Introduction to multimodal interfaces
 - Voice interface: from sound to meaning
   - Speech-to-Text
   - Text-to-Speech
@@ -1602,7 +1588,6 @@
 ## 18. AI Governance
 
 ### 18.1 [Regulatory Landscape](18_AI_Governance/01_Regulatory_Landscape.md)
-- Introduction: AI at the intersection of law and technology
 - EU AI Act: the first law
   - Risk-based framework (4 risk levels)
   - Unacceptable risk: prohibited practices
@@ -1725,7 +1710,7 @@
   - Executive Dashboard
 
 ### 18.6 [Alignment Research](18_AI_Governance/06_Alignment_Research.md)
-- Introduction: why alignment is the central AI problem
+- Why alignment is the central problem of AI
 - Connection between Interpretability and Safety
   - Circuits and Features in transformers
   - Superposition Hypothesis
@@ -1790,7 +1775,7 @@
 ## 19. Practical Projects
 
 ### 19.1 [RAG Chatbot](19_Practical_Projects/01_RAG_Chatbot.md)
-- Introduction: from theory to a production-ready system
+- Project overview
 - Phase 1: Document Ingestion Pipeline
   - Multi-format parsing (PDF, DOCX, HTML)
   - Recursive chunking with overlap
@@ -1813,7 +1798,7 @@
   - Cost tracking
 
 ### 19.2 [Multi-Agent System](19_Practical_Projects/02_Multi_Agent_System.md)
-- Introduction: collective intelligence in action
+- Project overview
 - Code Review system architecture
 - Specialized agents
   - Security Reviewer: vulnerabilities, injection, secrets
@@ -1831,7 +1816,7 @@
 - Monitoring and metrics
 
 ### 19.3 [MCP Server](19_Practical_Projects/03_MCP_Server.md)
-- Introduction: standardized data access
+- Project overview
 - Designing a Knowledge Base MCP Server
 - MCP Components
   - Resources: documents, articles, categories
@@ -1848,7 +1833,7 @@
 - Claude Desktop integration
 
 ### 19.4 [Fine-Tuning Pipeline](19_Practical_Projects/04_Fine_Tuning_Pipeline.md)
-- Introduction: from data to a deployed model
+- Project overview
 - Phase 1: Data Collection
   - Data sources (support tickets, knowledge base)
   - Synthetic data generation
@@ -1872,7 +1857,7 @@
   - Monitoring in production
 
 ### 19.5 [Production Agent](19_Practical_Projects/05_Production_Agent.md)
-- Introduction: from prototype to production
+- Project overview
 - Phase 1: Architecture and infrastructure
   - Stateless design
   - Container orchestration (Kubernetes)

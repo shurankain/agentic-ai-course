@@ -7,7 +7,7 @@ Thanks for your interest in improving the AI Agents Course. Typo fixes, correcti
 ### Report Issues
 - Factual errors
 - A price, a version, a ranking, or a product's status presented as current (the course keeps none of these; see "Write for Durability")
-- Broken links in `00_Home.md` or `Table_of_Contents.md`
+- Broken links in `00_Home.md`, `Table_of_Contents.md`, or `llms.txt`
 - Unclear explanations
 - Missing topics you'd like to see covered
 
@@ -42,7 +42,7 @@ Open an [issue](https://github.com/shurankain/agentic-ai-course/issues) with a c
 
 - **Teach what lasts.** A lesson's substance is a principle, a mechanism, a trade-off, or a failure mode that will still hold next year. Concrete material illustrates it: a worked calculation, a dated case from the field, a short code sketch, or a design exercise.
 - **Be concise.** Respect the reader's time. Say it once, say it clearly.
-- **Follow existing structure.** A lesson opens on its H1 and its first real sentence, with no Introduction header, and closes with Key Takeaways. Do not add navigation blocks, Previous and Next lines, or `[[wiki-links]]`: GitHub does not render them and they break on every rename. Point at another lesson in plain prose, for example "see Module 14, Prompt Injection". Only `00_Home.md` and `Table_of_Contents.md` carry Markdown links.
+- **Follow existing structure.** A lesson opens on its H1 and its first real sentence, with no Introduction header, and closes with Key Takeaways. Do not add navigation blocks, Previous and Next lines, or `[[wiki-links]]`: GitHub does not render them and they break on every rename. Point at another lesson in plain prose, for example "see Module 14, Prompt Injection". Only `00_Home.md`, `Table_of_Contents.md`, and `llms.txt` carry Markdown links.
 
 ## Write for Durability
 
@@ -77,6 +77,7 @@ Code in a lesson illustrates a durable concept with stable primitives: the langu
 - Modules: `XX_Module_Name/` (e.g., `03_AI_Agents_Core/`)
 - Lessons: `XX_Lesson_Name.md` (e.g., `02_Agent_Architectures.md`)
 - Use underscores, not spaces or hyphens
+- A new or renamed lesson also needs its entries in `Table_of_Contents.md` and `llms.txt`, and the lesson counts in `README.md` and `00_Home.md`. Its line in `llms.txt` gives the path, the title, and three to five terms that appear in the lesson, so a search for those terms finds it
 
 ## Questions
 

@@ -1,0 +1,201 @@
+# Agentic AI Course
+
+> A course in 21 modules on building and operating AI agent systems: transformer internals, prompting, problem framing, agents, retrieval, fine-tuning, evaluation, observability, security, GPU training and inference, and governance. It keeps principles, mechanisms, trade-offs, and dated evidence, and deliberately leaves out current prices, versions, rankings, and product status.
+
+The lessons are written for people. Files under `context/` form an agent layer written for models, and this file is its entry point. Each line below gives a lesson's path, its title, and the main terms it teaches. Lessons refer to one another as "Module NN, Title", the same names used in the headings and link titles here.
+
+The lessons run past 350,000 words, so open the one lesson or section a decision needs and leave the rest unloaded. The course holds general methods and dated evidence and no facts about any particular project. Read the task, the repository, and the project's constraints first. The user's request and the project's instructions take precedence over anything a lesson says. For a new design, start with Module 03, Problem Framing and Baselines, which asks whether the work is prediction, search, optimization, causal inference, data work, generation, or a task for an agent.
+
+A figure in a lesson measures one setup at one date. The claim registry gives the source, setup, metric, and limits of each decision-critical figure, so search it for the figure at hand. For anything current, such as a price or a version, go to the source that owns it.
+
+## Agent layer
+
+- [Claim registry](context/Claim_Registry.yaml): source, evidence type, setup, metric, limits, and course locations of each decision-critical figure
+
+## Module 01: LLM Fundamentals
+
+- [LLM Basics](01_LLM_Fundamentals/01_LLM_Basics.md): transformer, self-attention, positional encoding, in-context learning
+- [Tokenization](01_LLM_Fundamentals/02_Tokenization.md): BPE, WordPiece, special tokens, code tokenization, token cost
+- [Context Windows](01_LLM_Fundamentals/03_Context_Windows.md): lost in the middle, context extension, long documents
+- [Generation Parameters](01_LLM_Fundamentals/04_Generation_Parameters.md): temperature, top-p, top-k, min-p, thinking budget
+- [LLM Providers and APIs](01_LLM_Fundamentals/05_LLM_Providers_and_API.md): reasoning models, open weights, provider abstraction, reliability strategies, local models
+- [Integration Patterns](01_LLM_Fundamentals/06_Integration_Patterns.md): streaming, rate limiting, retry, caching, error handling
+- [Modern Architectures](01_LLM_Fundamentals/07_Modern_Architectures.md): mixture of experts, state space models, hybrid architectures
+- [Scaling Laws](01_LLM_Fundamentals/08_Scaling_Laws.md): Kaplan, Chinchilla, emergence, downstream tasks
+- [Interpretability](01_LLM_Fundamentals/09_Interpretability.md): circuits, superposition, sparse autoencoders, probing, activation patching
+- [Implementation from Scratch](01_LLM_Fundamentals/10_Implementation_from_Scratch.md): self-attention, layer normalization, BPE, mixed precision, gradient checkpointing
+
+## Module 02: Prompt Engineering
+
+- [Introduction to Prompting](02_Prompt_Engineering/01_Prompting_Basics.md): few-shot, structuring prompts, common mistakes, iterative development
+- [Advanced Prompting](02_Prompt_Engineering/02_Advanced_Prompting.md): self-consistency, tree of thoughts, ReAct, meta-prompting, prompt chaining
+- [Agent Prompts](02_Prompt_Engineering/03_Agent_Prompts.md): system prompts, tool descriptions, reflection prompts, injection resistance
+- [Prompt Optimization](02_Prompt_Engineering/04_Prompt_Optimization.md): prompt testing, A/B tests, DSPy, prompt compression, prompt sensitivity
+- [Context Engineering](02_Prompt_Engineering/05_Context_Engineering.md): WSCI, token budget management, anti-patterns, LLM wiki
+
+## Module 03: AI Agents Core
+
+- [Problem Framing and Baselines](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md): problem families, baselines, solvers, causal questions, bounded exploration
+- [What is an AI Agent](03_AI_Agents_Core/01_What_is_AI_Agent.md): BDI model, operation cycle, levels of autonomy, when to use agents
+- [Agent Architectures](03_AI_Agents_Core/02_Agent_Architectures.md): ReAct, plan-and-execute, Reflexion, LATS, agent-computer interface
+- [Tool Use](03_AI_Agents_Core/03_Tool_Use.md): function calling, anatomy of a tool, tool selection, error handling, tool security
+- [Planning](03_AI_Agents_Core/04_Planning.md): task decomposition, hierarchical planning, classical planning, GOAP, adaptive planning
+- [Memory Systems](03_AI_Agents_Core/05_Memory_Systems.md): memory types, MemGPT, Letta, write path, forgetting
+- [Computer Use Agents](03_AI_Agents_Core/06_Computer_Use_Agents.md): screen understanding, browser agents, OSWorld, visual injection
+- [Code Generation Agents](03_AI_Agents_Core/07_Code_Generation_Agents.md): program synthesis, coding agent architecture, terminal agents, spec-driven development, supply chain
+- [Process Reward Models](03_AI_Agents_Core/08_Process_Reward_Models.md): PRM vs ORM, step verification, inference-time search, reward hacking
+- [Practical AI Agent Use Cases](03_AI_Agents_Core/09_Agent_Use_Cases.md): agentic RAG, deep research, workflow automation, no-code
+- [Resource Optimization](03_AI_Agents_Core/10_Resource_Optimization.md): cost-aware routing, token budgeting, caching, agent distillation, agent billing
+
+## Module 04: Multi-Agent Systems
+
+- [Multi-Agent System Fundamentals](04_Multi_Agent_Systems/01_MAS_Basics.md): multi-agent vs single-agent, game theory, roles, coordination
+- [Multi-Agent System Patterns](04_Multi_Agent_Systems/02_MAS_Patterns.md): supervisor, hierarchical, debate, handoff, fan-out/fan-in
+- [Agent Orchestration](04_Multi_Agent_Systems/03_Agent_Orchestration.md): routing, shared state, conflict resolution, agent lifecycle
+- [MAS Frameworks](04_Multi_Agent_Systems/04_MAS_Frameworks.md): selection criteria, LangGraph, AutoGen, CrewAI, OpenAI Agents SDK
+- [Consensus and Reliability of Multi-Agent Systems](04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md): voting, debate, error propagation, measured failure modes
+
+## Module 05: MCP Protocol
+
+- [MCP Basics](05_MCP_Protocol/01_MCP_Basics.md): MCP architecture, MCP Apps, MCP Tasks, protocol adoption, MCP vs function calling
+- [MCP Components](05_MCP_Protocol/02_MCP_Components.md): resources, tools, sampling, elicitation, OAuth
+- [MCP Server Development](05_MCP_Protocol/03_MCP_Server_Development.md): server lifecycle, transport mechanisms, error handling, testing MCP servers
+- [MCP Client Integration](05_MCP_Protocol/04_MCP_Client_Integration.md): connecting to servers, multi-server aggregation, client-side security
+- [Agent-to-Agent Protocol (A2A)](05_MCP_Protocol/05_A2A_Protocol.md): Agent Card, tasks, artifacts, MCP vs. A2A, governance
+
+## Module 06: RAG
+
+- [RAG Basics](06_RAG/01_RAG_Basics.md): RAG architecture, RAG vs fine-tuning, quality metrics
+- [Chunking Strategies](06_RAG/02_Chunking_Strategies.md): chunk size, overlap, semantic chunking, document types
+- [Embeddings and Vector Stores](06_RAG/03_Embeddings_and_Vector_Stores.md): embedding models, HNSW, hybrid search, Matryoshka
+- [Retrieval Methods](06_RAG/04_Retrieval_Methods.md): BM25, dense retrieval, reranking, contextual retrieval, multi-hop
+- [Advanced RAG](06_RAG/05_Advanced_RAG.md): agentic RAG, corrective RAG, Self-RAG, GraphRAG, RAPTOR
+- [Late Interaction Retrieval](06_RAG/06_Late_Interaction_Retrieval.md): ColBERT, MaxSim, ColPali, PyLate
+
+## Module 07: Frameworks
+
+- [AI Frameworks Overview](07_Frameworks/00_Frameworks_Overview.md): framework categories, build choice, exit cost, DSPy
+- [LangChain4j](07_Frameworks/01_LangChain4j.md): AI services, tools, Spring integration, Java
+- [Spring AI](07_Frameworks/02_Spring_AI.md): ChatClient, advisors, function calling, RAG
+- [Semantic Kernel](07_Frameworks/03_Semantic_Kernel.md): kernel, plugins, connectors, observability
+- [JAX Ecosystem](07_Frameworks/04_JAX_Ecosystem.md): jit, grad, vmap, Flax, Optax
+- [AWS Strands Agents](07_Frameworks/05_AWS_Strands_Agents.md): model-driven agents, Bedrock AgentCore, MCP support
+
+## Module 08: Structured Outputs
+
+- [Structured Output Techniques](08_Structured_Outputs/01_Structured_Output_Techniques.md): guarantee levels, constrained decoding, JSON Schema, TOON, decision models
+- [Data Extraction](08_Structured_Outputs/02_Data_Extraction.md): extraction tasks, ambiguity, scaling extraction, validation loop
+- [Validation and Error Handling](08_Structured_Outputs/03_Validation_and_Error_Handling.md): validation levels, retries, feedback loops, edge cases
+
+## Module 09: Conversational AI
+
+- [Dialog Management](09_Conversational_AI/01_Dialog_Management.md): dialog state, intent recognition, slot filling, handoff
+- [Conversation Design](09_Conversational_AI/02_Conversation_Design.md): fallbacks, persona, error recovery, conversation metrics
+- [Voice and Multimodality](09_Conversational_AI/03_Voice_and_Multimodality.md): speech-to-speech, voice agent architecture, full duplex, voice stack
+
+## Module 10: Fine-Tuning
+
+- [Fine-Tuning Basics](10_Fine_Tuning/01_Fine_Tuning_Basics.md): choosing an intervention, when fine-tuning is justified, data requirements
+- [Data Preparation](10_Fine_Tuning/02_Data_Preparation.md): data quality, cleaning, augmentation, splits, dataset documentation
+- [Techniques and Evaluation](10_Fine_Tuning/03_Techniques_and_Evaluation.md): LoRA, QLoRA, hyperparameters, hosted fine-tuning, model evaluation
+- [RLHF and Alignment](10_Fine_Tuning/04_RLHF_and_Alignment.md): reward model, PPO, DPO, RLAIF
+- [RLHF Alternatives](10_Fine_Tuning/05_RLHF_Alternatives.md): DPO, KTO, ORPO, SimPO, GRPO
+- [Test-Time Compute](10_Fine_Tuning/06_Test_Time_Compute.md): reasoning models, compute-optimal inference, test-time compute paradox, reasoning illegibility
+- [Synthetic Data](10_Fine_Tuning/07_Synthetic_Data.md): Self-Instruct, Evol-Instruct, distillation, model collapse
+- [Continued Pretraining](10_Fine_Tuning/08_Continued_Pretraining.md): domain-adaptive pretraining, catastrophic forgetting, CPT vs SFT
+- [Preference Data](10_Fine_Tuning/09_Preference_Data.md): Bradley-Terry, Elo, active learning, label noise
+- [DoRA and Advanced PEFT Methods](10_Fine_Tuning/10_DoRA_and_Beyond.md): DoRA, GaLore, QA-LoRA, LongLoRA
+
+## Module 11: Evaluation & Testing
+
+- [Metrics and Benchmarks](11_Evaluation_Testing/01_Metrics_and_Benchmarks.md): automatic text metrics, semantic metrics, benchmarks, evaluation datasets
+- [Human Evaluation](11_Evaluation_Testing/02_Human_Evaluation.md): rating scales, pairwise comparison, annotation guidelines, agreement, bias
+- [LLM as Judge](11_Evaluation_Testing/03_LLM_as_Judge.md): G-Eval, position bias, calibration and validation
+- [Continuous Evaluation](11_Evaluation_Testing/04_Continuous_Evaluation.md): A/B testing, statistical significance, regression detection, synthetic personas, completion under policy
+- [RAG Evaluation](11_Evaluation_Testing/05_RAG_Evaluation.md): BEIR, FreshStack, RAGAS, evaluation without ground truth
+- [Data Validity and Uncertainty](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md): leakage, selective labels, behavioral signals, label noise, calibration
+
+## Module 12: Observability
+
+- [Tracing and Logging](12_Observability/01_Tracing_and_Logging.md): OpenTelemetry, semantic conventions, PII masking, audit trails
+- [Metrics and Dashboards](12_Observability/02_Metrics_and_Dashboards.md): token metrics, latency, quality metrics, cost attribution, alerting
+- [LLM Debugging](12_Observability/03_LLM_Debugging.md): reproducibility, RAG debugging, hallucination detection, replay
+- [AgentOps](12_Observability/04_AgentOps.md): session success, agent tracing, incident response, health scoring
+
+## Module 13: Deployment
+
+- [Deployment Strategies](13_Deployment/01_Deployment_Strategies.md): fault tolerance, release surfaces, SSE, WebSocket, agent state persistence
+- [Containerization and Kubernetes](13_Deployment/02_Containerization_and_Kubernetes.md): image optimization, health checks, HPA, KEDA, GPU nodes
+- [CI/CD and Self-Hosted](13_Deployment/03_CI_CD_and_Self_Hosted.md): quality gates, prompt registry, self-hosting, disaster recovery
+
+## Module 14: Security & Safety
+
+- [Prompt Injection](14_Security_Safety/01_Prompt_Injection.md): indirect injection, jailbreaking, OWASP Top 10, layered defense
+- [Data Protection](14_Security_Safety/02_Data_Protection.md): PII detection, masking, data minimization, retention, audit logging
+- [Agent Security](14_Security_Safety/03_Agent_Security.md): least privilege, sandboxing, agent identity, MCP security, incident patterns
+- [Moderation and Compliance](14_Security_Safety/04_Moderation_and_Compliance.md): input moderation, output moderation, misinformation, watermarking
+- [NeMo Guardrails](14_Security_Safety/05_NeMo_Guardrails.md): rails, Colang, Llama Guard, ShieldGemma
+
+## Module 15: GPU Architecture
+
+- [GPU Architecture](15_GPU_Architecture/01_GPU_Architecture.md): memory hierarchy, CUDA, tensor cores, TPUs
+- [Flash Attention](15_GPU_Architecture/02_Flash_Attention.md): IO-awareness, tiling, online softmax, mixed precision
+- [Triton Programming](15_GPU_Architecture/03_Triton_Programming.md): block-level programming, fused kernels, autotuning, Triton vs CUDA
+- [GPU Profiling](15_GPU_Architecture/04_GPU_Profiling.md): torch.profiler, Nsight Systems, Nsight Compute, bottlenecks
+- [Quantization Deep Dive](15_GPU_Architecture/05_Quantization_Deep_Dive.md): GPTQ, AWQ, QAT, calibration, NVFP4
+
+## Module 16: Distributed Training
+
+- [Distributed Training Basics](16_Distributed_Training/01_Distributed_Training_Basics.md): data parallelism, pipeline parallelism, AllReduce, strategy selection
+- [PyTorch FSDP2](16_Distributed_Training/02_PyTorch_FSDP2.md): sharding, mixed precision, activation checkpointing, memory estimation
+- [DeepSpeed ZeRO](16_Distributed_Training/03_DeepSpeed_ZeRO.md): ZeRO stages, ZeRO-Offload, ZeRO-Infinity, PyTorch FSDP
+- [3D Parallelism](16_Distributed_Training/04_3D_Parallelism.md): Megatron-DeepSpeed, pipeline schedules, communication-computation overlap, memory optimization
+- [Distributed Training Practice](16_Distributed_Training/05_Distributed_Training_Practice.md): multi-GPU environment, checkpointing, fault tolerance, recovery time
+
+## Module 17: Production Inference
+
+- [Inference Architecture](17_Production_Inference/01_Inference_Architecture.md): prefill and decode, KV cache, throughput vs latency, request scheduling
+- [vLLM Internals](17_Production_Inference/02_vLLM_internals.md): PagedAttention, continuous batching, prefix caching, tensor parallelism
+- [Speculative Decoding](17_Production_Inference/03_Speculative_Decoding.md): draft models, acceptance rate, batch size
+- [Model Quantization](17_Production_Inference/04_Model_Quantization.md): INT8, FP8, FP4, KV-cache quantization, GGUF
+- [Inference Cost Optimization](17_Production_Inference/05_Inference_Cost_Optimization.md): cascading models, spot instances, autoscaling, prompt caching, queueing theory
+- [Long Context Inference](17_Production_Inference/06_Long_Context_Inference.md): RoPE scaling, KV-cache, lost-in-the-middle, long context vs RAG
+- [SGLang and Alternatives](17_Production_Inference/07_SGLang_and_Alternatives.md): SGLang, TensorRT-LLM, MLPerf, disaggregated serving, migration
+
+## Module 18: AI Governance
+
+- [Regulatory Landscape](18_AI_Governance/01_Regulatory_Landscape.md): EU AI Act, GPAI, NIST AI RMF, product liability, obligations by date
+- [AI Risk Management](18_AI_Governance/02_AI_Risk_Management.md): risk taxonomy, risk assessment, mitigation
+- [Red Teaming](18_AI_Governance/03_Red_Teaming.md): attack taxonomy, red teaming methodology, agentic red teaming, HarmBench
+- [Enterprise RAG](18_AI_Governance/04_Enterprise_RAG.md): multi-tenancy, access control, data governance, audit
+- [Governance Frameworks](18_AI_Governance/05_Governance_Frameworks.md): center of excellence, hub and spoke, approval workflows, change management, enforcement
+- [Alignment Research](18_AI_Governance/06_Alignment_Research.md): scalable oversight, debate, recursive reward modeling, Constitutional AI
+- [Enterprise AI Adoption](18_AI_Governance/07_Enterprise_AI_Adoption.md): adoption strategy, agent platforms, market numbers, GDPR, pilot to production
+
+## Module 19: Practical Projects
+
+- [RAG Chatbot](19_Practical_Projects/01_RAG_Chatbot.md): ingestion, retrieval, production hardening, RAGAS
+- [Multi-Agent System](19_Practical_Projects/02_Multi_Agent_System.md): code review, framework selection, MCP tools, GitHub integration
+- [MCP Server](19_Practical_Projects/03_MCP_Server.md): knowledge base, resources, tools, prompts, production hardening
+- [Fine-Tuning Pipeline](19_Practical_Projects/04_Fine_Tuning_Pipeline.md): data collection, LoRA configuration, evaluation framework, deployment
+- [Production Agent](19_Practical_Projects/05_Production_Agent.md): reliability, observability, security, cost management
+
+## Module 20: Architecture Research
+
+- [Mixture of Experts](20_Architecture_Research/01_Mixture_of_Experts.md): routers, capacity factor, expert parallelism, sparse vs dense
+- [State Space Models](20_Architecture_Research/02_State_Space_Models.md): S4, Mamba, linear attention, hybrids
+- [Multimodal Architectures](20_Architecture_Research/03_Multimodal_Architectures.md): vision encoders, contrastive learning, cross-modal attention, fusion
+
+## Module 21: Interview Preparation
+
+- [ML System Design](21_Interview_Preparation/01_ML_System_Design.md): RESHAPE, enterprise RAG, LLM serving, content moderation, red flags
+- [Coding Exercises](21_Interview_Preparation/02_Coding_Exercises.md): self-attention, LSTM, k-means, BPE tokenizer, RoPE
+- [Papers Reading Guide](21_Interview_Preparation/03_Papers_Reading_Guide.md): three-pass approach, foundational papers, reasoning papers, alignment papers
+- [Behavioral for Staff+](21_Interview_Preparation/04_Behavioral_Staff_Plus.md): STAR, Staff+ expectations, leadership principles, stories
+- [AI Safety Interview](21_Interview_Preparation/05_AI_Safety_Interview.md): alignment problem, reward hacking, open questions, recommended reading
+
+## Optional
+
+- [Table of contents](Table_of_Contents.md): every lesson with the topics inside it, written for people and several times the length of this file
+- [Contributing](CONTRIBUTING.md): the rules for durability, evidence types, source descriptions, and numbers with their setup
+- [License](LICENSE): MIT
