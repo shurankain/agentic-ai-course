@@ -920,7 +920,7 @@
       hash: 18bcedf9c368
     - heading: Context Engineering Metrics
       purpose: Five context metrics with operational definitions, and why thresholds must come from a project's own data
-      hash: bb962004f28b
+      hash: 1b1cfcb8e5c1
     - heading: Context Engineering Anti-Patterns
       purpose: Context stuffing, static context, and the lack of a memory strategy, set against assembling context per query
       hash: e451b54f0dd6
@@ -1345,7 +1345,7 @@
       hash: 85ffb0e5c51b
     - heading: Production Memory Patterns (2024-2025)
       purpose: File-based memory in project and user files for developer agents, and MCP resources and tools as a backend-agnostic memory interface
-      hash: fda7c6576475
+      hash: 6472149010c5
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 81536a0c2725
@@ -1448,7 +1448,7 @@
       hash: 2904f166a0a4
     - heading: Autonomous Coding Agents
       purpose: Hosted, terminal, and cloud sandbox agents and what each fits, and four patterns worth copying (sub-agents, checkpoints, hooks, scheduled routines)
-      hash: 72a0213bda89
+      hash: 393c5adf36ff
     - heading: 'Benchmarks: Measuring Progress'
       purpose: How SWE-bench builds and scores tasks, how Verified and Pro saturated or broke, why a score needs its harness, and HumanEval and MBPP
       hash: ded659bcee60
@@ -2127,7 +2127,7 @@
       hash: 2e2b5b29d9f7
     - heading: Component Interaction
       purpose: How primitives compose, Agent Plugins packaging as a supply-chain dependency, WebMCP's page-declared tools and session risk, and placement rules per primitive
-      hash: 10c0af0d0898
+      hash: 5b18749ffd3f
     - heading: Lifecycle and Discovery
       purpose: 'Capabilities sent with each request, server/discover, list-change notices, and four ways to find servers: static configuration, the public registry, package managers, and private registries'
       hash: bbfe1273f762
@@ -4344,6 +4344,76 @@
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: e7614cd54084
+
+- id: evaluating-context-interventions
+  kind: lesson
+  source_path: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+  title: Evaluating Context Interventions
+  teaches: >-
+    Material added to an agent's context, from a repository instruction file or a skill to a
+    reference layer, is an intervention measured against project-only context and a rerun, with
+    what the model opened recorded, regressions read item by item, and uncertainty computed over
+    tasks. Supplying material does not get it read, and an always-loaded rule without its
+    exception can make decisions worse.
+  topics:
+    - context intervention
+    - repository instruction file
+    - skill
+    - documentation index
+    - noise band
+    - inappropriate activation
+    - content-removal experiment
+    - paired difference
+  use_when:
+    - deciding whether to add an instruction file, a skill, a memory store, or a reference pack to an agent's context
+    - designing a comparison of context conditions on a project's own tasks
+    - reading a published gain or loss from context files, skills, or documentation indexes
+    - choosing what an agent loads every session and what it opens on demand
+  avoid_using_as:
+    - evidence that context files or skills never help
+    - a substitute for testing the material on the project's own tasks
+  dependencies:
+    - metrics-and-benchmarks
+    - llm-as-judge
+    - continuous-evaluation
+    - context-engineering
+  sections:
+    - heading: What Counts as a Context Intervention
+      purpose: Seven kinds of added context by when they reach the model and who decides, and the four stages from supplied to helpful
+      hash: 65a84be2d50f
+    - heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      purpose: Versioned results on repository files, curated and self-written skills, an index against a skill, unrequested llms.txt files, playbook collapse, and wording and format
+      hash: 2e76f09c1e94
+    - heading: Sort the Material Before Testing It
+      purpose: Six categories of material and where each belongs, and the content-removal experiment that tests whether an item earns its place
+      hash: 156149b87bf6
+    - heading: 'Designing the Comparison: Conditions and Contrasts'
+      purpose: Conditions A to E with a rerun for noise, content contrasts tied to hypotheses, and placement held fixed across arms
+      hash: 74aed15cfb64
+    - heading: Tasks That Can Show Harm
+      purpose: Activation, changed, and control tasks, contrasting pairs, asking against assuming, a wider perspective without credit for breadth, and held-out tasks
+      hash: c4e16a118f9c
+    - heading: Separating Content, Delivery, and Use Failures
+      purpose: Three causes of a null or negative result, and a reviewer-selected card as the diagnostic that separates them
+      hash: bf327a39413f
+    - heading: Scoring Without Rewarding Length
+      purpose: Seven scoring dimensions, failure counts that no average hides, blinded grading checked against people, length control, and two views of cost
+      hash: e48116b38e71
+    - heading: Statistics for Few Tasks and Many Trials
+      purpose: Paired differences with tasks as clusters, a noise band from a rerun, item-level reading, and success criteria fixed before the run
+      hash: 33aa2a1f2e28
+    - heading: When an Intervention Earns a Default Place
+      purpose: The evidence an item needs before it is loaded every session, what to avoid and check, and the case of facts the model cannot infer
+      hash: 3b2e79ac321e
+    - heading: 'Worked Case: A Pilot of This Course''s Agent Layer'
+      purpose: 'This course''s pilot of its own agent layer: averages within rerun noise, one item-level gain and one harm, and deeper material nobody opened'
+      hash: 6840724afa1a
+    - heading: 'Design Exercise: Testing Course Context on Small Decisions'
+      purpose: Comparing five contexts on small decisions in three languages, with a needless-work case and a task where the material should stay inactive
+      hash: 858b80adc69d
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: dcb25413bedd
 
 # Module 12: Observability
 

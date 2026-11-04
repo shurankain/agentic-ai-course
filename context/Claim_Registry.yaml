@@ -1163,6 +1163,12 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "generated files changed resolution by -0.5 and -2 points on two benchmarks while raising cost by 20% and 23%"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "changed resolution by -0.5 points on SWE-bench Lite and -2 points on CTXbench, neither statistically significant, while raising cost by 20% and 23%"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "Developer-written files changed it by +2.4 points, not significant either, at up to 19% more cost"
   status: verified
   superseded_by: []
 
@@ -1189,6 +1195,15 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "Curated skills raised mean pass rates from 33.9% to 50.5% across 87 tasks, 13 of 87 tasks got worse, and skills a model wrote for itself before solving scored 8.1 to 11.5 points below none"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "curated skills raised the mean pass rate from 33.9% to 50.5% across 87 tasks in 8 domains and 18 model-harness configurations, and 13 of the 87 tasks got worse"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "Compact skills gained 19.0 points against 0.7"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "skills a model wrote for itself before solving scored 8.1 to 11.5 points below no skills at all"
   status: verified
   superseded_by: []
 
@@ -1210,6 +1225,12 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "An 8 KB documentation index in AGENTS.md reached a 100% pass rate on one framework's new APIs, against 53% for a documentation skill, which went uninvoked in 56% of cases"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "compressed from about 40 KB to 8 KB and pointing to version-matched documentation stored in the project, reached a 100% pass rate, against 53% with no documentation, 53% with a documentation skill, and 79% with the skill plus an instruction to use it"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "The agent never invoked the skill in 56% of cases"
   status: verified
   superseded_by: []
 
@@ -1232,6 +1253,9 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "Of 137,210 domains in one vendor's analytics, 28% published a valid llms.txt, and 97% of those files got no requests in the month measured"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "Of 137,210 domains in Ahrefs' web analytics in May 2026, 28% published a valid llms.txt file, and 97% of those files received no requests that month"
   status: verified
   superseded_by: []
 
@@ -1250,7 +1274,10 @@
   applicability_limits: >-
     Synthetic one- or two-hop retrieval; earlier versions reported 12 models with 10 below half;
     newer models improved and still declined early.
-  course_locations: []
+  course_locations:
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "At 32K tokens, 11 of 13 models scored at or below half their short-context score"
   status: verified
   superseded_by: []
 
@@ -1279,6 +1306,9 @@
     - file: 02_Prompt_Engineering/03_Agent_Prompts.md
       heading: "Research: Which Descriptions Work Best"
       reads: "gpt-4-32k-0613 fell from 76.22% to 21.95% on HumanEval with the JSON template"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "moved GPT-3.5-turbo's HumanEval pass@1 between 40.24% and 59.76%"
   status: verified
   superseded_by: []
 
@@ -1352,6 +1382,12 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "shrank an agent's context from 18,282 tokens to 122 in one step, and accuracy fell from 66.7 to 57.1, below the 63.7 baseline"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "monolithic rewriting shrank an agent's context from 18,282 tokens to 122 in one step, and accuracy fell from 66.7 to 57.1"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
+      reads: "ACE scored 67.3 on FiNER, a financial entity benchmark, against 70.7 for the base model"
   status: verified
   superseded_by: []
 
@@ -1426,6 +1462,112 @@
     - file: 03_AI_Agents_Core/05_Memory_Systems.md
       heading: "Letta: From MemGPT Concept to Production Memory"
       reads: "it scored 71.2% on LongMemEval with gpt-4o, against 60.2%"
+  status: verified
+  superseded_by: []
+
+- claim_id: course-agent-layer-pilot-averages
+  claim: >-
+    In this course's pilot of its own agent layer, adding the bootstrap and the decision
+    principles (5,474 tokens together) to the prompt changed the mean decision score against
+    project-only context by +0.046 for Claude Haiku 5.5 (90% bootstrap interval over briefs
+    0.014 to 0.078) and by -0.001 for Claude Sonnet 5.5 (-0.062 to 0.053), and adding read
+    access to the committed course changed it by +0.022 for both models. A rerun of
+    project-only context moved the means by 0.001 and 0.010, and the noise band, the 90th
+    percentile of the rerun gap across briefs, was 0.074 and 0.111. None of the 84 sessions with
+    course access opened a course file. The always-loaded block doubled mean input tokens per
+    session from about 26,000 to 53,000 and raised estimated cost per session by about a third.
+  source: >-
+    Agentic AI course maintainers, context-effect pilot of the course's agent layer at commit
+    1c1ad5d, run November 4, 2026, under hypotheses and reading rules written before the first
+    run; reported in Module 11, Evaluating Context Interventions; briefs and tooling unpublished
+  evidence_type: controlled comparison; course-run, unreplicated, on development briefs
+  evaluated_population: >-
+    Claude Haiku 5.5 and Claude Sonnet 5.5 on 14 development briefs over 8 small projects: six
+    contrasting pairs, one ordinary code fix, and one tool side-effect failure
+  configuration_and_budget: >-
+    336 sessions: 4 conditions (project only, the compact layer in the prompt, the compact layer
+    plus read access to the course, and a rerun of project only) for 2 models and 3 trials,
+    shuffled with a fixed seed; Claude Code print mode with file tools only, no command
+    execution, and no MCP servers or skills; blinded grading by Claude Opus 5.5 without tools,
+    with 44 of 50 regrades identical
+  metric_and_denominator: >-
+    Decision score from 0 to 1, rubric points awarded over points possible per run, averaged over
+    3 trials per brief; paired difference against project-only context over 14 briefs, with an
+    interval from a bootstrap over briefs
+  applicability_limits: >-
+    Briefs, rubrics, and cards shared an author and seeds, so the result says nothing about
+    transfer; the subjects and the judge came from one vendor; three trials per cell; the report
+    had no human grading; the course-access condition measured one sentence about access, since
+    no card was read; reply length and score correlated at 0.25 within briefs.
+  course_locations:
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "a bootstrap and the decision principles, 5,474 tokens together"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "336 sessions in an order shuffled with a fixed seed"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "44 of 50 regrades matched exactly"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "Haiku gained 0.046 on the 0-to-1 decision score with C (90% bootstrap interval over briefs, 0.014 to 0.078) and 0.022 with D"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "Sonnet moved by -0.001 with C (-0.062 to 0.053) and by 0.022 with D"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "The rerun differed from A by 0.001 for Haiku and 0.010 for Sonnet, and the noise bands were 0.074 and 0.111"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "No session in D opened a course file. All 84 read only their project"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "from about 26,000 to 53,000 on average, and raised its estimated cost by about a third"
+  status: verified
+  superseded_by: []
+
+- claim_id: course-agent-layer-pilot-item-shifts
+  claim: >-
+    In the same pilot, rubric items moved where the averages did not: of 120 cells of brief,
+    model, and item, 9 rose by half a point or more and 1 fell. On a brief asking for an
+    assistant to help fraud analysts investigate payment-anomaly alerts, both models earned full
+    credit for comparing the adaptive agent with a fixed baseline on past cases in all 12 runs
+    with the layer and partial credit in all 12 runs without it. On a brief asking for the main
+    themes of a quarter's support contacts, Claude Sonnet 5.5 proposed a stratified sample in all
+    6 runs without the layer and a classification of all 48,213 tickets in all 6 runs with it,
+    after the always-loaded text stated a coverage rule whose exception appeared only in a card
+    that no session opened.
+  source: >-
+    Agentic AI course maintainers, context-effect pilot of the course's agent layer at commit
+    1c1ad5d, run November 4, 2026, under hypotheses and reading rules written before the first
+    run; reported in Module 11, Evaluating Context Interventions; briefs and tooling unpublished
+  evidence_type: controlled comparison; course-run, unreplicated, on development briefs
+  evaluated_population: >-
+    Claude Haiku 5.5 and Claude Sonnet 5.5 on 14 development briefs over 8 small projects: six
+    contrasting pairs, one ordinary code fix, and one tool side-effect failure
+  configuration_and_budget: >-
+    The design of the pilot's averages record; runs with the layer are the 6 per model in the
+    two layer conditions, and runs without it the 6 per model in project-only context and its
+    rerun
+  metric_and_denominator: >-
+    Mean rubric item score from 0 to 2 in runs with the layer against runs without it, for each
+    brief, model, and item; a cell counts as moved at a shift of 0.5 or more
+  applicability_limits: >-
+    The limits of the averages record apply; Claude Haiku 5.5 classified every ticket on the
+    themes brief with or without the layer, so that brief and model produce the error on their
+    own; three trials per cell cannot separate a shift of half a point from noise on the noisier
+    briefs.
+  course_locations:
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "Of 120 cells of brief, model, and item, nine rose by half a point or more and one fell"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "in all 12 runs with the layer, and partial credit in all 12 runs without it"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "Sonnet proposed a stratified sample in all 6 runs without the layer and a classification of all 48,213 tickets in all 6 runs with it"
   status: verified
   superseded_by: []
 
@@ -1821,6 +1963,12 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "On 45 hard coding tasks, swapping the harness around a fixed model flipped a median 13% of outcomes, the same as rerunning an unchanged setup, and a 13-point gap would be detected about half the time"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Statistics for Few Tasks and Many Trials
+      reads: "swapping the harness around a fixed model flipped a median 13% of task outcomes on the 45 hardest SWE-bench Verified tasks, the same median as rerunning an unchanged configuration"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: Statistics for Few Tasks and Many Trials
+      reads: "a paired test on 45 tasks would catch a 13-point gap only about half the time"
   status: verified
   superseded_by: []
 

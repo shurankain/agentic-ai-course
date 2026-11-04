@@ -322,6 +322,8 @@ Client-specific extensions sit behind a reverse-domain namespace, so one client'
 
 For a platform team the value is versioning: knowledge, instructions, and tool endpoints ship as one package that attaches to any compatible agent, instead of three artifacts that drift apart.
 
+A skill shipped this way reaches the model only when the agent decides to activate it, and whether it improves the agent's work is a question for a comparison on the team's own tasks (Module 11, Evaluating Context Interventions).
+
 **Read a version number carefully.** At publication the specification's status was Working Draft, and "1.0.0" described the format rather than its stability. Version 1 left out commands, hooks, agents, rules, and LSP servers as too client-specific for a portable contract, and it had no marketplace, installation flow, signing, permission UX, or enterprise approval.
 
 That last group is the part to think about before adopting any plugin format. **A plugin can carry executable code or introduce a new MCP server, which makes it a supply-chain dependency in the ordinary sense.** It needs provenance, an SBOM, an allowlist, and review of updates, whether or not the format provides them. The LiteLLM compromise covered in Module 14 is the precedent: a widely trusted package in the AI tooling chain, and the breach reached the companies that installed it.

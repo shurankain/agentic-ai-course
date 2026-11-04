@@ -16,6 +16,10 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Contamination.** Benchmark items or their answers present in a model's training data, which raises the score without the capability the benchmark claims to measure. [Module 11, Metrics and Benchmarks: How Benchmarks Saturate](11_Evaluation_Testing/01_Metrics_and_Benchmarks.md#how-benchmarks-saturate)
 
+**Content-removal experiment.** Removing one paragraph, card, or topic from the context an agent is given and rerunning matched tasks, to see what that item changes in correctness, constraint adherence, and cost. [Module 11, Evaluating Context Interventions: Sort the Material Before Testing It](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md#sort-the-material-before-testing-it)
+
+**Context intervention.** Material added to a model's working context to change how it works, such as a repository instruction file, a skill, a documentation index, a memory store, or a reference layer, measured against project-only context like any other intervention. [Module 11, Evaluating Context Interventions: What Counts as a Context Intervention](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md#what-counts-as-a-context-intervention)
+
 **Contextual retrieval.** Prepending a short generated description of each chunk's place in its document before indexing, so that a chunk cut off from its context can still be found. [Module 06, Retrieval Methods: Contextual Retrieval](06_RAG/04_Retrieval_Methods.md#contextual-retrieval)
 
 **Continuous batching.** Scheduling that adds requests to the running batch and removes finished ones at each decoding step, instead of waiting for the whole batch to finish. [Module 17, vLLM Internals: Continuous Batching](17_Production_Inference/02_vLLM_internals.md#continuous-batching)
@@ -46,6 +50,8 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Identification.** Showing, under stated assumptions, that a causal estimand can be computed from the available data. It comes before estimation, and "not identifiable from these data" is a valid result. [Module 03, Problem Framing and Baselines: Causal Questions](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#causal-questions-identification-before-estimation)
 
+**Inappropriate activation.** Added material changing a decision on a task it does not apply to, such as a coverage rule applied where a sample was enough. It is counted on the tasks where the material should stay inactive. [Module 11, Evaluating Context Interventions: Tasks That Can Show Harm](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md#tasks-that-can-show-harm)
+
 **Indirect prompt injection.** Instructions planted in content the model reads during a task, such as a web page, a document, or a tool result, as opposed to text the user types. [Module 14, Prompt Injection: Indirect Injection](14_Security_Safety/01_Prompt_Injection.md#indirect-injection-the-hidden-threat)
 
 **KV cache.** The keys and values computed for earlier tokens, kept in GPU memory so that each new token attends to them without recomputing them. It grows with sequence length and batch size. [Module 17, Inference Architecture: KV-Cache](17_Production_Inference/01_Inference_Architecture.md#kv-cache)
@@ -57,6 +63,8 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 **Least privilege.** Giving an agent or a tool only the permissions its task needs, for only as long as it needs them. [Module 14, Agent Security: Principle of Least Privilege](14_Security_Safety/03_Agent_Security.md#principle-of-least-privilege)
 
 **Lost in the middle.** The drop in how well a model uses information placed in the middle of a long context, compared with the beginning and the end. [Module 02, Context Engineering: The Lost-in-the-Middle Problem](02_Prompt_Engineering/05_Context_Engineering.md#the-lost-in-the-middle-problem)
+
+**Noise band.** The spread between two runs of an unchanged configuration, for example the 90th percentile of the gap across tasks. A difference between conditions inside it does not count as an effect. [Module 11, Evaluating Context Interventions: Statistics for Few Tasks and Many Trials](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md#statistics-for-few-tasks-and-many-trials)
 
 **PagedAttention.** Storing the KV cache in fixed-size blocks allocated on demand, like pages of virtual memory, so that no memory is reserved for a request's maximum length. [Module 17, vLLM Internals: PagedAttention](17_Production_Inference/02_vLLM_internals.md#pagedattention)
 

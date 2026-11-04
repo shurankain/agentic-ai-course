@@ -154,6 +154,8 @@ No target on these metrics transfers between projects. Optimize task quality and
 - **Compression Ratio**: input-to-output size of a compression step, read together with task quality on a held-out set
 - **Token Efficiency**: tokens that contributed to the answer over total tokens, an estimate that depends on how "contributed" is judged
 
+These metrics describe the context a system assembles. Whether a piece of added material, such as an instruction file, a skill, or a memory store, improves the work at all is a separate measurement, made against project-only context and a rerun of it, as Module 11, Evaluating Context Interventions, describes.
+
 ---
 
 ## Context Engineering Anti-Patterns

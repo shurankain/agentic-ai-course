@@ -299,6 +299,8 @@ Claude Code (Anthropic's CLI agent) implements a pragmatic memory system that ha
 
 **Pattern:** Memory-as-files is effective for developer tools where: memory items are relatively few (hundreds, not millions), human readability matters, version control integration is valuable, and the agent operates in a file-system context.
 
+A project memory file is also loaded into every session, which makes it a context intervention. In an independent study of repository context files, coding agents showed no general improvement in task success and paid more per task, so a file earns its place through a test on the project's own work (Module 11, Evaluating Context Interventions).
+
 ### MCP as a Memory Interface
 
 The Model Context Protocol provides a standardized interface for memory operations, separating the memory abstraction from storage implementation:

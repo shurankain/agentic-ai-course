@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 119 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 120 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -1135,6 +1135,19 @@
 - The value of another observation; the evidence record
 - Two design exercises
 
+### 11.8 [Evaluating Context Interventions](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md)
+- What counts as a context intervention: instruction files, skills, documentation indexes, retrieved references, memory, playbooks, reference layers; supplied, read, applied, improved
+- Evidence with versions: the AGENTS.md study, SkillsBench in two versions, an index against a skill, llms.txt requests, playbook collapse under rewriting, NoLiMa and prompt format
+- Six categories of material and the content-removal experiment
+- Conditions A to E with a rerun, content contrasts tied to hypotheses, placement held fixed
+- Tasks that can show harm: activation, changed, and control cases; contrasting pairs; held-out tasks; no credit for breadth
+- Content, delivery, and use failures, and the reviewer-selected card as a diagnostic
+- Scoring: seven dimensions, failure counts, blinded grading, length control, two views of cost
+- Statistics for few tasks: paired differences, tasks as clusters, a noise band from a rerun, success criteria before the run
+- When an intervention earns a default place, and the case of facts the model cannot infer
+- Worked case: this course's pilot of its own agent layer
+- A design exercise on small decisions in Java, Python, and Rust
+
 ---
 
 ## 12. Observability
@@ -2075,7 +2088,7 @@ Six lessons carry a "Practical Code Examples" section: Module 03, Tool Use; the 
 | 08. Structured Outputs | 3 |
 | 09. Conversational AI | 3 |
 | 10. Fine-Tuning | 10 |
-| 11. Evaluation & Testing | 6 |
+| 11. Evaluation & Testing | 7 |
 | 12. Observability | 4 |
 | 13. Deployment | 3 |
 | 14. Security & Safety | 5 |
@@ -2086,6 +2099,6 @@ Six lessons carry a "Practical Code Examples" section: Module 03, Tool Use; the 
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **119 files** |
+| **Total** | **120 files** |
 
 ---
