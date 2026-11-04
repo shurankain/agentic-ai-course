@@ -12,6 +12,7 @@ Lesson sections:
 
 - [Module 03, Problem Framing and Baselines: Baselines for Common Requests](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#baselines-for-common-requests)
 - [Module 01, Integration Patterns: Rate Limiting and Retry](../../01_LLM_Fundamentals/06_Integration_Patterns.md#rate-limiting-and-retry) and [Error Handling](../../01_LLM_Fundamentals/06_Integration_Patterns.md#error-handling)
+- [Module 07, Python Engineering for AI Systems: Asynchronous Execution](../../07_Frameworks/06_Python_Engineering_for_AI_Systems.md#asynchronous-execution-structured-concurrency-cancellation-and-deadlines), [Testing Without Model Calls](../../07_Frameworks/06_Python_Engineering_for_AI_Systems.md#testing-without-model-calls), and [Operations: One Retry Layer](../../07_Frameworks/06_Python_Engineering_for_AI_Systems.md#operations-one-retry-layer-budgets-and-recovery), for a Python service or worker that calls models
 - [Module 08, Structured Output Techniques: Levels of Structured Output Guarantees](../../08_Structured_Outputs/01_Structured_Output_Techniques.md#levels-of-structured-output-guarantees)
 - [Module 08, Validation and Error Handling: Validation Levels](../../08_Structured_Outputs/03_Validation_and_Error_Handling.md#validation-levels), since a valid schema is not a correct value
 - [Module 03, Tool Use: Anatomy of a Tool](../../03_AI_Agents_Core/03_Tool_Use.md#anatomy-of-a-tool) and [Execution and Error Handling](../../03_AI_Agents_Core/03_Tool_Use.md#execution-and-error-handling)

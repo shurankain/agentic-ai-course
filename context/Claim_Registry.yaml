@@ -1079,6 +1079,38 @@
   status: verified
   superseded_by: []
 
+- claim_id: jsonschemabench-coverage
+  claim: >-
+    On JSONSchemaBench, 9,558 JSON schemas from GitHub, function-calling data, Kubernetes,
+    JSONSchemaStore, Snowplow, and the Washington Post, the share of schemas an engine could
+    enforce on the hardest GitHub split ranged from 0.03 for Outlines to 0.41 for Guidance, with
+    0.39 for llama.cpp, 0.28 for XGrammar, and 0.09 for the OpenAI API; on the GlaiveAI
+    function-calling schemas the engines covered between 0.86 and 0.96.
+  source: >-
+    Geng, Cooper, Moskal, Jenkins, Berman, Ranchin, West, Horvitz, Nori (EPFL, Microsoft, JSON
+    Schema), "JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models",
+    arXiv 2501.10868 v3, February 27, 2025
+  evidence_type: benchmark result; preprint, six of nine authors from Microsoft, hosted by the organization that builds Guidance
+  evaluated_population: Guidance, Outlines, llama.cpp, XGrammar, the OpenAI API, and the Gemini API on the benchmark's schema splits
+  configuration_and_budget: Llama-3.2-1B-Instruct for the open engines, greedy decoding, one run per schema, 40-second limits for grammar compilation and for generation
+  metric_and_denominator: Empirical coverage, the share of a split's schemas for which the engine's constraints produced output that complied with the schema
+  applicability_limits: >-
+    Engines as of early 2025 with one small model; the paper calls the closed-API rows not
+    directly comparable, since those APIs implement a declared subset of JSON Schema; Guidance,
+    built by the hosting organization, led most cells.
+  course_locations:
+    - file: 07_Frameworks/06_Python_Engineering_for_AI_Systems.md
+      heading: Constrained Decoding Is a Serving Mechanism
+      reads: "JSONSchemaBench collected 9,558 JSON schemas from real sources"
+    - file: 07_Frameworks/06_Python_Engineering_for_AI_Systems.md
+      heading: Constrained Decoding Is a Serving Mechanism
+      reads: "coverage ran from 0.03 for Outlines to 0.41 for Guidance, with llama.cpp at 0.39, XGrammar at 0.28, and OpenAI's API at 0.09"
+    - file: 07_Frameworks/06_Python_Engineering_for_AI_Systems.md
+      heading: Constrained Decoding Is a Serving Mechanism
+      reads: "every engine covered between 0.86 and 0.96"
+  status: verified
+  superseded_by: []
+
 - claim_id: cp-sat-solver-statuses
   claim: >-
     Google OR-Tools documents five CP-SAT statuses: OPTIMAL (an optimal solution found), FEASIBLE
@@ -1702,6 +1734,32 @@
   status: verified
   superseded_by: []
 
+- claim_id: provider-sdk-default-retries
+  claim: >-
+    The official OpenAI and Anthropic Python SDKs each documented that certain errors are
+    automatically retried 2 times by default with a short exponential backoff: connection
+    errors, 408 request timeouts, 409 conflicts, 429 rate limits, and errors of 500 and above.
+    A client option changes the count or disables retries with 0, both SDKs set a default
+    request timeout of 10 minutes, and timed-out requests were retried twice.
+  source: >-
+    OpenAI, openai-python README, sections "Retries" and "Timeouts"; Anthropic, Python SDK
+    documentation on the Claude Platform, sections "Retries" and "Timeouts"; both as read in
+    November 2026
+  evidence_type: official documentation; vendor
+  evaluated_population: The official Python SDKs of two model providers
+  configuration_and_budget: Default client settings, with no retry or timeout option set
+  metric_and_denominator: Automatic retries of one request after a retryable error
+  applicability_limits: >-
+    Defaults can change between major versions and differ across languages and providers; the
+    OpenAI README added that requests are retried only when their body can be safely resent;
+    read the documentation of the version pinned in the lockfile.
+  course_locations:
+    - file: 07_Frameworks/06_Python_Engineering_for_AI_Systems.md
+      heading: "Operations: One Retry Layer, Budgets, and Recovery"
+      reads: "automatically retried 2 times by default, with a short exponential backoff"
+  status: verified
+  superseded_by: []
+
 - claim_id: idempotent-activities-on-retry
   claim: >-
     Temporal's documentation recommends making business-logic Activities idempotent, because an
@@ -1719,7 +1777,10 @@
   applicability_limits: >-
     Temporal records an Activity as completed once while its external effect may run more
     than once; enforcing the key is the job of the service being called.
-  course_locations: []
+  course_locations:
+    - file: 07_Frameworks/06_Python_Engineering_for_AI_Systems.md
+      heading: The Agent Stack in Four Layers
+      reads: "Temporal's own documentation asks for idempotent activities for that reason"
   status: verified
   superseded_by: []
 

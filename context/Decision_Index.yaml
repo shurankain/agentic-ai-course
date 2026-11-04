@@ -360,7 +360,7 @@
   sections:
     - heading: Synchronous vs Asynchronous Requests
       purpose: Why blocking calls exhaust threads, async futures and reactive streams, three backpressure strategies, and a bounded-concurrency pipeline with Reactor operators
-      hash: 58632df4352a
+      hash: de77a709a4f1
     - heading: Streaming Responses
       purpose: Why streaming shortens perceived wait, how server-sent events deliver tokens, and when a web client needs WebSocket instead
       hash: 79c84974870a
@@ -2685,7 +2685,7 @@
       hash: 689fcc8b4888
     - heading: Three Levels of Build Choice
       purpose: Three levels from a hand-written loop to a rented harness, and the needs, such as durable state or approval steps, that justify a framework
-      hash: fc115a794292
+      hash: fcc497898e62
     - heading: What a Framework Buys and What It Costs
       purpose: Shared problems a framework solves, its four costs of churn, leaky abstraction, built-in assumptions, and exit cost, and why gap-filling features age first
       hash: 7a8445e65194
@@ -2992,6 +2992,80 @@
       purpose: The lesson's claims in brief, for revision
       hash: 18f51deae15c
 
+- id: python-engineering-for-ai-systems
+  kind: lesson
+  source_path: 07_Frameworks/06_Python_Engineering_for_AI_Systems.md
+  title: Python Engineering for AI Systems
+  teaches: >-
+    A Python component that calls models needs ordinary engineering more than a framework: locked
+    dependencies, validation at every boundary, structured concurrency with cancellation and
+    deadlines, tests that make no model calls, and one retry layer. Persistence features differ
+    between frameworks, constrained decoding covers only part of JSON Schema, and pins and
+    provenance are checked for what they show.
+  topics:
+    - lockfile
+    - runtime validation
+    - discriminated union
+    - structured concurrency
+    - cancellation
+    - test double
+    - retry layer
+    - constrained decoding
+    - provenance
+  use_when:
+    - building a Python service, worker, or batch job that calls models or tools
+    - running many model calls concurrently under provider rate limits and deadlines
+    - testing code that calls models without making model calls
+    - deciding where retries live and how a framework persists runs
+    - pinning dependencies and checking provenance for AI tooling packages
+  avoid_using_as:
+    - a reference for the current API of any framework or SDK
+    - a reason to rewrite a working service in another language
+  dependencies:
+    - frameworks-overview
+    - integration-patterns
+    - structured-output-techniques
+  sections:
+    - heading: What an AI Component Adds to Ordinary Python Engineering
+      purpose: The three hazards a model adds to a Python component, the inputs that shape it, and plain Python with an SDK and asyncio as the baseline
+      hash: 4ed2aadf3528
+    - heading: 'Project Engineering: Pinned Interpreter, Locked Dependencies, Gates in CI'
+      purpose: A pinned interpreter, a lockfile with verified hashes and the standard lockfile format, images by digest, and linting and type checking as gates
+      hash: af9bffea973b
+    - heading: 'Typed Boundaries: Annotations, Validation, Domain Rules, and Authorization'
+      purpose: Four checks that are easy to conflate, strict against coercing validation of model replies, discriminated unions, and schema versions
+      hash: 95ea1956916b
+    - heading: 'Asynchronous Execution: Structured Concurrency, Cancellation, and Deadlines'
+      purpose: Task groups, timeouts, cancellation that propagates, bounded parallelism and backpressure, and blocking and CPU-bound work, with a standard-library sketch
+      hash: 083c1eabfefa
+    - heading: 'Application Integration: Services, Workers, and a Callable Component'
+      purpose: Service or worker, streaming and disconnects, sessions and transactions around model calls, graceful shutdown, and the contract of a callable component
+      hash: b83519678560
+    - heading: Testing Without Model Calls
+      purpose: Two kinds of test double with a standard-library sketch, contract fixtures, and offline checks kept apart from opt-in live evaluations
+      hash: 2e347fc8a402
+    - heading: 'Operations: One Retry Layer, Budgets, and Recovery'
+      purpose: Provider SDK retries and how a second layer multiplies attempts, tool retries and unknown outcomes, budgets, limiters, recovery, and upgrades
+      hash: 41f8e4fc6e19
+    - heading: The Agent Stack in Four Layers
+      purpose: Model clients, harness SDKs, orchestration graphs, and protocols, the two persistence distinctions, and patterns shared across languages
+      hash: 6d7d6297f50c
+    - heading: Constrained Decoding Is a Serving Mechanism
+      purpose: Token masking against a grammar, measured differences in the schemas engines can enforce, and three ways an engine fails a schema
+      hash: 00a030e18da7
+    - heading: 'Beyond Model Calls: The Computational Repertoire'
+      purpose: Data transformation, baselines, decisions under uncertainty, solvers, and experiments mapped to the lessons that teach them, without a GPU
+      hash: a752f8a76656
+    - heading: 'Supply Chain as Practice: Pins, Hashes, and Provenance'
+      purpose: Hashes, digests, and commit pins as checks, what package provenance shows and does not, and the two LiteLLM compromises as dated cases
+      hash: b2042d503657
+    - heading: 'Design Exercise: A Python Component Inside a Java System'
+      purpose: Tracing identity, deadlines, trace context, schema versions, and idempotency keys across a Java service, a Python batch job, and a bounded agent
+      hash: 8de71a3b47fc
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: 946e71365971
+
 # Module 08: Structured Outputs
 
 - id: structured-output-techniques
@@ -3044,7 +3118,7 @@
       hash: 2e1c287e6d2c
     - heading: Provider Comparison for Structured Outputs
       purpose: What native modes, forced tool calls, constrained decoding in a self-hosted stack, and templates each guarantee, and which to use where
-      hash: ae4c2e666d5a
+      hash: 64160098506a
     - heading: Structured Extraction Tooling
       purpose: Instructor, BAML, and Outlines compared by where they validate or constrain, and the token overhead of JSON keys
       hash: b7e2935ea42e
@@ -5142,7 +5216,7 @@
       hash: c1ab9682f261
     - heading: Incident Patterns, 2025-2026
       purpose: 'Dated incidents by pattern: MCP endpoints, functions turned into shells, tooling supply chains, agents with authority, attackers using AI, and export-control withdrawal'
-      hash: da329ec604c2
+      hash: 8aa9c697e459
     - heading: Agent Tooling CVEs (September and October 2026)
       purpose: Sandbox escapes through host-trusted workspace files, defeated plugin pinning, an inference cache flaw, exposed generated backends, and attackers using agent harnesses
       hash: e28e2aff6f8a

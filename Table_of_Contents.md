@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 120 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 121 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -754,6 +754,20 @@
   - Identity propagation
   - Unified observability
 - When to use Model-Driven vs Graph-Driven
+
+### 07.6 [Python Engineering for AI Systems](07_Frameworks/06_Python_Engineering_for_AI_Systems.md)
+- What an AI component adds to ordinary Python engineering, and a plain Python baseline
+- Project engineering: pinned interpreter, lockfile with hashes, images by digest, linting and type checking as CI gates
+- Typed boundaries: annotations, runtime validation, domain rules, and authorization; strict against coercing validation; discriminated unions; schema versions
+- Asynchronous execution: task groups, cancellation that propagates, deadlines, bounded parallelism and backpressure, blocking and CPU-bound work, free-threaded builds
+- Application integration: services and workers, streaming, database sessions, graceful shutdown, a callable component's contract
+- Testing without model calls: two kinds of test double, contract fixtures, offline checks against opt-in live evaluations
+- Operations: one retry layer over the provider SDK's own, budgets, rate limits, recovery, upgrades
+- The agent stack in four layers; checkpoints against shared stores; durable engines against step persistence; patterns shared across languages
+- Constrained decoding as a serving mechanism, and engines' schema coverage (JSONSchemaBench)
+- The computational repertoire beyond model calls
+- Supply chain practice: hashes, digests, commit pins, provenance and its limits, the LiteLLM compromises
+- A design exercise: a Python component inside a Java system
 
 ---
 
@@ -2084,7 +2098,7 @@ Six lessons carry a "Practical Code Examples" section: Module 03, Tool Use; the 
 | 04. Multi-Agent Systems | 5 |
 | 05. MCP Protocol | 5 |
 | 06. RAG | 6 |
-| 07. Frameworks | 6 |
+| 07. Frameworks | 7 |
 | 08. Structured Outputs | 3 |
 | 09. Conversational AI | 3 |
 | 10. Fine-Tuning | 10 |
@@ -2099,6 +2113,6 @@ Six lessons carry a "Practical Code Examples" section: Module 03, Tool Use; the 
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **120 files** |
+| **Total** | **121 files** |
 
 ---

@@ -25,6 +25,8 @@ In Java, this is implemented through `CompletableFuture`:
 
 With proper implementation, 20-30 threads can serve hundreds of concurrent LLM requests.
 
+In Python the asyncio event loop plays this role, and Module 07, Python Engineering for AI Systems, covers its task groups, cancellation, deadlines, and bounded queues.
+
 ### Reactive Approach
 
 For systems under very high load, reactive programming (Project Reactor, RxJava) is a good fit. Reactive streams enable:

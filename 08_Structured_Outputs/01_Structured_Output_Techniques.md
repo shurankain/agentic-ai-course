@@ -77,7 +77,7 @@ Providers and serving stacks produce structured output through four mechanisms, 
 
 A native mode can add latency the first time it sees a schema: OpenAI's launch notes said a new schema was processed on its first request and later requests ran without the penalty, so warm up the schemas you use before traffic arrives.
 
-**Recommendation:** For API-based systems, use the provider's native structured-output mode where it exists and a forced tool call where it does not. For self-hosted models, constrained decoding in the serving stack gives the same structural guarantee without vendor dependency. Every mechanism guarantees structure at most and none guarantees semantic correctness, so validation remains your responsibility.
+**Recommendation:** For API-based systems, use the provider's native structured-output mode where it exists and a forced tool call where it does not. For self-hosted models, constrained decoding in the serving stack gives the same structural guarantee without vendor dependency, within the subset of JSON Schema the engine supports (Module 07, Python Engineering for AI Systems, gives a benchmark of that coverage). Every mechanism guarantees structure at most and none guarantees semantic correctness, so validation remains your responsibility.
 
 ---
 

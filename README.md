@@ -32,7 +32,7 @@ The lessons teach concepts that hold in any language. Code examples are in Pytho
 | 04 | [Multi-Agent Systems](./04_Multi_Agent_Systems/) | 5 | Patterns, Orchestration, Consensus, Reliability |
 | 05 | [MCP Protocol](./05_MCP_Protocol/) | 5 | Server Development, Client Integration, A2A Protocol |
 | 06 | [RAG](./06_RAG/) | 6 | Chunking, Embeddings, GraphRAG, CAG, Late Interaction |
-| 07 | [Frameworks](./07_Frameworks/) | 6 | LangChain4j, Spring AI, Semantic Kernel, JAX, AWS Strands |
+| 07 | [Frameworks](./07_Frameworks/) | 7 | LangChain4j, Spring AI, Semantic Kernel, JAX, AWS Strands, Python Engineering |
 | 08 | [Structured Outputs](./08_Structured_Outputs/) | 3 | Techniques, Data Extraction, Validation |
 | 09 | [Conversational AI](./09_Conversational_AI/) | 3 | Dialog Management, Voice, Multimodality |
 | 10 | [Fine-Tuning](./10_Fine_Tuning/) | 10 | LoRA, QLoRA, RLHF, DPO, Synthetic Data, DoRA |
@@ -47,7 +47,7 @@ The lessons teach concepts that hold in any language. Code examples are in Pytho
 | 19 | [Practical Projects](./19_Practical_Projects/) | 5 | RAG Chatbot, Multi-Agent System, MCP Server |
 | 20 | [Architecture Research](./20_Architecture_Research/) | 3 | MoE, State Space Models, Multimodal |
 | 21 | [Interview Preparation](./21_Interview_Preparation/) | 5 | System Design, Coding, Papers, Staff+ Behavioral |
-| | **Total** | **120** | |
+| | **Total** | **121** | |
 
 ## Quick Start
 
@@ -80,7 +80,7 @@ Start with [01. LLM Basics](./01_LLM_Fundamentals/01_LLM_Basics.md) and follow t
 
 ## How to Use
 
-Start from [00_Home.md](./00_Home.md) for the seven-part map, or the [Table of Contents](./Table_of_Contents.md), which links to all 120 lessons and lists the topics inside each one.
+Start from [00_Home.md](./00_Home.md) for the seven-part map, or the [Table of Contents](./Table_of_Contents.md), which links to all 121 lessons and lists the topics inside each one.
 
 Lessons are numbered and grouped by module directory, so the reading order is the file order. Each lesson stands on its own, and where a topic is covered in depth elsewhere the text names the module. Read it on GitHub, in Obsidian, or in any Markdown viewer.
 

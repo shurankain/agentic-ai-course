@@ -14,6 +14,8 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Compaction.** Replacing an agent's long history with a condensed version written by a model, which the next step reads as given, so an error in the summary carries forward. [Module 03, Memory Systems: Summaries Are a Write Path](03_AI_Agents_Core/05_Memory_Systems.md#summaries-are-a-write-path)
 
+**Constrained decoding.** Masking, at each sampling step, every token that would break a grammar or a JSON schema, so the output is valid syntax by construction. It says nothing about whether the values are right, and engines differ in which schemas they can enforce. [Module 07, Python Engineering for AI Systems: Constrained Decoding Is a Serving Mechanism](07_Frameworks/06_Python_Engineering_for_AI_Systems.md#constrained-decoding-is-a-serving-mechanism)
+
 **Contamination.** Benchmark items or their answers present in a model's training data, which raises the score without the capability the benchmark claims to measure. [Module 11, Metrics and Benchmarks: How Benchmarks Saturate](11_Evaluation_Testing/01_Metrics_and_Benchmarks.md#how-benchmarks-saturate)
 
 **Content-removal experiment.** Removing one paragraph, card, or topic from the context an agent is given and rerunning matched tasks, to see what that item changes in correctness, constraint adherence, and cost. [Module 11, Evaluating Context Interventions: Sort the Material Before Testing It](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md#sort-the-material-before-testing-it)
@@ -92,7 +94,11 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Speculative decoding.** Generation in which a small draft model proposes several tokens and the large model verifies them in one pass. It speeds up decoding at low batch sizes and loses the gain at high ones. [Module 17, Speculative Decoding: Why Batching Cancels Speculation](17_Production_Inference/03_Speculative_Decoding.md#why-batching-cancels-speculation)
 
+**Structured concurrency.** Running concurrent tasks inside a scope that waits for all of them and cancels the rest when one fails, so no task outlives the code that started it. [Module 07, Python Engineering for AI Systems: Asynchronous Execution](07_Frameworks/06_Python_Engineering_for_AI_Systems.md#asynchronous-execution-structured-concurrency-cancellation-and-deadlines)
+
 **Sycophancy.** A model telling users what they appear to want to hear, a behavior that training on approval can reward. [Module 11, Data Validity and Uncertainty: Behavioral Signals as Proxies for Quality](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#behavioral-signals-as-proxies-for-quality)
+
+**Test double.** A stand-in for a model or a tool in tests, which either fills every schema with valid placeholder values or replays scripted replies, so that unit tests make no model calls. [Module 07, Python Engineering for AI Systems: Testing Without Model Calls](07_Frameworks/06_Python_Engineering_for_AI_Systems.md#testing-without-model-calls)
 
 **Threshold.** The cut-off that turns a probability into an action. It encodes the costs of the two kinds of error and is set on data the model was not fitted on. [Module 11, Data Validity and Uncertainty: Thresholds Are Decisions](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#thresholds-are-decisions)
 

@@ -100,6 +100,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Semantic Kernel](07_Frameworks/03_Semantic_Kernel.md): kernel, plugins, connectors, observability
 - [JAX Ecosystem](07_Frameworks/04_JAX_Ecosystem.md): jit, grad, vmap, Flax, Optax
 - [AWS Strands Agents](07_Frameworks/05_AWS_Strands_Agents.md): model-driven agents, Bedrock AgentCore, MCP support
+- [Python Engineering for AI Systems](07_Frameworks/06_Python_Engineering_for_AI_Systems.md): structured concurrency, test double, lockfile, constrained decoding, retry layer
 
 ## Module 08: Structured Outputs
 

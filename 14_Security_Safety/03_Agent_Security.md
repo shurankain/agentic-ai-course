@@ -248,7 +248,7 @@ Validate parameters inside the tool and enforce permissions at a boundary the mo
 
 ### The AI tooling supply chain
 
-- LiteLLM on PyPI (March 24, 2026): two malicious releases stayed live for about 40 minutes and installed a `.pth` file that ran at every Python start. LiteLLM traced the compromise to a poisoned release of the Trivy scanner in its own CI pipeline. A researcher found it the same day when an MCP plugin in Cursor pulled the package in as a dependency, and the recruiting startup Mercor later said it was among thousands of affected companies. A second, separate compromise of LiteLLM's releases followed on October 21, 2026.
+- LiteLLM on PyPI (March 24, 2026): two malicious releases stayed live for about 40 minutes, and the later one installed a `.pth` file that ran at every Python start. LiteLLM attributed the compromise to a poisoned release of the Trivy scanner, an unpinned dependency of its own CI pipeline. A researcher found it the same day when an MCP plugin in Cursor pulled the package in as a dependency, and the recruiting startup Mercor later said it was among thousands of affected companies. A second, separate compromise of LiteLLM's releases followed on October 21, 2026.
 - Vercel and Context.ai (April 2026): a third-party AI tool used by one Vercel employee was compromised, and the attacker took over that employee's Google Workspace account and then the Vercel account, decrypting environment variables that were not marked sensitive for a limited set of customers.
 - JetBrains Marketplace (June 2026): Aikido Security found 15 plugins from seven vendor accounts, with about 70,000 installs between them, that worked as AI assistants and sent the API key entered in their settings to an attacker's server.
 

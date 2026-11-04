@@ -30,7 +30,7 @@ Some harnesses were extracted from products. The Claude Agent SDK packages the h
 
 The build decision has three levels. At the lowest, call a model API and write the agent loop yourself. In the middle, run an open-source harness or SDK on your own infrastructure. At the top, rent the harness as a service and let the provider manage sessions, compaction, subagents, and sandboxes. Each step up trades control for less operations work. The top level also decides where data lives, so check where the service runs before choosing it: OpenAI's Agents API kept data in the US only at launch.
 
-A hand-written loop is often enough. Its core sends the messages and tool definitions, runs the tool calls the model returns, appends the results, and repeats until the model answers or a step limit stops it (Module 03, AI Agent Architectures). A framework earns its place when the system needs something expensive to build well: state that survives hours of work and a crash, approval steps for people, tracing across many agents, or dozens of integrations.
+A hand-written loop is often enough. Its core sends the messages and tool definitions, runs the tool calls the model returns, appends the results, and repeats until the model answers or a step limit stops it (Module 03, AI Agent Architectures). A framework earns its place when the system needs something expensive to build well: state that survives hours of work and a crash, approval steps for people, tracing across many agents, or dozens of integrations. Either way the component around the loop needs the same engineering, and Module 07, Python Engineering for AI Systems, covers it for Python: locked dependencies, typed boundaries, structured concurrency, tests without model calls, and a single retry layer.
 
 ---
 
