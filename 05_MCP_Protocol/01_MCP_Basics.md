@@ -20,7 +20,7 @@ To appreciate the significance of MCP, it is important to understand the problem
 
 A modern AI assistant must be capable of many things: searching the internet, working with files, querying databases, managing calendars, sending emails, and interacting with APIs of services. Each of these capabilities requires an integration.
 
-The traditional approach: function calling or tool use: only partially solves this problem. Yes, the model can call functions. But each function is implemented individually. A Slack integration looks different from a Discord integration. Working with PostgreSQL differs from working with MongoDB. Every new tool requires new code.
+The traditional approach, function calling or tool use, only partially solves this problem. Yes, the model can call functions. But each function is implemented individually. A Slack integration looks different from a Discord integration. Working with PostgreSQL differs from working with MongoDB. Every new tool requires new code.
 
 This creates scaling problems. If you have ten AI applications and fifty tools, you potentially need five hundred integrations. Each one must be written, tested, documented, and maintained.
 
@@ -63,9 +63,9 @@ It is interesting to compare MCP with another successful standardization protoco
 - Notifications for push updates
 
 **Differences between MCP and LSP:**
-- MCP is oriented toward AI interaction (tools, prompts, sampling)
+- MCP is oriented toward AI interaction (tools, resources, prompts)
 - LSP focuses on language semantics (completions, diagnostics, symbols)
-- MCP supports Sampling, callbacks to the model
+- MCP had Sampling, a callback from the server to the client's model, until the 2026-07-28 revision deprecated it
 - LSP dates from 2016 and MCP from November 2024
 
 ### Protocol Design Principles
@@ -94,7 +94,7 @@ MCP is built around four concepts.
 
 **Host**: the application in which the client runs. The host manages the client's lifecycle and can define security policies. For example, Claude Desktop is the host for an MCP client.
 
-**Transport**: the mechanism for transmitting messages between client and server. MCP defines two standard transports: stdio (standard input/output, for local servers) and Streamable HTTP (for remote servers). The earlier SSE-based HTTP transport was deprecated in March 2025 in favor of Streamable HTTP. The reason: SSE is unidirectional (server, then client only), requiring a separate HTTP endpoint for client, then server messages. Streamable HTTP carries both directions over a single HTTP endpoint, which simplifies deployment. It originally carried server-initiated requests such as Sampling and Elicitation. Since the 2026-07-28 specification those travel as MRTR results on ordinary responses.
+**Transport**: the mechanism for transmitting messages between client and server. MCP defines two standard transports: stdio (standard input/output, for local servers) and Streamable HTTP (for remote servers). The earlier SSE-based HTTP transport was deprecated in March 2025 in favor of Streamable HTTP. The reason: SSE is unidirectional (server to client only), so the old transport needed a separate HTTP endpoint for client-to-server messages. Streamable HTTP carries both directions over a single HTTP endpoint, which simplifies deployment. It originally carried server-initiated requests such as Sampling and Elicitation. Since the 2026-07-28 specification those travel as MRTR results on ordinary responses.
 
 **A STDIO server definition is a command line.** In April 2026 OX Security showed that the official SDKs execute whatever command a STDIO configuration names, so any product that lets user input reach that configuration turns into a remote-code-execution path. It counted more than 7,000 publicly reachable servers and extrapolated to as many as 200,000 vulnerable instances. The CVEs went to downstream products, LiteLLM and Windsurf among them, and Anthropic declined to change the protocol, calling the behavior expected. The specification's own position is that the stdio transport is not inherently vulnerable. Treat MCP configuration as code: never build it from user input, review it like a script, and sandbox servers you did not write. A separate flaw a few weeks earlier showed the other common failure. nginx-ui exposed an MCP endpoint without the authentication check its sibling endpoint had, and an empty IP allowlist admitted everyone by default (CVE-2026-33032, CVSS 9.8). See Module 14, Agent Security for MCP security in depth.
 
@@ -224,9 +224,9 @@ That last change has a consequence worth stating plainly, because the specificat
 
 **A formal feature lifecycle.** The specification now defines Active, Deprecated, and Removed states, a minimum twelve-month deprecation window, and a public registry of deprecated features. For a protocol carrying production traffic, the deprecation policy matters more than any single feature in this list, because it tells implementers how long they have to migrate.
 
-**MCP Apps and Enterprise Managed Authorization** join Tasks as official extensions under the same framework, which is what makes the core small enough to be stateless.
+**MCP Apps and Enterprise Managed Authorization**, both extensions before the revision, now sit beside Tasks under the same official framework, outside the core protocol.
 
-**Tracking revisions.** Record the specification revision a system implements, test against it, and read the registry of deprecated features before upgrading. In October 2026 the maintainers set a fixed cadence of two specification releases a year, in March and September, which turns an upgrade into a calendar item. Because the 2026-07-28 revision moved Tasks, MCP Apps, and Enterprise Managed Authorization into official extensions, a team can adopt one of them without waiting for a core revision, and the core revision is the event that needs a migration plan.
+**Tracking revisions.** Record the specification revision a system implements, test against it, and read the registry of deprecated features before upgrading. In October 2026 the maintainers set a fixed cadence of two specification releases a year, in March and September, which turns an upgrade into a calendar item. Because the 2026-07-28 revision moved Tasks out of the core and made extensions, where MCP Apps and Enterprise Managed Authorization already lived, an official part of the protocol, a team can adopt one of them without waiting for a core revision, and the core revision is the event that needs a migration plan.
 
 ---
 
@@ -264,9 +264,9 @@ MCP sits beside two protocols at other layers of agent communication. Each addre
 | **Agent to agent** | **A2A** | Agents coordinate across teams, frameworks, and organizations | LAN | You must delegate to an agent you do not run |
 | **Agent to open network** | **ANP** | Agents find and trust each other on the open internet | Internet | The counterparts you need actually speak it |
 
-**A2A (Agent2Agent protocol)**: created by Google in April 2025, donated to the Linux Foundation in June 2025, and part of the AAIF since August 2026. Agents describe themselves in Agent Cards, JSON documents published at a well-known URL, and A2A supports long-running tasks that last hours or days. Module 05, A2A Protocol covers it in full.
+**A2A (Agent2Agent protocol)**: created by Google in April 2025, donated to the Linux Foundation in June 2025, and part of the AAIF since August 2026. Agents describe themselves in Agent Cards, JSON documents published at a well-known URL, and A2A supports long-running tasks that last hours or days. Module 05, Agent-to-Agent Protocol (A2A) covers it in full.
 
-**ANP (Agent Network Protocol)**: an early-stage protocol for peer-to-peer agent communication in open, untrusted networks, using W3C Decentralized Identifiers (DIDs) for identity and discovery. It addresses how agents might find and trust each other on the open internet, and its adoption is the test: build on it when the counterparts you need speak it.
+**ANP (Agent Network Protocol)**: a protocol for peer-to-peer agent communication in open, untrusted networks, using W3C Decentralized Identifiers (DIDs) for identity and discovery. It addresses how agents might find and trust each other on the open internet, and its adoption is the test: build on it when the counterparts you need speak it.
 
 The three protocols are complementary: MCP for what an agent can do, A2A for which agents it can work with, ANP for how agents might discover each other in an open network. Most agent systems need MCP, add A2A when they coordinate across organizational or framework boundaries, and can leave ANP until a counterpart requires it.
 

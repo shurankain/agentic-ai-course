@@ -102,7 +102,7 @@ AutoGen 0.4 introduced a completely redesigned architecture that was the last ma
 
 **Modular Components:** the 0.4 architecture is divided into five key components: Agent (base actor with managed lifecycle), Runtime (manages execution and message routing), Memory (pluggable memory stores), Tools (standardized tool interface), Teams (high-level orchestration of agent groups).
 
-**Improved Testability:** the new architecture simplifies testing. Mock runtimes allow writing isolated unit tests for agents. Deterministic execution mode guarantees reproducible results. Replay capabilities allow recording real interactions and replaying them for debugging.
+**Improved Testability:** the new architecture simplifies testing. Mock runtimes allow writing isolated unit tests for agents. A replay model client plays back a fixed list of model responses, so a test of an agent or a team runs the same way each time without calling a live model, and responses recorded from a real run can be replayed to debug it.
 
 AutoGen 0.4 is incompatible with version 0.2: a full code rewrite is required. Many of these architectural patterns (event-driven, typed messages, modular components) have been carried forward into Microsoft Agent Framework.
 
@@ -114,13 +114,13 @@ CrewAI offers the metaphor of a crew, a group of specialists, each with their ow
 
 In CrewAI, you define agents through their roles: researcher, writer, editor, analyst. Each role has a description, a set of tools, and a work style. Then you define tasks: specific units of work that need to be completed.
 
-The framework automatically assigns tasks to agents based on role matching. Research tasks go to the researcher, writing tasks go to the writer. This creates an intuitive structure similar to how work is organized in real teams.
+You assign each task to an agent, or, in the hierarchical process, a manager agent allocates tasks to agents by their roles and capabilities (CrewAI documentation on processes). Research tasks go to the researcher, writing tasks go to the writer. This creates an intuitive structure similar to how work is organized in real teams.
 
-### Sequential, Parallel, and Flows
+### Sequential, Hierarchical, and Flows
 
 CrewAI supports multiple execution modes. In sequential mode, tasks execute one after another, with each subsequent task receiving the result of the previous one. In hierarchical mode, one agent (the manager) coordinates the work of the others.
 
-**Flows** add event-driven orchestration beyond simple sequential/hierarchical patterns. Flows allow defining conditional routing, parallel execution branches, and state management, which answers the earlier complaint that crews were not expressive enough for complex scenarios.
+**Flows** add event-driven orchestration beyond simple sequential/hierarchical patterns. Flows allow defining conditional routing, parallel execution branches, and state management, which a crew running only a sequential or hierarchical process cannot express.
 
 CrewAI also offers a commercial managed deployment, memory that persists across crew executions, and integration with the major LLM providers.
 
@@ -208,7 +208,7 @@ Migrating to Microsoft Agent Framework varies in effort depending on the source 
 | **Semantic Kernel** | Plugins, functions (native + semantic) | Kernel API replaced by Agent Framework API, SK plugins require adapter wrapping | Low-moderate - plugin model is preserved with minimal changes |
 | **AutoGen 0.2** | High-level concepts only | Everything - 0.2 to 0.4 was already a full rewrite | High - treat as a greenfield migration |
 
-**Practical advice:** For existing AutoGen 0.4 deployments, migration is straightforward: the event-driven and typed message patterns carry over directly. For Semantic Kernel, existing plugins can be wrapped with minimal effort. For AutoGen 0.2 systems, consider this a rewrite and evaluate all framework options (LangGraph, OpenAI Agents SDK) rather than defaulting to Microsoft Agent Framework.
+**Practical advice:** For existing AutoGen 0.4 deployments, migration takes moderate effort: the event-driven and typed message patterns carry over, while the runtime API and message routing change. For Semantic Kernel, existing plugins can be wrapped with minimal effort. For AutoGen 0.2 systems, consider this a rewrite and evaluate all framework options (LangGraph, OpenAI Agents SDK) rather than defaulting to Microsoft Agent Framework.
 
 ## Google Agent Development Kit (ADK)
 
@@ -250,7 +250,7 @@ Reasoning models moved multi-step logic that once needed an agent pipeline into 
 
 - It passes the provider's reasoning controls through, such as an effort level or a token budget, per agent or per node.
 - It keeps the model's reasoning items across tool calls when the provider expects them back to continue the chain of reasoning.
-- It reports reasoning tokens separately, since providers bill them as output and they drive cost (Module 01, LLM Providers and Working with APIs).
+- It reports reasoning tokens separately, since providers bill them as output and they drive cost (Module 01, LLM Providers and APIs).
 - Its traces show reasoning summaries where the provider exposes them.
 
 **Practical note:** Reasoning models reduce the need for complex multi-agent orchestration on moderate tasks. A single agent with a reasoning model can sometimes replace a pipeline of several agents that standard models needed. Before adding agents, test whether one reasoning-capable agent does the job.

@@ -129,7 +129,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 
 ## Module 11: Evaluation & Testing
 
-- [Metrics and Benchmarks](11_Evaluation_Testing/01_Metrics_and_Benchmarks.md): automatic text metrics, semantic metrics, benchmarks, evaluation datasets
+- [Metrics and Benchmarks](11_Evaluation_Testing/01_Metrics_and_Benchmarks.md): automatic text metrics, contamination, pass^k, SWE-bench, cost per correct answer
 - [Human Evaluation](11_Evaluation_Testing/02_Human_Evaluation.md): rating scales, pairwise comparison, annotation guidelines, agreement, bias
 - [LLM as Judge](11_Evaluation_Testing/03_LLM_as_Judge.md): G-Eval, position bias, calibration and validation
 - [Continuous Evaluation](11_Evaluation_Testing/04_Continuous_Evaluation.md): A/B testing, statistical significance, regression detection, synthetic personas, completion under policy
@@ -200,7 +200,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Multi-Agent System](19_Practical_Projects/02_Multi_Agent_System.md): code review, framework selection, MCP tools, GitHub integration
 - [MCP Server](19_Practical_Projects/03_MCP_Server.md): knowledge base, resources, tools, prompts, production hardening
 - [Fine-Tuning Pipeline](19_Practical_Projects/04_Fine_Tuning_Pipeline.md): data collection, LoRA configuration, evaluation framework, deployment
-- [Production Agent](19_Practical_Projects/05_Production_Agent.md): reliability, observability, security, cost management
+- [Production Agent](19_Practical_Projects/05_Production_Agent.md): reliability, observability, security, cost management, idempotency key
 
 ## Module 20: Architecture Research
 

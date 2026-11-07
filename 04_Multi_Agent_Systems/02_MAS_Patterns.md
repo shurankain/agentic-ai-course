@@ -30,6 +30,8 @@ Patterns are proven architectural solutions that can be combined for specific ta
 
 **Expertise Overlap**: fraction of tasks any agent can handle. >0.7 (simple supervisor), <0.3 (MoE/hierarchy).
 
+These thresholds are illustrative, with no published measurement behind them. Treat them as starting points and check them against traces from your own system.
+
 ## Supervisor Pattern
 
 One manager agent, the rest are workers. The supervisor receives a task, identifies the required workers, distributes subtasks, monitors execution, processes results, and produces the final response.
@@ -40,7 +42,7 @@ Disadvantages: single point of failure (supervisor failure halts the system), bo
 
 ## Hierarchical (Manager-Worker)
 
-The most common multi-agent pattern in production. A manager agent decomposes the task, distributes subtasks to specialized workers, and synthesizes results. The key distinction from the supervisor pattern: multiple levels of hierarchy are possible, with middle managers coordinating groups of workers.
+A manager agent decomposes the task, distributes subtasks to specialized workers, and synthesizes results. The key distinction from the supervisor pattern: multiple levels of hierarchy are possible, with middle managers coordinating groups of workers.
 
 **Why this works in practice.** The manager-worker pattern maps naturally to how human organizations solve complex problems: a project lead breaks down the work, assigns it to specialists, reviews results, and assembles the final deliverable. LLMs are remarkably good at task decomposition, breaking a complex request into subtasks is a natural language task that plays to the model's strengths.
 
@@ -54,7 +56,7 @@ Use cases: complex multi-level tasks (creating a marketing campaign: strategist,
 
 What failed in the study was imposing an org chart on peers working the same codebase. Every agent still saw the whole problem, still chose its own work, and the hierarchy existed only as instruction. What works here is different: the manager **decomposes the task**, so each worker receives a bounded subtask with its own inputs and its own definition of done, and never contends with a peer over the same file.
 
-The lever is the decomposition; the reporting line barely matters. A manager that assigns roles without partitioning the work produces the arrangement the study measured, where merge rates fell as the team grew. Module 04, Multi-Agent Consensus and Reliability has the failure data.
+The lever is the decomposition; the reporting line barely matters. A manager that assigns roles without partitioning the work produces the arrangement the study measured, where merge rates fell as the team grew. Module 04, Consensus and Reliability of Multi-Agent Systems has the failure data.
 
 Challenges: communication overhead (information passes up/down, losing detail at each level), cross-branch coordination (communication through a distant common ancestor), manager as bottleneck (the manager must be capable enough to decompose correctly, a weak manager undermines the entire system).
 
@@ -72,11 +74,9 @@ Adversarial system: agents take opposing positions, challenge each other, and a 
 
 Use cases: tasks requiring high reliability (financial analysis: "bull" vs. "bear"), generation and verification (code author vs. reviewer), factual accuracy on contested or ambiguous topics where a single model might commit to a wrong answer confidently.
 
-**Real-world example:** Perplexity's **Model Council** sends the same query to multiple LLMs simultaneously, compares their answers, and selects the best response (or synthesizes from multiple). This is the Debate Pattern applied at the model level, using diversity of models as the source of independent perspectives.
-
 **What the evidence shows:** No consistent figure exists. Debate among model instances improved factuality and reasoning in Du et al.'s experiments (ICML 2024), while a controlled comparison of 260 configurations across six benchmarks found multi-agent setups ranging from 80.8% better than a single agent on decomposable financial reasoning to 70.0% worse on sequential planning (Kim et al., arXiv 2512.08296, preprint). The mechanism, where it works: a single agent commits to an answer and defends it even when wrong (confidence bias). Two opposing agents surface weaknesses that a single agent would overlook. The judge sees both sides and makes a more informed decision.
 
-**Voting/ensemble variant:** Instead of adversarial debate, multiple agents solve the same problem independently, then results are aggregated through majority vote or weighted average. This is more expensive (N full solutions instead of 1 solution + critique) but more reliable for critical decisions. The trade-off: debate is 2-3x cost (proposer + critic + judge); voting costs N times as much (N independent solutions). Use debate for tasks with clear right/wrong answers; use voting for subjective or ambiguous tasks.
+**Voting/ensemble variant:** Instead of adversarial debate, multiple agents solve the same problem independently, then results are aggregated through majority vote or weighted average. Perplexity's Model Council, launched on February 5, 2026 (Perplexity blog, "Introducing Model Council"), ran this variant across models: three models answered the same query in parallel, and a synthesizer model merged their answers and marked where they agreed and where they differed. This is more expensive (N full solutions instead of 1 solution + critique) but more reliable for critical decisions. The trade-off: debate is 2-3x cost (proposer + critic + judge); voting costs N times as much (N independent solutions). Use debate for tasks with clear right/wrong answers; use voting for subjective or ambiguous tasks.
 
 Key requirement: true independence of opponents (different models, prompts, data sources). Identical models produce identical blind spots. The judge must be capable of evaluating the quality of arguments, not just averaging positions.
 
@@ -84,7 +84,7 @@ Key requirement: true independence of opponents (different models, prompts, data
 
 Inspired by social insects: a colony exhibits complex behavior from simple individual rules. No central control, global behavior emerges from local interactions.
 
-**Stigmergy**: communication through environmental modification. Agents leave "marks" (traces in shared storage), others detect them and adjust behavior. Shorter paths are reinforced faster. Types: quantitative (mark intensity), qualitative (mark types, then specialization), temporal (decay, then recency priority).
+**Stigmergy**: communication through environmental modification. Agents leave "marks" (traces in shared storage), others detect them and adjust behavior. Shorter paths are reinforced faster. Types: quantitative (mark intensity), qualitative (mark types that drive specialization), temporal (decay that favors recent marks).
 
 **Emergence**: system properties absent in individual elements. The system finds optimal solutions without explicit optimization and adapts without reprogramming.
 
@@ -110,7 +110,7 @@ Sequential task transfer between specialist agents. Each performs its stage and 
 
 Example: parser (text extraction), then analyzer (entities, facts), then enricher (external information), then synthesizer (final report). Document processing pipelines, ETL workflows, and multi-stage data analysis all follow this pattern.
 
-**Why pipelines are underrated.** In a field excited about emergent agent coordination, the simple pipeline is often the right answer. When you know the processing steps in advance and each step has a well-defined input/output contract, a pipeline gives you: deterministic behavior (same input to same output), easy debugging (inspect the artifact at each stage), independent testing (unit test each agent in isolation), and straightforward error recovery (retry the failed stage).
+**Why pipelines are underrated.** In a field excited about emergent agent coordination, the simple pipeline is often the right answer. When you know the processing steps in advance and each step has a well-defined input/output contract, a pipeline gives you: a fixed control flow (the same stages run in the same order, though an LLM stage can still return different output for the same input), easy debugging (inspect the artifact at each stage), independent testing (unit test each agent in isolation), and straightforward error recovery (retry the failed stage).
 
 **The OpenAI Agents SDK handoff pattern** is a lightweight implementation: Agent A transfers control to Agent B along with the conversation context. The triage agent determines intent and hands off to the appropriate specialist. This is a pipeline with dynamic routing at the first stage.
 
@@ -130,13 +130,13 @@ Dispatch subtasks to multiple agents in parallel, then aggregate results. The pa
 
 **Implementation:** A directed acyclic graph (DAG) where the fan-out node creates N parallel tasks and the fan-in node waits for all N to complete. LangGraph, CrewAI, and most orchestration frameworks support this natively. The critical design decision is the **aggregation strategy** at the fan-in node: simple concatenation, LLM-based synthesis, voting, or weighted combination.
 
-**Trade-off:** Fan-Out/Fan-In trades cost (N parallel agent calls instead of 1) for latency (all run simultaneously) and quality (specialized agents per subtask). It is the most cost-efficient multi-agent pattern when subtasks are genuinely independent, the total wall-clock time equals the slowest subtask, not the sum.
+**Trade-off:** Fan-Out/Fan-In trades cost (N parallel agent calls instead of 1) for latency (all run simultaneously) and quality (specialized agents per subtask). When subtasks are genuinely independent, wall-clock time approaches the slowest subtask plus the decomposition and aggregation steps, instead of the sum of all subtasks.
 
 ---
 
 ## When Single-Agent Suffices
 
-Before selecting a pattern, verify that multi-agent is justified: see the decision framework in MAS Basics. A single agent with a reasoning model handles most production use cases. Multi-agent multiplies token cost (Anthropic measured about 15 times a chat interaction for its multi-agent research system, against 4 times for a single agent) and is justified only when you hit clear capability boundaries: genuinely distinct expertise domains, measurable parallelism benefit, or context that exceeds a single agent's window.
+Before selecting a pattern, verify that multi-agent is justified: see the decision framework in Module 04, Multi-Agent System Fundamentals. A single agent with a reasoning model handles most production use cases. Multi-agent multiplies token cost (Anthropic measured about 15 times a chat interaction for its multi-agent research system, against 4 times for a single agent) and is justified only when you hit clear capability boundaries: genuinely distinct expertise domains, measurable parallelism benefit, or context that exceeds a single agent's window.
 
 ---
 

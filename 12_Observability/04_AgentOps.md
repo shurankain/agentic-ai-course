@@ -18,15 +18,15 @@ AgentOps is a maturing discipline that combines DevOps and MLOps practices for A
 
 ## Agent Lifecycle
 
-**Plan: Design:** Defining scope (tasks, tools, guardrails), architectural decisions (Single vs Multi-Agent, model selection, tool design, memory strategy).
+**Plan:** Defining scope (tasks, tools, guardrails), architectural decisions (Single vs Multi-Agent, model selection, tool design, memory strategy).
 
-**Build, Development:** Prompt engineering and iterations, tool implementation, integration testing, safety testing. Version control: prompts as code (git-versioned), tool configurations, guardrail rules.
+**Build:** Prompt engineering and iterations, tool implementation, integration testing, safety testing. Version control: prompts as code (git-versioned), tool configurations, guardrail rules.
 
-**Evaluate, Testing:** Pre-production evaluation (benchmark datasets, red teaming, edge case testing, regression testing). Evaluation dimensions: task success rate, safety compliance, response quality, tool usage accuracy.
+**Evaluate:** Pre-production evaluation (benchmark datasets, red teaming, edge case testing, regression testing). Evaluation dimensions: task success rate, safety compliance, response quality, tool usage accuracy.
 
-**Deploy: Deployment:** Deployment strategies (canary releases, A/B testing, shadow mode, gradual rollout). Infrastructure: scaling configuration, rate limiting, failover setup.
+**Deploy:** Deployment strategies (canary releases, A/B testing, shadow mode, gradual rollout). Infrastructure: scaling configuration, rate limiting, failover setup.
 
-**Monitor, Monitoring:** Real-time observability (session tracking, error detection, anomaly detection, cost monitoring). Alerting: guardrail violations, error rate spikes, latency degradation, cost overruns.
+**Monitor:** Real-time observability (session tracking, error detection, anomaly detection, cost monitoring). Alerting: guardrail violations, error rate spikes, latency degradation, cost overruns.
 
 ## Key Metrics for AgentOps
 
@@ -38,7 +38,7 @@ AgentOps is a maturing discipline that combines DevOps and MLOps practices for A
 
 **Safety & Guardrail:** Guardrail Trigger Rate, False Positive Rate, Safety Violation Rate, PII Leak Rate. Violations and PII leaks have a target of zero, and each one is an incident. Trigger and false-positive rates depend on the traffic and the policy, so baseline them per policy.
 
-**Agent-Specific Quality:** **Loop Detection Rate**, how often agents get stuck in repetitive cycles (same tool, same args, same error; target: <2% of sessions). **Decision Quality**: correctness of intermediate steps, not just the final output (did the agent choose the right tool, formulate the right query, interpret the result correctly?). **Planning Efficiency**: ratio of useful actions to total actions (an agent that reaches the goal in 5 steps is more efficient than one that takes 15 with 10 wasted steps; target varies by task complexity). These three metrics complement Session Success Rate: a session can "succeed" through an inefficient or fragile path that will not generalize.
+**Agent-Specific Quality:** **Loop Detection Rate**, how often agents get stuck in repetitive cycles (same tool, same args, same error), baselined per intent like the session metrics. **Decision Quality**: correctness of intermediate steps, not just the final output (did the agent choose the right tool, formulate the right query, interpret the result correctly?). **Planning Efficiency**: ratio of useful actions to total actions (an agent that reaches the goal in 5 steps is more efficient than one that takes 15 with 10 wasted steps; target varies by task complexity). These three metrics complement Session Success Rate: a session can "succeed" through an inefficient or fragile path that will not generalize.
 
 ## Agent Tracing
 
@@ -54,7 +54,7 @@ Contextual fields: user_id, task_type, model, tokens_in, tokens_out, latency_ms,
 
 Agent observability tools fall into four categories. The products named are dated examples, because this market saw acquisitions, license changes, and maintenance-mode announcements through 2025 and 2026 (Module 12, Tracing and Logging).
 
-**Tracing and evaluation platforms** record multi-step traces, manage datasets, and run evaluations. Framework-native platforms such as LangSmith integrate most deeply with their own framework. Open-source platforms such as Langfuse and Arize Phoenix can be self-hosted for data-residency and budget reasons, with Phoenix strongest on embedding analysis and RAG. Evaluation-centered platforms such as Braintrust add **merge-blocking quality gates**: a pull request is blocked when evaluation quality drops below a threshold, which puts evaluation directly into CI/CD.
+**Tracing and evaluation platforms** record multi-step traces, manage datasets, and run evaluations. Framework-native platforms such as LangSmith integrate most deeply with their own framework. Open-source platforms such as Langfuse and Arize Phoenix can be self-hosted for data-residency and budget reasons. Evaluation-centered platforms such as Braintrust add **merge-blocking quality gates**: a pull request is blocked when evaluation quality drops below a threshold, which puts evaluation directly into CI/CD.
 
 **Evaluation frameworks for agents** score the reasoning process as well as the output. DeepEval, an open-source framework, offers plan-quality and plan-adherence metrics: is the agent's plan reasonable, and did the agent follow it? These catch agents that reach correct results through unreliable paths.
 
@@ -71,7 +71,7 @@ The right tool depends on the agent framework, the deployment model, and whether
 | LangChain or LangGraph users | Framework-native platform and debugger | LangSmith, LangGraph Studio |
 | Data residency or a limited budget | Self-hosted open-source platform | Langfuse, Phoenix |
 | Visibility into delegation between agents | Framework-native traces exported to a platform | CrewAI traces, AG2 logging |
-| RAG-heavy systems | Platform with embedding and retrieval analysis | Phoenix |
+| RAG-heavy systems | Platform that traces and scores retrieval steps | Phoenix |
 | Quick agent debugging | Session replay | AgentOps.ai |
 | Evaluation gates in CI | Evaluation-centered platform | Braintrust |
 
@@ -131,9 +131,9 @@ RAG systems degrade silently when the knowledge base becomes stale. If the produ
 
 As agent fleets grow, individual agent monitoring becomes impractical. An aggregate health score, a single number that captures whether an agent is performing well, enables fleet-level management.
 
-**Composite health metric.** Combine four dimensions into a 0-100 score: success rate (weight 40%, the agent completes tasks successfully), efficiency (weight 20%: tasks completed within expected token/time budgets), cost (weight 20%: cost per task relative to baseline), safety (weight 20%: guardrail violations, PII leaks, policy breaches). Each dimension is normalized to 0-100, then weighted. An agent scoring below 60 is flagged for investigation; below 40 triggers automatic failover to a backup.
+**Composite health metric.** Combine four dimensions into a 0-100 score: success rate (weight 40%, the agent completes tasks successfully), efficiency (weight 20%: tasks completed within expected token/time budgets), cost (weight 20%: cost per task relative to baseline), safety (weight 20%: guardrail violations, PII leaks, policy breaches). Each dimension is normalized to 0-100, then weighted. Safety also works as a gate outside the average: any guardrail violation, PII leak, or policy breach turns the agent red and opens an incident whatever its score, because at a 20% weight an agent with perfect scores elsewhere and a PII leak would still score 80. An agent scoring below 60 is flagged for investigation; below 40 triggers automatic failover to a backup.
 
-**Traffic-light dashboard for agent fleets.** Green (score 80-100): healthy, no action needed. Yellow (score 60-79): degrading, investigate within 24 hours. Red (score 0-59): failing, immediate investigation required. For a fleet of 20 agents, a single dashboard with 20 traffic lights provides instant operational awareness. Drill-down into any red/yellow agent shows the contributing factors (which dimension is pulling the score down).
+**Traffic-light dashboard for agent fleets.** Green (score 80-100 and no open safety incident): healthy, no action needed. Yellow (score 60-79): degrading, investigate within 24 hours. Red (score 0-59): failing, immediate investigation required. For a fleet of 20 agents, a single dashboard with 20 traffic lights provides instant operational awareness. Drill-down into any red/yellow agent shows the contributing factors (which dimension is pulling the score down).
 
 **Health score trends.** A declining health score over time (e.g., 85, then 75, then 65 over 3 weeks) signals gradual degradation: perhaps the model provider's behavior changed, or the knowledge base became stale, or the user query distribution shifted. Trend alerts catch slow degradation that point-in-time metrics miss.
 
@@ -151,7 +151,7 @@ Aggregate that into five figures: success rate, mean duration, mean calls per se
 
 **Where to set the thresholds:**
 
-Three alerts are worth the noise they generate. Success rate below 80% means the agent is failing more than a user will tolerate. A guardrail trigger rate above 10% means the agent is routinely attempting things it should not, which is a prompt or permission problem rather than a guardrail success. And a budget overrun on the session cost, which is the one that catches infinite loops before the invoice does. Route them to a channel a human reads, not only to a log.
+Three alerts are worth the noise they generate. A success rate that falls below its per-intent baseline by more than its normal variation means the agent is failing more often than it used to. A guardrail trigger rate well above its per-policy baseline means the agent is routinely attempting things it should not, which is a prompt or permission problem rather than a guardrail success. And a budget overrun on the session cost catches infinite loops before the invoice does. Route them to a channel a human reads, not only to a log.
 
 **Continuous Evaluation Pipeline:**
 
@@ -167,6 +167,6 @@ Test cases define input data, expected results, and success criteria. The evalua
 
 - **Knowledge base freshness degrades RAG agents silently.** Document staleness detection, retrieval coverage monitoring, and automated knowledge gap identification prevent agents from confidently serving outdated information with no error logged.
 
-- **Agent health scoring enables fleet-level management.** A composite 0-100 score combining success rate (40%), efficiency (20%), cost (20%), and safety (20%) provides a traffic-light dashboard for rapid operational awareness across agent fleets.
+- **Agent health scoring enables fleet-level management.** A composite 0-100 score combining success rate (40%), efficiency (20%), cost (20%), and safety (20%) gives a traffic-light dashboard for an agent fleet, and any safety violation turns an agent red whatever its score.
 
 - **Incident response for agents requires specialized runbooks.** Prompt leaks, tool abuse, safety violations, cost spikes, and hallucination surges each demand specific detection, triage, and mitigation steps beyond traditional DevOps playbooks.

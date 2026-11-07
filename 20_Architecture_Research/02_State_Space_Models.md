@@ -46,7 +46,7 @@ HiPPO (High-order Polynomial Projection Operator): A special structure for matri
 
 Diagonalization: S4 works with diagonalized A equal to V times Lambda times V inverse. The recurrent update simplifies: h_k equals (Lambda plus Delta B) times h_{k-1} plus Delta B times x_k. The diagonal structure enables efficient computation of the convolutional kernel K via FFT.
 
-S4 results: State-of-the-art on Long Range Arena (sequences up to 16K), comparable to Transformer on language tasks at linear complexity.
+S4 results (2021): state-of-the-art on Long Range Arena at publication (sequences up to 16K), and close to Transformers on language modeling at linear complexity.
 
 ### Mamba: Selective State Spaces
 
@@ -60,7 +60,7 @@ This allows the model to selectively decide what to remember: a large Delta valu
 
 Mamba Block architecture: The input token passes through two parallel processing branches. The first branch expands dimensionality via a linear projection, then applies a 1D convolution for local context, after which data is fed into the selective SSM module. The second branch also expands dimensionality via a separate linear projection and is a gating mechanism. Outputs from both branches are multiplied element-wise. This allows the model to selectively pass information. A final linear projection returns the dimensionality to the original size, and the result is added to the input via a residual connection.
 
-Complexity comparison: Transformer has O(n^2) for training and inference, O(n x d) memory for KV cache. Mamba has O(n) for training, O(1) per token for inference, O(d_state) memory where d_state is approximately 16.
+Complexity comparison: Transformer has O(n^2) for training and inference, O(n x d) memory for KV cache. Mamba has O(n) for training, O(1) per token for inference, and a recurrent state of d_inner x d_state numbers per layer that stays constant as the sequence grows. With d_state = 16 per channel and d_inner twice the model width, a layer of Mamba-2.8B (width 2,560) carries about 82,000 state values (Gu and Dao, 2023).
 
 Why this matters: Consider the task "The capital of France is [answer]". The model must "notice" that France is being discussed, "recall" that the capital is Paris, and "ignore" irrelevant information in between. Fixed parameters cannot adapt what to memorize. Input-dependent parameters allow selectively increasing Delta for important tokens (stronger influence on state) and decreasing Delta for background tokens (almost no state change).
 
@@ -160,9 +160,9 @@ Long document summarization: SSM/Hybrid. Code generation: Transformer. Conversat
 
 ### xLSTM: Extended Long Short-Term Memory
 
-xLSTM (2024), from Sepp Hochreiter (the original LSTM inventor), revisits recurrent architectures with modern techniques.
+xLSTM (2024), from Sepp Hochreiter's group (Hochreiter and Schmidhuber introduced the LSTM in 1997), revisits recurrent architectures with modern techniques.
 
-**sLSTM (scalar LSTM):** Introduces exponential gating: the forget gate uses an exponential function instead of sigmoid. This enables more aggressive memory management. A new memory mixing mechanism allows separate memory cells to interact.
+**sLSTM (scalar LSTM):** Introduces exponential gating: the input gate uses an exponential function, the forget gate either a sigmoid or an exponential, and a normalizer state plus a stabilizer state keep the values from overflowing (Beck et al., arXiv 2405.04517). This lets the cell revise its storage decisions. A new memory mixing mechanism allows separate memory cells to interact.
 
 **mLSTM (matrix LSTM):** Replaces the scalar memory cell with a d x d matrix, which holds far more state than a vector of d values. The update rule resembles a form of linear attention: C_t = f_t * C_{t-1} + i_t * v_t * k_t^T. This creates a connection between LSTMs and linear attention models.
 
@@ -170,13 +170,13 @@ xLSTM (2024), from Sepp Hochreiter (the original LSTM inventor), revisits recurr
 
 ### Griffin and Hawk: Google's Hybrid Models
 
-Google Research introduced Griffin and Hawk (2024) as hybrid architectures that combine recurrent layers with local attention.
+Google DeepMind introduced Griffin and Hawk (2024) as hybrid architectures that combine recurrent layers with local attention.
 
 **Hawk** uses a simple recurrent layer (real-gated linear recurrence): a simplified SSM without the structured state space formulation. Each layer processes tokens with O(1) cost per token.
 
 **Griffin** adds local attention windows (typically 1024 tokens) to the recurrent backbone. This addresses the retrieval weakness of pure recurrent models while keeping the overall complexity sub-quadratic.
 
-**Key finding:** Griffin matches Transformer quality on language modeling benchmarks up to 7B parameters while being more efficient on long sequences. The local attention windows are sufficient for most retrieval needs: global attention is rarely necessary.
+**Key finding:** Griffin matched Transformer quality on language modeling benchmarks at sizes up to 14B parameters while being more efficient on long sequences, and Griffin 7B and 14B matched Llama-2 after training on over six times fewer tokens (De et al., arXiv 2402.19427). The local attention windows are sufficient for most retrieval needs: global attention is rarely necessary.
 
 ### RWKV-6: Evolution and Community
 
@@ -186,7 +186,7 @@ RWKV-6 (2024) brought significant improvements over RWKV-5:
 
 **Eagle and Finch variants:** Expanded state capacity and added multi-scale processing: different parts of the state operate at different temporal resolutions.
 
-**Community strength:** RWKV has a highly active open-source community (RWKV Foundation), with models trained in many languages. RWKV-6 models are available from 0.1B to 14B parameters with strong multilingual support, especially for Asian languages.
+**Community:** RWKV is developed as an open-source project. The Eagle and Finch paper introduced a multilingual training corpus of 1.12 trillion tokens alongside the models (Peng et al., arXiv 2404.05892), and RWKV-7 "Goose" followed in March 2025 (Peng et al., arXiv 2503.14456).
 
 ### The Case for Hybrids
 
@@ -200,23 +200,23 @@ By 2025 the evidence favored **hybrid architectures over pure SSMs** as the prac
 
 ## Current Limitations of SSM
 
-Limitation 1 Fixed state size: The state h has a fixed size. The entire history is compressed into N numbers. For a sufficiently long history, any compression loses information. The Attention alternative: KV cache grows with context but preserves everything.
+Limitation 1 Fixed state size: The state h has a fixed size. The entire history is compressed into d_inner x N numbers per layer. For a sufficiently long history, any compression loses information. The Attention alternative: KV cache grows with context but preserves everything.
 
 Limitation 2 Training stability: SSMs are more sensitive to learning rate (require smaller LR), initialization (HiPPO or special initialization is mandatory), and precision (BF16 is sometimes problematic).
 
-Limitation 3 Hardware efficiency: Despite theoretical linearity, in practice selective scan poorly uses tensor cores, is memory bandwidth limited (not compute), and requires custom CUDA kernels.
+Limitation 3 Hardware efficiency: Despite theoretical linearity, in practice selective scan poorly uses tensor cores, is memory bandwidth limited (not compute), and requires custom CUDA kernels. Mamba-2 recast the selective SSM through structured state space duality so that most of its work runs on matrix multiplication units, and its core layer ran 2 to 8 times faster than Mamba's (Dao and Gu, ICML 2024, arXiv 2405.21060).
 
 Limitation 4 Ecosystem: Transformer has optimized libraries (FlashAttention and others), proven training recipes, and extensive community experience. SSM still lags behind in tooling and established practices.
 
 ## Connection to Other Course Topics
 
-Flash Attention (Section 15): IO-aware memory access optimization. Mamba uses analogous principles for selective scan.
+Flash Attention (Module 15, Flash Attention): IO-aware memory access optimization. Mamba uses analogous principles for selective scan.
 
-Long Context Inference (Section 17): SSM is an alternative to RoPE scaling and sliding window for long context. Trade-off: SSMs are linear but lose precise retrieval.
+Long Context Inference (Module 17, Long Context Inference): SSM is an alternative to RoPE scaling and sliding window for long context. Trade-off: SSMs are linear but lose precise retrieval.
 
-Distributed Training (Section 16): SSMs are easier to shard: no attention matrices between GPUs. Sequence parallelism is simpler.
+Distributed Training (Module 16, Distributed Training Basics): SSMs carry no attention matrix, so data and tensor parallelism shard them as they would an MLP-heavy model. Sequence parallelism is harder than it looks, because each shard needs the recurrent state at the end of the shard before it.
 
-Scaling Laws (Section 01): SSMs have different scaling properties. Compute scales linearly with context. This enables exploration of regimes inaccessible to Transformer.
+Scaling Laws (Module 01, Scaling Laws): SSMs have different scaling properties. Compute scales linearly with context. This enables exploration of regimes inaccessible to Transformer.
 
 ## Key Takeaways
 
@@ -230,11 +230,11 @@ Linear attention is another path. It removes softmax, replacing it with feature 
 
 The landscape has broadened beyond Mamba. xLSTM revives recurrent architectures with exponential gating, Griffin/Hawk combine simple recurrence with local attention, RWKV-6 adds adaptive forgetting. Each offers a different efficiency-quality trade-off.
 
-Hybrids are the practical path forward. Pure SSMs have not replaced Transformers on broad benchmarks. But hybrids (Jamba, Griffin, Bamba, Granite 4.0) deliver Transformer-competitive quality with better efficiency on long sequences.
+Hybrids are the practical path forward. Pure SSMs have not replaced Transformers on broad benchmarks. But hybrids (Jamba, Griffin, Nemotron-H, Granite 4.0) deliver Transformer-competitive quality with better efficiency on long sequences.
 
 SSM is not a universal replacement. In-context learning, precise retrieval, complex reasoning: Transformer attention is still needed, which is why hybrids insert periodic attention layers.
 
-Hardware efficiency is improving. Mamba-2's SSD formulation enables better GPU tensor core utilization. Custom CUDA kernels are maturing. But the Transformer ecosystem (Flash Attention, etc.) still has a significant lead.
+Hardware efficiency is improving. Mamba-2's SSD formulation runs most of the work as matrix multiplications. Custom CUDA kernels are maturing. But the Transformer ecosystem (Flash Attention, etc.) still has a significant lead.
 
 The choice depends on the task. Long context streaming: SSM/Hybrid. Few-shot reasoning: Transformer. General purpose: Hybrid with tunable SSM/Attention ratio.
 

@@ -12,7 +12,7 @@ JAX is not a replacement for PyTorch in all cases but rather a specialized tool 
 
 JAX can be described by a simple formula: JAX = NumPy API + Automatic Differentiation + XLA Compilation.
 
-**NumPy API** provides a familiar interface for working with arrays. You import jax.numpy as jnp and work with it exactly as with regular NumPy: create arrays, perform multiplication and addition operations, compute dot products. This makes porting existing NumPy code extremely simple: just replace the import.
+**NumPy API** provides a familiar interface for working with arrays. You import jax.numpy as jnp and work with it exactly as with regular NumPy: create arrays, perform multiplication and addition operations, compute dot products. Array math ports by changing the import. Code that updates arrays in place or draws random numbers through np.random needs rewriting, because JAX arrays are immutable and its random numbers take explicit keys (see Practical Patterns and Common Mistakes below).
 
 **Automatic Differentiation** allows automatic computation of gradients for any Python functions. You wrap your function in grad(), and JAX returns a new function that computes the derivative. For example, for a quadratic function f(x) = x^2 + 3x + 1, the gradient is 2x + 3. JAX can compute first derivatives and higher-order derivatives: simply call grad(grad(f)) for the second derivative or use hessian() for the Hessian matrix.
 
@@ -80,7 +80,7 @@ Orbax saves and restores pytrees, so the parameters and the optimizer state go t
 
 ### When to Choose JAX
 
-**JAX is better for**: TPU workloads with native support, custom research with non-standard operations, when per-example gradients are needed, multi-device training with explicit sharding, and teams that train on TPUs at scale.
+**JAX is better for**: TPU workloads with native support, custom research with non-standard operations, multi-device training with explicit sharding, and teams that train on TPUs at scale.
 
 **PyTorch is better for**: rapid prototyping, using ready-made models from Hugging Face, breadth of libraries, production serving through PyTorch-based inference engines or ONNX export, and teams already familiar with PyTorch.
 
@@ -96,7 +96,7 @@ In JAX, the parameters, the optimizer state, and the random key are values that 
 
 ### PRNG Handling
 
-JAX manages random state explicitly, through PRNG keys, instead of a global random number generator. You create a key with jax.random.key(seed) and then "split" it with jax.random.split(key) into several independent subkeys for different operations. Older code calls jax.random.PRNGKey, which returns a raw array of integers; the JAX documentation has recommended the typed keys from jax.random.key since typed key arrays arrived in version 0.4.16 (September 2023), and its design note plans to deprecate PRNGKey.
+JAX manages random state explicitly, through PRNG keys, instead of a global random number generator. You create a key with jax.random.key(seed) and then "split" it with jax.random.split(key) into several independent subkeys for different operations. Older code calls jax.random.PRNGKey, which returns a raw array of integers; the JAX documentation has recommended the typed keys from jax.random.key since typed key arrays arrived in version 0.4.16 (September 2023), and the design note on typed keys (JEP 9263) proposed deprecating PRNGKey.
 
 This ensures determinism: the same key always produces the same sequence. A typical pattern for training: at the beginning of an epoch, split the main key; at each step, split again for dropout, data augmentation, and other stochastic operations.
 
@@ -138,7 +138,7 @@ For an AI architect building agentic systems, JAX is not a framework you use dir
 
 **Some of the models you use were trained with JAX.** Google DeepMind trained Gemini with JAX on TPUs, by its own account. How a provider trains and serves its models has no effect on how you call them: an API request looks the same whichever framework and chips sit behind it, and providers spread work across chip platforms. Anthropic, for example, described its compute in October 2025 as spread over Google TPUs, Amazon Trainium, and NVIDIA GPUs (Anthropic announcement, October 23, 2025). You do not need JAX to use these models. It helps when you read how frontier models are trained or work on TPUs yourself.
 
-**When an AI architect needs JAX directly.** Custom training loops for fine-tuning where PyTorch's abstractions are limiting (e.g., research on new PEFT methods, per-example gradient computation for data influence analysis). TPU-native workloads, where XLA compilation is JAX's native path. PyTorch's route to TPUs changed in October 2026, when Google and Meta open-sourced TorchTPU, a native backend replacing the deprecated PyTorch/XLA bridge, so measure throughput for both on your own model before assuming an advantage. Custom inference kernels for specialized model architectures (Mamba, hybrid attention, novel quantization schemes) where JAX's composable transformations simplify implementation. Evaluation and interpretability research, computing Hessians, activation patching, and other second-order analysis benefits from JAX's autodiff composability.
+**When an AI architect needs JAX directly.** Custom training loops for fine-tuning where PyTorch's abstractions are limiting (e.g., research on new PEFT methods). Per-example gradients no longer set JAX apart: PyTorch has computed them with vmap over grad in torch.func since version 2.0 (March 2023). TPU-native workloads, where XLA compilation is JAX's native path. PyTorch's route to TPUs changed in October 2026, when Google and Meta open-sourced TorchTPU, a native backend replacing the deprecated PyTorch/XLA bridge, so measure throughput for both on your own model before assuming an advantage. Custom inference kernels for specialized model architectures (Mamba, hybrid attention, novel quantization schemes) where JAX's composable transformations simplify implementation. Interpretability and evaluation research that needs higher-order derivatives, such as Hessians, benefits from JAX's composable autodiff.
 
 **When PyTorch is the right choice (most of the time).** Deploying open-weight models on serving engines such as vLLM or SGLang, which run on PyTorch for GPUs. Fine-tuning with Hugging Face transformers and PEFT. Production inference on NVIDIA GPUs, where most kernels and tooling target PyTorch. Rapid prototyping where the breadth of libraries matters more than compilation speed. Building agent applications needs neither framework: agent frameworks call models over APIs, and the training framework behind a model makes no difference to them.
 

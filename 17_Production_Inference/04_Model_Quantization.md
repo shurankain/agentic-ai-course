@@ -29,32 +29,32 @@ Static: parameters are fixed after calibration, faster inference. Dynamic: activ
 8-bit integer. Symmetric quantization (range [-127, 127]) or asymmetric ([0, 255] or [-128, 127]). 2x size reduction, minimal loss (<1%), hardware acceleration on all modern GPUs.
 
 **INT4:**
-4-bit: aggressive compression. Only 16 values, typically [-8, 7] or [0, 15]. 4x size reduction. With GPTQ/AWQ, loss is 1-2%. Requires specialized CUDA kernels.
+4-bit: aggressive compression. Only 16 values, typically [-8, 7] or [0, 15]. 4x size reduction. With GPTQ or AWQ, perplexity rises about 2-3% in the profile below. Requires specialized CUDA kernels.
 
 **FP8:**
 8-bit floating point. E4M3 (4 bits exponent, 3 mantissa) or E5M2 (5 exponent, 2 mantissa). Native hardware support on H100 and later, floating point semantics, up to 2x on compute-bound work, usually small degradation.
 
 **GPTQ:**
-Hessian-based error compensation for INT4/INT3. 3-4 bit with <1% perplexity increase. Widely available on HuggingFace.
+Hessian-based error compensation for INT4/INT3. The perplexity cost grows as bits drop from 4 to 3 and as models get smaller; the profile below shows about 2.6% for a 70B model at 4 bits. Widely available on HuggingFace.
 
 **AWQ:**
 Activation-aware Weight Quantization. Identifies and protects "salient" weights via per-channel scaling. Comparable to or better than GPTQ, faster quantization.
 
 **GGUF:**
-Format for CPU and hybrid inference (llama.cpp). Supports mixed precision and efficient memory mapping. Q4_K_M (4-bit) is the most popular variant for local deployment.
+Format for CPU and hybrid inference (llama.cpp). Supports mixed precision and efficient memory mapping. Q4_K_M (4-bit) is a common choice for local deployment.
 
-For mathematical foundations and algorithm internals of these methods, see Module 15, Quantization: Model Compression Without Quality Loss.
+For mathematical foundations and algorithm internals of these methods, see Module 15, Quantization Deep Dive.
 
 ## Trade-offs
 
-**Benchmark results LLaMA-2-70B:**
+**Illustrative profile for LLaMA-2-70B** (the source and setup of these figures are not recorded, so read them as orders of magnitude and measure perplexity and latency on your own model and hardware):
 - FP16: 140 GB, perplexity 3.12, latency 1.0x
 - INT8: 70 GB, perplexity 3.14, latency 0.6x
 - FP8: 70 GB, perplexity 3.13, latency 0.5x (H100)
 - INT4 AWQ: 35 GB, perplexity 3.18, latency 0.4x
 - INT4 GPTQ: 35 GB, perplexity 3.20, latency 0.4x
 
-Perplexity increase FP16 to INT4: ~2-3%. On most tasks, <1% accuracy drop.
+In this profile, perplexity rises about 2-3% from FP16 to INT4. Measure the accuracy drop on your own tasks, since it varies by model and task.
 
 **Task-dependent sensitivity:**
 Low: text generation, classification, simple Q&A. Medium: summarization, translation, complex reasoning. High: mathematical reasoning, code generation, precise factual recall. For high-sensitivity tasks, INT8/FP8 is recommended over INT4.
@@ -90,7 +90,7 @@ NVIDIA's engine for its own GPUs, with quantized formats from weight-only INT4 a
 
 ## FP4 in Deployment
 
-**FP4 on Blackwell (B200/GB200):** NVIDIA Blackwell added native FP4 Tensor Cores: 4-bit floating point (E2M1) with a shared scale per small block of values, at twice the FP8 rate and four times FP16. Two block formats are in use, MXFP4 (32-value blocks, power-of-two scales) and NVFP4 (16-value blocks, FP8 scales); Module 15, Quantization: Model Compression Without Quality Loss defines both.
+**FP4 on Blackwell (B200/GB200):** NVIDIA Blackwell added native FP4 Tensor Cores: 4-bit floating point (E2M1) with a shared scale per small block of values, at twice the FP8 rate and four times FP16. Two block formats are in use, MXFP4 (32-value blocks, power-of-two scales) and NVFP4 (16-value blocks, FP8 scales); Module 15, Quantization Deep Dive defines both.
 
 **FP4 vs INT4:** FP4 uses non-uniform quantization levels (denser near zero), better matching LLM weight distributions. When weights and activations are both in FP4, the multiplication itself runs in 4 bits on FP4 Tensor Cores; weight-only schemes, INT4 or FP4, dequantize to 16 bits first.
 
@@ -110,15 +110,15 @@ KV-cache memory scales with batch_size x sequence_length x num_layers x hidden_d
 
 Work it through on the example from Inference Architecture. A 70B model at FP16 needs about 140 GB and does not fit on an 80 GB card at all. At INT4 the weights drop to roughly 35 GB, leaving about 38 GB usable after reserving for activations, which at 4K context and FP16 cache holds around 29 concurrent conversations. Quantizing the cache to FP8 halves the per-request cost and takes the same card to about 58. Quantizing the weights further, to INT3, would free perhaps 9 GB more and add roughly 7 conversations, at a quality cost far worse than the FP8 cache change.
 
-The quality profiles differ too, which is why the order matters. Weight quantization to INT4 costs 2% to 3% perplexity and is well characterized. KV-cache quantization to INT8 is close to free because cache values have a narrower dynamic range than weights, and FP8 on H100 and later avoids the dequantization step entirely. So the ordinary sequence is: quantize the cache first because it is nearly free, quantize weights to the coarsest level your task tolerates, and check the task-sensitivity table above before assuming INT4 is safe for code or mathematical reasoning.
+The quality profiles differ too, which is why the order matters. Weight quantization to INT4 costs 2% to 3% perplexity and is well characterized. KV-cache quantization to INT8 is close to free in practice with the per-token and per-head scales described above. Keys need that care more than values: a few fixed key channels carry very large magnitudes, which is why the 2-bit KIVI scheme quantizes keys per channel and values per token (Liu et al., arXiv 2402.02750, 2024). FP8 on H100 and later avoids the dequantization step entirely. So the ordinary sequence is: quantize the cache first because it is nearly free, quantize weights to the coarsest level your task tolerates, and check the task-sensitivity table above before assuming INT4 is safe for code or mathematical reasoning.
 
 ## GGUF Importance Quantization (IQ)
 
 GGUF IQ (Importance Quantization) methods in llama.cpp go beyond standard k-quants:
 
-**IQ1, IQ2, IQ3, IQ4:** Use non-uniform quantization with learned codebooks optimized for LLM weight distributions. IQ2_XXS achieves usable quality at 2.06 bits per weight: previously considered impossible for practical use.
+**IQ1, IQ2, IQ3, IQ4:** Use non-uniform quantization with codebooks fitted to LLM weight distributions. IQ2_XXS achieves usable quality at 2.06 bits per weight: previously considered impossible for practical use.
 
-**How IQ works:** Weights are vector-quantized using codebooks derived from lattice structures (E8 lattice for IQ2). The codebook entries are optimized for the actual weight distribution rather than being uniformly spaced. Importance weighting ensures that more critical layers receive higher precision.
+**How IQ works:** Weights are vector-quantized using codebooks derived from lattice structures (E8 lattice for IQ2). The codebook entries are optimized for the actual weight distribution rather than being uniformly spaced. An importance matrix, computed from activations on calibration text, weights each weight's quantization error during quantization, so the weights that move the outputs most stay closest to their original values (llama.cpp pull request 4861, 2024).
 
 **Practical impact:** IQ methods bring a 70B model to about 18-20 GB (IQ2_XXS, about 2.06 bits per weight). This makes frontier models accessible on consumer hardware. Quality degrades gracefully: IQ4_XS gives about Q4_K_M quality at slightly smaller size, IQ3_XXS enables running models that otherwise wouldn't fit.
 

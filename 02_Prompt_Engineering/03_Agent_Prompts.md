@@ -22,7 +22,7 @@ A well-written system prompt creates an agent that consistently fulfills its rol
 
 An effective agent system prompt contains five key sections:
 
-**Identity** defines who the agent is. Not just "you are an assistant," but a detailed description: what is the agent's role, its goal, its communication style. Identity activates specific expert reasoning patterns.
+**Identity** defines who the agent is. Not just "you are an assistant," but a detailed description: what is the agent's role, its goal, its communication style. Identity sets the agent's scope and voice. A persona alone does little for accuracy, as Module 02, Advanced Prompting shows.
 
 **Capabilities and Tools** describe what the agent can do. Each tool with details on: what it does, when to use it, what parameters it takes, what it returns. The clearer the description, the more accurate the tool selection.
 
@@ -100,7 +100,7 @@ A support agent is on the front line of interaction. **Emotional intelligence an
 
 The prompt should set a friendly, empathetic tone. But empathy does not mean agreeing with everything. The agent should acknowledge frustration, apologize for inconvenience, but follow company policies.
 
-The key element is escalation triggers. Not a vague "escalate complex cases," but specific criteria: refund amount exceeds $500, request to speak with a manager, safety complaint, unable to resolve within 3 messages, aggressive behavior.
+The key element is escalation triggers. Not a vague "escalate complex cases," but specific criteria: refund amount exceeds $50, request to speak with a manager, safety complaint, unable to resolve within 3 messages, aggressive behavior.
 
 Constraints on promises are important. The agent can offer a refund up to $50, but not more without escalation. It can provide information about the customer's order, but not about other customers' orders.
 
@@ -264,7 +264,7 @@ The difference between a fragile agent prompt and one that holds often comes dow
 
 Before: "Use the search tool when needed."
 
-After: "Use the search_web tool when the user asks about events after January 2026 or requests real-time data. Do NOT use search_web for general knowledge questions that the model can answer directly. For internal company documentation, use search_docs instead."
+After: "Use the search_web tool when the user asks about events after your knowledge cutoff or requests real-time data. Do NOT use search_web for general knowledge questions that the model can answer directly. For internal company documentation, use search_docs instead."
 
 Why it matters: The model needs explicit criteria for tool selection, not vague guidance. Without clear conditions, the agent either over-uses the tool (searching for facts it already knows, wasting tokens and latency) or under-uses it (hallucinating answers that require real-time data).
 

@@ -30,9 +30,9 @@ Output tokens cost about four to eight times as much as input tokens at the majo
 
 **Output Limiting** via max_tokens prevents verbose responses. Protects against cost spikes.
 
-**Model Tiering**: simple requests go to cheaper models, complex ones to powerful models. When the price gap between tiers is wide, the saving is close to the share of traffic routed to the cheap tier. Module 01, LLM Providers and API works the arithmetic.
+**Model Tiering**: simple requests go to cheaper models, complex ones to powerful models. When the price gap between tiers is wide, the saving is close to the share of traffic routed to the cheap tier. Module 01, LLM Providers and APIs works the arithmetic.
 
-Token metrics: average count per request, length distribution, input-to-output ratio, cost breakdown by model. Anomalies indicate problems: growing input tokens: context duplication, long responses, looping.
+Token metrics: average count per request, length distribution, input-to-output ratio, cost breakdown by model. Anomalies point to causes: growing input tokens often mean duplicated context, and unusually long responses often mean a loop.
 
 For RAG, the "tokens per relevant document" metric is important for identifying retrieval inefficiencies.
 

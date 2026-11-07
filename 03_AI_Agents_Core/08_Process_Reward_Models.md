@@ -113,14 +113,14 @@ Annotation protocol:
 
 #### Human Annotation Protocol in Detail
 
-OpenAI in "Let's Verify Step by Step" (2023) used a three-level evaluation scheme where each step is marked with one of three symbols: **+** (positive) means the step is correct and useful for the solution; **-** (negative) indicates the step contains an error; **=** (neutral) is used when the step adds no information but contains no errors, or when the step depends on a previous error.
+OpenAI in "Let's Verify Step by Step" (Lightman et al., 2023, arXiv 2305.20050) had labelers mark each step with one of three labels: **positive** for a step that is correct and reasonable, **negative** for one that is incorrect or unreasonable, and **neutral** for an ambiguous one, such as a subtly misleading step or a poor suggestion that is technically still valid. Labelers saw the ground-truth final answer and no reference solution.
 
 **Instructions for annotators:**
 
 1. **Read sequentially**: evaluate each step in the context of previous steps, without looking ahead
 2. **Ignore the final result**: a step can be correct even if the final answer is wrong
 3. **Local correctness**: verify only the current logical transition
-4. **Mark the first error**: if step 3 is erroneous, steps 4-N automatically receive neutral (they depend on the error)
+4. **Stop at the first error**: the paper supervised steps only up to the first incorrect one, and in its second phase a labeling task ended at the first negative step, so the steps after an error carry no label
 
 **Common annotation mistakes:**
 - **Hindsight bias**: knowledge of the correct answer influences step evaluation
@@ -233,7 +233,7 @@ Choosing between programmatic verification, trajectory comparison, and neural PR
 
 For some domains, formal verification of steps is possible. Mathematical proofs can be checked by proof assistants (Lean, Coq). Code can be verified through tests and static analysis.
 
-But most reasoning does not lend itself to formal verification: natural language reasoning, commonsense inference, planning under uncertainty. Here, a neural PRM is the only practical option.
+But most reasoning does not lend itself to formal verification: natural language reasoning, commonsense inference, planning under uncertainty. Here the evaluator has to be a model: a trained neural PRM, or a language model prompted as a judge of each step (Module 11, LLM as Judge).
 
 ### What Does a "Correct Step" Mean?
 

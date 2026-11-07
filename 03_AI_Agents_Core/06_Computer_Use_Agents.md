@@ -44,11 +44,11 @@ The core loop of a Computer Use agent is built on continuous interaction between
 
 ### Benchmark Results
 
-OSWorld measures agents on multi-step desktop tasks against a human baseline of about 72%. Scores rose fast while the reporting fragmented, so the trend is the durable content:
+OSWorld measures agents on multi-step desktop tasks, and its 2024 version set a human baseline of about 72%. Scores rose fast while the reporting fragmented, so the trend is the durable content:
 - In the benchmark's 2024 paper, humans completed 72.36% of tasks and the best model 12.24%.
 - At its launch in October 2024, Claude's computer use scored 14.9%.
 - In 2025, with Claude Sonnet 4, it reached 61.4%, and Anthropic reported 72.5% for Sonnet 4.6 in February 2026.
-- In September 2026 Anthropic reported 83.9% for Claude Sonnet 5.5 on the OSWorld 2.1 offline subset, above the human baseline, and in October 2026 72.4% for the low-cost Claude Haiku 5.5, up from 15.7% for Haiku 4.5.
+- In September 2026 Anthropic reported 83.9% for Claude Sonnet 5.5 on the OSWorld 2.1 offline subset, and in October 2026 72.4% for the low-cost Claude Haiku 5.5, up from 15.7% for Haiku 4.5 on the same subset. The OSWorld 2.1 release (xlang-ai, September 2026) published no human success rate, so the 2024 human baseline does not carry over to these scores.
 
 Two cautions apply to any such list. Vendors moved to OSWorld 2.1 or an offline subset of it, so numbers from different sources are not on one scale, and vendor-reported scores are rarely reproduced independently. The small-model result matters more for architecture than the record: by 2026 a model in the cheapest tier handled routine computer-use tasks that two years earlier needed the frontier, so tier selection for computer use deserves the same measurement as any other routing decision.
 
@@ -75,12 +75,12 @@ A screenshot passes through several processing stages before the model can "unde
 1. **Resize**: Scaling to a size supported by the model (usually a fixed resolution)
 2. **Patch Embedding**: Splitting into small patches of 16x16 or 32x32 pixels
 3. **Vision Encoder**: Processing through a Vision Transformer (ViT) or similar architecture to extract visual features
-4. **Cross-Attention**: Linking visual features with text tokens through the cross-attention mechanism
+4. **Fusion**: Linking visual features with text tokens, either by projecting them into the language model's token sequence, as LLaVA does, or through cross-attention layers (Module 20, Multimodal Architectures)
 5. **LLM**: Generating decisions and actions based on the combined visual+text context
 
 **What the Model "Understands" from UI:**
 
-Vision-language models vary in how well they interpret different aspects of a user interface. The following breakdown reflects current capabilities and common failure modes observed in production computer use deployments.
+Vision-language models vary in how well they interpret different aspects of a user interface. The breakdown below is an illustrative summary of failure modes reported for screenshot-based agents from 2024 to 2026, with no single benchmark behind the ratings, so measure them on your own interfaces.
 
 | Aspect | Understanding Level | Notes |
 |--------|---------------------|-------|
@@ -287,7 +287,7 @@ At the October 2024 launch, Anthropic named Asana, Canva, Cognition, DoorDash, R
 ### Practical Use Cases
 
 **1. Legacy System Integration:**
-Legacy systems often lack APIs or documentation for automation. Computer Use can work with them as a "human" through the UI. Typical examples: mainframe terminals with green screens, desktop applications without automation APIs, web applications with complex bot protection. This is the only way to automate interaction without modifying legacy code.
+Legacy systems often lack APIs or documentation for automation. Computer Use can work with them as a "human" through the UI. Typical examples: mainframe terminals with green screens and desktop applications without automation APIs. Like RPA tools, it automates the interaction without modifying legacy code, and it copes better with screens no script was written for, at the cost of speed and reliability (see the comparison below).
 
 **2. Testing and QA:**
 Computer Use can test applications like a real user, finding UI/UX issues that traditional e2e tests miss. No specific test frameworks are required: the agent works with any application. However, such tests are slower than traditional ones and can be flaky due to visual recognition inaccuracy.
@@ -384,7 +384,7 @@ Choosing between computer use agents and traditional automation tools involves t
 
 ## Key Takeaways
 
-1. **Computer use matured fast**: OSWorld scores went from 14.9% at Claude's October 2024 launch to a vendor-reported 83.9% on the OSWorld 2.1 offline subset in September 2026, above the 72% human baseline, and benchmark versions changed along the way
+1. **Computer use matured fast**: OSWorld scores went from 14.9% at Claude's October 2024 launch to a vendor-reported 83.9% on the OSWorld 2.1 offline subset in September 2026, and benchmark versions changed along the way, so the 72% human baseline of 2024 does not apply to the later score
 
 2. **Security requires a dedicated environment**: never run on production systems without isolation
 

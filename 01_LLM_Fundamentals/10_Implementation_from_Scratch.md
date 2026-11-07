@@ -76,7 +76,7 @@ For new text, apply the learned merges in the order they were learned. This guar
 
 - The end-of-word marker (</w>) distinguishes "the" in the middle versus end of a word
 - Rare words are split into subwords
-- Vocab size is a hyperparameter (typically 32K-100K)
+- Vocab size is a hyperparameter (32K in Llama 2, about 128K in Llama 3, 262K in Gemma 3)
 
 ---
 
@@ -84,7 +84,7 @@ For new text, apply the learned merges in the order they were learned. This guar
 
 ### LayerNorm vs BatchNorm
 
-BatchNorm normalizes along the batch dimension. It requires batches during inference and is unstable with small batches. LayerNorm normalizes along the feature dimension. It works with batch_size=1 and is more stable for sequence data.
+BatchNorm normalizes along the batch dimension. During training it depends on batch statistics, which are noisy with small batches and mix in padded positions of variable-length sequences. At inference it uses running averages collected in training, so it works at batch size 1 (Ioffe and Szegedy, arXiv 1502.03167, 2015). LayerNorm normalizes along the feature dimension. It works with batch_size=1 and is more stable for sequence data.
 
 ### RMSNorm
 
@@ -138,7 +138,7 @@ Instead of storing all activations, a selective saving strategy is used. Only ev
 
 ### Trade-off Math
 
-Without checkpointing, O(L) memory is used for activations, and 1x forward + 1x backward pass is performed (equivalent to 2x forward in computation).
+Without checkpointing, O(L) memory is used for activations, and 1x forward + 1x backward pass is performed (about 3x forward in computation, since the backward pass costs about twice the forward).
 
 With checkpointing every √L layers, memory is reduced to O(√L) for checkpoints plus O(√L) for recomputation. Compute increases by about one extra forward pass, because each segment between checkpoints is recomputed once during the backward pass. With the backward pass costing about twice the forward, that is roughly +33% of total training compute.
 
@@ -171,7 +171,7 @@ Several formats exist with different bit distributions among sign, exponent, and
 
 **BF16 (bfloat16)**: brain float: 1 sign bit, 8 exponent bits (same as FP32!), 7 mantissa bits. Range same as FP32 (±3.4x10³⁸), but lower precision at 2-3 digits. Available on A100+ and TPU.
 
-**TF32 (tensor float)**: 1 sign bit, 8 exponent bits, 10 mantissa bits. Automatically used on A100+ to accelerate matmul.
+**TF32 (tensor float)**: 1 sign bit, 8 exponent bits, 10 mantissa bits. Ampere and later GPUs can use it to accelerate float32 matmuls, and framework defaults differ: PyTorch has left it off for matmuls by default since version 1.12 while still using it for cuDNN convolutions.
 
 ### Why BF16 > FP16 for LLM
 
@@ -179,11 +179,11 @@ FP16 has limited dynamic range (maximum around 65K). During LLM training, gradie
 
 ### Loss Scaling for FP16
 
-When working with FP16, small gradients can underflow. The solution is to scale the loss before the backward pass by multiplying it by a coefficient (e.g., 1024 or 2048), then dividing the gradients back before the optimizer step. PyTorch provides torch.cuda.amp.GradScaler, which automatically manages this process: it scales the loss, checks gradients for inf/nan, and dynamically adjusts the scaling coefficient.
+When working with FP16, small gradients can underflow. The solution is to scale the loss before the backward pass by multiplying it by a coefficient (e.g., 1024 or 2048), then dividing the gradients back before the optimizer step. Mixed-precision libraries, PyTorch's among them, provide a gradient scaler that manages this process automatically: it scales the loss, checks gradients for inf/nan, and dynamically adjusts the scaling coefficient.
 
 ### Where to Keep Which Precision
 
-The optimal strategy: model weights are stored in FP32 (master copy) and converted to BF16 for computation. Activations are kept in BF16 for the forward and backward pass. Gradients are computed in BF16 but accumulated in FP32 for accuracy. Optimizer states (AdamW momentum and variance) are always in FP32, as they need high precision for stable convergence.
+The optimal strategy: model weights are stored in FP32 (master copy) and converted to BF16 for computation. Activations are kept in BF16 for the forward and backward pass. Gradients are computed in BF16 but accumulated in FP32 for accuracy. Optimizer states (AdamW momentum and variance) are usually kept in FP32 for stable convergence, though DeepSeek-V3 tracked both moments in BF16 without observable degradation (DeepSeek-AI, arXiv 2412.19437, 2024).
 
 ---
 
@@ -193,7 +193,7 @@ Flash Attention (Dao et al., 2022) is an optimization that changes the attention
 
 ### The Problem with Standard Implementation
 
-The naive attention implementation makes three accesses to slow HBM (High Bandwidth Memory): first writing the attention score matrix S = Q @ K.T of size O(n²), then reading S and writing probabilities P = softmax(S), and finally reading P to compute the output O = P @ V. This totals 3 x O(n²) memory transfers, which becomes the bottleneck.
+The naive attention implementation makes three passes over slow HBM (High Bandwidth Memory): first writing the attention score matrix S = Q @ K.T of size O(n²), then reading S and writing probabilities P = softmax(S), and finally reading P to compute the output O = P @ V (Algorithm 0 in Dao et al., arXiv 2205.14135). That is four O(n²) transfers, writing and reading S and P, and they become the bottleneck.
 
 ### Flash Attention: Tiling Approach
 
@@ -213,10 +213,10 @@ The following table quantifies the concrete gains from Flash Attention over the 
 |---------|----------|-----------------|
 | Memory | O(n²) | O(n) |
 | Speed (A100, authors' benchmarks) | baseline | 2-4x faster |
-| Training 4K context | OOM | Works |
-| Training 16K context | Impossible | Possible |
+| GPT-2 small, longer context | Megatron-LM at 1K context | 4K context, trained faster, 0.7 lower perplexity |
+| Path-X (16K) and Path-256 (64K) | No Transformer above chance | First above-chance results, 61.4% and 63.1% |
 
-Flash Attention reduces memory usage from quadratic to linear. The authors measured 2-4x speedups on A100, including 3x for GPT-2 training at sequence length 1K (Dao et al., NeurIPS 2022). This makes training on long contexts feasible: 4K works instead of OOM, and 16K becomes a reality.
+Flash Attention reduces memory usage from quadratic to linear. The authors measured 2-4x speedups on A100, including 3x for GPT-2 training at sequence length 1K (Dao et al., NeurIPS 2022). Longer context became affordable as a result: GPT-2 small trained at 4K context faster than Megatron-LM trained it at 1K, and Transformers scored above chance on the 16K- and 64K-token path-finding tasks for the first time.
 
 ### Flash Attention 2 and 3
 
@@ -267,7 +267,7 @@ Select the smallest set of tokens whose cumulative probability is at least p, th
 
 4. **"Explain positional encoding"**
    - LLMs have no notion of position by default
-   - Sinusoidal: fixed, extrapolates
+   - Sinusoidal: fixed; hoped to extrapolate, extrapolates poorly in practice
    - RoPE: relative positions, works with KV-cache
 
 ### Red Flags in Interviews

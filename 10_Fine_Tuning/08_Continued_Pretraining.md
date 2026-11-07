@@ -20,7 +20,7 @@ Understanding where CPT sits relative to other training methods clarifies when t
 **CPT is necessary when:**
 - The domain differs from pretraining data
 - Domain terminology is specialized
-- Large volume of domain data (millions to billions of tokens)
+- Large volume of domain text: about 100M tokens or more, by the rules of thumb below
 - The task requires deep understanding
 
 **CPT is excessive when:**
@@ -35,7 +35,7 @@ Understanding where CPT sits relative to other training methods clarifies when t
 
 **Learning rate:** critical hyperparameter. LR = 1e-5 to 5e-5 (lower than pretraining ~1e-4). Warmup: 1-5% of total steps. Decay: cosine or linear to ~10% of peak LR.
 
-**Duration and volume:**
+**Duration and volume** (rules of thumb, not measured thresholds; check them against a held-out domain evaluation):
 - Minimum viable: ~100M tokens (1 epoch)
 - Good CPT: 1-10B tokens
 - Serious domain shift: 10-100B+ tokens
@@ -96,7 +96,7 @@ Early stopping if general perplexity starts increasing.
 
 ## CPT vs SFT: When to Choose Which
 
-**Decision tree:**
+**Decision tree** (the volumes are the rules of thumb from the mechanics section):
 
 **Step 1:** Do you have more than 100 million tokens of domain text?
 - No: SFT or few-shot
@@ -107,8 +107,9 @@ Early stopping if general perplexity starts increasing.
 - Deep understanding: go to Step 3
 
 **Step 3:** How much does the domain differ?
-- Slightly: Light CPT (100M-1B tokens)
-- Substantially: Full CPT (1-10B+ tokens)
+- Little: skip CPT, which is excessive when the domain is close to the pretraining data, and use SFT
+- Clearly: CPT on 100M to 10B tokens, starting near the low end
+- A serious shift, such as a new language or a specialist notation: 10-100B+ tokens
 
 ## Combining CPT and SFT
 

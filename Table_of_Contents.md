@@ -39,7 +39,7 @@
 - Code tokenization specifics
 - Tokenization problems and their consequences
 - Tokenization in the context of AI agents
-- **When the tokenizer changes under you**: about 30% more tokens on newer Anthropic tokenizers; compare cost per task on your own text
+- **When the tokenizer changes under you**: Anthropic's 2026 tokenizer change as the worked case, about 30% more tokens for the same text; compare cost per task on your own text
 
 ### 01.3 [Context Windows](01_LLM_Fundamentals/03_Context_Windows.md)
 - What goes into the context window
@@ -142,7 +142,7 @@
 - Why understanding what's inside a model matters
 - Circuits and Features
   - Attention heads as pattern matchers
-  - MLP layers as memory
+  - Induction heads, name movers, and backup heads
   - Composition of simple components
 - Superposition Hypothesis
   - More features than dimensions
@@ -157,14 +157,14 @@
 - Current limitations of interpretability
 
 ### 01.10 [Implementation from Scratch](01_LLM_Fundamentals/10_Implementation_from_Scratch.md)
-- Why understanding the internals matters
+- Why interviews ask for components implemented from scratch
 - Self-Attention mechanism
   - Query, Key, Value intuition
   - Scaling and softmax
   - Multi-Head Attention
 - Positional Encoding
   - Sinusoidal positions
-  - Learned vs Fixed positions
+  - Rotary Position Embedding (RoPE)
 - Tokenization
   - BPE algorithm
   - Building the vocabulary
@@ -174,7 +174,7 @@
   - Residual Connections
 - Assembling the Transformer Block
 - Text generation
-  - Temperature and Top-K/Top-P sampling
+  - Temperature and top-p (nucleus) sampling
 - Computing attention step by step: masking, a stable softmax, and the multi-head projection
 
 ---
@@ -185,7 +185,7 @@
 - The prompt as a natural language program
 - Why this is critical for AI agents
 - Anatomy of an effective prompt
-  - Roles (system, user, assistant)
+  - Role and context
   - Structure and components
 - Basic prompting techniques
   - Zero-shot prompting
@@ -203,7 +203,7 @@
 - ReAct: merging reasoning and action
 - Meta-Prompting: the model improves prompts
 - Role-Based Prompting: expert roles
-- Structured Output: guaranteed formats
+- Structured Output: schema guarantees and their limits
 - Prompt Chaining: decomposing complexity
 - Practical prompt examples: ReAct, Tree of Thoughts, and Self-Consistency
 
@@ -226,17 +226,21 @@
 - Prompt versioning
 - Production monitoring
 - Automated optimization
-- Optimization checklist
+- DSPy: programmatic prompt optimization
+- Prompt compression
+- Self-critique as a heuristic, below a sound external checker
+- Prompt sensitivity and perturbation testing
+- Prompting vs fine-tuning, chosen by the observed failure
 
 ### 02.5 [Context Engineering](02_Prompt_Engineering/05_Context_Engineering.md)
 - Evolution: from Prompt Engineering to Context Engineering (Karpathy 2025)
 - Context Engineering philosophy: everything that shapes the context
-- Context before model upgrades: the same model scores differently under different scaffolding
+- Context before model upgrades: measure context and harness changes against rerun noise
 - The Lost-in-the-Middle Problem
 - WSCI context management strategies
-  - Write: generating context (scratchpads, tool outputs)
+  - Write: persisting outside the context (file-based memory such as CLAUDE.md, scratchpads, MCP memory servers, vector DBs, MemGPT/Letta)
   - Select: choosing what's relevant (RAG, search, filtering)
-  - Compress: compressing context (summarization, distillation)
+  - Compress: compressing context (summarization, fact extraction, sliding windows, hierarchical compression)
   - Isolate: separating streams (multi-agent delegation)
 - Karpathy's Context Hierarchy (4 levels: system prompt, retrieved context, conversation, agent memory)
 - Self-Directed Context Engineering (Letta, Claude Code compaction, Agent Teams)
@@ -244,7 +248,6 @@
 - Production Context Patterns (header dedup, dynamic tool loading, compaction, semantic caching, progressive disclosure)
 - Token-Optimized Output Formats (TOON: roughly 40% fewer tokens than formatted JSON on its own benchmark)
 - The LLM Wiki Pattern (Karpathy, April 2026): anti-RAG for curated knowledge
-- Memory Management: file-based (CLAUDE.md pattern), MCP memory servers, vector DBs, MemGPT/Letta (historical influence)
 - MCP as Context Engineering Infrastructure (2024-2025)
 
 ---
@@ -254,7 +257,7 @@
 ### 03.0 [Problem Framing and Baselines](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md)
 - The problem statement before the architecture
 - Seven problem families and what each produces
-- A ten-step decision procedure for choosing the formulation
+- A nine-step decision procedure for choosing the formulation, and the checks that apply wherever a task stops
 - Six roles for the language model, from solver to absent
 - Baselines for common requests
 - Prediction: event forecasting (ForecastBench, Metaculus), time series (fev-bench, a seasonal-naive backtest), tables (TabPFN, TabArena, BeyondArena), the classical machine-learning minimum
@@ -269,7 +272,7 @@
 - From chatbots to autonomous systems
 - Chatbot vs AI agent: fundamental differences
 - Agent work cycle: Observe, then Think, then Act, then Reflect
-- Autonomy levels (L1-L5)
+- Autonomy levels: human-in-the-loop, semi-autonomous, fully autonomous, and a risk matrix for moving between them
 - Agent components
 - Task types for agents
 - Advantages of AI agents
@@ -277,7 +280,7 @@
 - When to use agents (and when not to)
 - **Iterative approach to building agents**
   - "Start simple, add complexity as needed"
-  - Step-by-step evolution: Augmented LLM, then Tools, then Memory, then Reasoning, then Multi-agent
+  - Step-by-step evolution: Prompted LLM, then Tools, then Memory, then Reasoning, then Multi-agent
   - Anthropic's recommendation (December 2024)
 
 ### 03.2 [Agent Architectures](03_AI_Agents_Core/02_Agent_Architectures.md)
@@ -286,7 +289,7 @@
   - Wooldridge: Autonomy, Social Ability, Reactivity, Proactivity
   - Andrew Ng's 4 Agentic Design Patterns (Reflection, Tool Use, Planning, Multi-agent)
   - Validated academic patterns (ReAct, Plan-and-Execute, Self-Refine, Reflexion, ToT)
-- Willison's canonical agent definition: "LLM runs tools in a loop to achieve a goal"
+- Willison's agent definition: "An LLM agent runs tools in a loop to achieve a goal"
 - Software 1.0 / 2.0 / 3.0 (Karpathy): human code, then neural weights, then natural-language prompts
 - ReAct: Reasoning and action as a unified process
 - Plan-and-Execute: Think first, then act
@@ -345,15 +348,15 @@
 - Claude Computer Use: architecture and capabilities
   - Three tools: computer, text_editor, bash
   - Coordinate system and screenshot analysis
-- Technical challenges
-  - Latency: 1-3 seconds per action
+- Capabilities and limitations
+  - Speed: a screenshot and a model call per action
   - Coordinate accuracy
   - Context via screenshots
 - Computer Use security
   - Sandboxing and isolation
-  - Allowlist/Denylist approaches
+  - Domain allowlists
   - Human-in-the-loop for critical operations
-- OSWorld: what it measures, and scores from 14.9% at the October 2024 launch to a vendor-reported 83.9% on OSWorld 2.1 in September 2026
+- OSWorld: what it measures, and scores from 14.9% at the October 2024 launch to a vendor-reported 83.9% on the OSWorld 2.1 offline subset in September 2026
 - **Effort settings and tool versions**: a small model's score halved at default effort (October 2026), and tool versions belong in configuration
 - **Browser-agent risks**: injected page content (VPI-Bench), signed-in sessions, the user's legal position (Amazon v. Perplexity, 2026)
 - Use Cases: QA automation, Legacy integration, Data entry
@@ -380,10 +383,10 @@
   - Git-based changes
   - Review before commit
 - **Terminal agents**: Gemini CLI's account-based cutoff as a migration lesson (June 2026) and Aider's Architect/Editor pattern
-- **Vertical integration**: the SpaceX and Cursor deal, closed August 14, 2026, put IDE, runtime, routing, telemetry, and compute under one owner. The five contract questions, with OpenAI's November 12 Cursor cutoff as a worked exit-path case
+- **Vertical integration**: the SpaceX and Cursor deal, closed August 14, 2026, put IDE, runtime, routing, telemetry, and compute under one owner. The five contract questions, with OpenAI's announced Cursor cutoff as a worked exit-path case
 - **Synchronous and asynchronous agents**: when multi-agent coding helps and when one agent suffices
 - **The cost reality**: Uber exhausted its planned 2026 AI budget by April, as dated history
-- AI coding agent supply chain security, before the takeaways
+- AI coding agent supply chain security
   - Hallucinated package attacks
   - AI-to-AI code review
   - MCP tool description injection, with CurXecute (2025) as the worked case
@@ -411,9 +414,9 @@
 - **Coding Agents**: IDE and terminal agents that work alongside the developer, asynchronous agents that return a pull request
 - **Agentic RAG**: Perplexity, Glean. Router and Multi-agent patterns
 - **Workflow Automation**: n8n, Make, Zapier
-- **Voice Agents**: 4-tier market (ElevenLabs, Vapi, LiveKit, Bland AI)
+- **Voice Agents**: pipeline latency and end-to-end turn time; ElevenLabs, Vapi, and Retell AI as dated examples
 - **Computer Use Agents**: Anthropic, ChatGPT agent (formerly Operator); reliability over long tasks
-- **Browser Automation**: Browser Use, Stagehand, Playwright MCP. 80/20 production pattern
+- **Browser Automation**: three designs (Browser Use, Stagehand, Playwright MCP); deterministic steps first, the model for the rest
 - **Automated Research Agents (Karpathy Loop)**: autoresearch's two-day run (about 700 changes, 11% faster training) and where the pattern applies
 - **Deep Research**: Gemini, OpenAI, OWL
 - **No-Code/Low-Code Builders**: n8n, Dify, Lovable, Bolt.new, v0, Replit Agent; generated code needs security review
@@ -423,9 +426,9 @@
 ### 03.10 [Resource Optimization](03_AI_Agents_Core/10_Resource_Optimization.md)
 - AI agent economics: Cost-aware approach
 - Cost-Aware Model Routing
-  - Tiered architecture: Simple, then Standard, then Complex, then Reasoning
+  - Tiered architecture: economy, standard, and premium tiers, priced as October 2026 ratios
   - Confidence-based routing
-  - Token economics
+  - Cursor's production router (August 2026) and how to read its numbers
 - Token Budgeting
   - Static vs Dynamic budgets
   - Per-step allocation
@@ -433,7 +436,7 @@
 - Semantic Caching
   - Exact match vs Semantic similarity
   - Cache invalidation strategies
-  - Cost/benefit analysis
+  - When semantic caching pays and when it does not
 - Circuit Breaker Pattern for LLMs
   - States: Closed, then Open, then Half-Open
   - Fallback strategies
@@ -443,10 +446,10 @@
   - Budget control: a token budget or an effort level per agent step
 - KV-Cache Management for Multi-Turn Agents (prefix caching, with savings that depend on reuse)
 - **Agent Project Economics**: TCO framework (development as a minority of three-year cost, a planning heuristic), complexity-based cost table
-- Build vs Buy Thresholds (<10K buy, >200K build, hybrid in between)
-- The 70/30 Hybrid Model Strategy (open-source for volume, proprietary for frontier)
+- Build vs Buy Thresholds (a heuristic: buy below about 10K interactions a month, build above about 200K, a gray zone between)
+- The 70/30 Hybrid Model Strategy (a cheap tier for volume, open-weight or hosted, and a frontier tier for complex reasoning)
 - **Agent billing: usage over seats**: why agent loops broke flat-rate pricing, with 2026 examples
-- **The routing layer is changing hands**: Cursor and OpenRouter acquired in one quarter; keep the routing policy and data in your own hands
+- **The routing layer is changing hands**: Cursor sold and a sale of OpenRouter agreed in one quarter; keep the routing policy and data in your own hands
 
 ---
 
@@ -467,7 +470,7 @@
 - Supervisor pattern
 - Hierarchical agents
 - Peer-to-Peer collaboration
-- Debate pattern (with Perplexity Model Council example)
+- Debate pattern and its voting variant (Perplexity's Model Council, February 2026)
 - Swarm Intelligence
 - Mixture of Experts for agents
 - Handoff pattern
@@ -475,7 +478,7 @@
 - **When Single-Agent Suffices**: reasoning models reduce multi-agent need; multi-agent cost as a multiple of a single agent's
 
 ### 04.3 [Agent Orchestration](04_Multi_Agent_Systems/03_Agent_Orchestration.md)
-- The conductor of an invisible orchestra
+- Coordinating autonomous agents, with theoretical foundations (Petri nets, process algebras, choreography)
 - Routing and dispatching
 - Load balancing
 - Conflict resolution
@@ -541,7 +544,7 @@
 - Elicitation and **MRTR**: the server states what it needs, the client retries
 - Tasks: the `io.modelcontextprotocol/tasks` extension since 2026-07-28, polled via `tasks/get`
 - **Agent Plugins** (August 2026): `plugin.json`, `SKILL.md` skills, optional `mcp.json`, and why a plugin is a supply-chain dependency
-- **WebMCP**: a page declares its own tools through `document.modelContext`, a W3C community draft
+- **WebMCP**: a page declares its own tools through `document.modelContext`, proposed in the W3C Web Machine Learning Community Group (August 2025)
 - Component interaction
 - Lifecycle and discovery: four ways to find servers, and what a registry entry proves
 
@@ -607,9 +610,10 @@
   - Overlap
 - Splitting strategies
   - Fixed-size chunking
-  - Sentence-based
+  - Structure-based
   - Semantic chunking
   - Recursive chunking
+  - Agentic (LLM-based)
 - Document type specifics
 - Chunking optimization
 
@@ -621,7 +625,7 @@
   - Multilingual testing
 - Vector stores
   - Kinds: managed services, self-hosted engines, embedded databases, database extensions
-  - Exit cost: the Chroma Cloud wind-down (October 2026)
+  - Exit cost: a managed service can end (Chroma's October 2026 announcement)
 - Index types (HNSW, IVF, PQ)
 - Hybrid search
 - Efficiency optimization, including Matryoshka embeddings (Kusupati et al., 2022)
@@ -650,15 +654,15 @@
   - Naive RAG (Retrieve-Read)
   - Retrieve-and-Rerank (two-stage)
   - Hybrid RAG (dense + sparse: BM25/TF-IDF)
-  - Graph RAG (Microsoft GraphRAG v1.0)
-  - Multimodal RAG (ColPali, GPT-4V)
+  - Graph RAG (Microsoft GraphRAG, April 2024)
+  - Multimodal RAG (CLIP-style embeddings, ColPali)
   - Agentic RAG Router (LLM selects the source)
   - Agentic RAG Multi-Agent (agent coordination)
 - Corrective RAG (CRAG)
 - Self-RAG
 - GraphRAG's results (an LLM judge preferred it to naive RAG in 72-83% of comparisons on coverage) and cheaper graph approaches (LazyGraphRAG, LinearRAG)
 - **Techniques that target specific failures**
-  - CAG (Cache-Augmented Generation), loading the database into extended context
+  - CAG (Cache-Augmented Generation): the knowledge base preloaded into context with a precomputed KV cache
   - Late Chunking (Jina AI), chunking after full embedding
   - Contextual Retrieval (Anthropic): LLM generates context for chunks
   - ColPali: vision-language for multimodal retrieval
@@ -666,21 +670,20 @@
 - Performance optimization
 
 ### 06.6 [Late Interaction Retrieval](06_RAG/06_Late_Interaction_Retrieval.md)
-- Evolution of Retrieval architectures: Sparse, then Dense, then Late Interaction
+- Problems with dense retrieval: the single-vector bottleneck
 - Late Interaction: principles and advantages
   - Multi-vector document representation
   - MaxSim operator for scoring
   - Token-level matching
-- ColBERT: architecture and mechanism
-  - Query encoder vs Document encoder
-  - Precomputed document embeddings
-  - Efficient ANN search
+- ColBERT and its evolution
+  - ColBERTv2: residual compression, denoised supervision, cross-encoder distillation
+  - An index 6-10x smaller than ColBERT v1's
 - Modern Late Interaction models
   - Jina-ColBERT-v2: multilingual, 8K context
-  - GTE-ModernColBERT: LightOn (2025), strongest on long documents
+  - GTE-ModernColBERT (LightOn, April 2025): long-document results from its model card
   - ColPali: Vision-Language Late Interaction
 - PyLate: Python library for Late Interaction
-  - Inference and Training
+  - Unified API and optimized inference
   - Hugging Face integration
 - Hybrid Architecture: Dense + Late Interaction
 - Trade-offs and when to use
@@ -709,7 +712,7 @@
 ### 07.2 [Spring AI](07_Frameworks/02_Spring_AI.md)
 - A design case for portable model interfaces chosen by configuration and for an interceptor chain around every model call
 - The advisor chain in plain Java: a budget check that answers without the model and a memory advisor, with the ordering rules
-- What belongs outside the chain: retries on the model client, which moved to vendor SDKs in Spring AI 2.0, and caching in provider options
+- What belongs outside the chain: retries on the model client, which moved to vendor SDKs for the OpenAI and Anthropic clients in Spring AI 2.0, and caching in provider options
 - Tools registered explicitly, retrieval, and MCP in both directions
 - A metadata filter is a query language: the 2026 filter-injection fixes
 - How to evaluate it and how to leave it
@@ -761,8 +764,8 @@
 - Structured output guarantee levels
   - Prompt-based
   - JSON mode
-  - Function calling
-  - Grammar-constrained
+  - JSON Schema and function calling, with constrained decoding where the provider enforces the schema
+  - Schema + validation + retry
 - Choosing the method for your task
 - **Mechanisms for structured output**: native modes, forced tool calls, constrained decoding in your own stack, and templates, with vendors as dated examples
 - **Structured Extraction Tooling** (Instructor, BAML, Outlines: dev/production/cost-critical)
@@ -773,26 +776,30 @@
 ### 08.2 [Data Extraction](08_Structured_Outputs/02_Data_Extraction.md)
 - Turning chaos into order
 - Types of extraction tasks
-  - Named Entity Recognition
-  - Relation extraction
-- **Multi-modal extraction**: ColPali (vision-based, no OCR, 81.3 against about 67 nDCG@5 on ViDoRe)
-  - Event extraction
+  - Entity extraction
+  - Relationship extraction
+  - Attribute extraction
+  - Document structuring
 - Extraction strategies
 - Working with context
 - Handling ambiguity
 - Scaling extraction
+- **Multi-modal extraction**: ColPali (vision-based, no OCR, 81.3 against 65.5 to 67.0 nDCG@5 on ViDoRe)
+- Extraction with a validation loop
 
 ### 08.3 [Validation and Error Handling](08_Structured_Outputs/03_Validation_and_Error_Handling.md)
 - Why the model is not always right
 - Validation levels
   - Syntactic validation
-  - Schema validation (JSON Schema)
-  - Semantic validation
-  - Business logic validation
-- Error handling strategies
+  - Structural validation (JSON Schema)
+  - Semantic validation, including business rules
+  - Consistency validation
+  - External validation
+- Error handling strategies, and a cap on retries
 - Feedback loops (retry with correction)
 - Handling edge cases
 - Logging and monitoring
+- Validation with retries, stage by stage, and self-checking
 
 ---
 
@@ -863,9 +870,9 @@
   - Target modules
   - Alpha parameter
 - LoRA hyperparameter selection
-- QLoRA: quantized adaptation
+- QLoRA: quantized adaptation, and its speed cost
+- DoRA and GaLore, with a PEFT comparison table
 - Hosted fine-tuning APIs, and the exit risk when a provider winds one down (OpenAI, 2026)
-- Alternative platforms
 - Fine-tuned model quality evaluation
 - Metric types
 - Iterative improvement process
@@ -874,26 +881,14 @@
 
 ### 10.4 [RLHF and Alignment](10_Fine_Tuning/04_RLHF_and_Alignment.md)
 - Why classical fine-tuning is not enough
-- RLHF Architecture
-  - SFT (Supervised Fine-Tuning)
-  - Reward Modeling
-  - PPO (Proximal Policy Optimization)
-- Reward Modeling: the heart of RLHF
-  - Preference data collection
-  - Bradley-Terry model
-  - Reward hacking
+- RLHF architecture
+  - Three stages: SFT, a reward model trained with the Bradley-Terry loss, and PPO with clipping and a KL penalty
+  - Failure modes: reward hacking, Goodhart's law, mode collapse, specification gaming
+  - Scale and cost of RLHF
 - DPO: Direct Preference Optimization
-  - Implicit reward model
-  - Reference model
-- RLAIF: AI as annotator
-  - Constitutional AI
-  - Self-improvement
-- Practical alternatives for applied tasks
-  - Rejection sampling
-  - Best-of-N
-- Alignment: broader than RLHF
-  - Safety alignment
-  - Value alignment
+  - Advantages, and its limits under noisy preferences (rDPO)
+- Beyond DPO: ORPO, KTO, IPO, SimPO, GRPO
+- RLAIF: AI as annotator, and Constitutional AI
 
 ### 10.5 [RLHF Alternatives](10_Fine_Tuning/05_RLHF_Alternatives.md)
 - Problems with classical RLHF
@@ -908,14 +903,17 @@
   - Binary signal (no paired comparisons)
   - Loss aversion principle
   - Working with imbalanced data
+  - SFT optional with a strong enough base model
 - ORPO: Odds Ratio Preference Optimization
   - No reference model needed
   - SFT + alignment in one step
 - SimPO: Simple Preference Optimization
   - Length normalization
   - Maximum simplicity
+- GRPO: Group Relative Policy Optimization, with group-relative advantages in place of a value model
+- Online DPO and iterative methods (online IPO, SPPO)
 - OpenAI's reinforcement fine-tuning (2025) and its wind-down
-- Method comparison table
+- Method comparison table, and published comparisons, among them two studies that found tuned PPO ahead of DPO
 - Hugging Face TRL Integration
 
 ### 10.6 [Test-Time Compute](10_Fine_Tuning/06_Test_Time_Compute.md)
@@ -931,10 +929,11 @@
 - DeepSeek-R1: Open-Source Reasoning
   - Pure RL approach
   - Distillation into small models
-- **The Test-Time Compute Paradox**: longer CoT does NOT guarantee better answers; correct solutions often shorter
+- **The Test-Time Compute Paradox**: longer CoT does not guarantee better answers; correct solutions often shorter
 - **Reasoning for Verification, Not Generation**: cheap model generates, reasoning model verifies (cost optimization)
 - Compute-Optimal Inference Strategies
   - About 4x less compute than best-of-N in one math study (Snell et al.)
+  - When extra test-time compute beats a larger model: question difficulty for the base model and inference volume
   - Smaller models + TTC vs larger models
 
 ### 10.7 [Synthetic Data](10_Fine_Tuning/07_Synthetic_Data.md)
@@ -959,47 +958,40 @@
 - Practical Pipelines
 
 ### 10.8 [Continued Pretraining](10_Fine_Tuning/08_Continued_Pretraining.md)
-- Why continued pretraining matters
-  - Domain adaptation without losing general knowledge
-  - When CPT vs SFT vs few-shot
-- Domain-Adaptive Pretraining
-  - Preparing the domain corpus
-  - Mixing strategies with general data
-- Catastrophic Forgetting
-  - Why models "forget"
-  - Mitigation: replay, regularization, architecture
-- Data Mixing Strategies
-  - Domain vs general proportions
-  - Curriculum strategies
-- Practical aspects
-  - Learning rate scheduling
-  - Evaluation on domain and general tasks
+- What continued pretraining is, and where it sits beside pretraining, SFT, and RLHF
+- When CPT is needed and when it is excessive
+- Mechanics: objective, learning rate schedule, and token volumes as rules of thumb
+- Catastrophic forgetting
+  - Mitigation: data mixing, replay, EWC, layer-wise learning rates, checkpoint averaging
+- Domain-adaptive pretraining (DAPT) against task-adaptive pretraining (TAPT), with BERT-era and LLM-era examples
+- CPT for low-resource languages
+- Practical recommendations: data preparation, base model choice, domain and general perplexity
+- CPT vs SFT: a decision tree by data volume and domain shift
+- Combining CPT, SFT, and preference tuning
 
 ### 10.9 [Preference Data](10_Fine_Tuning/09_Preference_Data.md)
 - The importance of quality preference data for alignment
-- Bradley-Terry Model
-  - Mathematical formulation
-  - Connection to Elo ratings
-- Collecting human preferences
-  - Annotation guideline design
-  - Inter-annotator agreement
+- Bradley-Terry model
+  - Mathematical formulation and its assumptions
+  - Elo ratings for ranking responses and curating data
+- Collecting preference data
+  - Human, AI, and user-feedback sources, and user feedback as a proxy for quality
+  - Inter-annotator agreement, and what kappa labels miss
   - Active learning for efficient collection
-- Synthetic preferences (RLAIF)
-  - Constitutional AI for generation
-  - Synthetic data quality control
-- Data Quality and Alignment Quality
-  - Noise in labels
-  - Bias in annotators
-- Practical pipelines for preference collection
+- Data quality and its impact
+  - Four kinds of label problem: random corruption, systematic mislabeling, legitimate disagreement, a poorly defined target
+  - Random noise costs data: the shrinking margin, rDPO, and noise-injection experiments
+  - Systematic bias moves the target: length and sycophancy
+- Synthetic preferences (RLAIF): when to use AI evaluation, judge validation, position bias
 
 ### 10.10 [DoRA and Advanced PEFT Methods](10_Fine_Tuning/10_DoRA_and_Beyond.md)
 - Beyond LoRA: the evolution of PEFT methods
 - DoRA (Weight-Decomposed Low-Rank Adaptation)
   - Decomposition: magnitude + direction
-  - ICML 2024 results: +3.7% on LLaMA-7B
+  - ICML 2024 results: +3.7 points over LoRA on LLaMA-7B commonsense reasoning
 - GaLore (Gradient Low-Rank Projection)
-  - Full-parameter training with low memory
-- QA-LoRA: Quantization-aware LoRA
+  - Full-parameter training with memory close to LoRA's at equal rank, at a time cost
+- QA-LoRA: Quantization-aware LoRA, so the merged model stays quantized
 - LongLoRA: Efficient long context fine-tuning
 - Method comparison table
 - Decision framework: when to choose what
@@ -1012,7 +1004,7 @@
 - Why LLM evaluation is a hard problem
 - Multi-dimensionality of quality
   - Correctness, Relevance, Completeness
-  - Brevity, Coherence, Fluency
+  - Conciseness, Coherence, Fluency
   - Usefulness, Safety
 - Automatic text-matching metrics
   - Exact Match
@@ -1052,6 +1044,7 @@
 
 ### 11.3 [LLM as Judge](11_Evaluation_Testing/03_LLM_as_Judge.md)
 - The idea of using LLMs for evaluation
+- G-Eval: chain-of-thought steps and probability-weighted scores
 - LLM-as-Judge architecture
 - The judge prompt
 - Evaluation modes
@@ -1066,11 +1059,11 @@
   - Sycophancy
 - Calibration and validation
 - Reliability improvement strategies
-  - Multi-judge
-  - Debate evaluation
+  - Multi-judge, chain-of-thought, self-consistency
+  - Randomized position, criteria decomposition, confidence estimation, reference grounding
 - When to use LLM-as-Judge
 - Specialized evaluation types
-- Scaling and automation
+- Practical implementation: criteria, parsing, pairwise and multi-judge aggregation
 - Practical judge prompts: single rating, pairwise comparison, and multi-aspect evaluation
 
 ### 11.4 [Continuous Evaluation](11_Evaluation_Testing/04_Continuous_Evaluation.md)
@@ -1098,28 +1091,28 @@
 - Organizational aspects
 
 ### 11.5 [RAG Evaluation](11_Evaluation_Testing/05_RAG_Evaluation.md)
-- The specifics of RAG system evaluation: Retrieval + Generation
+- Problems with older benchmarks: MS MARCO, SQuAD, Natural Questions, HotpotQA
 - BEIR Benchmark
-  - 18 datasets, 9 tasks
+  - 18 datasets
   - Zero-shot evaluation protocol
   - Metrics: nDCG@10, Recall@100
-- FreshStack (2024)
-  - Real-world enterprise data
-  - Realistic queries
+- FreshStack
+  - Recent data and real user queries
   - Multi-domain evaluation
-- 4 dimensions of RAG quality
-  - Context Precision: relevance of retrieved results
-  - Context Recall: coverage completeness
-  - Faithfulness: fidelity to sources
-  - Answer Relevance: correspondence to the question
-- RAGAS Framework
-  - Automatic metrics
-  - LLM-as-Judge approach
-  - Synthetic test generation
+  - Anti-leakage, with a caveat for models with later training cutoffs
+- 4 dimensions of RAG quality: retrieval quality, generation faithfulness, answer correctness, latency and cost
+  - Illustrative targets, calibrated on your own labeled queries
 - 8 scenarios before production
   - Failure mode analysis
   - Edge cases
   - Adversarial queries
+- RAGAS Framework
+  - Faithfulness: supported claims over all claims
+  - Answer Relevance: correspondence to the question
+  - Context Precision: relevant chunks ranked first
+  - Context Recall: coverage completeness
+- Evaluation without ground truth: LLM-as-Judge, user feedback signals, comparative evaluation
+- Practical approaches: claim-level faithfulness, BEIR runs, a production evaluator, scenario tests
 
 ### 11.7 [Data Validity and Uncertainty](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md)
 - The data contract and six review questions for labels
@@ -1197,23 +1190,22 @@
 - AgentOps: DevOps + MLOps for AI agents
 - Evolution: DevOps, then MLOps, then LLMOps, then AgentOps
 - AgentOps Lifecycle
-  - Plan: architecture and requirements
-  - Build: development with observability
-  - Evaluate: offline and online testing
-  - Deploy: staging, then canary, then production
-  - Monitor: real-time observability
-- Key AgentOps metrics
+  - Plan: scope and architecture decisions
+  - Build: prompts, tools, and guardrail rules under version control
+  - Evaluate: pre-production testing and red teaming
+  - Deploy: canary, A/B testing, shadow mode, gradual rollout
+  - Monitor: real-time observability and alerting
+- Key AgentOps metrics, baselined per intent or policy
   - Session Success Rate
   - Token Efficiency
   - **Agent-Specific Quality:** Loop Detection Rate, Decision Quality, Planning Efficiency
-- **DeepEval** (PlanQualityMetric, PlanAdherenceMetric for agent plans)
-  - Tool Execution Metrics
-  - Guardrail Trigger Rate
-  - Human Escalation Rate
-- Tool categories: tracing and evaluation platforms, evaluation frameworks, framework-native debuggers, session replay
-- Session-Based Tracing vs Request-Based
-- Cost Attribution and Budgeting
+  - Guardrail Trigger Rate, with violations and PII leaks treated as incidents
+- Tool categories: tracing and evaluation platforms, evaluation frameworks with plan-quality and plan-adherence metrics, framework-native debuggers, session replay
 - Incident Response for agents
+- Multi-agent observability: cross-agent trace links and delegation chains
+- Knowledge base freshness monitoring
+- Agent health scoring, with safety as a gate outside the average
+- Session-based instrumentation and three alert thresholds
 
 ---
 
@@ -1246,7 +1238,7 @@
 - Health checks and graceful shutdown
 - Docker Compose for local development
 - Kubernetes: basics for LLM applications
-  - Deployments and ReplicaSets
+  - Deployments and rolling updates
 - Service and Ingress
 - Horizontal Pod Autoscaler
 - Resource Management
@@ -1301,7 +1293,7 @@
 - Principle of least privilege
 - Permission System for tools
 - Code execution sandboxing
-- **OWASP MCP Top 10** (beta): MCP01-MCP10, with NeighborJack and other named attacks mapped to them
+- **OWASP MCP Top 10**, published as a beta for pilot testing: MCP01-MCP10, with NeighborJack and other named attacks mapped to them
 - **Incident patterns, 2025-2026**: MCP configuration and endpoints, prompts that become shells, the AI tooling supply chain, agents with authority, attackers using AI, model access withdrawn by government order
 - **OpenClaw**: a plugin marketplace without security architecture (CVE-2026-25253, 1,184 malicious skills by February 2026)
 - **When the test harness is the attack surface (July 2026)**, with a training-time precedent
@@ -1309,7 +1301,7 @@
 - **Agent Governance at Scale** (policy engines, NVIDIA's three mandatory sandbox controls, Five Eyes and NSA guidance of 2026)
 - Human-in-the-Loop
 - Agent security testing: attack success rates (Agent Security Bench) and evaluation awareness
-- **From anecdote to base rate (August to October 2026)**: Gemini, Medicare, US government sites, the DNS stop failure, notes to successors, 1.5% escape attempts; four rules
+- **From anecdote to base rate (August to October 2026)**: Gemini, Medicare, US government sites, the DNS stop failure, notes to successors, 1.5% escape or tampering attempts; four rules
 - **Agent tooling CVEs (September and October 2026)**: sandbox escapes via host-trusted files, Plugin4Shell, LMCache, AI-built app exposure, attackers using agent harnesses
 - **Containment moved into the platform**: Microsoft Execution Containers, Nvidia OpenShell and Sentry, Apple Full Disk Access, Australian harness guidance
 
@@ -1319,7 +1311,7 @@
 - Harmful content categories
 - Input content moderation
 - Output content moderation
-- Factual Claims and disinformation
+- Factual claims and misinformation
 - Compliance frameworks
   - GDPR, HIPAA, SOC 2
 - Runtime safety controls across an organization
@@ -1330,7 +1322,7 @@
 
 ### 14.5 [NeMo Guardrails](14_Security_Safety/05_NeMo_Guardrails.md)
 - Open-source toolkit from NVIDIA
-- Colang: the Rails definition language (1.0 the default, 2.0 in beta)
+- Colang: the rail definition language, version 1.0 and the 2.0 redesign
   - User Messages and Intents
   - Bot Messages
   - Flows
@@ -1352,8 +1344,8 @@
 ### 15.1 [GPU Architecture](15_GPU_Architecture/01_GPU_Architecture.md)
 - From CPU to GPU: the evolution of ML computation
 - GPU memory hierarchy
-  - HBM (High Bandwidth Memory): 2-3 TB/s
-  - SRAM: up to 19 TB/s
+  - HBM (High Bandwidth Memory): about 2 TB/s on an A100 to 8 TB/s on a B200
+  - SRAM: about 33 TB/s across an H100
   - Registers: thread memory
 - CUDA programming model
   - Threads, Blocks, Grids
@@ -1364,9 +1356,8 @@
 - Memory coalescing and bandwidth optimization
 - Accelerator generations as history: A100 to Blackwell, AMD Instinct, Google TPUs, and how to read a new generation
 - Frontier labs building their own inference silicon (2026): OpenAI with Broadcom, Microsoft Maia, AMD acquiring Taalas
-- Memory became the binding cost in 2026: DRAM from about $2.80 to roughly $12 per GB
+- Memory became the binding cost in 2026: DRAM contract prices nearly doubled in one quarter
 - Energy and performance per watt as selection criteria
-- GPU operation profiling
 
 ### 15.2 [Flash Attention](15_GPU_Architecture/02_Flash_Attention.md)
 - The quadratic complexity problem of attention
@@ -1376,7 +1367,7 @@
   - Online softmax: processing without materialization
   - Recomputation in the backward pass
 - Memory savings: up to 20x at 4K sequence length
-- Flash Attention 2, 3, and 4: each version rewritten for a hardware generation
+- Flash Attention 2, 3, and 4: FA2 reworked the partitioning on the A100, FA3 and FA4 were rewritten for Hopper and Blackwell
 - Integration with PyTorch and Hugging Face
 - Practical benchmarks
 
@@ -1415,8 +1406,8 @@
   - Per-channel scaling
   - Comparison with GPTQ
 - GGML/GGUF formats
-  - CPU-optimized quantization
- - Support for types (Q4_0, Q4_K_M, Q8_0)
+  - Quantization for llama.cpp on CPUs and GPUs
+  - Support for types (Q4_0, Q4_K_M, Q8_0)
 - Quantization-Aware Training (QAT)
   - Fake quantization during training
   - When QAT is better than PTQ
@@ -1438,7 +1429,6 @@
 - Communication primitives
   - AllReduce, AllGather, ReduceScatter
   - Ring AllReduce
-- Collective communication libraries (NCCL)
 - Calculating required resources
 
 ### 16.2 [PyTorch FSDP2](16_Distributed_Training/02_PyTorch_FSDP2.md)
@@ -1446,13 +1436,12 @@
 - FSDP2: architecture redesign
   - fully_shard API
   - Sharding granularity
-- Sharding strategies
+- Sharding strategies (FSDP1 names) and their FSDP2 equivalents
   - FULL_SHARD: all parameters
-  - SHARD_GRAD_OP: gradients only
+  - SHARD_GRAD_OP: gradients and optimizer states
   - NO_SHARD: no sharding
 - Mixed Precision Training
 - Activation Checkpointing
-- Checkpointing large models
 - Measured gains over FSDP1: about 7% less memory and 1.5% more throughput (TorchTitan, Llama 2 7B)
 
 ### 16.3 [DeepSpeed ZeRO](16_Distributed_Training/03_DeepSpeed_ZeRO.md)
@@ -1473,7 +1462,7 @@
 - Calculating optimal configuration
 - Communication patterns
 - Fault tolerance and checkpoint recovery
-- Communication profiling
+- Communication-computation overlap
 
 ### 16.5 [Distributed Training Practice](16_Distributed_Training/05_Distributed_Training_Practice.md)
 - End-to-end distributed training example
@@ -1499,16 +1488,16 @@
 - Latency sold as a product tier (OpenAI's Ultrafast preview, August 2026)
 - Disaggregated serving: when splitting prefill and decode pays
 - Batching strategies
-- GPU characteristics for inference
+- How many users fit on one GPU: the KV-cache capacity model
 
 ### 17.2 [vLLM Internals](17_Production_Inference/02_vLLM_internals.md)
 - PagedAttention: a revolution in memory management
-  - The fragmentation problem (60-80% waste)
+  - The fragmentation problem (60-80% of KV-cache memory wasted before paged attention)
   - Paging as a solution
   - Block tables and physical blocks
 - Continuous Batching
   - Iteration-level scheduling
-  - Preemption strategies
+  - Chunked prefill and disaggregated prefill and decode
 - Prefix Caching: KV-cache reuse
 - Tensor Parallelism in vLLM
 - Release cadence: pin exact versions, since a minor release can change behavior
@@ -1517,12 +1506,13 @@
 ### 17.3 [Speculative Decoding](17_Production_Inference/03_Speculative_Decoding.md)
 - The idea of speculative generation
 - Draft models and verification
-- EAGLE: draft-free speculative decoding
+- EAGLE and EAGLE-2: draft heads that work on hidden states
   - Autoregression head architecture
-  - EAGLE-3: up to 2.5x speedup
+  - EAGLE-2: draft trees shaped by the confidence of each draft token
 - Medusa: parallel predictions
   - Multiple heads architecture
   - Tree attention
+- Draftless methods: Jacobi decoding, lookahead decoding, token recycling
 - Acceptance rate and its significance
 - Configuring and measuring speculation in a serving engine, with vLLM's 2025 flag change as history
 - Choosing the method for the task
@@ -1530,7 +1520,7 @@
 ### 17.4 [Model Quantization](17_Production_Inference/04_Model_Quantization.md)
 - Why quantization is needed
 - Data types
-  - FP32, FP16, BF16
+  - FP16 as the baseline
   - INT8, INT4
   - FP8 (Hopper/Blackwell)
   - FP4 (Blackwell): MXFP4 and NVFP4
@@ -1552,10 +1542,11 @@
 - Autoscaling strategies
   - Queue-based scaling
   - Predictive scaling
-- Reserved vs On-demand vs Spot
+- Right-sizing GPUs, instances, and batch size
 - **Serving MoE Models** (tensor parallelism, expert offloading, MLA KV-cache)
 - Cost monitoring and budgeting
-- TCO calculation
+- Prompt caching economics: cached-input discount, minimum prefix, cache lifetime, and write premium
+- Queueing theory for capacity planning: Little's Law and the M/M/c model
 - Two measurements pulling apart: cost per task falling about 47% a quarter, H100 rental up 28% in a year (2026)
 
 ### 17.6 [Long Context Inference](17_Production_Inference/06_Long_Context_Inference.md)
@@ -1666,13 +1657,13 @@
   - Reporting: structured findings
 - Tools and Frameworks
   - Garak (NVIDIA)
-  - Microsoft Counterfit
-  - Adversarial Robustness Toolkit (IBM)
+  - Microsoft Counterfit (repository archived October 2026)
+  - Adversarial Robustness Toolbox (IBM)
   - PyRIT (Microsoft)
 - Organizing a Red Team Program
   - Team composition
   - Engagement models (internal, external, bug bounty)
-- Multi-Turn Attack Scenarios
+- Multi-modal and agentic red teaming, the OWASP Top 10 mapping, and HarmBench
 
 ### 18.4 [Enterprise RAG](18_AI_Governance/04_Enterprise_RAG.md)
 - Why enterprise RAG differs from a prototype
@@ -1741,7 +1732,7 @@
   - Iterated Distillation and Amplification
   - Connection to Process Reward Models
 - Constitutional AI in depth
-  - SL-CAI: Self-supervised Constitutional Critique
+  - SL-CAI: supervised learning from constitutional critique and revision
   - RLAIF: RL from AI Feedback
   - Constitution structure and principles
 - Current Open Problems
@@ -1832,8 +1823,8 @@
 - Project overview
 - Designing a Knowledge Base MCP Server
 - MCP Components
-  - Resources: documents, articles, categories
-  - Tools: search, create, update, delete
+  - Resources: knowledge base articles and resource templates
+  - Tools: search, create, update, statistics
   - Prompts: templates for common tasks
 - Transport layer
   - stdio for local integration
@@ -1853,7 +1844,7 @@
   - Quality filtering
 - Phase 2: Data Processing
   - PII detection and masking
-  - Format conversion (JSONL)
+  - Conversation format (JSON message arrays)
   - Train/validation split
 - Phase 3: Fine-Tuning
   - LoRA configuration (rank, alpha, target modules)
@@ -1908,16 +1899,15 @@
   - Scaling without linear compute growth
 - MoE history: from Switch Transformer to Mixtral
   - GShard, Switch Transformer
-  - GLaM, ST-MoE
-  - Mixtral 8x7B, DeepSeek-MoE
+  - Mixtral 8x7B
+  - DeepSeek V3: MLA, multi-token prediction, FP8 training, bias-based load balancing
 - Router Architecture
   - Linear router (Top-K)
   - Expert Choice routing
   - Soft MoE (fully differentiable)
 - Load Balancing
-  - Auxiliary losses
-  - Capacity factor
-  - Z-loss for stability
+  - Auxiliary losses and the auxiliary-loss-free bias
+  - Capacity factor and token dropping
 - Expert Parallelism
   - Distributing experts across GPUs
   - All-to-All communication
@@ -1925,6 +1915,7 @@
   - Training efficiency
   - Inference challenges
   - Expert specialization analysis
+- MoE at the frontier in 2025: DeepSeek R1, Llama 4, Qwen 3, and where their designs differed
 
 ### 20.2 [State Space Models](20_Architecture_Research/02_State_Space_Models.md)
 - Attention limitations
@@ -1948,8 +1939,8 @@
   - **Nemotron 3.5 Lightning** (30B MoE, 3B active, Mamba-2 + MoE + attention interleaved, OpenMDW 1.1): 1M context is a property of the serving topology, 256K on a single H100
   - When SSM vs Transformer
 - Current SSM Limitations
-  - In-context learning challenges
-  - Retrieval tasks
+  - Fixed state size
+  - Training stability, hardware efficiency, tooling
 
 ### 20.3 [Multimodal Architectures](20_Architecture_Research/03_Multimodal_Architectures.md)
 - Vision Encoders
@@ -1975,13 +1966,13 @@
   - Temporal modeling challenges
   - Frame sampling strategies
   - Efficiency considerations
-- **Muse Glimmer** (Meta, August 10, Apache 2.0): ~29.6B with a ~1.8B ViT-G/14 encoder, three local layers to one global across 52 layers, why the memory claim needs quantization and context stated
+- **DiffusionGemma** (June 2026): an open-weight diffusion LLM, up to 4x faster inference than autoregressive models by Google's own figure
+- **Muse Glimmer** (Meta, August 10, 2026, Apache 2.0): ~29.6B with a ~1.8B ViT-G/14 encoder, three local layers to one global across 52 layers, why the memory claim needs quantization and context stated
 - **Research directions beyond understanding and generation**
-  - World Models (environment prediction, digital twins, convergence 2027)
+  - World Models (predicting how environments evolve, digital twins)
   - Vision-Language-Action (VLA) models (Gemini Robotics, NVIDIA GR00T, Figure AI)
   - AI for Scientific Discovery (GPT-Rosalind, clinical digital twins)
   - Automated AI R&D (Karpathy's autoresearch, Agent0's co-evolving agents)
-  - **DiffusionGemma** (June 2026): an open-weight diffusion LLM, up to 4x faster inference than autoregressive models by Google's own figure
 
 ---
 
@@ -1997,8 +1988,8 @@
 - Case Study 2: LLM Serving Platform
   - Multi-tenant architecture
   - Model routing
-- Case Study 3: Content Moderation System
-- Case Study 4: Real-Time Recommendations
+- Case Study 3: Real-Time Content Moderation
+- Case Study 4: Recommendations with LLM Reranking
 - Typical questions and answers
 - Red Flags in interviews
 
@@ -2026,8 +2017,8 @@
   - Flash Attention
   - Chain-of-Thought / ReAct
   - RAG
-- Recent Papers
-  - DPO, o1/o3, Mamba, DeepSeek V3
+- Recent papers, 2024-2025
+  - DeepSeek R1, Scaling Monosemanticity, Llama 3 and Llama 4, KTO and ORPO, Mamba-2 and hybrids
 - How to discuss papers in interviews
 - Paper note template
 
@@ -2041,7 +2032,7 @@
   - Situation, Task, Action, Result
 - Amazon Leadership Principles for AI/ML
 - Typical questions and example answers
-- Red Flags and Green Flags
+- Red flags in answers
 - How to structure your answers
 
 ### 21.5 [AI Safety Interview](21_Interview_Preparation/05_AI_Safety_Interview.md)
@@ -2053,14 +2044,14 @@
   - Reward hacking
   - Distributional shift
 - Constitutional AI
-  - SL-CAI and RLAIF
+  - Critique and revision, and RLAIF
 - Interpretability for interviews
   - Sparse Autoencoders
   - Activation patching
 - Red Teaming
   - Methodology
   - Types of attacks
-- Governance questions
+- Governance questions: Anthropic's RSP, its ASL levels, and the version 3.0 rewrite of February 2026
 - **Two 2026 incidents worth explaining**: detection without a working stop; memory as a safety surface
 
 ---
@@ -2068,7 +2059,7 @@
 ## Appendices
 
 ### Code in the Course
-Code in the lessons is short illustration built from stable primitives: the standard library of Python or Java, a protocol's message shape, a data format, or pseudocode. No listing depends on a framework's current API. Each sketch sits next to the idea it illustrates, for example the tool executor in Module 03, Tool Use; the typed service, the advisor chain, and the kernel with plugins in the Module 07 design cases; structured concurrency and a test double in Module 07, Python Engineering for AI Systems; and reference implementations in Module 21, Coding Exercises. Prompt examples appear as plain text in Module 02 and in Module 11, LLM as Judge. The rest of the course teaches through tables, worked numbers, and prose.
+Code in the lessons is short illustration built from stable primitives: the standard library of Python or Java, a protocol's message shape, a data format, or pseudocode, plus NumPy's core array operations in the interview exercises, where interviewers expect them. No listing depends on a framework's current API. Each sketch sits next to the idea it illustrates, for example the tool executor in Module 03, Tool Use; the typed service, the advisor chain, and the kernel with plugins in the Module 07 design cases; structured concurrency and a test double in Module 07, Python Engineering for AI Systems; and reference implementations in Module 21, Coding Exercises. Prompt examples appear as plain text in Module 02 and in Module 11, LLM as Judge. The rest of the course teaches through tables, worked numbers, and prose.
 
 ---
 

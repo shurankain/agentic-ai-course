@@ -138,11 +138,11 @@ Precomputing document embeddings is possible, as with a bi-encoder. They can be 
 
 **ColBERTv2 (Santhanam et al., NAACL 2022):**
 
-The second version brought significant improvements. Compression via residual compression allows compressing token-level document embeddings, reducing memory requirements. Distillation, training on data from cross-encoder models improves quality without increasing model size. The optimized Plaid indexing system speeds up search over token embeddings.
+The second version brought significant improvements. Residual compression shrank the token-level document embeddings and with them the memory requirements, and distillation from a cross-encoder teacher improved quality without increasing model size. PLAID, a search engine for ColBERTv2 published separately (Santhanam et al., CIKM 2022, arXiv 2205.09707), later cut search latency by pruning low-scoring passages through their centroids before full scoring.
 
 **Practical recommendations for choosing:**
 
-For collections exceeding 10 million documents or when minimal latency is critical, use a classic bi-encoder. For medium-sized databases of 100K to 10M documents where quality is more important than speed, ColBERT is optimal. Use a cross-encoder only for collections under 10K documents or exclusively for reranking.
+For very large collections or when minimal latency is critical, use a classic bi-encoder. Where quality is more important than speed and the token-level index fits in storage, ColBERT is a good fit. Use a cross-encoder only to rerank a short candidate list, because it runs one forward pass per query-document pair. Where the size boundaries fall depends on your hardware and latency budget, so measure them on your own collection.
 
 ### LLM-based reranking
 
@@ -214,7 +214,7 @@ A single query will not find all the needed information.
 
 ### Self-RAG and CRAG
 
-Self-RAG evaluates the quality of the retrieved context and decides whether additional search is needed. If the found documents are insufficient, the system iteratively refines the query and searches again.
+Self-RAG (Asai et al., ICLR 2024, arXiv 2310.11511) trains the model to decide when retrieval is needed and to critique both the retrieved passages and its own output with reflection tokens, then uses those critiques to pick the best-supported answer.
 
 CRAG (Corrective RAG) goes further: if the context is irrelevant, the system can rephrase the question or turn to external sources.
 

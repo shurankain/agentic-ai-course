@@ -94,9 +94,9 @@ Anomaly detection requires statistical methods adapted to the specifics of gener
 
 **Z-Score Monitoring**: a basic method for sharp deviations. Computed as: z = (x - μ_baseline) / σ_baseline. Alerts at thresholds |z| > 2.5 (~98.8%) or |z| > 3.0 (99.7%). Applied for monitoring latency, tokens, error rates. Effective for sudden changes but misses gradual drift.
 
-**CUSUM (Cumulative Sum)**: for detecting slow trends. Accumulates deviations from the target value: S_n = max(0, S_{n-1} + (x_n - μ - k)), where k is the allowable deviation (typically 0.5σ). Alert when threshold h is exceeded (typically 4-5σ). Valuable for detecting gradual quality degradation.
+**CUSUM (Cumulative Sum)**: for detecting slow trends. The upper statistic, U_n = max(0, U_{n-1} + (x_n - μ - k)), accumulates deviations above the target value and catches rising latency, token counts, or error rates. The lower statistic, L_n = max(0, L_{n-1} + (μ - k - x_n)), catches a falling value, which is how gradual quality degradation shows on a score where higher is better. Here k is the allowable deviation (typically 0.5σ), and an alert fires when either statistic exceeds h, typically 4-5σ (NIST/SEMATECH e-Handbook of Statistical Methods, CUSUM control charts).
 
-**EWMA (Exponential Weighted Moving Average)**: smoothed tracking with priority on recent data. Formula: `EWMA_t = lambda * x_t + (1 - lambda) * EWMA_{t-1}`, where lambda (typically 0.2-0.3 for LLMs). Balances between fast response and noise resilience.
+**EWMA (Exponential Weighted Moving Average)**: smoothed tracking with priority on recent data. Formula: `EWMA_t = lambda * x_t + (1 - lambda) * EWMA_{t-1}`, where lambda is the weight on the newest value, usually set between 0.2 and 0.3 in process control (NIST/SEMATECH e-Handbook of Statistical Methods, EWMA control charts). A larger lambda reacts faster and smooths out less noise.
 
 **PSI (Population Stability Index)**: detection of changes in input data distribution. Computed as: PSI is the sum over bins i of (Actual_i - Expected_i) x ln(Actual_i / Expected_i). Interpretation: PSI < 0.1: no changes, 0.1 <= PSI < 0.2: moderate changes require investigation, PSI >= 0.2: significant changes require action. It matters most for RAG systems, where query drift indicates the need to update the knowledge base.
 
@@ -132,7 +132,7 @@ ML debugging covers systematic approaches to diagnosing tensor shape mismatches,
 
 When a RAG system gives a wrong answer, the bug can be in any of four stages: retrieval, ranking, context assembly, or generation. A systematic debugging workflow isolates the problem stage.
 
-**Stage 1: Retrieval: are we finding the right documents?** Inspect the query sent to the vector store. Is it a good query? (Sometimes the LLM reformulates the user's question poorly.) Check the top-K retrieved documents: are the relevant documents present at all? If not, the problem is embedding quality, chunking strategy, or the document is missing from the index entirely. Red flags: top-K similarity scores all below 0.5 (the query does not match anything well), the relevant document is not in the index, the query was reformulated incorrectly.
+**Stage 1: Retrieval: are we finding the right documents?** Inspect the query sent to the vector store. Is it a good query? (Sometimes the LLM reformulates the user's question poorly.) Check the top-K retrieved documents: are the relevant documents present at all? If not, the problem is embedding quality, chunking strategy, or the document is missing from the index entirely. Red flags: top-K similarity scores all low against the scores your known-good queries get with the same embedding model (the query does not match anything well), the relevant document is not in the index, the query was reformulated incorrectly. Absolute cosine ranges differ between embedding models, so a fixed cutoff such as 0.5 does not carry from one model to another.
 
 **Stage 2, Ranking: are the right documents at the top?** The relevant document may be retrieved but ranked below irrelevant ones. Check the reranker output: did it improve or degrade the ranking? A cross-encoder reranker occasionally demotes relevant results when they contain unusual formatting. Red flags: relevant document present in top-20 but absent from top-5 after reranking, reranker scores are flat (no clear separation between relevant and irrelevant).
 
@@ -146,9 +146,9 @@ When a RAG system gives a wrong answer, the bug can be in any of four stages: re
 
 The snapshot mechanism captures system state: timestamp, user input, model, parameters, prompts, response, latency, tokens, errors. The replay mechanism re-executes the request with exactly the same parameters to verify fixes.
 
-The RAG problem analyzer checks relevance scores of retrieved documents (if average < 0.7, embedding problems). Grounding check via overlap between words in the response and context (ratio < 0.3 signals hallucinations). Problem categorization system: NO_RELEVANT_DOCS, LOW_RELEVANCE_SCORES, ANSWER_NOT_GROUNDED with descriptions and recommendations.
+An analyzer for RAG problems checks three things: whether any relevant document came back, whether the relevance scores are low against the same baseline of known-good queries, and whether the answer is grounded in the retrieved text, measured as word overlap with the context (a ratio below 0.3 suggests the answer came from somewhere else). Label each failure with its cause and a recommended next step, so the triage is the same every time.
 
-The hypothesis testing system formulates specific testable hypotheses. Instead of "the model responds poorly": "The model ignores the system prompt when the user message exceeds 500 tokens." Hypotheses have statuses: PENDING, CONFIRMED (>90% successful tests), REJECTED (<10%). Each hypothesis is linked to test cases for verification.
+Debug with testable hypotheses. Instead of "the model responds poorly", write "the model ignores the system prompt when the user message exceeds 500 tokens", link it to test cases, and keep it open until the tests decide: confirmed when more than 90% of them reproduce the behavior, rejected below 10%, and still open in between.
 
 ## Key Takeaways
 

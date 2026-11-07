@@ -36,7 +36,7 @@ Common words like "the," "and," "to" remain whole tokens, they appear millions o
 
 The word "tokenization" may become the sequence ["token", "ization"]. "Unbelievable": ["Un", "believ", "able"]. Even an entirely new word absent from the vocabulary will be split into familiar parts, and the model can infer its meaning by analogy.
 
-The vocabulary size remains reasonable: typically from 32,000 to 100,000 tokens. This is large enough for efficient representation of any text but not so large as to create memory or training issues.
+The vocabulary size is a trade-off: from 32,000 tokens in Llama 2 to about 128,000 in Llama 3 and 262,000 in Gemma 3. A larger vocabulary shortens sequences, most of all for languages other than English, and costs a larger embedding table and output layer.
 
 ---
 
@@ -164,7 +164,7 @@ Understanding tokenization opens opportunities for prompt optimization:
 
 **Language choice.** For some tasks, it may be more cost-effective to formulate prompts in English even if the target language is Russian. English instructions consume fewer tokens.
 
-**Contractions and abbreviations.** "do not" and "don't" produce different token counts. In long prompts, such details accumulate.
+**Contractions and abbreviations.** Whether "don't" is cheaper than "do not" depends on the tokenizer. GPT-4's tokenizer always cuts "'t" off as a separate piece, so "don't" is never shorter there, while GPT-4o's keeps a contraction in the same piece as its word. Check both forms with the target model's tokenizer before rewriting a long prompt.
 
 **Structured formats.** JSON is often more compact than equivalent verbal descriptions. Instead of "The user's name is John and their age is 25," you can use `{"name": "John", "age": 25}`.
 
@@ -176,11 +176,11 @@ Program code is tokenized differently from natural language, and this is a sourc
 
 **CamelCase gets split.** The word `getUserName` becomes multiple tokens: ["get", "User", "Name"]. The model understands the constituent parts, which helps generate meaningful function names.
 
-**Snake_case is less efficient.** The same meaning in the form `get_user_name` takes more tokens: ["get", "_", "user", "_", "name"]. Underscores are separate tokens.
+**Snake_case depends on the tokenizer.** GPT-2's tokenizer split an underscore from the letters on both sides, so `get_user_name` became at least five pieces: ["get", "_", "user", "_", "name"]. GPT-4's attaches it to the word that follows (`get`, `_user`, `_name`), so snake_case need not cost more than camelCase there.
 
 **Indentation counts as tokens.** Four spaces for indentation constitute one or more tokens. In deeply nested code, indentation can consume a significant portion of the context. This is one reason why models sometimes "forget" to close brackets in long functions.
 
-**Numbers are unpredictable.** "123" may be a single token, while "1234" becomes two: ["12", "34"]. "12345" might be ["123", "45"]. This instability is one reason LLMs perform poorly at arithmetic. The model "sees" different patterns for similar numbers.
+**Numbers follow the tokenizer's rule.** GPT-4's tokenizer cuts digit runs into groups of up to three from the left, so "1234" becomes ["123", "4"] and "12345" becomes ["123", "45"]. GPT-2's merged digits by frequency, so similar numbers split in unrelated ways. Either way the model "sees" different patterns for similar numbers, which is one reason LLMs perform poorly at arithmetic.
 
 ---
 
@@ -194,16 +194,16 @@ To quantify this inequality, the **Tokenizer Fertility** metric is used, the ave
 
 **Fertility = token_count / word_count**
 
-The following table shows how fertility varies across languages for the GPT-4 tokenizer, along with the resulting cost multiplier relative to English. These differences directly affect API budgets and the effective capacity of a fixed-size context window for non-English applications.
+Tokens per word is undefined for Chinese and Thai, which do not separate words with spaces, so languages are compared on the same translated text. On parallel text, Petrov, La Malfa, Torr, and Bibi found the same content taking up to 15 times as many tokens in some languages as in English ("Language Model Tokenizers Introduce Unfairness Between Languages", NeurIPS 2023, arXiv 2305.15425). The table below is illustrative, with round multipliers of the kind an English-centric tokenizer produces. The differences affect API budgets and the effective capacity of a fixed-size context window, so measure your own languages on translated samples with the tokenizer of the model you use.
 
-| Language | Fertility (GPT-4) | Relative Cost |
-|----------|-------------------|---------------|
-| English | 1.3 | 1.0x (baseline) |
-| Spanish | 1.8 | 1.4x |
-| Russian | 2.4 | 1.8x |
-| Chinese | 2.1 | 1.6x |
-| Hindi | 3.2 | 2.5x |
-| Thai | 4.1 | 3.2x |
+| Language | Tokens for the same text, relative to English (illustrative) |
+|----------|--------------------------------------------------------------|
+| English | 1.0x (baseline) |
+| Spanish | 1.4x |
+| Russian | 1.8x |
+| Chinese | 1.6x |
+| Hindi | 2.5x |
+| Thai | 3.2x |
 
 The same meaning in different languages:
 - "Hello, how are you?", approximately 6 tokens
@@ -230,17 +230,17 @@ This creates an interesting effect: models are worse at "remembering" rare names
 
 ### Arithmetic and Numbers: Why LLMs Are Bad at Math
 
-The instability of number tokenization is one of the **primary reasons** for LLM weakness in mathematics. This is not a flaw in architecture or training. It is a fundamental limitation of the representation.
+Number tokenization, the way a tokenizer splits numbers, is one of the main reasons for LLM weakness in arithmetic. The split is a design decision, and tokenizers make it differently: LLaMA 1 and 2 split every number into single digits (Touvron et al., arXiv 2302.13971), as did PaLM (Chowdhery et al., arXiv 2204.02311), while GPT-4's tokenizer cuts digit runs into groups of up to three.
 
 **Problem 1: Inconsistent splitting**
 
-When "380 + 427" is tokenized as ["380", " +", " ", "42", "7"], the model does not "see" the number 427 as a whole. Different numbers are split differently:
+A tokenizer that merges digit runs by frequency, as GPT-2's did, gives common numbers a single token and splits rarer ones wherever its learned merges fall, so the model may never "see" a number such as 427 as a whole. A fixed rule removes the randomness but not the misalignment. GPT-4's tokenizer groups digits from the left:
 - "12" becomes ["12"] (1 token)
 - "123" becomes ["123"] (1 token)
-- "1234" becomes ["12", "34"] (2 tokens)
+- "1234" becomes ["123", "4"] (2 tokens)
 - "12345" becomes ["123", "45"] (2 tokens)
 
-The model has learned patterns for "12" and "34" separately, but their combination "1234" is an entirely different representation.
+The same piece "123" stands for 123 in the second number, 1,230 in the third, and 12,300 in the fourth, so what a token means depends on how many digits follow it.
 
 **Problem 2: Loss of positional information**
 
@@ -258,7 +258,7 @@ Small numbers (1-100) appear millions of times in training data. Large numbers (
 **Solutions:**
 1. **Chain-of-thought**: Step-by-step computation reduces errors
 2. **Calculators as tools**: The agent calls an external calculator
-3. **Specialized tokenizers**: Some research models use character-level tokenization for numbers
+3. **Digit-level tokenization**: LLaMA 1 and 2, PaLM, and Gemma 3 split every number into single digits, so each digit keeps one consistent token
 
 ---
 
@@ -299,9 +299,9 @@ All these strategies rely on accurate token counting.
 
 ### Token Counting in Production Systems
 
-For effective context management, accurate token count estimation is critically important. Count with the tokenizer that matches the model you are calling, since a count from the wrong tokenizer is wrong by 10% to 30% and the error is not in a consistent direction.
+For effective context management, accurate token count estimation is critically important. Count with the tokenizer that matches the model you are calling, since a count from another model's tokenizer can be off in either direction, by an amount that depends on the text and the language.
 
-Count two things separately: a single text, and a whole message chain including role markers and tool definitions. The second is what actually fills the context window, and it is routinely 15% larger than summing the message bodies.
+Count two things separately: a single text, and a whole message chain including role markers and tool definitions. The second is what actually fills the context window. Its overhead over the summed message bodies grows with the number of messages and tool definitions, so measure it on real requests.
 
 **Prompt efficiency analysis** is based on measuring the character-to-token ratio. If a prompt shows 3.5+ characters per token, this indicates predominantly English text. A ratio of 2.5-3.5 suggests mixed content, and below 2.5 indicates a large amount of Cyrillic or other multi-byte characters. This metric helps optimize language choice for prompts.
 
@@ -313,9 +313,9 @@ Real-world systems often need to estimate request cost before execution. For thi
 
 ### When the Tokenizer Changes Under You
 
-The price per token assumes the token count stays still, and across model generations it does not. Anthropic's newer tokenizers produce about 30% more tokens than their predecessors for the same text: a passage that came to roughly 10,000 tokens on Sonnet 4.6 comes to roughly 13,000 on Sonnet 5, and Haiku 5.5 shows a similar increase over Haiku 4.5. A 30% inflation is invisible on a price sheet and fully visible on the invoice.
+The price per token assumes the token count stays still, and across model generations it does not. Anthropic's 2026 tokenizer change is the worked case. Its new tokenizer produced about 30% more tokens than its predecessor for the same text: a passage that came to roughly 10,000 tokens on Sonnet 4.6 came to roughly 13,000 on Sonnet 5, and Haiku 5.5 showed a similar increase over Haiku 4.5. A 30% inflation is invisible on a price sheet and fully visible on the invoice.
 
-It cuts both ways. Haiku 5.5 lists at a tenth of Haiku 4.5's input price, so even with 30% more tokens the per-task cost falls sharply; Anthropic puts the reduction at about 75% on typical workloads. A model whose list price is unchanged but whose tokenizer grew, on the other hand, is a price rise nobody announced.
+It cuts both ways. At launch Haiku 5.5 listed at a tenth of Haiku 4.5's input price, so even with 30% more tokens the per-task cost fell sharply; Anthropic put the reduction at about 75% on typical workloads. A model whose list price is unchanged but whose tokenizer grew, on the other hand, is a price rise nobody announced.
 
 The only reliable comparison is measured. Take a sample of your real prompts and outputs, tokenize them with each candidate model's own tokenizer or count endpoint, and multiply by each model's rates. Comparing rates alone across a tokenizer change gets the size of the saving, and sometimes its direction, wrong.
 

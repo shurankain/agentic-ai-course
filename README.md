@@ -1,4 +1,4 @@
-# Agentic AI Course (2025-2026)
+# Agentic AI Course
 
 > A course on building production AI agents, for engineers working in any language.
 > From Transformer fundamentals to multi-agent orchestration, RLHF, and production deployment.
@@ -12,7 +12,7 @@
 - Architects designing enterprise agent systems
 - Anyone preparing for AI/ML engineering interviews
 
-The lessons teach concepts that hold in any language. Code examples are short Python or Java sketches built on standard libraries and protocol formats, and [00_Home](./00_Home.md#languages-and-code) sets out where Python, Java, Rust, and TypeScript fit.
+The lessons teach concepts that hold in any language. Code examples are short Python or Java sketches built on standard libraries and protocol formats, with NumPy in the interview exercises, and [00_Home](./00_Home.md#languages-and-code) sets out where Python, Java, Rust, and TypeScript fit.
 
 ## Why This Course
 
@@ -82,7 +82,20 @@ Start with [01. LLM Basics](./01_LLM_Fundamentals/01_LLM_Basics.md) and follow t
 
 Start from [00_Home.md](./00_Home.md) for the seven-part map, or the [Table of Contents](./Table_of_Contents.md), which links to all 121 lessons and lists the topics inside each one.
 
-Lessons are numbered and grouped by module directory, so the reading order is the file order. Each lesson stands on its own, and where a topic is covered in depth elsewhere the text names the module. Read it on GitHub, in Obsidian, or in any Markdown viewer.
+Lessons are numbered and grouped by module directory, and the learning path above suggests an order by level. Each lesson stands on its own, and where a topic is covered in depth elsewhere the text names the module. Read it on GitHub, in Obsidian, or in any Markdown viewer.
+
+## Using This Course with an AI Assistant
+
+The course has two layers. The lessons are written for people. On top of them sits an agent layer that gives a model working on your project fast, selective access to the same material. Most of it points into the lessons by file and heading instead of repeating them, and the decision principles also cite dated evidence from the claim registry, some of which no lesson discusses yet:
+
+- [llms.txt](./llms.txt), the entry point: one line per lesson with its path, its title, and three to five terms that appear in it
+- [context/00_Agent_Bootstrap.md](./context/00_Agent_Bootstrap.md), short working rules for a model, and [context/01_Decision_Principles.md](./context/01_Decision_Principles.md), the course's decision principles
+- [context/Decision_Index.yaml](./context/Decision_Index.yaml), an index of every lesson section and what it is for, meant to be searched and never loaded whole
+- six decision cards in [context/cards/](./context/cards/) and six reading profiles in [context/profiles/](./context/profiles/), each profile a short reading list for one kind of project
+- [context/Claim_Registry.yaml](./context/Claim_Registry.yaml), each registered figure with its setup, its source, and every place the course states it
+- [GLOSSARY.md](./GLOSSARY.md), the terms the course uses in a specific sense, shared by both layers
+
+To use it, point your assistant at `llms.txt` or at the bootstrap, and let it open one lesson section at a time when a decision calls for it. The layer is a prototype. In a November 2026 pilot on small projects, adding it changed average scores by less than the noise between reruns of a single task, with a small gain for the smaller model, single decisions moved in both directions, and the models never opened the deeper files. Module 11, Evaluating Context Interventions reports the pilot as a worked case, and the cards stay candidates until a larger evaluation shows where they help.
 
 ## Author
 

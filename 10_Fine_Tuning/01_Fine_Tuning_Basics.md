@@ -82,7 +82,7 @@ Two terms collide here. An RL policy is learned action-selection behavior inside
 
 ## Data Requirements
 
-**Quantity:** minimum 50-100 examples for an effect, optimally 500-1000, more than 10K rarely yields proportional improvement.
+**Quantity:** as rules of thumb rather than measured thresholds, 50-100 examples show an effect, 500-1000 are a common target, and past 10K the gains rarely keep pace with the data. Train on growing subsets of your own data to see where the curve flattens.
 
 **Quality matters more than quantity:** 200 carefully prepared examples are better than 2000 of dubious quality.
 

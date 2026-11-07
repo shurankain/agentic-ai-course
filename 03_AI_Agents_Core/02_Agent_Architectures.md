@@ -6,7 +6,7 @@ Choosing an architecture is more than a technical decision. It determines how th
 
 This chapter covers the evolution of AI agent architectures: from simple reactive systems to complex cognitive architectures inspired by human reasoning.
 
-Simon Willison's definition has become the industry standard for its precision: **"An LLM agent runs tools in a loop to achieve a goal."** LLM, tools, loop, goal. Everything else is implementation detail. The architectures below are different strategies for how that loop operates.
+Simon Willison's definition, from September 2025, is short and precise: **"An LLM agent runs tools in a loop to achieve a goal."** LLM, tools, loop, goal. Everything else is implementation detail. The architectures below are different strategies for how that loop operates.
 
 A useful framing for why these architectures matter comes from Karpathy's **Software 1.0 / 2.0 / 3.0** taxonomy (talk at Y Combinator's AI Startup School, June 2025): Software 1.0 is code written by humans. Software 2.0 is neural network weights, trained instead of written. Software 3.0 is natural-language prompts that program LLMs. Agent architectures carry that idea past a single call: they determine how agents plan, reason, and act when assembling solutions.
 
@@ -89,7 +89,7 @@ The cycle repeats until the agent reaches a final answer or exhausts the iterati
 
 ### Strengths of ReAct
 
-The main advantage of ReAct is **reasoning transparency**. A developer can inspect at any point what the agent was thinking and why it made a particular decision. This is what makes debugging tractable and understanding system behavior. In production systems, ReAct agent logs enable rapid problem diagnosis and prompt improvement.
+The main advantage of ReAct is **reasoning transparency**. A developer can inspect at any point what the agent was thinking and why it made a particular decision. This makes debugging and understanding system behavior tractable. In production systems, ReAct agent logs enable rapid problem diagnosis and prompt improvement.
 
 ReAct also stands out for its **simplicity of implementation**. No complex planning or memory mechanisms are needed: a well-formulated prompt and an execution loop are sufficient. A minimalist implementation can fit in 50-100 lines of code.
 
@@ -183,9 +183,9 @@ The Reflector analyzes failed attempts. It looks for root causes of errors, form
 
 Unlike ReAct and Plan-and-Execute, Reflexion necessarily uses memory. Without memory, reflection is meaningless: lessons must be stored somewhere.
 
-Reflexion memory stores not raw data but high-level insights: "When working with API X, the request rate limit must be considered," "Tasks of type Y are better decomposed into subtasks," "Tool Z often fails on large inputs."
+In the paper, the memory holds verbal reflections on failed trials of the same task, such as "the function ignores empty input", and is capped at one to three of them (Shinn et al., NeurIPS 2023, arXiv 2303.11366). Before each new attempt, the agent reads those reflections and changes its approach.
 
-Before each new attempt, the agent retrieves relevant lessons from memory and uses them to improve its approach.
+Keeping general lessons across tasks, such as "When working with API X, the request rate limit must be considered" or "Tasks of type Y are better decomposed into subtasks", is an extension the paper did not test. ExpeL (Zhao et al., AAAI 2024, arXiv 2308.10144) built it: the agent drew insights from a set of training tasks and recalled them on new ones.
 
 ### When Reflexion is Particularly Useful
 
@@ -199,7 +199,7 @@ Reflexion delivers the best results in specific scenarios:
 
 **4. Patterns of success and failure**: tasks where there are recurring types of errors and successful strategies. Debugging often falls into the same categories of problems. API integration has typical error patterns (rate limits, authentication, malformed requests).
 
-**5. Long-term application**: if the agent solves many similar tasks, accumulated reflections pay off. For one-off tasks, the Reflexion overhead may be unjustified.
+**5. Long-term application**: if the agent solves many similar tasks and keeps its lessons across them, as ExpeL does, accumulated reflections pay off. For one-off tasks, the Reflexion overhead may be unjustified.
 
 **Typical use cases:**
 - Code generation with automated tests
@@ -210,22 +210,22 @@ Reflexion delivers the best results in specific scenarios:
 
 ### Reflexion's Connection to Meta-Learning: Learning to Learn
 
-Reflexion implements **meta-learning** (learning to learn) for LLM agents.
+Reflexion is often read as **meta-learning** (learning to learn) for LLM agents. The reading holds within one task, across its trials. Across tasks it needs a memory that outlives the task, as in ExpeL.
 
 **What is Meta-Learning:** In traditional machine learning, a model learns to solve a specific task. In meta-learning, the model learns **how to learn**, it acquires the ability to quickly adapt to new tasks.
 
 **Reflexion as Meta-Learning** achieves this through three mechanisms:
 
-**1. Learning from Self-Generated Experience**: the agent generates a training signal from its own experience, without labeled data from experts. After a failure, it analyzes: "Why did I fail? What did I learn?" These insights become meta-knowledge: "For tasks of type X, approach Y works better than Z."
+**1. Learning from Self-Generated Experience**: the agent generates a training signal from its own experience, without labeled data from experts. After a failure, it analyzes: "Why did I fail? What did I learn?" These insights guide its next attempt at the task.
 
-**2. Fast Adaptation (Few-Shot Learning)**: after accumulating reflections, the agent shows rapid improvement on similar tasks. Without reflections, each new task requires the same number of attempts. With Reflexion, the number of attempts drops sharply for familiar task types.
+**2. Fast Adaptation (Few-Shot Learning)**: after one or more failed trials, the agent improves on the same task within a few attempts. The paper measured gains across trials of a task and reported no transfer to other tasks.
 
-**3. Episodic Memory as Meta-Knowledge**: memory stores not specific solutions ("the answer to task X is 42") but generalized lessons ("recursive tasks benefit from memoization," "on API timeout use exponential backoff").
+**3. Episodic Memory as Meta-Knowledge**: a memory of generalized lessons ("recursive tasks benefit from memoization," "on API timeout use exponential backoff") instead of specific solutions ("the answer to task X is 42") is what would carry experience to new tasks. Reflexion's own memory keeps the reflections of one task.
 
 **Formal connection to MAML:** Model-Agnostic Meta-Learning finds parameter initializations for fast adaptation. Reflexion achieves a similar effect **without modifying model weights**, using prompt conditioning. This is a form of **in-context meta-learning**.
 
 **Practical implications:**
-1. **Transfer learning**: reflections from one task type improve performance on similar ones
+1. **Transfer learning**: lessons carried from one task type to similar ones can help, as ExpeL showed, and Reflexion itself did not test it
 2. **Curriculum learning**: start with simple tasks, accumulate reflections, transition to complex ones
 3. **Memory organization**: organize reflections by task type (coding_lessons, research_strategies, general_patterns) for efficient retrieval
 
@@ -271,7 +271,7 @@ A **rollout** in LATS is a way to assess how promising a tree node is by "lookin
 
 **2. LLM-guided Rollout**: using a language model for intelligent trajectory completion. The model generates a plausible continuation from the current state to the final answer. Produces more realistic estimates, but each rollout requires an expensive LLM call.
 
-**3. Truncated Rollout with Value Function**: a hybrid approach: a short rollout of a few steps plus state evaluation via a value function. Balances accuracy and speed. This is the standard approach in AlphaGo and similar systems.
+**3. Truncated Rollout with Value Function**: a hybrid approach: a short rollout of a few steps plus state evaluation via a value function. Balances accuracy and speed. AlphaGo used a related mix: it scored each leaf by combining its value network's estimate with the outcome of a fast rollout played to the end of the game (Silver et al., Nature, 2016), and AlphaGo Zero dropped the rollouts and kept the value network alone.
 
 ### Value Function: State Evaluation
 
@@ -287,7 +287,7 @@ The value function V(s) estimates the "value" of a state: the expected reward fr
 
 LATS is the most computationally expensive of the architectures discussed. Each iteration requires multiple model calls: generating candidates, evaluating each one, possibly reflecting.
 
-**Cost estimate:** With typical parameters (3-5 candidates per node, tree depth 5, width 4), a single task can require approximately 100 LLM calls. This is orders of magnitude more expensive than ReAct (5-10 calls) or Plan-and-Execute (10-20 calls).
+**Cost estimate:** With typical parameters (3-5 candidates per node, tree depth 5, width 4), a single task can require approximately 100 LLM calls. That is 10 to 20 times the calls of ReAct (5-10 calls) and 5 to 10 times those of Plan-and-Execute (10-20 calls).
 
 **LATS is justified when:**
 - The cost of error is high (critical decisions, financial transactions)
@@ -352,11 +352,11 @@ The choice of search strategy critically affects ToT efficiency. Each strategy h
 
 **When to use DFS:** solutions are deep, memory is limited, any valid solution is sufficient.
 
-**Beam Search**: a practical trade-off that retains the k best nodes at each level (typically k=3-5). This limits the breadth of exploration. This makes the search manageable. Beam search is the standard choice for most production ToT systems.
+**Beam Search**: a practical trade-off that retains the k best nodes at each level (typically k=3-5). Limiting the breadth of exploration keeps the search manageable, which makes beam search the usual starting point for a tree search with a fixed budget.
 
 ### Monte Carlo Tree Search and LLMs
 
-MCTS (Monte Carlo Tree Search): the algorithm that gained fame in AlphaGo: also finds application in LLM agents. MCTS adds statistical sampling and exploration/exploitation balancing to tree search.
+MCTS (Monte Carlo Tree Search), the algorithm that gained fame in AlphaGo, also finds application in LLM agents. MCTS adds statistical sampling and exploration/exploitation balancing to tree search.
 
 The MCTS cycle consists of four phases:
 
@@ -397,14 +397,14 @@ Most agent architectures (ReAct, Plan-and-Execute, LATS) interleave reasoning wi
 
 The architecture has three components:
 1. **Planner**: generates the full plan with all tool calls in a single LLM pass
-2. **Worker**: executes all planned tool calls sequentially (no LLM involved)
+2. **Worker**: executes the planned tool calls in order, filling each #E placeholder with the earlier result; a tool can itself be a language-model call
 3. **Solver**: takes the original query, the plan, and all tool results, and generates the final answer in one LLM pass
 
 **Token efficiency:** On HotpotQA, ReWOO used about 5x fewer tokens than ReAct (Xu et al., 2023), because intermediate observations are not fed back into the LLM's context. The saving grows with the number and size of tool results a task needs. In ReAct, each tool result is added to the growing prompt; in ReWOO, results are consumed only once at the end. ReWOO also showed 4% accuracy improvement on HotpotQA.
 
-**Trade-off:** ReWOO is fragile when later steps depend on earlier results. If step 3 needs the output of step 1 to formulate its query, ReWOO cannot adapt: the plan was generated before any execution. This makes ReWOO best suited for queries where the plan is predictable: parallel data lookups, information gathering from known sources, batch tool calls where the inputs are all derivable from the original query.
+**Trade-off:** ReWOO is fragile when the next step depends on what an earlier result says. A step can take an earlier result as its input, because the planner writes placeholders (#E1, #E2) that are filled in before the later calls run (Xu et al., arXiv 2305.18323). The structure of the plan, though, is fixed before any execution, so an empty result, an unexpected answer, or an environment the planner cannot see does not change which steps run. The paper's own limitation is a task such as finding an object in an unfamiliar room, where a planner without observations has to enumerate every possible plan. This makes ReWOO best suited for queries where the plan is predictable: parallel data lookups, information gathering from known sources, and chains of lookups whose shape is known in advance.
 
-**When to choose ReWOO over ReAct:** When you need to minimize LLM calls and costs, when tool calls are independent of each other, and when the plan structure is predictable. When to choose ReAct: when tool results inform subsequent decisions, when the plan must adapt to intermediate findings.
+**When to choose ReWOO over ReAct:** When you need to minimize LLM calls and costs and the plan structure is predictable, including chains where one lookup feeds the next. When to choose ReAct: when tool results decide which step comes next, when the plan must adapt to intermediate findings.
 
 ### O1-style Reasoning: Inference-time Compute
 
@@ -465,13 +465,13 @@ Practical advice: start simple (ReAct or basic CoT), add Self-Consistency for im
 
 ## The Augmented-LLM Progression (Anthropic, 2024)
 
-Anthropic's "Building Effective Agents" guide introduced the most influential framework for deciding how much complexity an agent system actually needs. The core insight: **"Find the simplest solution. Agentic systems often trade latency and cost for better task performance, and this trade-off is only worth making when simpler approaches are insufficient."**
+Anthropic's "Building Effective Agents" guide (December 2024) set out a framework for deciding how much complexity an agent system actually needs. The core insight: **"Find the simplest solution. Agentic systems often trade latency and cost for better task performance, and this trade-off is only worth making when simpler approaches are insufficient."**
 
 The progression defines three levels:
 
 **Level 1: Augmented LLM.** A single model with retrieval (RAG), tools (function calling), and memory. No orchestration framework, no multi-step loops. The model processes the request, optionally calls tools, and returns a response. This handles the majority of production use cases: customer support, document analysis, code generation, data extraction.
 
-**Level 2: Workflows.** Deterministic orchestration of multiple LLM calls. Prompt chaining (output of one LLM call becomes input to the next), routing (a classifier directs to specialized handlers), parallelization (multiple LLM calls run concurrently on different aspects). The key property: the flow is predictable and testable, a developer designs the graph of operations, and the LLM operates within each node. LangGraph's graph model is the canonical implementation.
+**Level 2: Workflows.** Deterministic orchestration of multiple LLM calls. Prompt chaining (output of one LLM call becomes input to the next), routing (a classifier directs to specialized handlers), parallelization (multiple LLM calls run concurrently on different aspects). The key property: the flow is predictable and testable, a developer designs the graph of operations, and the LLM operates within each node. Graph-based orchestration libraries such as LangGraph implement this level, and the guide itself suggests starting with direct API calls before adopting a framework.
 
 **Level 3: Agents.** An autonomous loop where the LLM itself decides the next action at each step. The system is adaptive. It can change strategy based on intermediate results. But it is also less predictable, more expensive, and harder to debug. Use agents only when the task genuinely requires dynamic decision-making that cannot be encoded in a workflow.
 
@@ -491,7 +491,7 @@ Every agent architecture discussed in this chapter (ReAct, Plan-and-Execute, Ref
 
 **Plan-and-Execute loop example:** User asks "Compare revenue of Apple and Microsoft for Q3 2025." The planner produces a plan: [1. Search Apple Q3 2025 revenue, 2. Search Microsoft Q3 2025 revenue, 3. Compare figures and format a table]. The executor then works through each step sequentially, passing results forward. The loop is two-phase: one LLM call for planning, then N tool calls for execution, with optional replanning if a step fails.
 
-**Reflexion loop example:** An agent writes a Python function. Unit tests fail on empty input. The reflector analyzes: "The function does not handle the edge case for empty input: it raises an IndexError instead of returning an empty list." The actor revises the code to handle the edge case. Tests pass. The lesson ("always guard for empty collections in list-processing functions") is stored in episodic memory for future tasks.
+**Reflexion loop example:** An agent writes a Python function. Unit tests fail on empty input. The reflector analyzes: "The function does not handle the edge case for empty input: it raises an IndexError instead of returning an empty list." The actor revises the code to handle the edge case. Tests pass. Keeping the general lesson ("always guard for empty collections in list-processing functions") for future tasks takes a memory that outlives this task, which Reflexion's own memory does not provide.
 
 The underlying pattern is the same across all architectures (observe, think, act) but the balance between planning depth and execution speed varies. ReAct optimizes for fast iteration with no upfront planning. Plan-and-Execute invests in a plan to reduce wasted iterations. Reflexion invests in post-hoc analysis to improve future iterations. Understanding this shared loop makes it easier to combine architectures: a Plan-and-Execute outer loop with ReAct inner execution and Reflexion meta-learning is a common production pattern.
 
@@ -511,7 +511,7 @@ These patterns are mentioned individually across earlier sections (ReAct mention
 
 A practical multi-agent pattern for tasks that decompose into independent subtasks: dispatch all subtasks in parallel, then aggregate results.
 
-The architecture is a DAG (Directed Acyclic Graph) with a barrier sync: the orchestrator fans out subtasks to parallel workers, each worker processes independently, and the orchestrator waits for all workers before aggregating (fan-in). Wall-clock time equals the slowest subtask, not the sum. This makes this the most cost-efficient multi-agent pattern for parallelizable work.
+The architecture is a DAG (Directed Acyclic Graph) with a barrier sync: the orchestrator fans out subtasks to parallel workers, each worker processes independently, and the orchestrator waits for all workers before aggregating (fan-in). Wall-clock time equals the slowest subtask, not the sum, which makes this the lowest-latency multi-agent pattern for parallelizable work. It saves time and no money: every worker's tokens are billed, plus the aggregation step.
 
 **Common applications:** code review (parallel analysis of different files), research (parallel web searches on different aspects), data analysis (parallel queries to different sources), document processing (parallel summarization of different sections).
 
@@ -557,11 +557,11 @@ Cognitive architectures are most appropriate for long-lived agents that accumula
 
 ---
 
-## Agent-Computer Interface (ACI): A New Paradigm from Anthropic
+## Agent-Computer Interface (ACI)
 
 ### Rethinking Agent-Computer Interaction
 
-In 2024, Anthropic introduced the concept of **Agent-Computer Interface (ACI)**: a new paradigm for designing tools for AI agents. While the traditional approach to tool use focuses on API calls, ACI takes a broader view: how to make the entire computing environment accessible to an agent.
+The term **Agent-Computer Interface (ACI)** comes from the SWE-agent paper (Yang et al., arXiv 2405.15793, May 2024), and Anthropic's guide "Building Effective Agents" (December 2024) applied it to the design of tools for agents. While the traditional approach to tool use focuses on API calls, ACI takes a broader view: how to make the entire computing environment accessible to an agent.
 
 **Key insight:** Just as a UI (User Interface) is designed for human convenience, ACI should be designed for AI convenience. What is intuitive to a human (visual interfaces, context menus) may be inconvenient for an agent, and vice versa.
 
@@ -587,12 +587,12 @@ The ACI paradigm differs from traditional tool integration in several fundamenta
 
 ### Practical ACI Implementation
 
-**Computer Use Tools (Anthropic)**: a reference ACI implementation. Anthropic released a set of versioned tools (computer_20241022, text_editor_20241022, bash_20241022) that provide the agent with unified access to the computing environment.
+**Computer Use Tools (Anthropic)**: the visual fallback that the principles above rank last. In October 2024 Anthropic released a set of versioned tools (computer_20241022, text_editor_20241022, bash_20241022) that gave the agent a whole desktop through screenshots, pixel coordinates, and keystrokes, with a file editor and a shell beside them. The editor and the shell follow the principles above, and the computer tool is what an agent falls back on where no structured interface exists. SWE-agent (Yang et al., arXiv 2405.15793, May 2024) shows the structured end: purpose-built commands to view, search, and edit files, with a linter that rejects a malformed edit. Later versions replaced the 2024 tools, so the tool version belongs in configuration.
 
 **Key features:**
-- **Versioned tool types**: tools are versioned for backward compatibility (when the API changes, old versions continue to work)
+- **Versioned tool types**: each tool type carries a date, and a newer model can reject an older version, as Claude Opus 5.5 rejected an older computer-use tool in October 2026 (Module 03, Computer Use Agents)
 - **Composite capabilities**: one tool combines multiple capabilities (the computer tool includes mouse, keyboard, screenshot)
-- **Environment awareness**: tools know about their environment (screen size, OS, available applications)
+- **Environment awareness**: the caller tells the tool the display size, and the agent learns the rest of the environment from screenshots
 
 ### When to Use the ACI Approach
 
@@ -660,7 +660,7 @@ Time is not critical (minutes): **LATS** with deep search.
 
 One-off tasks: **ReAct** or **Plan-and-Execute**.
 
-Recurring task types: **Reflexion** (accumulated experience pays off).
+Recurring task types: **Reflexion** with a memory kept across tasks (accumulated experience pays off).
 
 Long-lived personalized agent: **Cognitive architecture** (complexity is justified).
 
@@ -692,7 +692,7 @@ In practice, pure architectures are rare. Successful production systems combine 
 
 ## The Execution Plane Is a Separate Layer
 
-Every architecture in this chapter describes how an agent decides. None of them says where the resulting commands run, and the usual answer, one container per agent for the life of the session, was never a design decision so much as the obvious default. Two releases in August 2026 argued for treating execution as its own layer, and the argument holds regardless of which vendor you use.
+Every architecture in this chapter describes how an agent decides. None of them says where the resulting commands run, and the usual answer, one container per agent for the life of the session, was never a design decision so much as the obvious default. Two releases in August 2026, Cloudflare's runtime below and Microsoft's Orchard further down, argued for treating execution as its own layer, and the argument holds regardless of which vendor you use.
 
 **Cloudflare `@cloudflare/computer`** gives the agent a single interface to files, commands, and network while the platform picks the runtime per operation. A lightweight **isolate** handles file manipulation and data processing, using `just-bash` to translate shell into JavaScript. A full **container** handles npm, native binaries, and Linux dependencies. Both share one SQLite-backed virtual filesystem, populated from object storage or source control and exposed to the container over a FUSE mount, with changes synced back. The stated design target is that containers carry **under 10% of an agent's work**.
 
@@ -716,13 +716,13 @@ OpenAI's **Dots**, shown at DevDay on September 29, 2026, were the consumer-faci
 
 ### Training inside the harness that runs production
 
-**Microsoft Orchard**, open-sourced the same week, manages a Kubernetes sandbox with files, commands, network, and REST APIs, usable for collecting trajectories, supervised training, post-training, reinforcement learning, and evaluation. Model calls from Codex, OpenClaw, or ZeroClaw are intercepted by proxy, so the model trains inside the real harness rather than against a dataset.
+**Microsoft Orchard**, which Microsoft Research open-sourced in August 2026 after describing it in "Orchard: An Open-Source Agentic Modeling Framework" (arXiv 2605.15040), manages a Kubernetes sandbox with files, commands, network, and REST APIs, usable for collecting trajectories, supervised training, post-training, reinforcement learning, and evaluation. Model calls from Codex, OpenClaw, or ZeroClaw are intercepted by proxy, so the model trains inside the real harness rather than against a dataset.
 
-This addresses a mismatch the earlier architectures in this chapter make easy to overlook. A classical training set shows question and answer pairs. An agent works in a loop where each tool call mutates the environment, the next observation depends on that mutation, and an evaluator judges the end state. A model trained on pairs and deployed into a loop is being asked to do something it never practised. Keeping one environment across training and evaluation is the direct fix. Orchard's own benchmark results remain Microsoft research numbers, while the framework and the approach are independently checkable.
+This addresses a mismatch the earlier architectures in this chapter make easy to overlook. A classical training set shows question and answer pairs. An agent works in a loop where each tool call mutates the environment, the next observation depends on that mutation, and an evaluator judges the end state. A model trained on pairs and deployed into a loop is being asked to do something it never practised. Keeping one environment across training and evaluation is the direct fix. The benchmark scores in the Orchard paper are its authors' own, while the framework and the approach are open to independent checks.
 
 ### Persistent environments and what they cost
 
-Cursor Builds prepares environments in advance and forks warm machines. Grok Bot gives an agent a persistent cloud computer that works across applications and runs on a schedule. Both trade a startup cost for a state-management problem.
+Two products of 2026 show the trade. Cursor's Builds prepared environments in advance and forked warm machines, and xAI's Grok Bot gave an agent a persistent cloud computer that worked across applications and ran on a schedule. Both traded a startup cost for a state-management problem.
 
 A persistent agent accumulates files, cookies, credentials, running processes, unfinished task state, and sometimes a stale error that outlives the task that produced it. That environment needs a TTL, snapshot and rollback, base-image patching, secret scanning, permission revocation, and guaranteed destruction. Browser cold start, repository clone, and dependency install all land inside the latency a user perceives, so token generation speed accounts for only part of the wait.
 
@@ -747,7 +747,7 @@ The following table summarizes the key characteristics of each architecture disc
 
 ## Key Takeaways
 
-1. **The execution plane is a separate layer from the model plane.** The architectures in this lesson describe how an agent decides; none of them says where its commands run. Choosing the runtime per operation rather than per session lets a short edit skip container startup, pushes a dangerous command into stricter isolation, and lets the model change without an infrastructure change. Cloudflare's target of containers covering under 10% of an agent's work is a useful calibration for how skewed that distribution is.
+1. **The execution plane is a separate layer from the model plane.** The architectures in this lesson describe how an agent decides; none of them says where its commands run. Choosing the runtime per operation rather than per session lets a short edit skip container startup, pushes a dangerous command into stricter isolation, and lets the model change without an infrastructure change. Cloudflare's stated design target of containers carrying under 10% of an agent's work is a vendor goal, so measure the split on your own runs.
 
 2. **Reproducing an agent failure means reproducing the run, not the prompt.** Behaviour depends on model version, prompt, tools, external state, permissions, and the order actions happened in. Anything less than the whole trace is a guess.
 
@@ -765,7 +765,7 @@ The following table summarizes the key characteristics of each architecture disc
 
 9. **Tree-of-Thought transforms linear reasoning into trees**. The ability to backtrack is critical for tasks where an error mid-reasoning is fatal.
 
-10. **Self-Consistency is a simple way to improve reliability**. Majority voting across several independent reasoning chains often yields a better result than a single perfect chain.
+10. **Self-Consistency is a simple way to improve reliability**. Majority voting across several independent reasoning chains often yields a better result than a single greedily decoded chain.
 
 11. **O1-style reasoning blurs the boundary** between model and agent. When the model itself can "think longer," external agent architectures can be simplified.
 

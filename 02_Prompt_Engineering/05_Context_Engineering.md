@@ -37,7 +37,7 @@ Before diving into strategies, it is essential to understand a counterintuitive 
 
 The practical implication is architectural: critical instructions belong at the start of the context (system prompt), key constraints should be repeated at the end (the "sandwich" pattern), and important retrieved documents should not be buried between less relevant ones. When assembling context for an agent, the ordering of information is not cosmetic. It directly affects the quality of reasoning.
 
-This effect intensifies with context length. At 4K tokens, the middle is still reasonably attended. At 128K tokens, information in the middle may effectively be invisible. For long-context applications, hierarchical summarization or progressive disclosure (loading detail on demand) outperforms simply concatenating all available text.
+The effect does not wait for long contexts. With 20 retrieved documents, about 4K tokens, GPT-3.5-Turbo answered 75.8% of questions correctly when the relevant document came first and 53.8% when it sat tenth, and extended-context models showed the same drop (Liu et al., "Lost in the Middle", TACL 2024, arXiv 2307.03172). Newer models reduced the effect by amounts that differ between models, so measure it at the lengths you use. For long-context applications, hierarchical summarization or progressive disclosure (loading detail on demand) outperforms simply concatenating all available text.
 
 ---
 
@@ -47,7 +47,7 @@ Karpathy and his followers identified four core context management strategies: *
 
 ### 1. WRITE, Persisting Outside the Context
 
-**Problem:** The context window is limited (8K-200K tokens in 2024, about 1M at the frontier by 2026); information is lost between sessions.
+**Problem:** The context window is limited (8K to 2M tokens in 2024, about 1M at the frontier by 2026); information is lost between sessions.
 
 **Solution:** Write important information to external storage.
 
@@ -176,7 +176,7 @@ Adaptive context assembly for each query, balance between completeness and relev
 
 ## MCP as Context Engineering Infrastructure
 
-The **Model Context Protocol (MCP)** maps directly to the WSCI framework: MCP Resources enable SELECT (discovering and retrieving external context), MCP Tools enable WRITE (persisting results to external systems), and MCP Prompts enable COMPRESS (pre-structured context templates). MCP standardizes context engineering across tools, IDEs, and agent frameworks: the same MCP server works identically in Claude Code, Cursor, or any custom agent. For the full MCP architecture and ecosystem, see Module 05, MCP Basics.
+The **Model Context Protocol (MCP)** maps directly to the WSCI framework: MCP Resources enable SELECT (discovering and retrieving external context), MCP Tools enable WRITE (persisting results to external systems), and MCP Prompts enable COMPRESS (pre-structured context templates). MCP standardizes context engineering across tools, IDEs, and agent frameworks: the same MCP server works in Claude Code, Cursor, or a custom agent to the extent each client implements the features the server uses, since client and server declare their capabilities when they connect (MCP specification, lifecycle section). For the full MCP architecture and ecosystem, see Module 05, MCP Basics.
 
 ### Agentic Search as Context Engineering
 
@@ -215,13 +215,13 @@ Through 2025 and 2026, context engineering shifted from static pipelines toward 
 
 In traditional RAG, the context assembly pipeline is fixed: query, then embed, then retrieve, then inject into prompt. The same pipeline runs for every query regardless of what the agent actually needs. Self-directed context engineering gives the agent control over its own context.
 
-**Letta's LLM-as-OS paradigm** takes this furthest: the agent manages a three-tier memory system (Core Memory always in prompt, Archival Memory out-of-context, agent-editable via tool calls). The agent decides when to write to memory, when to search its archives, and when to forget, through explicit tool calls, not pipeline logic. See Module 03, Memory Systems for details.
+**Letta's LLM-as-OS paradigm** takes this furthest: the agent manages a three-tier memory system: Core Memory always in the prompt, Recall Memory holding the searchable message history, and Archival Memory for long-term facts outside the context, the last two read and written through tool calls. The agent decides when to write to memory, when to search its archives, and when to forget, through explicit tool calls, not pipeline logic. See Module 03, Memory Systems for details.
 
 **Claude Code's compaction pattern** illustrates a more practical approach: when the conversation context nears a configurable limit, the system automatically summarizes earlier turns into a compressed representation. The agent continues working with the summary + recent context. A session can then run longer than the window allows, at the cost of whatever the summary leaves out.
 
-**Dreaming (Anthropic, May 2026)** extends self-directed context to an offline dimension. Between sessions, a background process analyzes the agent's past interactions, identifies recurring patterns, and rewrites memory blocks to improve future performance. This is self-directed context engineering applied to the agent's own experience: it optimizes what the agent knows before the next task begins. See Module 03, Memory Systems for details.
+**Dreaming (Anthropic, May 2026)**, previewed for Anthropic's managed agents, extended self-directed context to an offline dimension. Between sessions, a scheduled job reviewed past sessions and memory stores, merged duplicates, dropped stale entries, and wrote the result to a separate memory store that people can audit. This is self-directed context engineering applied to the agent's own experience: it optimizes what the agent knows before the next task begins. See Module 03, Memory Systems for details.
 
-**Claude Messages API: inline system records (Opus 4.8 and later, including Opus 5 and Fable 5).** The Claude Messages API now accepts `system` records inside the `messages[]` array, not just at the top-level `system` parameter. This means the system prompt can be changed mid-conversation without breaking prefix cache. For agentic loops, this is a practical context engineering advancement: an orchestrator can inject updated system instructions (e.g., new constraints, tool availability changes, phase transitions) at any point in the conversation while retaining cache efficiency for all preceding turns. Previously, any system prompt modification invalidated the entire prefix cache, forcing a full recomputation.
+**System instructions in the middle of a conversation.** With Claude Opus 4.8, Anthropic's Messages API began accepting `system` records inside the `messages[]` array as well as in the top-level `system` parameter, for that model and its successors. The system prompt could then change mid-conversation without breaking the prefix cache. For agentic loops, this is a practical context engineering advancement: an orchestrator can inject updated system instructions (e.g., new constraints, tool availability changes, phase transitions) at any point in the conversation while retaining cache efficiency for all preceding turns. Previously, any system prompt modification invalidated the entire prefix cache, forcing a full recomputation.
 
 **Agent Teams** decompose a complex task so that each sub-agent receives only the context relevant to its subtask. Instead of one agent with an overloaded context, multiple agents each have focused, high-quality context. This is the ISOLATE strategy applied to context engineering, see Module 04, Multi-Agent System Fundamentals.
 
@@ -233,9 +233,9 @@ The common thread: context engineering is shifting from something engineers buil
 
 In an agentic loop where the LLM is called 10-20 times per task, every wasted token compounds. Token budget management is the discipline of controlling what enters the context and how much of the window it consumes.
 
-**Just-in-time tool loading** is the highest-impact optimization. Rather than loading all tool descriptions into every LLM call (a common pattern in early agent frameworks), the system includes only the tools relevant to the current step, and it can choose them in two ways. A selector outside the model can pick them before each call: rule-based (keyword matching on the query), semantic (embed the query, match against tool description embeddings), or LLM-based (a cheap model routes to relevant tools). Or the model can search for them itself: tool definitions are marked as deferred, the model starts with only a search tool, and the definitions it finds are loaded into context. Anthropic's tool search feature works the second way. In Anthropic's description of it ("Introducing advanced tool use on the Claude Developer Platform", November 24, 2025), an agent with more than 50 MCP tools used about 77K tokens of context before any work began, and about 8.7K with tool search, a reduction of about 89% (the post rounds it to 85%). That is a vendor example from one setup; measure the saving on your own tool set.
+**Just-in-time tool loading** is the highest-impact optimization. Rather than loading all tool descriptions into every LLM call (a common pattern in early agent frameworks), the system includes only the tools relevant to the current step, and it can choose them in two ways. A selector outside the model can pick them before each call: rule-based (keyword matching on the query), semantic (embed the query, match against tool description embeddings), or LLM-based (a cheap model routes to relevant tools). Or the model can search for them itself: tool definitions are marked as deferred, the model starts with only a search tool, and the definitions it finds are loaded into context. Anthropic's tool search feature works the second way. In Anthropic's description of it ("Introducing advanced tool use on the Claude Developer Platform", November 24, 2025), an agent with more than 50 MCP tools used about 77K tokens of context before any work began, and about 8.7K with tool search, which the post reported as an 85% reduction, though its own token counts work out to about 89%. That is a vendor example from one setup; measure the saving on your own tool set.
 
-**Tool description budgeting:** Each tool description consumes 200-500 tokens. A common rule of thumb, with no study behind the number: keep tool descriptions under about **10% of the available context window**. For a 128K context model, that is 12.8K tokens, roughly 25-60 tools before tool descriptions alone crowd out actual task context. Past that point dynamic filtering usually pays for its complexity. Check tool-selection accuracy as the tool count grows.
+**Tool description budgeting:** In the vendor post above, 50-plus MCP tools took about 72K tokens of definitions, and five servers with 58 tools took about 55K, roughly 950 to 1,400 tokens per tool. A common rule of thumb, with no study behind the number: keep tool descriptions under about **10% of the available context window**. For a 128K context model, that is 12.8K tokens, about 10 tools of that size before tool descriptions alone crowd out actual task context. Past that point dynamic filtering usually pays for its complexity. Check tool-selection accuracy as the tool count grows.
 
 **Dynamic context filtering** selects which context elements to include based on the current step. The three approaches below trade off speed against filtering accuracy; most production systems use semantic filtering as the best compromise between latency and relevance.
 
@@ -300,7 +300,7 @@ In April 2026, Karpathy published **LLM Wiki**, a concept that quickly went vira
 - **Query**: search the wiki + synthesize an answer with citations back to sources
 - **Lint**: health-check: find contradictions, outdated data, orphan pages, coverage gaps
 
-**When LLM Wiki beats RAG:** For small-to-medium knowledge bases (hundreds to low thousands of documents) where questions require synthesis across multiple sources. A compiled wiki with pre-computed cross-references enables answers that naive RAG, which retrieves individual chunks without understanding their relationships: simply cannot produce. Karpathy's key insight: "The tedious part of maintaining a knowledge base is not the reading or the thinking: it's the bookkeeping." LLMs do not tire of bookkeeping.
+**When LLM Wiki beats RAG:** For small-to-medium knowledge bases (hundreds to low thousands of documents) where questions require synthesis across multiple sources. A compiled wiki with pre-computed cross-references enables answers that naive RAG, which retrieves individual chunks without their relationships, cannot produce. Karpathy's key insight: "The tedious part of maintaining a knowledge base is not the reading or the thinking: it's the bookkeeping." LLMs do not tire of bookkeeping.
 
 **When RAG still wins:** Large corpora (millions of documents), real-time data that changes continuously, cases where provenance and citation to exact source passages are required, and any scenario where the knowledge base does not fit in the context window even as a compiled wiki. See Module 06, Advanced RAG for the full taxonomy.
 
@@ -308,19 +308,9 @@ The two approaches are complementary: LLM Wiki for curated, synthesis-heavy know
 
 ---
 
-## Related Topics
-
-- Prompt Optimization: foundational prompt techniques
-- Module 06, RAG Basics: the SELECT strategy in detail
-- Module 04, Multi-Agent System Fundamentals: the ISOLATE strategy
-- Module 03, Memory Systems: the WRITE strategy
-- Module 05, MCP Basics: standardized context engineering protocol
-
----
-
 ## Key Takeaways
 
-1. **Context engineering often pays more than a model upgrade.** Many failures trace to missing, stale, or misplaced context, and the same model scores differently on SWE-bench depending on its scaffolding alone. Invest in better context before switching models.
+1. **Check the context before upgrading the model.** Many failures trace to missing, stale, or misplaced context. Measure any context or harness change against rerun noise: in the harness study cited at the start of this lesson, swapping harnesses moved cost per task far more than it moved outcomes.
 
 2. **4 WSCI Strategies:** **W**RITE (persist outside context), **S**ELECT (choose only relevant), **C**OMPRESS (reduce without losing meaning), **I**SOLATE (split across agents). Every context management decision maps to one of these.
 
@@ -328,7 +318,7 @@ The two approaches are complementary: LLM Wiki for curated, synthesis-heavy know
 
 4. **Self-directed context engineering**: agents increasingly manage their own context through agent-editable memory, automatic compaction, and subagents with their own windows. What an agent writes into its future context is a write path to check (Module 03, Memory Systems).
 
-5. **Token budget management** is mandatory for production agents. Just-in-time tool loading (about 89% fewer tokens in one vendor example), a context budget for tool descriptions (about 10% is a common starting point), semantic filtering for dynamic context selection.
+5. **Token budget management** is mandatory for production agents. Just-in-time tool loading (77K tokens of context cut to 8.7K in one vendor example), a context budget for tool descriptions (about 10% is a common starting point), semantic filtering for dynamic context selection.
 
 6. **LLM Wiki is the anti-RAG pattern** for curated, synthesis-heavy knowledge bases. RAG wins for large corpora and real-time data. Both are complementary.
 

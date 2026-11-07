@@ -6,7 +6,7 @@ The history of AI assistants in programming began with simple autocomplete, sugg
 
 This chapter examines the spectrum from interactive assistants (Cursor, Copilot) to fully autonomous agents (Devin, OpenHands). Understanding the capabilities and limitations of each approach is critical for an AI architect making tooling decisions for a development team.
 
-As Simon Willison observed in November 2025, "AI coding agents crossed from 'mostly works' to 'actually works'", a point many in the industry came to treat as the category's commercial inflection. Benchmarks ran out soon after. SWE-bench Verified saturated in the summer of 2026, with Claude Fable 5 at 95.0% on June 9 (independently confirmed) and Opus 5 at about 96% in July, and by October 2026 the top systems from Anthropic and OpenAI sat within a fraction of a point of each other on harder benchmarks, inside the margin of error. The capability is real, and the ranking between the top systems is something these benchmarks could not settle.
+Simon Willison wrote in a blog note on January 4, 2026 that GPT-5.2 and Opus 4.5 "in November represent an inflection point" for coding agents, a moment many in the industry came to treat as the category's commercial turn. Benchmarks ran out soon after. SWE-bench Verified saturated in the summer of 2026, with Claude Fable 5 at 95.0% on June 9 (independently confirmed) and Opus 5 at about 96% in July, and by October 2026 the top systems from Anthropic and OpenAI sat within a fraction of a point of each other on harder benchmarks, inside the margin of error. The capability is real, and the ranking between the top systems is something these benchmarks could not settle.
 
 ---
 
@@ -107,7 +107,7 @@ Open-source agents such as OpenHands (formerly OpenDevin) let a team self-host t
 
 Four features of Claude Code are worth reading as agent-architecture patterns, because each answers a failure mode this module describes. **Sub-agents** partition work so parallel effort does not contend, which is the decomposition lever Module 04 identifies as the thing that actually helps. **Checkpoints** make an autonomous edit revertible, converting a destructive action into a recoverable one. **Hooks** put deterministic code on either side of a tool call, which is where a policy check belongs, ahead of the side effect and outside the model's judgement. **Scheduled routines** turn an agent from a request handler into a persistent process, which brings the state-management costs Module 03, Agent Architectures covers under the execution plane. Project memory files such as CLAUDE.md, MCP servers for databases and APIs, and extended thinking before acting complete the toolkit. A memory file loads into every session, so its effect on the agent's work is measured like any other change to the context (Module 11, Evaluating Context Interventions).
 
-By 2026 the shapes were converging: hosted agents gained computer use, browsers, and persistent environments that survive across sessions (OpenAI acquired Ona, formerly Gitpod, for that in June 2026), and IDE vendors added cloud agents of their own. On benchmarks, Claude Code with Claude Sonnet 4 scored 72.7% on SWE-bench Verified in mid-2025, and later models reached about 96% in July 2026 on a benchmark OpenAI had stopped reporting in February because of flawed tests and contamination (see Benchmarks below).
+By 2026 the shapes were converging: hosted agents gained computer use, browsers, and persistent environments that survive across sessions (OpenAI acquired Ona, formerly Gitpod, for that in June 2026), and IDE vendors added cloud agents of their own. On benchmarks, Claude Sonnet 4 scored 72.7% on SWE-bench Verified with Anthropic's minimal scaffold of a bash tool and a file-editing tool, not inside Claude Code (Claude 4 announcement, May 22, 2025), and later models reached about 96% in July 2026 on a benchmark OpenAI had stopped reporting in February because of flawed tests and contamination (see Benchmarks below).
 
 ---
 
@@ -140,7 +140,7 @@ The key point: evaluation is **functional**, not textual. The agent does not nee
 
 Scale AI built SWE-bench Pro in 2025 to be harder than Verified: larger multi-file changes, more diverse repositories, and public and private (commercial) splits. It went through the same cycle in a year. OpenAI recommended it in February 2026, then audited its public split in July and found about 30% of the tasks broken. Scale's revised V2 (September 2026) removed 89 invalid tasks, repaired hundreds, and locked network access, and a frontier agent resolved 99.4% of it at launch.
 
-One rule when quoting any coding benchmark: name the harness. In October 2026 three figures circulated as "the best SWE-bench Pro score" and differed by more than 40 points: 89.9% from vendor-reported runs with each lab's own scaffolding, 59.1% to 61.5% on Scale's standardized public set, and 47.1% on Scale's private commercial set.
+One rule when quoting any coding benchmark: name the harness. In October 2026 three figures circulated as "the best SWE-bench Pro score" and differed by more than 40 points: 89.9% from vendor-reported runs with each lab's own scaffolding, 59.1% to 61.5% on Scale's standardized public set in summer runs that predate V2, and 47.1% on Scale's private commercial set.
 
 ### HumanEval: Basic Coding
 
@@ -154,7 +154,7 @@ One rule when quoting any coding benchmark: name the harness. In October 2026 th
 **Limitations:**
 - Tasks are too simple: frontier models have nearly saturated this benchmark
 - Does not reflect real-world work
-- SWE-bench has largely replaced HumanEval as the meaningful coding benchmark
+- From 2024 to 2026 SWE-bench took over from HumanEval as the coding benchmark labs reported, until it was used up in turn
 
 ### MBPP (Mostly Basic Python Problems)
 
@@ -387,7 +387,7 @@ A distinct category emerged in 2025 and 2026: agents that operate directly in th
 
 For an enterprise buyer that turns into five specific questions, none of which an acquisition announcement answers: what the data-processing terms say, who the subprocessors are, which model provider actually served a given request behind the routing layer, whether traces and skills can be exported, and whether an exit path has been tested rather than assumed. Ask them before the integration deepens, because the answers get harder to change once the tooling is embedded.
 
-The fifth question got a worked answer within weeks. OpenAI announced it would end Cursor's access to its models on November 12, 2026, invoking a change-of-ownership clause and citing past contract disputes with Musk's companies. Cursor said OpenAI models carried about 5% of its traffic, which made the cut survivable for Cursor and still disruptive for any customer whose workflow was tuned to an OpenAI model inside it. Read it from the buyer's side: a tool that routes across vendors inherits every vendor's contract terms with the tool's owner, and a change of owner can remove a model from your stack without anything changing in your own contract.
+The fifth question got a worked answer within weeks, when OpenAI announced that it would end Cursor's access to its models, invoking a change-of-ownership clause and citing past contract disputes with Musk's companies. Cursor said OpenAI models carried about 5% of its traffic, a share small enough for Cursor to absorb and large enough to disrupt any customer whose workflow was tuned to an OpenAI model inside it. Read it from the buyer's side: a tool that routes across vendors inherits every vendor's contract terms with the tool's owner, and a change of owner can remove a model from your stack without anything changing in your own contract.
 
 **Composing agents by shape.** Many teams combine agents instead of choosing one: an IDE agent for interactive editing, a terminal agent for repository-wide automation, and a cloud agent for batch tasks. The split that lasts is between interactive work, with a person in the loop in real time, and autonomous work that is assigned and reviewed later.
 
@@ -413,7 +413,7 @@ The phrase "1000x developer" has entered the discourse, but the reality is more 
 
 This creates a new **"Orchestrator" role** distinct from the traditional "Coder" role. The orchestrator writes specifications, reviews agent output, manages context, and makes architectural decisions. The shift is from "how do I implement this?" to "how do I specify this clearly enough for agents to implement?", which is a return to the core skill of software engineering: clear thinking about requirements.
 
-**The cost reality, as dated history.** Uber's chief technology officer confirmed in the spring of 2026 that the company had exhausted its planned 2026 AI budget by April, after Claude Code spread across its roughly 5,000 engineers, from 32% of them in February to 84% classified as agentic coding users by March. Reported costs ran from $500 to $2,000 per engineer per month, and internal leaderboards ranked engineers by usage (reported by The Information and Forbes, May 2026). Usage-based tools with incentives to use them more can consume a budget faster than they generate value, so set per-engineer budgets and cost alerts, route routine tasks to cheap models, and plan AI tool spend as infrastructure capacity.
+**The cost reality, as dated history.** Uber's chief technology officer confirmed in the spring of 2026 that the company had exhausted its planned 2026 AI budget by April, after Claude Code spread across its roughly 5,000 engineers, from 32% of them in February to 84% classified as agentic coding users by March. Forbes put the average at $150 to $250 per engineer a month, with power users at $500 to $2,000, and internal leaderboards ranked engineers by usage (reported by The Information in April 2026 and by Forbes on May 17, 2026). Usage-based tools with incentives to use them more can consume a budget faster than they generate value, so set per-engineer budgets and cost alerts, route routine tasks to cheap models, and plan AI tool spend as infrastructure capacity.
 
 ---
 
@@ -426,7 +426,7 @@ AI-generated code introduces attack vectors that do not exist in human-written c
 LLMs sometimes suggest package names that do not exist. Attackers monitor these hallucinated names, register them on PyPI/npm/RubyGems with malicious payloads, and wait for developers (or agents) to install them. This is a documented and actively exploited supply chain attack vector.
 
 **How it works:**
-1. An LLM generates code with `import acme-utils-pro`, a plausible but non-existent package
+1. An LLM generates code with `import acme_utils_pro` and a matching `acme-utils-pro` dependency, a plausible but non-existent package
 2. Attackers monitor LLM outputs (via public code, forums, research) to identify commonly hallucinated names
 3. They register `acme-utils-pro` on PyPI with malware (credential theft, backdoor, cryptominer)
 4. Developers or automated agents run `pip install acme-utils-pro`: the attack succeeds

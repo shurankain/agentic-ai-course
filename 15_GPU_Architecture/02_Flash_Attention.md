@@ -2,7 +2,7 @@
 
 ## The Quadratic Complexity Problem of Attention
 
-The attention mechanism in Transformer requires computing interactions between every pair of positions, N^2 values. At N = 512, that is 262 thousand values. At N = 4096: 16 million. At N = 32768: over a billion. At N = 128000 (Claude, GPT-5): 16 billion.
+The attention mechanism in Transformer requires computing interactions between every pair of positions, N^2 values. At N = 512, that is 262 thousand values. At N = 4096: 16 million. At N = 32768: over a billion. At N = 128000: 16 billion.
 
 Quadratic complexity created a dual problem: computation time grew quadratically, and memory for storing the attention matrix also grew quadratically. For a 32K token sequence, the attention matrix occupied gigabytes of memory for each layer, for each head.
 
@@ -34,7 +34,7 @@ The central observation: softmax can be computed incrementally. Instead of obtai
 
 Softmax admits decomposition. Online softmax, an algorithm known since the 1960s, allows recalculating softmax as new data arrives by correcting through the difference of maxima.
 
-Flash Attention uses online softmax to process small blocks that fit in SRAM:
+Flash Attention uses online softmax to process small blocks that fit in SRAM. In the loop order of FlashAttention-2:
 1. Loads a block of Q into SRAM
 2. Iteratively loads blocks of K, V
 3. Computes partial attention in SRAM
@@ -51,7 +51,7 @@ Flash Attention partitions the attention matrix into small tiles, processes each
 
 Block size is chosen so that blocks of Q, K, V and intermediate computations fit in the SRAM of a single SM. Typical sizes are 64x64 or 128x128 elements.
 
-The outer loop iterates over blocks of Q. For each Q block, the inner loop traverses all blocks of K and V. Each Q element "sees" all K elements: full attention is preserved.
+The outer loop iterates over blocks of Q. For each Q block, the inner loop traverses all blocks of K and V. Each Q element "sees" all K elements: full attention is preserved. The original FlashAttention ran these loops the other way round, with K and V blocks outside and Q blocks inside, and rewrote each partial output in HBM on every outer step. FlashAttention-2 swapped them (Dao, "FlashAttention-2", ICLR 2024).
 
 ### Online Softmax: The Key Innovation
 
@@ -84,7 +84,7 @@ The key insight: the exponential multiplier of the maximum difference corrects a
 
 For the backward pass, standard attention stores the softmax matrix, O(N^2) memory for each layer.
 
-Flash Attention uses a radical approach: instead of storing this matrix, it recomputes it during the backward pass. Yes, this doubles the computation. But computation is cheap, and memory is expensive.
+Flash Attention uses a radical approach: instead of storing this matrix, it recomputes it during the backward pass. This adds FLOPs: in the FlashAttention paper's GPT-2 medium benchmark on an A100, forward and backward took 75.2 GFLOPs against 66.6 for standard attention, about 13% more, while HBM traffic fell from 40.3 GB to 4.4 GB (Dao et al., NeurIPS 2022, arXiv 2205.14135). Computation is cheap, and memory is expensive.
 
 For long sequences, memory savings far outweigh the additional computation. Even with recomputation, Flash Attention is often faster than the standard implementation, so great is the gain from reducing IO.
 
@@ -95,10 +95,10 @@ For long sequences, memory savings far outweigh the additional computation. Even
 For a 2048-token sequence, standard attention consumes ~16 MB per matrix (one head, FP32). Flash Attention requires only O(N) memory.
 
 At sequence length 4096:
-- Standard attention: ~64 MB per head
-- Flash Attention: ~32 KB per head (only blocks in SRAM)
+- Standard attention: ~64 MB per head for the attention matrix in HBM
+- Flash Attention: no N x N matrix at all, only per-row softmax statistics, tens of KB per head, while the blocks stay in on-chip SRAM
 
-A ~2000x savings. This enables:
+Setting those two figures side by side overstates the end-to-end gain, because Q, K, V, and the output take memory either way. The FlashAttention paper measured up to 20x less memory than exact attention baselines (Dao et al., NeurIPS 2022), and the project's README gives 10x at 2K tokens and 20x at 4K. This enables:
 - Increasing batch size
 - Using longer contexts
 - Training larger models on fewer GPUs
@@ -109,7 +109,7 @@ Verify in a profile that you actually got it, because a silent fallback to the m
 
 Flash Attention not only saves memory. It is faster, and the speedup grows with sequence length, because the memory traffic it avoids grows with the attention matrix. The original paper measured 3x on GPT-2 training at sequence length 1K (Dao et al., NeurIPS 2022), and FlashAttention-2 ran about 2x faster than the first version on A100. Measure the gain at your own sequence lengths, head dimensions, and GPU.
 
-Counterintuitively: an algorithm that performs more computation (recomputation) runs faster. But computations in SRAM run at ~19 TB/s, while IO to HBM is only ~3 TB/s. Reducing IO outweighs the additional computation.
+Counterintuitively: an algorithm that performs more computation (recomputation) runs faster. On an A100, the FlashAttention paper estimated on-chip SRAM bandwidth at about 19 TB/s against 1.5-2.0 TB/s for HBM. Reducing IO outweighs the additional computation.
 
 ### Accuracy: Bit-Identical Results
 
@@ -147,7 +147,7 @@ Flash Attention 3 (2024) uses the capabilities of the Hopper architecture (H100)
 
 **Asynchronous execution via warp specialization.** FA3 divides warps into producers (data loading via TMA: Tensor Memory Accelerator) and consumers (computation on Tensor Cores). Producers asynchronously prefetch the next block while consumers process the current one. This hides memory latency almost completely.
 
-**FP8 support with incoherent processing.** Native FP8 (E4M3) support using the H100 Transformer Engine. The "incoherent processing" technique applies random orthogonal transformations to Q/K before FP8 quantization, reducing quantization error. Result: FP8 attention with quality nearly indistinguishable from FP16.
+**FP8 support with incoherent processing.** Native FP8 (E4M3) support using the H100 Transformer Engine. The "incoherent processing" technique applies random orthogonal transformations to Q/K before FP8 quantization, reducing quantization error. Result: FP8 attention with 2.6x lower numerical error than a baseline FP8 attention (Shah et al., "FlashAttention-3", arXiv 2407.08608).
 
 **Hardware-specific optimizations:**
 - WGMMA (Warp Group Matrix Multiply-Accumulate) instructions for maximum Tensor Core throughput
@@ -186,7 +186,7 @@ Each GPU generation has needed its own rewrite of the attention kernel, because 
 
 FlashAttention-4, presented by Tri Dao at Hot Chips in August 2025 and published in March 2026 (Zadouri et al., "FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling", arXiv 2603.05451), answered with four changes: a cheaper approximation of the exponential, a softmax that rescales only when the running maximum grows enough to threaten numerical stability, deeper pipelining across Blackwell's asynchronous matrix instructions, and a tile scheduler that evens out the load from causal masks and variable sequence lengths. The paper reports up to 1.3x the speed of NVIDIA's cuDNN 9.13 attention on B200 in BF16, about 71% of peak, with the largest gains at sequence lengths of 4K and above.
 
-The pattern outlasts the kernel. When one unit's throughput grows faster than the others, the bottleneck moves, and the algorithm gets redesigned around the new one, which is why each FlashAttention version is tied to a hardware generation.
+The pattern outlasts the kernel. When one unit's throughput grows faster than the others, the bottleneck moves, and the algorithm gets redesigned around the new one, which is why FlashAttention-3 and FlashAttention-4 are each tied to a hardware generation. FlashAttention-2 reworked the partitioning on the same A100 the first version targeted.
 
 ---
 
@@ -211,7 +211,7 @@ Supported sizes: 16 x 16 x 16 (primary), 8 x 32 x 16 and 32 x 8 x 16 (alternativ
 
 CUDA provides a C++ API through the nvcuda::wmma namespace. The programmer describes matrix fragments, then invokes synchronous operations for loading, multiplication, and storage. Each thread in the warp automatically receives the required portion of data.
 
-Flash Attention uses these WMMA instructions for the matrix multiplications QxK and ScoresxV, achieving full Tensor Core performance.
+Flash Attention issues lower-level Tensor Core instructions for QxK and ScoresxV instead of the WMMA API, through CUTLASS building blocks on Ampere and the WGMMA instructions described above on Hopper. FlashAttention-2 reached 50-73% of the A100's peak and FlashAttention-3 about 75% of the H100's, short of full Tensor Core performance.
 
 ### Evolution of Tensor Cores
 
@@ -315,7 +315,7 @@ Simply use F.scaled_dot_product_attention instead of a manual implementation: Py
 
 ### Hugging Face Transformers
 
-The Transformers library automatically uses Flash Attention when available. When loading a model via AutoModelForCausalLM, the parameter attn_implementation="flash_attention_2" is specified along with torch_dtype=torch.float16 to enable optimized attention.
+The Transformers library uses PyTorch's scaled dot product attention by default. A FlashAttention backend is selected explicitly when the model is loaded, and the library's documentation lists the current option names.
 
 ### vLLM and Inference Engines
 
@@ -329,7 +329,7 @@ Serving engines such as vLLM, SGLang, and TensorRT-LLM use Flash Attention or ke
 
 **Specific architectures:** Some attention variants (e.g., with certain sparse patterns) are not directly supported.
 
-**Hardware limitations:** Flash Attention requires a GPU with sufficient shared memory and Tensor Core support. On older GPUs (pre-Volta), support is limited.
+**Hardware limitations:** Flash Attention requires a GPU with sufficient shared memory and Tensor Core support. FlashAttention-2 requires an Ampere-generation GPU or newer, with a separate reduced port for Turing (project README), and older GPUs fall back to other attention kernels.
 
 ## Key Takeaways
 
@@ -347,4 +347,4 @@ Serving engines such as vLLM, SGLang, and TensorRT-LLM use Flash Attention or ke
 
 7. **Hardware-aware design.** An efficient algorithm accounts for specific hardware characteristics: SRAM size, bandwidth at each memory level, Tensor Core features.
 
-8. **Practical impact.** Flash Attention enabled long contexts in modern LLMs. Without this optimization, 128K contexts in Claude or GPT-4 would be impractical.
+8. **Practical impact.** Flash Attention enabled long contexts in modern LLMs. Without this optimization, contexts of 100K tokens and more would be impractical.

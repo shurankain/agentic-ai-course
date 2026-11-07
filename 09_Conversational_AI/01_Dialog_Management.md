@@ -12,7 +12,7 @@ The basic unit of dialog is a turn. The user speaks: one turn; the system respon
 
 ### Speech Act Theory
 
-Linguists John Austin and John Searle developed the theory that utterances are actions, not merely information transfer.
+The philosophers J. L. Austin (How to Do Things with Words, 1962) and John Searle (Speech Acts, 1969) developed the theory that an utterance performs an action as well as conveying information.
 
 **Three levels of a speech act:**
 - **Locutionary** (what is said): "It's cold in here" becomes a proposition about temperature
@@ -54,7 +54,7 @@ State is everything the system "remembers" about the conversation.
 
 ### State Transitions
 
-Each user message triggers a transition. From "greeting," upon detecting an intent, then to "information gathering." When all slots are filled, then to "confirmation." Upon agreement, then to "execution." For complex dialogs, state graphs or trees work better than finite state machines.
+Each user message triggers a transition. From "greeting," upon detecting an intent, then to "information gathering." When all slots are filled, then to "confirmation." Upon agreement, then to "execution." For complex dialogs, a single flat machine multiplies its states and transitions, and the hierarchical state machines described below split it into nested sub-flows.
 
 ### State Machine Approaches
 
@@ -150,7 +150,7 @@ Conversations cross boundaries: from bot to human, from one agent to another, fr
 
 **Bot-to-human handoff.** Triggered by: repeated failures (3+ failed understanding attempts), explicit user request ("talk to a human"), detected frustration (sentiment analysis or escalation keywords), high-stakes decisions (the bot cannot authorize a refund above $500). The handoff must include: full conversation transcript, extracted intent and slot values, the specific point of failure, and any system-side context (user account details, order history). The human agent should never ask the user to repeat information.
 
-**Agent-to-agent handoff.** In multi-agent systems, one agent may need to transfer the conversation to a specialist. The triage agent determines that this is a billing issue and hands off to the billing agent. The handoff contract: the receiving agent gets the conversation history, the current state (intent, filled slots), and a handoff reason. The receiving agent should acknowledge the handoff: "I see you have a billing question about order #12345. Let me help with that." Not: "Hi! How can I help you?", which signals context loss and erodes trust. See Module 04, MAS Patterns for the handoff pattern in multi-agent systems.
+**Agent-to-agent handoff.** In multi-agent systems, one agent may need to transfer the conversation to a specialist. The triage agent determines that this is a billing issue and hands off to the billing agent. The handoff contract: the receiving agent gets the conversation history, the current state (intent, filled slots), and a handoff reason. The receiving agent should acknowledge the handoff: "I see you have a billing question about order #12345. Let me help with that." Not: "Hi! How can I help you?", which signals context loss and erodes trust. See Module 04, Multi-Agent System Patterns for the handoff pattern in multi-agent systems.
 
 **Cross-channel handoff.** User starts on web chat, continues on the phone. The context must follow. Implementation: store the session state in a channel-agnostic format (not tied to WebSocket session or HTTP request), index by user identity, and load it when the user is authenticated on any channel. The user experience: "I see you were chatting with us about your delivery. Let me pick up where we left off."
 

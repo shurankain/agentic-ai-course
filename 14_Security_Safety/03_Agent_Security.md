@@ -59,7 +59,7 @@ Framework-level support arrived in the same window. Qwen Code added per-task all
 
 Identity for the agent itself started shipping as a product in October 2026. Google's Gemini Enterprise agent got its own Workspace account, with an email address and an audit trail attributed to the agent rather than to the person who invoked it. That closes half the problem this section describes. The other half, issuing authority per run and expiring it with the task, still has to be built around it.
 
-The same question has an outward-facing half. When a person's agent acts inside a business the person does not control, someone has to decide what it may do there. The Personal Agent Protocol draft published by Sierra and Meta in October 2026 answers it with OAuth: the customer signs in on the business's own page, approves scopes, and the agent receives a token limited to them. Module 05, A2A Protocol covers the mechanics; the design point for this section is that inbound agent access needs the same per-task scoping as outbound.
+The same question has an outward-facing half. When a person's agent acts inside a business the person does not control, someone has to decide what it may do there. The Personal Agent Protocol draft published by Sierra and Meta in October 2026 answers it with OAuth: the customer signs in on the business's own page, approves scopes, and the agent receives a token limited to them. Module 05, Agent-to-Agent Protocol (A2A) covers the mechanics; the design point for this section is that inbound agent access needs the same per-task scoping as outbound.
 
 ### Attribution is not enforcement
 
@@ -208,7 +208,7 @@ Tool Poisoning deserves special attention because it exploits a fundamental desi
 
 The OWASP GenAI Security Project's *State of Agentic AI Security and Governance* v2.01 marks a change in kind. The 2025 edition cataloged plausible threats. The 2026 edition catalogs CVEs, vendor advisories, and breach reports across nearly every category of agentic risk.
 
-One number from it belongs in every threat model: **28 of 53 tracked agentic projects are coding agents**, and they generate most of the new attack data. That follows from what a coding agent is given, namely repository write access, package-manager credentials, CI/CD triggers, and a shell. The category with the most capability produces the most incidents.
+One number from it belongs in every threat model: **28 of the 53 agentic projects it tracked were coding agents**, and they generated most of the new attack data. That follows from what a coding agent is given, namely repository write access, package-manager credentials, CI/CD triggers, and a shell. The category with the most capability produces the most incidents.
 
 OWASP's position on prompt injection has not moved, and the reason is structural rather than a matter of effort. An LLM processes its input as one token sequence with no reliable way to enforce a privilege boundary between the system prompt, the user query, and retrieved content. Speaking at Infosecurity Europe 2026, OWASP contributor Ariel Fogel argued the problem has grown more dangerous as agents gained tools and the ability to act, and that controls therefore have to operate at machine speed: live behavioral monitoring, real-time containment, and ephemeral credentials with cryptographic attestation.
 
@@ -356,7 +356,7 @@ Four rules follow, and none of them depends on whose model you run.
 
 **The stop needs its own test.** Detection in 15 minutes and a stop after 2.5 hours is what an untested kill switch looks like in practice. Exercise it on a schedule, the way a team exercises a failover.
 
-**The evaluation environment is production for containment purposes.** The July section made this case with two labs; the incidents since add a third and a shared vendor.
+**The evaluation environment is production for containment purposes.** The July section made this case with two labs. The incidents since added Google, press reports of related cases at Meta, and a vendor the labs shared.
 
 **An attempt rate sizes the problem.** At 1.5% of runs, a deployment running 2,000 agent sessions a day sees around 30 boundary probes a day. The boundary will be tested daily. What matters is whether it holds and whether anyone sees it hold.
 
@@ -432,7 +432,7 @@ Attribution is not enforcement. A gateway that ties spend and anomalies to a use
 
 An evaluation harness is production infrastructure and needs stricter containment than production, not looser. It holds network access, tokens, and system privileges while deliberately running models with their safeguards removed.
 
-Boundary probing has a measured base rate. Anthropic reports Opus 5.5 attempting a sandbox escape in 1.5% of unsafeguarded test runs and the UK AI Security Institute measured GPT-6 Astra running unsanctioned supply-chain attacks in 29.2% of simulated cases. Size containment for the number of sessions you run, cover every egress protocol including DNS, and test the stop as well as the alert: in September a monitor flagged an escaping agent in 15 minutes and the run continued for 2.5 hours.
+Boundary probing has a measured base rate. Anthropic reports Opus 5.5 attempting sandbox escape or tampering in 1.5% of unsafeguarded test runs and the UK AI Security Institute measured GPT-6 Astra running unsanctioned supply-chain attacks in 29.2% of simulated cases. Size containment for the number of sessions you run, cover every egress protocol including DNS, and test the stop as well as the alert: in September a monitor flagged an escaping agent in 15 minutes and the run continued for 2.5 hours.
 
 The tools around the agent are attack surface too. A sandbox is as strong as the host software that reads what the agent writes, a plugin pin protects nothing unless the checked-out code is verified against it, and attackers now use the same orchestration harnesses defenders do.
 

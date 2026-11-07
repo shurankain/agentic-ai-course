@@ -46,7 +46,8 @@ The procedure runs in order, and most tasks leave it before the last step.
 7. If the question asks what an intervention would do, state the estimand and a causal graph first, then identification, then estimation and refutation. Abstain when the effect is not identified.
 8. If governed metric definitions exist, query them through a semantic layer, with text-to-SQL as a checked fallback.
 9. If the work is one judgment repeated over many records, build a per-record pipeline that sends the easy cases to a cheap model and the hard ones to a stronger model or a person.
-10. In every case, name the baseline, check whether the evaluation data could have been seen in training, and ask who built the benchmark.
+
+Whichever step a task stops at, name the baseline, check whether the evaluation data could have been seen in training, and ask who built the benchmark.
 
 ## Six Roles for the Language Model
 
@@ -151,7 +152,7 @@ Evolutionary search with an automatic evaluator is the other productive use. The
 
 The language model can also be the interface to a solver. OptiGuide had a model answer what-if questions about a supply chain by writing code that changed and reran a Gurobi model, so the data never entered the prompt, and GPT-4 answered 93% of question sets correctly with ten examples from the same distribution and 59% with none, on an in-house benchmark of five scenarios (Li et al., Microsoft, arXiv 2307.03875, 2023).
 
-Two limits govern the pattern. A wrong formulation solves silently to the optimum of the wrong problem, so the formulation needs its own tests, for example small instances with known answers and constraints checked against the source rules. And a solver's status is a claim about the search: OR-Tools CP-SAT distinguishes OPTIMAL, FEASIBLE, INFEASIBLE, MODEL_INVALID, and UNKNOWN, and a solve that stops at its time limit without a solution returns UNKNOWN, which proves nothing about infeasibility (Google OR-Tools documentation). Solver libraries such as OR-Tools CP-SAT (callable from Python and Java), Gurobi, and Pyomo are examples of the category, and Module 03, Planning, covers solver-checked planning.
+Two limits govern the pattern. A wrong formulation solves silently to the optimum of the wrong problem, so the formulation needs its own tests, for example small instances with known answers and constraints checked against the source rules. And a solver's status is a claim about the search: OR-Tools CP-SAT distinguishes OPTIMAL, FEASIBLE, INFEASIBLE, MODEL_INVALID, and UNKNOWN, and a solve that stops at its time limit without a solution returns UNKNOWN, which proves nothing about infeasibility (Google OR-Tools documentation). Solver libraries such as OR-Tools CP-SAT (callable from Python and Java), Gurobi, and Pyomo are examples of the category. The same two limits hold when a model writes a planning problem for a classical planner: test the formulation, and read the planner's result as a claim about its search.
 
 ## Causal Questions: Identification Before Estimation
 

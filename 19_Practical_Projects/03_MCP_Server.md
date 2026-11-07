@@ -12,7 +12,7 @@ Every AI provider (OpenAI, Anthropic, Google) has its own format for connecting 
 
 **Resources**: read-only data (knowledge base articles). URI identification (kb://articles/oauth-guide), MIME type, discovery (the client learns about available data), templates for dynamic content.
 
-**Tools**: actions that change state (search, create, update records). JSON Schema parameter descriptions allow the model to understand usage.
+**Tools**: functions the model decides to call, either read-only like search or mutating like creating and updating records. JSON Schema parameter descriptions allow the model to understand usage.
 
 **Prompts**: ready-made templates for common scenarios. Simplify onboarding: instead of crafting a query, the user selects a prompt like "Summarize article" or "Answer question from knowledge base".
 
@@ -168,6 +168,6 @@ Transport evolution: stdio for local integrations, Streamable HTTP (2025) for re
 
 OAuth 2.1 authorization enables secure multi-tenant MCP servers with scoped access control, token expiration, and revocation.
 
-Production-readiness requires more than a basic implementation, logging, progress reporting, caching, security measures.
+Production-readiness requires more than a basic implementation: logging, progress reporting, caching, and security measures.
 
 Extensibility: easy to add new resources and tools. Start with the basics (search, read), then add features.

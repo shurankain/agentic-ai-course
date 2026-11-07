@@ -57,7 +57,7 @@ The three strategies above are the textbook forms. In August 2026 Cursor publish
 
 **It has two stages, not one.** The first is a complexity predictor called Compass, which scores each turn from 0 to 1 by predicting user satisfaction and keeps simple turns on a price-efficient path. Only complex turns reach the second stage, which classifies the turn against a taxonomy of **domains** (backend, database schemas, frontend), **tasks** (bug fixing, commands, testing), and **modifiers** (bounded edits, product questions, visual changes), then picks from a frontier pool using the current request, recent tool calls, and session context.
 
-Splitting the decision matters because the two questions are different. The first stage is a closed question with a probability as its answer, which is the shape of the typed decision endpoints that five vendors shipped in October 2026; Module 08, Structured Output Techniques covers them and how to check their calibration before trusting a threshold. "Is this hard?" is cheap to answer and applies to everything. "Which model is best at this specific kind of hard?" is expensive and only worth asking for the minority of turns where it changes the answer.
+Splitting the decision matters because the two questions are different. The first stage is a closed question with a probability as its answer, which is the shape of the typed decision endpoints that six vendors shipped in October 2026; Module 08, Structured Output Techniques covers them and how to check their calibration before trusting a threshold. "Is this hard?" is cheap to answer and applies to everything. "Which model is best at this specific kind of hard?" is expensive and only worth asking for the minority of turns where it changes the answer.
 
 **The training label comes from what the user did next.** Cursor derives the performance signal from the user's following action: moving on to a new task counts positive, correcting the agent counts negative. That label is combined with actual cost, computed from API pricing and observed token usage. The dataset spans hundreds of thousands of production turns. On calibration, turns in Compass's top range produced a positive signal 96% of the time against 71% in the bottom range. Both rates are measured against the signal Compass was trained on, so they show that the predictor tracks the proxy and leave open how well the proxy tracks correct work.
 
@@ -81,7 +81,7 @@ Cursor's task mix, prompts, tools, cache policy, and audience are also specific 
 
 ### The routing layer is changing hands
 
-If you buy routing rather than build it, note who owns it. Two routing layers changed owner in one quarter of 2026: SpaceX closed its acquisition of Cursor on August 14, and Stripe agreed on August 19 to acquire OpenRouter, which at the time routed more than 10 trillion tokens a day across over 400 models. Stripe's stated rationale, that tokens are "the central currency" of AI builders, turns routing into a metering and payments business. Both buyers pledged neutrality, and within two weeks of the Cursor close OpenAI announced it would cut Cursor off from its models. A router's model menu is therefore partly a function of its owner's contracts. Keep the routing policy, the taxonomy, and the evaluation data that drive it in your own hands, so that moving to another router, or to your own, is a configuration change.
+If you buy routing rather than build it, note who owns it. One routing layer was sold and another agreed to a sale in one quarter of 2026: SpaceX closed its acquisition of Cursor on August 14, and Stripe agreed on August 19 to acquire OpenRouter, which at the time routed more than 10 trillion tokens a day across over 400 models. Stripe's stated rationale, that tokens are "the central currency" of AI builders, turns routing into a metering and payments business. Both buyers pledged neutrality, and within two weeks of the Cursor close OpenAI announced it would cut Cursor off from its models. A router's model menu is therefore partly a function of its owner's contracts. Keep the routing policy, the taxonomy, and the evaluation data that drive it in your own hands, so that moving to another router, or to your own, is a configuration change.
 
 ### Building one: the parts you need
 
@@ -111,15 +111,17 @@ Without controls, an agent can spend an unlimited number of tokens:
 
 ### Budget Allocation Strategy
 
-**Per-Session Budget:**
+**Per-Call Context Budget (illustrative):**
 
 | Category | Budget | Allocation |
 |-----------|--------|------------|
 | System prompt | Fixed | 500-1000 tokens |
 | Retrieved context | Dynamic | 2000-4000 tokens |
 | History | Sliding | Last N turns, max 2000 tokens |
-| Generation | Capped | Max 1000 tokens |
+| Generation | Capped | Max 1000 tokens of answer |
 | Tool responses | Limited | 500 tokens per tool |
+
+These allocations add up to roughly 6,000 to 9,000 tokens for one model call. A session multiplies that by its number of calls, 10 to 20 for a typical agent task and 50 to 100 for a refactoring session (see Agent Billing below), so cap the session separately in tokens or cost. A reasoning model's thinking counts toward its output limit, so a 1,000-token generation cap leaves it little or no room to think: give thinking its own budget.
 
 **Adaptive Budgeting:**
 - Start with a minimal budget
@@ -175,10 +177,7 @@ Not all cached data has the same freshness requirements. A tiered strategy assig
 
 ### Prompt Caching (Provider Feature)
 
-Anthropic and OpenAI offer prompt caching:
-- Caching of system prompt and context
-- Up to 90% discount on cached tokens
-- Automatic for long prompts
+Major providers cache a repeated prompt prefix, such as the system prompt, the tool descriptions, and the shared context, and bill the cached tokens at a fraction of the normal input price. Some apply caching automatically to long prompts and others need explicit cache markers, and the discounts, minimum lengths, and cache lifetimes differ by provider and change between releases.
 
 ### KV-Cache Management for Multi-Turn Agents
 
@@ -186,7 +185,7 @@ Prompt caching becomes especially powerful in multi-turn agent sessions where th
 
 **Why order matters:** Providers cache the KV-cache for the prefix of the prompt (the identical initial portion). If the first 10K tokens are the same system prompt + tool descriptions across all calls in a session, that prefix is computed once and reused. Dynamic content (user message, tool results, conversation turns) goes after the cached prefix.
 
-**What it is worth.** Cached input is discounted heavily rather than marginally, which is why prompt order is an architectural decision and not a micro-optimization. Anthropic and OpenAI both publish substantial cache discounts, and Module 17, Cost Optimization Strategies carries the current rates, the minimum prefix lengths, the cache lifetimes, and the write premium that decides whether caching pays on a short session. Those parameters move; the rule that static content goes first does not.
+**What it is worth.** Cached input is discounted heavily rather than marginally, which is why prompt order is an architectural decision and not a micro-optimization. Anthropic and OpenAI both publish substantial cache discounts. Module 17, Inference Cost Optimization explains how the discount, the minimum prefix length, the cache lifetime, and the write premium decide whether caching pays on a session, and the current values live on each provider's pricing page. Those values move, and the rule that static content goes first does not.
 
 **Agent identity stability:** Beyond cost savings, this pattern ensures that the agent's "identity" (system prompt, role, constraints) is always processed identically, reducing behavioral variance across turns. The static prefix is a stable foundation, while dynamic content varies naturally.
 
@@ -211,12 +210,13 @@ When errors occur, the system should degrade gracefully rather than fail complet
 
 ### Retry Strategies
 
-Different error types call for different retry approaches. Aggressive retries on rate limits waste quota, while a single retry on a transient timeout may recover quickly. The strategy should match the error's likely cause and expected duration.
+Different error types call for different retry approaches. Aggressive retries on rate limits waste quota, while a single retry on a transient timeout may recover a read quickly. A timed-out write is different: it may already have taken effect, so check its outcome before any retry (Module 03, Tool Use). The strategy should match the error's likely cause and expected duration.
 
 | Error Type | Strategy | Max Retries |
 |------------|----------|-------------|
 | Rate limit | Exponential backoff | 5 |
-| Timeout | Immediate retry | 2 |
+| Timeout on a read or idempotent call | Immediate retry | 2 |
+| Timeout on a write | Check the outcome, retry only if it did not apply | 1 |
 | Server error | Backoff + fallback | 3 |
 | Invalid response | Re-prompt | 2 |
 
@@ -286,12 +286,13 @@ When multiple agents compete for limited resources, a priority system ensures th
 
 ### Token-based Rate Limiting
 
-Rate limits prevent runaway costs and ensure fair resource distribution. Three complementary limits (per-call, per-minute, and daily budget) provide defense in depth against both burst traffic and sustained over-consumption.
+Rate limits prevent runaway costs and ensure fair resource distribution. Three complementary limits (per-call, per-minute, and daily budget) provide defense in depth against both burst traffic and sustained over-consumption. The illustrative values below fit together: the per-minute token limit matches 60 calls at about the per-call budget of the table above, and the daily cap is what bounds spend, since at an illustrative $0.05 a call it allows about 2,000 calls, roughly half an hour at the peak rate.
 
 | Resource | Limit | Window |
 |----------|-------|--------|
-| API calls | 1000/min | Rolling |
-| Tokens | 100K/min | Rolling |
+| Tokens per call | 9,000 | Per request |
+| API calls | 60/min | Rolling |
+| Tokens | 500K/min | Rolling |
 | Cost | $100/day | Daily reset |
 
 ### User-level Limits
@@ -387,7 +388,7 @@ See Module 10, Fine-Tuning Basics for the technical details of distillation trai
 
 ## Agent Project Economics
 
-The techniques above, routing, budgeting, caching, distillation: optimize model-level costs. But model costs are only one dimension of what an agent project actually costs. Understanding the full economic picture is essential for project planning and stakeholder communication.
+The techniques above (routing, budgeting, caching, distillation) optimize model-level costs. But model costs are only one dimension of what an agent project actually costs. Understanding the full economic picture is essential for project planning and stakeholder communication.
 
 ### Development Cost by Complexity
 
@@ -408,13 +409,13 @@ Maintenance costs add 15-25% of the initial development cost annually: model upd
 
 **The Jevons Paradox in AI:** unit prices keep falling and enterprise bills keep rising. Both are true at once, and the second follows from the first: cheaper tokens make longer contexts, more agent iterations, and wider deployment affordable, so consumption grows faster than price falls.
 
-The headline multipliers compare an expensive model at the start of a window against a much cheaper model that reaches the same benchmark score at the end. Stanford's AI Index 2025 reported that the cost of a model performing at GPT-3.5's level on MMLU fell more than 280-fold between November 2022 and October 2024, and Epoch AI measured the cost per task of a fixed capability level falling about 47% per quarter since 2023 (Module 17, Cost Optimization Strategies). Both are real, and both hold the benchmark score fixed while users' expectations move past it. A cleaner anchor for planning is a single model in a single generation: OpenAI cut the GPT-5.6 Luna tier by 80%, from $1.00 to $0.20 per million input tokens, on July 30, 2026, three weeks after the family reached general availability. That is the pace to plan against: a cost model built on last quarter's rate card is already out of date.
+The headline multipliers compare an expensive model at the start of a window against a much cheaper model that reaches the same benchmark score at the end. Stanford's AI Index 2025 reported that the cost of a model performing at GPT-3.5's level on MMLU fell more than 280-fold between November 2022 and October 2024, and Epoch AI measured the cost per task of a fixed capability level falling about 47% per quarter since 2023 (Module 17, Inference Cost Optimization). Both are real, and both hold the benchmark score fixed while users' expectations move past it. A cleaner anchor for planning is a single model in a single generation: OpenAI cut the GPT-5.6 Luna tier by 80%, from $1.00 to $0.20 per million input tokens, on July 30, 2026, three weeks after the family reached general availability. That is the pace to plan against: a cost model built on last quarter's rate card is already out of date.
 
 Two consequences for capacity planning. Re-verify rates before every planning cycle rather than every budget year. And prefer a cost model expressed in ratios, meaning how much more the frontier tier costs than the high-volume tier, since the ratio survives a price cut while the absolute figure does not.
 
 ### Build vs Buy Thresholds
 
-The decision between building custom agents and buying platform solutions depends primarily on interaction volume:
+The decision between building custom agents and buying platform solutions depends primarily on interaction volume. The bands below are a planning heuristic with no published study behind the exact figures, so compute your own crossover: the volume at which a platform's per-interaction fees exceed your build cost spread over its life plus your running cost.
 
 | Monthly Interactions | Recommendation | Reasoning |
 |---------------------|---------------|-----------|
@@ -453,15 +454,6 @@ Agent workloads have different economics from chat. A chat turn is one model cal
 
 ---
 
-## Related Topics
-
-- Planning: efficient planning conserves resources
-- Memory Systems: memory vs re-computation trade-off
-- Module 04, Multi-Agent System Fundamentals: resource sharing between agents
-- Module 12, Metrics and Dashboards: resource monitoring
-
----
-
 ## Key Takeaways
 
 1. **Cost-Aware Routing**: route simple tasks to cheaper models. In production this is a trained system rather than a rule table: Cursor's router predicts complexity first, then matches task type to model, learns from what the user did next, and counts prompt-cache loss as part of the switching cost. It reports 41% to 68% lower cost at equal or better satisfaction on its own traffic, where satisfaction is the same next-action proxy the router learned from. That proxy needs an audit against explicit judgments or delayed outcomes before it is trusted, and comparing routes needs exploration data, because the logs record an outcome only for the route that was taken.
@@ -497,8 +489,8 @@ Agent workloads have different economics from chat. A chat turn is one model cal
 
 9. **Agent Project Economics:**
    - Development is usually a minority of 3-year TCO: the common 25-35% heuristic means multiplying build estimates by about 3 to 4
-   - Build vs Buy: <10K interactions/month = buy, >200K = build, hybrid in between
-   - 70/30 hybrid strategy: open-source for volume, proprietary for frontier reasoning
+   - Build vs Buy: a heuristic of buying below about 10K interactions a month and building above about 200K, with a gray zone between, until your own crossover calculation replaces it
+   - 70/30 hybrid strategy: a cheap tier for volume, open-weight or hosted since autumn 2026, and a frontier tier for complex reasoning
 
 10. **Agent billing moved from seats to usage:**
    - Through 2026 providers moved agent workloads from flat-rate plans to usage-based billing

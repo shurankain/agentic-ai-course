@@ -12,7 +12,7 @@ The conversion from an hourly price to a per-token cost is simple arithmetic. Di
 
 Memory limits model size and batch size. Networking in multi-GPU adds 10-20%. Storage negligible.
 
-**Treat hourly rates as the least stable line in your model.** During 2026 memory became the binding cost: DRAM went from about $2.80 per GB to roughly $12 as AI data centers absorbed the bulk of global output, and Microsoft attributed $25B of its CapEx increase to memory and component prices alone. Accelerator rental prices lag that move rather than escaping it. Two practical consequences. A twelve-month cost projection built on today's rates needs a sensitivity band rather than a point estimate, and any optimization that cuts memory footprint, meaning quantization, KV-cache compression, and paged attention, now buys more than it did when memory was cheap. Module 15, GPU Architecture covers the shift to memory as the scarce input.
+**Treat hourly rates as the least stable line in your model.** During 2026 memory became the binding cost: contract prices for conventional DRAM rose about 93-98% in the first quarter of 2026 alone (TrendForce, June 1, 2026), as memory makers moved wafers toward high-bandwidth memory for AI accelerators. Accelerator rental prices lag that move rather than escaping it. Two practical consequences. A twelve-month cost projection built on today's rates needs a sensitivity band rather than a point estimate, and any optimization that cuts memory footprint, meaning quantization, KV-cache compression, and paged attention, now buys more than it did when memory was cheap. Module 15, GPU Architecture covers the shift to memory as the scarce input.
 
 **Metrics:**
 
@@ -90,7 +90,7 @@ Monitor routing accuracy (if >20% negative feedback, router is too aggressive). 
 
 That second point generalizes past routing. Every economy in this chapter should be measured against accepted results, because quantization, a smaller model, and a shorter context all buy their savings with some probability of a rerun. A comparison denominated in tokens hides exactly the failure mode that makes the cheap option expensive.
 
-Cursor's production router, published in August 2026, is the most detailed public account of one and reports 41% to 68% cost reductions at equal or better satisfaction. Module 03, Resource Optimization covers its design, its training label, and the reasons to treat its percentages as specific to a coding product.
+Cursor's account of its production router, published in August 2026, reports 41% to 68% cost reductions at equal or better satisfaction. Module 03, Resource Optimization covers its design, its training label, and the reasons to treat its percentages as specific to a coding product.
 
 ## Right-Sizing Infrastructure
 
@@ -98,7 +98,7 @@ Cursor's production router, published in August 2026, is the most detailed publi
 
 Do not overpay. Match GPU to workload.
 
-Llama 7B: a T4 (20-30 tok/s) or L4 (40-60 tok/s) is perfectly adequate. An A100 is overkill.
+Llama 7B: a T4 or an L4 is adequate, and an A100 is overkill. Single-user decode is bound by memory bandwidth, and the two cards are close on it (320 GB/s for the T4, 300 GB/s for the L4, per NVIDIA's specifications), so a 7B model in FP16, about 14 GB of weights, tops out near 21-23 tok/s on either, and INT8 or INT4 weights raise that ceiling in proportion.
 
 Llama 70B: an A100-40GB will not fit. One A100-80GB (8-12 tok/s) works with quantization, and one H100 (15-20 tok/s) is faster; whether it is cheaper per token depends on the rental gap between the two at the time you buy.
 
@@ -118,7 +118,7 @@ Monitoring: GPU utilization target >70%. CPU 50-70%. Memory <80%.
 
 Larger batch to higher throughput, but higher latency. The trade-off depends on the use case.
 
-Llama 13B on A100: batch 1 (50 tok/s, 20ms), batch 4 (180 tok/s, 45ms), batch 16 (500 tok/s, 150ms), batch 64 (800 tok/s, 600ms).
+Llama 13B on A100, an illustrative profile with per-step latency derived from throughput (batch / tokens per second): batch 1 (50 tok/s, 20ms), batch 4 (180 tok/s, about 22ms), batch 16 (500 tok/s, about 32ms), batch 64 (800 tok/s, 80ms). From batch 1 to 64 each user's tokens arrive four times more slowly while aggregate throughput grows sixteen times.
 
 Typical starting points: real-time chat at batch 1-4, document processing at 16-64, async API at 8-16.
 
@@ -184,7 +184,7 @@ Mixture-of-Experts (MoE) models like DeepSeek V3 (671B total, 37B active), Mixtr
 
 **Tensor parallelism across GPUs:** Distribute the full model across multiple GPUs. For DeepSeek V3 in INT8 (about 671 GB of weights): a single 8x H200 node (1.1 TB), or two 8x A100 80GB nodes once KV-cache is counted. Expert layers are distributed so each GPU holds a subset of experts, with all-to-all communication during expert routing.
 
-**Expert offloading:** Keep inactive experts on CPU/NVMe and load them on demand. Cuts GPU memory sharply, by an amount set by how many experts stay resident, but adds latency per token. Viable for batch or latency-tolerant workloads. Implementations: llama.cpp, ExLlamaV2.
+**Expert offloading:** Keep inactive experts on CPU/NVMe and load them on demand. Cuts GPU memory sharply, by an amount set by how many experts stay resident, but adds latency per token. Viable for batch or latency-tolerant workloads. llama.cpp, for example, can keep a model's expert weights in CPU memory while the rest of the model runs on the GPU.
 
 **Quantization is highly effective for MoE:** Since most parameters are expert weights that activate sparsely, aggressive quantization (INT4, even INT2 for inactive experts) has less impact on quality than for dense models. DeepSeek V3 in INT4 (about 335 GB) fits on one 8x A100 80GB node with room left for KV-cache, at minimal quality loss.
 
@@ -200,23 +200,17 @@ For API-based inference (as opposed to self-hosted), **prompt caching** is one o
 
 **How it works:** LLM providers cache the KV-cache for the prefix (identical initial portion) of your prompt. If the same prefix appears in the next request, the cached KV-cache is reused, and the provider charges a discounted rate for the cached tokens.
 
-**Provider economics.** Four parameters decide whether caching pays, and they differ enough between providers to change the design.
+**Provider economics.** Four parameters decide whether caching pays on a session: the discount on cached input, the minimum prefix length that can be cached, how long an unused prefix stays cached, and whether writing a prefix into the cache costs extra. Providers set each one differently and change them between model releases, so read the current values from each provider's pricing page and prompt-caching documentation, then run the arithmetic below on your own session shape.
 
-| Provider | Cache hit discount | Min prefix | Cache lifetime | Effective saving for agents |
-|----------|-------------------|-----------|---------------|----------------------------|
-| **Anthropic** | ~90% off input | 1,024 tokens | ~5 min, extended on hit | 50-80% per turn |
-| **OpenAI** | ~50% off input | 1,024 tokens | 5-10 min | 25-40% per turn |
-| **Google** | Varies by tier | ~32K tokens | Varies | Meaningful only for long context |
+The arithmetic is short. Let cached input bill at a fraction r of the normal input price, and let writing a prefix into the cache cost an extra fraction w of it. Over n calls that reuse a prefix, the prefix costs (1 + w) + (n - 1) x r units against n without caching. The minimum prefix decides whether a short system prompt qualifies at all, and the lifetime decides whether a gap between two calls, a user's pause or a slow tool call, drops the prefix and forces a fresh write.
 
-The discount rates and prefix minimums are structural product features rather than list prices, so they move on the order of a release rather than a quarter. Re-verify them at the provider's documentation before sizing a budget, and treat the two rightmost columns as estimates from agent workloads rather than published figures.
-
-**The write premium is the part that gets missed.** Populating a cache costs more than an uncached call, on the order of a 25% surcharge on the tokens being written. That inverts the arithmetic on short sessions: a two-call task pays the premium once and collects the discount once, which still saves about a third on the cached prefix (1.25 + 0.1 against 2.0), and a one-call task strictly loses. The saving grows with every further call, which is why caching matters most in agent loops that resend the same prefix dozens of times.
+**The write premium is the part that gets missed.** Some providers charge a premium for the write and some do not. Where it exists it inverts the arithmetic on short sessions. With an illustrative w of 0.25 and r of 0.1, a two-call task pays 1.25 + 0.1 against 2.0 for the prefix, still a saving of about a third, and a one-call task strictly loses. The saving grows with every further call, which is why caching matters most in agent loops that resend the same prefix dozens of times.
 
 **The pattern for agents:** Structure every LLM call as: `[system prompt] + [tool descriptions] + [static context]` -> `[dynamic context] + [conversation] + [current message]`. The first block is identical across all calls in a session: fully cacheable. The second block varies per call: never cached.
 
 **Why this matters for multi-turn agents:** An agent making 15 calls per task with a 3K-token system prompt and 5K tokens of tool descriptions carries 8K cacheable tokens, reused across 14 subsequent calls, so 112K tokens hit the cache. At an illustrative frontier-tier price of $5 per million input tokens those 112K would cost about $0.56 undiscounted, so a 90% discount saves roughly $0.50 per task net of the write premium. On a high-volume tier at $0.20 per million the same structure saves about two cents, which is the point: caching matters in proportion to the price of the model you are caching against.
 
-**Batching API** offers a complementary optimization: 50% discount on all tokens for deferred processing (24-hour SLA). Suitable for evaluation runs, document processing, and any workload that does not require real-time response. Combine prompt caching (for real-time) with batching (for async) for maximum savings.
+**Batch APIs** offer a complementary optimization: providers price deferred requests below interactive ones in exchange for a completion window of hours rather than seconds. Read the current discount and window from the provider's pricing page. Suitable for evaluation runs, document processing, and any workload that does not require real-time response. Combine prompt caching (for real-time) with batching (for async) for maximum savings.
 
 See Module 02, Context Engineering for the broader context management framework, including KV-cache management patterns for agent identity stability.
 
@@ -270,7 +264,7 @@ Implement budget controls. Hard limits prevent surprises. Soft limits balance co
 
 Think about trade-offs: spot (cost vs availability), cascading (cost vs quality), large batches (cost vs latency), quantization (cost vs accuracy).
 
-Prompt caching is free optimization for API users: structure prompts with static prefix for automatic 50-90% input cost reduction on multi-turn agent sessions.
+Prompt caching pays in proportion to how often a prefix is reused. Structure prompts with a static prefix, then check the provider's cached-input discount, minimum prefix, cache lifetime, and write premium against your session shape: with a write premium, a one-call task costs more cached than uncached.
 
 **Two measurements that pull in opposite directions.** The price of a fixed capability falls fast: Epoch AI found the cost per task of reaching a given benchmark score falling about 47% per quarter since 2023, measured across five benchmarks (Epoch AI, "The plunging price of thought", September 22, 2026). The hardware does not follow: a tracker of 39 providers put the median on-demand H100 rental at $3.83 per GPU-hour in the week of October 26, 2026, up 28% in twelve months (GetDeploying GPU price trends), and indexes built from other provider sets or from completed trades put the level lower. Both can be true at once: the per-task figure improves with every cheaper model that reaches a given score, while the price of a given chip follows its supply. For a self-hosted plan, budget the GPU-hour as a cost that can rise, and the cost per task as one that falls only if you keep moving to cheaper models and better serving software.
 

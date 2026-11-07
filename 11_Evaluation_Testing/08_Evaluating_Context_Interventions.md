@@ -142,7 +142,7 @@ The advice changes when the model lacks facts it cannot infer, such as the APIs 
 
 ## Worked Case: A Pilot of This Course's Agent Layer
 
-In November 2026 this course tested its own agent layer, and the averages moved about as much as a rerun did while single decisions moved in both directions. None of the deeper material was opened. At the time the layer was the set of files under `context/`: a bootstrap and the decision principles, 5,474 tokens together, meant to be loaded every session, and an index, six decision cards, and six reading profiles, meant to be opened on demand. The pilot's briefs and tooling are not part of the course, and this section reports its design and results.
+In November 2026 this course tested its own agent layer. Every average shift was smaller than the per-brief noise band, Haiku's two small gains had intervals above zero against a rerun shift of 0.001, and Sonnet did not move. Single decisions moved in both directions, and none of the deeper material was opened. At the time the layer was the set of files under `context/`: a bootstrap and the decision principles, 5,474 tokens together, meant to be loaded every session, and an index, six decision cards, and six reading profiles, meant to be opened on demand. The pilot's briefs and tooling are not part of the course, and this section reports its design and results.
 
 ### Design
 
@@ -154,7 +154,7 @@ Claude Opus 5.5, without tools, graded every reply against the brief's rubric an
 
 ### Results
 
-Averaged over the briefs, the layer moved scores by about as much as the rerun did. Against A, Haiku gained 0.046 on the 0-to-1 decision score with C (90% bootstrap interval over briefs, 0.014 to 0.078) and 0.022 with D. Sonnet moved by -0.001 with C (-0.062 to 0.053) and by 0.022 with D. The rerun differed from A by 0.001 for Haiku and 0.010 for Sonnet, and the noise bands were 0.074 and 0.111.
+Averaged over the briefs, every shift was smaller than the per-brief noise band, and only Haiku's gains had intervals above zero. Against A, Haiku gained 0.046 on the 0-to-1 decision score with C (90% bootstrap interval over briefs, 0.014 to 0.078) and 0.022 with D. Sonnet moved by -0.001 with C (-0.062 to 0.053) and by 0.022 with D. The rerun differed from A by 0.001 for Haiku and 0.010 for Sonnet, and the noise bands were 0.074 and 0.111.
 
 No session in D opened a course file. All 84 read only their project, so D tested one sentence about access and never reached the index, the cards, or the profiles, and the C and D columns became two samples of the same treatment. The always-loaded block doubled a session's input tokens, from about 26,000 to 53,000 on average, and raised its estimated cost by about a third, while replies grew by 2% to 4%. Few replies named the course, 3 of 84 in C and 6 in D, so the judge's blinding mostly held.
 
@@ -197,4 +197,4 @@ The failures to provoke are an overview that changes the vocabulary and nothing 
 7. **Separate content, delivery, and use failures.** A reviewer-selected card compared with automatic selection tells material that never arrived from material that did not help.
 8. **Score dimensions apart and control for length.** Keep policy violations and invalid side effects as counts, hide conditions from graders, check the judge against people, and compare conditions at matched length.
 9. **Treat each task as a cluster.** Use paired differences, resample tasks with their trials, take a noise band from a rerun, read item-level shifts, and write success criteria before the first run.
-10. **This course's pilot was null on average and informative in detail.** The layer moved averages about as much as a rerun, raised cost by about a third, improved baseline comparison on an investigation, and hurt a themes task by stating a coverage rule without its exception.
+10. **This course's pilot stayed inside the noise band on average and was informative in detail.** Haiku gained a little, Sonnet did not move, and cost rose by about a third. The layer improved baseline comparison on an investigation and hurt a themes task by stating a coverage rule without its exception.

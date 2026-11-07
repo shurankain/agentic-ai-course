@@ -26,7 +26,7 @@ The history begins with Kepler (2012), followed by Maxwell, Pascal, Volta. Volta
 - Second-generation Transformer Engine: per-layer precision selection now includes FP4
 - Fifth-generation NVLink: 1.8 TB/s per GPU
 - GB200 NVL72: a rack of 72 Blackwell GPUs and 36 Grace CPUs in one NVLink domain, so a single tensor-parallel group can span the whole rack instead of one server
-- DeepSeek V3 was trained in FP8 on Hopper GPUs, and by 2025 FP4 training recipes followed on Blackwell (Module 15, Quantization: Model Compression Without Quality Loss)
+- DeepSeek V3 was trained in FP8 on Hopper GPUs, and by 2025 FP4 training recipes followed on Blackwell (Module 15, Quantization Deep Dive)
 
 The Blackwell Ultra variant (GB300), announced in 2025, raised memory to 288 GB of HBM3e per GPU.
 
@@ -47,7 +47,7 @@ AMD has kept a yearly cadence since: the MI325X (2024) with 256 GB of HBM3e, the
 
 **Local inference.** Unified memory changes what a single machine can run. Apple Silicon shares one memory pool between CPU and GPU, so a laptop or desktop with enough memory holds models in the tens of billions of parameters, and Apple's MLX framework targets that memory model directly. The same idea reached PC hardware with ARM-based systems that pair a GPU with large unified memory.
 
-**Reading a new generation.** Each generation so far has added a lower-precision format that doubles peak math (FP16, then FP8, then FP4), grown memory capacity and bandwidth, and widened the NVLink domain from a server toward a rack. Vendor peak figures usually quote the lowest precision and often structured sparsity, so compare dense figures at the precision you will actually run. For inference, memory capacity and bandwidth per dollar decide more than peak FLOPS, because decode is memory-bound (Module 17, Production Inference Architecture). Size hardware from the vendor's current dense specifications, and treat an announced product as unavailable until it ships in volume.
+**Reading a new generation.** Each generation so far has added a lower-precision format that doubles peak math (FP16, then FP8, then FP4), grown memory capacity and bandwidth, and widened the NVLink domain from a server toward a rack. Vendor peak figures usually quote the lowest precision and often structured sparsity, so compare dense figures at the precision you will actually run. For inference, memory capacity and bandwidth per dollar decide more than peak FLOPS, because decode is memory-bound (Module 17, Inference Architecture). Size hardware from the vendor's current dense specifications, and treat an announced product as unavailable until it ships in volume.
 
 ### Anatomy of a Streaming Multiprocessor
 
@@ -59,7 +59,7 @@ The Streaming Multiprocessor (SM) is the heart of an NVIDIA GPU. Each SM contain
 
 **Special Function Units (SFU)** handle transcendental functions: sines, cosines, exponentials, logarithms for activation functions.
 
-**Shared Memory**: a fast cache at the SM level, accessible to all threads. Data in shared memory is accessible hundreds of times faster than in global memory.
+**Shared Memory**: a fast cache at the SM level, accessible to all threads. Shared memory has roughly ten times the bandwidth of global memory and a latency of about 30 cycles against 400 (see the comparison below).
 
 ## Memory Hierarchy: The Key to Performance
 
@@ -67,7 +67,7 @@ The Streaming Multiprocessor (SM) is the heart of an NVIDIA GPU. Each SM contain
 
 The paradox of modern AI: most operations are limited not by computational power, but by memory bandwidth.
 
-H100 performs ~1000 teraflops in FP16. HBM3 memory provides ~3.35 TB/s. To feed operands for 1000 teraflops, several terabytes of data per second must be transferred. Multiplying two numbers requires 3 memory accesses per 1 compute operation. At this ratio, memory becomes the bottleneck.
+H100 performs ~1000 teraflops in FP16. HBM3 memory provides ~3.35 TB/s. Multiplying two numbers requires 3 memory accesses per 1 compute operation, so feeding 1000 teraflops straight from HBM at 2 bytes per FP16 value would take about 6 petabytes per second, roughly 1,800 times what HBM supplies. At this ratio, memory becomes the bottleneck unless each value is reused many times from on-chip memory.
 
 ### Memory Hierarchy Levels
 
@@ -75,18 +75,18 @@ H100 performs ~1000 teraflops in FP16. HBM3 memory provides ~3.35 TB/s. To feed 
 
 **L2 Cache**: an intermediate level between HBM and compute units. H100 has 50 MB of L2. Data in L2 is accessible faster than in HBM.
 
-**Shared Memory / L1 Cache**: the fastest memory at the SM level. H100: 256 KB of combined shared/L1 memory per SM with ~19 TB/s bandwidth, nearly an order of magnitude higher than HBM.
+**Shared Memory / L1 Cache**: the fastest memory at the SM level. H100: 256 KB of combined shared/L1 memory per SM, with about 33 TB/s across the GPU by Hazy Research's estimate ("GPUs Go Brrr", May 2024), roughly ten times HBM. The often-quoted 19 TB/s is the FlashAttention paper's estimate for the A100.
 
 **Registers**: the fastest level with zero latency. Approximately 255 registers per thread.
 
 **H100 Level Comparison:**
-- Registers: 256KB/SM, ~19 TB/s, 0 cycles latency
-- Shared/L1: 256KB/SM, ~19 TB/s, ~30 cycles
+- Registers: 256KB/SM, the highest bandwidth of any level, 0 cycles latency
+- Shared/L1: 256KB/SM, ~33 TB/s, ~30 cycles
 - L2 Cache: 50MB total, ~10 TB/s, ~200 cycles
 - HBM3: 80GB, 3.35 TB/s, ~400 cycles
 - PCIe/NVLink: Host RAM, 64-900 GB/s, ~10000 cycles
 
-**Rule of thumb:** Bandwidth falls at each level, roughly in the ratio 6x : 6x : 3x : 1x for registers, shared memory, L2, and HBM. Moving data from HBM to Shared provides approximately a 6x access speedup.
+**Rule of thumb:** Bandwidth falls at each level, roughly in the ratio 10x : 3x : 1x for shared memory, L2, and HBM, with registers above all three. Moving data from HBM to Shared provides approximately a 10x bandwidth gain.
 
 ### Arithmetic Intensity and Roofline Model
 
@@ -140,7 +140,7 @@ Constraints: matrix dimensions must be multiples of 8 or 16, data must be in spe
 
 **FP16 and BFloat16**: 16-bit formats. FP16 has more mantissa bits (10 vs 7), BFloat16 has a larger range. BFloat16 is better for training due to its range matching FP32.
 
-**FP8**: introduced in H100, proven at scale by DeepSeek V3's full FP8 training pipeline. Doubles performance compared to FP16. Transformer Engine automates calibration.
+**FP8**: introduced in H100, proven at scale by DeepSeek V3, which ran most matrix multiplications in FP8 and kept embeddings, the output head, MoE gating, normalization, and attention in BF16 or FP32 (DeepSeek-V3 Technical Report, arXiv 2412.19437). Doubles performance compared to FP16. Transformer Engine automates calibration.
 
 **FP4**: new in Blackwell. Doubles performance over FP8 for inference. Requires careful calibration but enables 4-bit inference at near-FP8 quality. DeepSeek V3 demonstrated that aggressive low-precision training is practical; FP4 extends this further.
 
@@ -156,7 +156,7 @@ The Transformer architecture aligns perfectly with GPU strengths. Core operation
 
 The attention mechanism consists of matrix multiplications efficiently accelerated by Tensor Cores. Feed-forward layers are a sequence of matrix multiplications with nonlinearities. LayerNorm parallelizes well.
 
-Researchers design architectures with hardware constraints in mind. Mixture of Experts is designed so that active parameters fit in GPU memory. State Space Models are optimized for sequential processing while retaining the ability for parallel training.
+Researchers design architectures with hardware constraints in mind. Mixture of Experts keeps compute per token at the size of the active experts, while memory still has to hold all of them. State Space Models are optimized for sequential processing while retaining the ability for parallel training.
 
 ### Model Sizes and GPU Memory
 
@@ -188,7 +188,7 @@ The procurement consequence is a trade rather than a win. Purpose-built inferenc
 
 ### Memory became the constraint
 
-During 2026 the scarce resource shifted from compute to memory. As Samsung, SK Hynix, and Micron moved wafers toward high-bandwidth memory for accelerators, DRAM went from about **$2.80 per GB in 2025 to roughly $12**, and the cost passed through to finished systems: in August 2026 Nvidia told its largest customers that AI server prices would rise more than 15%, citing memory.
+During 2026 the scarce resource shifted from compute to memory. As Samsung, SK Hynix, and Micron moved wafers toward high-bandwidth memory for accelerators, contract prices for conventional DRAM rose **about 93-98% in the first quarter of 2026 alone** (TrendForce, June 1, 2026), and the cost passed through to finished systems: in August 2026 Nvidia told its largest customers that AI server prices would rise more than 15%, citing memory.
 
 Two consequences for anyone sizing infrastructure. Memory-bound decisions that looked marginal at 2025 prices now dominate: the quantization and KV-cache techniques in this module buy real money rather than headroom. And a build-versus-rent calculation done before 2026 is stale, because the hardware line item moved while the API prices in Module 01 fell.
 
@@ -204,6 +204,4 @@ Two consequences for anyone sizing infrastructure. Memory-bound decisions that l
 
 **Accelerators are no longer NVIDIA-only.** AMD's MI300X line competes on memory capacity and bandwidth, Google's TPUs on scale, and the largest buyers now design inference chips of their own. Grace Hopper's unified memory simplifies large-model workloads, and Blackwell's rack-scale NVLink domain moves the multi-GPU boundary from the server to the rack. Choose hardware by workload: training favors NVIDIA's CUDA maturity, and memory-bound inference rewards memory capacity per dollar wherever it comes from.
 
-**Energy is a constraint as well as a cost.** A GB200 NVL72 rack draws about 120 kW, so power and cooling limit where a deployment can go, and performance per watt is an accelerator selection criterion alongside raw throughput. Treat a vendor's per-watt claim for a new generation as the vendor's until it is measured on your workload.
-
-**Profiling reveals real bottlenecks.** Only profiling shows the true picture. torch.profiler and Nsight are essential tools.
+**Energy is a constraint as well as a cost.** Rack-scale systems such as the GB200 NVL72 draw enough power that supply and cooling limit where a deployment can go, and performance per watt is an accelerator selection criterion alongside raw throughput. Treat a vendor's per-watt claim for a new generation as the vendor's until it is measured on your workload.

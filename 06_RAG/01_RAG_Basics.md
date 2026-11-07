@@ -8,7 +8,7 @@ RAG gives the model access to up-to-date external information at the time of res
 
 ### Model Knowledge Limitations
 
-Language models are trained on data collected up to a certain date. Everything that happened after that cutoff date is unknown to the model. For many practical applications: from technical support to legal consulting: information freshness is critically important.
+Language models are trained on data collected up to a certain date. Everything that happened after that cutoff date is unknown to the model. In applications such as technical support and legal consulting, information freshness is critically important.
 
 Even for events before the cutoff date, the model may have incomplete or distorted knowledge. Training data is uneven: popular topics are better represented, niche topics are worse. Internal company documentation, specific procedures, private knowledge bases. All of this is absent from the model by definition.
 
@@ -68,7 +68,7 @@ The word "the" has a high TF but a low IDF. A specific term like "tokenization" 
 
 The BM25 formula sums the contribution of each query term, where each term's contribution depends on its IDF and its frequency in the document, adjusted by saturation and length normalization parameters. The k1 parameter controls how quickly saturation is reached. The b parameter determines the influence of document length on the final score.
 
-**Lexical vs Semantic Search:** Lexical search is based on exact word matching. Semantic search operates on meaning similarity. BM25 will not find a document containing "Machine Learning" for the query "ML"; semantic search will. BM25 cannot distinguish "bank" (financial institution) from "bank" (river bank) since the keyword is identical; semantic search will distinguish them through context. BM25 works with new terms immediately; semantic search requires the model to be trained on them. BM25 is very fast; semantic search requires a GPU for embedding generation.
+**Lexical vs Semantic Search:** Lexical search is based on exact word matching. Semantic search operates on meaning similarity. BM25 will not find a document containing "Machine Learning" for the query "ML"; semantic search will. BM25 cannot distinguish "bank" (financial institution) from "bank" (river bank) since the keyword is identical; semantic search will distinguish them through context. BM25 works with new terms immediately; semantic search requires the model to be trained on them. BM25 is very fast; semantic search needs an embedding for every query and every chunk, computed on a CPU, a GPU, or through a hosted API.
 
 Hybrid search combines both approaches: BM25 finds exact matches, semantic search finds conceptually similar documents. Results are merged through ranking methods like Reciprocal Rank Fusion.
 
@@ -122,7 +122,7 @@ In practice, these approaches are often combined. The model is fine-tuned to und
 
 Modern models support increasingly long contexts: hundreds of thousands of tokens. This raises the question: wouldn't it be simpler to load all documents directly into the context?
 
-In theory, yes. In practice, there are several limitations. First, cost, processing a long context is proportionally more expensive. Second, quality: models perform worse with information in the middle of a very long context (the "lost in the middle" effect). Third, volume: even a million tokens cannot accommodate a serious enterprise knowledge base.
+In theory, yes. In practice, there are several limitations. First, cost: processing a long context is proportionally more expensive. Second, quality: models perform worse with information in the middle of a very long context (the "lost in the middle" effect). Third, volume: even a million tokens cannot accommodate a serious enterprise knowledge base.
 
 RAG remains relevant as a way to efficiently select the most relevant information from a large corpus. Long context and RAG complement each other: RAG finds relevant documents, and long context allows fitting more of what was found.
 

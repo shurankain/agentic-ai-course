@@ -14,7 +14,7 @@ This limitation defines the fundamental economics of modern LLM systems. Why did
 
 This is fundamentally inefficient. The human brain does not work this way: when you solve a math problem, the neurons responsible for face recognition are not activated. Evolution optimized the brain for sparse activation: only relevant regions are activated. Dense Transformers go against this principle.
 
-**Economic consequences in production systems** turn these limitations into a business problem. A company processing one billion requests per day to a 70B model spends on the order of $100K-500K on inference daily. If architectural changes can reduce active parameters from 70B to 15B without quality loss, that represents savings of hundreds of thousands of dollars daily.
+**Economic consequences in production systems** turn these limitations into a business problem. In an illustrative case, a service sending one billion requests a day of about 500 tokens each to a 70B model at $0.50 per million tokens spends about $250,000 a day on inference. Compute per token follows the active parameters, so cutting them from 70B to 15B without quality loss would cut that compute by about 80%.
 
 ### Evolution of Architectural Thinking
 
@@ -54,9 +54,9 @@ MoE is not a new idea. The concept appeared in 1991, long before the deep learni
 
 **Hardware advances:** Modern GPUs with hundreds of gigabytes of memory can host all experts simultaneously. In 2015, a model with 8 experts of 7B parameters each was impossible on available hardware.
 
-**Training techniques:** Training MoE models requires sophisticated load balancing between experts. Without auxiliary loss functions and capacity constraints, the model "collapses". All tokens are routed to one or two experts, negating the advantages of the architecture. These techniques were developed only in 2020-2023.
+**Training techniques:** Training MoE models requires sophisticated load balancing between experts. Without auxiliary loss functions and capacity constraints, the model "collapses". All tokens are routed to one or two experts, negating the advantages of the architecture. Shazeer et al. introduced noisy top-k gating and an auxiliary balancing loss in 2017 ("Outrageously Large Neural Networks", ICLR 2017, arXiv 1701.06538), and GShard added per-expert capacity limits in 2020 (Lepikhin et al., arXiv 2006.16668).
 
-**Inference infrastructure:** Efficient MoE deployment requires expert parallelism, placing different experts on different GPUs. This differs from standard tensor parallelism and requires all-to-all communication patterns. Frameworks like DeepSpeed and Megatron-LM developed efficient support for this in 2023-2024.
+**Inference infrastructure:** Efficient MoE deployment requires expert parallelism, placing different experts on different GPUs. This differs from standard tensor parallelism and requires all-to-all communication patterns. GShard built expert parallelism into training in 2020, DeepSpeed-MoE extended it to training and inference (Rajbhandari et al., ICML 2022, arXiv 2201.05596), and Megatron-LM added it later.
 
 **Production validation:** Before Mixtral (December 2023), there was no widely available open-source MoE model demonstrating production-ready quality. Mixtral opened the door, and by 2025 MoE was the default for open frontier models. DeepSeek V3 (December 2024) showed that MoE with architectural innovations could match GPT-4o on many benchmarks, for a final training run its report priced at $5.576M at an assumed $2 per GPU-hour. Llama 4 (April 2025) demonstrated MoE with native multimodal early fusion and a 10M token context (Scout variant).
 
@@ -78,13 +78,13 @@ Mixtral, released by Mistral AI in December 2023, became the first widely availa
 
 The name Mixtral 8x7B suggests eight 7B models, but only the FFN layers are replicated: the eight experts hold about 45B parameters together, and the shared attention and embedding layers about 1.6B. The total parameter count reaches approximately 47 billion. Thanks to the Top-2 routing mechanism, only 2 of 8 experts are activated for each token, meaning approximately 13B parameters (~28% of the total) are used per token.
 
-**Results:** Mixtral achieves quality comparable to Llama 2 70B while using only ~25% of the computation at inference. This is not marketing exaggeration: the results are confirmed on standard benchmarks.
+**Results:** Mixtral achieves quality comparable to Llama 2 70B while using about a fifth of the compute per token at inference, 12.9B active parameters against 70B. The Mixtral paper reported these results on standard benchmarks (Jiang et al., arXiv 2401.04088).
 
 **Critical trade-off: memory vs. computation:** Although inference is faster, all 47B parameters must be stored in GPU memory. This means deploying Mixtral requires more GPU memory than a 13B parameter model, despite comparable inference speed. In practice: ~94GB in bf16 or ~24GB with 4-bit quantization.
 
 ### DeepSeekMoE: Fine-Grained Experts
 
-DeepSeek went further with a more granular approach: 64 small experts instead of 8 large ones + several shared experts that are always active for base capabilities. DeepSeek-V2: 236B parameters, only 21B active: aggressive sparsity delivers GPT-4-Turbo quality at dramatically lower cost.
+DeepSeek went further with a more granular approach: many small experts instead of 8 large ones, plus shared experts that every token uses. Each MoE layer of DeepSeek-V2 has 2 shared and 160 routed experts, with 6 routed experts active per token, so only 21B of its 236B parameters run for each token, and its report placed it among the strongest open models of its time (DeepSeek-AI, arXiv 2405.04434, 2024).
 
 ### The Load Balancing Problem
 
@@ -97,7 +97,7 @@ The key challenge in MoE is ensuring uniform expert utilization. Without special
 
 1. **Auxiliary loss**: an additional loss component that penalizes uneven load distribution among experts. The average usage probability of each expert is computed, then the deviation from an ideal uniform distribution (1/num_experts) is measured. The loss increases with imbalance, forcing the model during training to distribute tokens more evenly.
 
-2. **Capacity constraints**: hard limits on the number of tokens a single expert can process within one batch. If an expert reaches its capacity limit, additional tokens are rerouted to other experts, even if the router originally selected the overloaded expert.
+2. **Capacity constraints**: hard limits on the number of tokens a single expert can process within one batch. Tokens beyond an expert's capacity skip that expert and pass to the next layer through the residual connection (Fedus, Zoph, and Shazeer, "Switch Transformers", arXiv 2101.03961). With top-2 routing, as in GShard, a token whose first expert is full can still be processed by its second.
 
 3. **Random routing**: adding stochasticity to routing decisions. Instead of always selecting the top-k experts deterministically, sampling based on router probabilities is used. This prevents complete dominance of some experts over others.
 
@@ -119,7 +119,7 @@ Memory is only part of the problem: even with Flash Attention, which optimizes m
 
 The context window became a competitive advantage. By 2026 frontier models from the major labs offered windows of about 1M tokens and Llama 4 Scout 10M, and long context had become a requirement for many enterprise use cases. But quadratic complexity makes this prohibitively expensive with classic attention.
 
-**Attempts to solve through attention modifications** proceeded in parallel: Sparse Attention (process not all token pairs), Linear Attention (approximate softmax), Flash Attention (optimize memory access). All of these improved constants but did not change the fundamental O(n²) complexity.
+**Attempts to solve through attention modifications** proceeded in parallel: Sparse Attention (process not all token pairs), Linear Attention (approximate softmax), Flash Attention (optimize memory access). Sparse attention with a fixed window and linear attention do change the complexity, to linear in sequence length (Katharopoulos et al., "Transformers are RNNs", ICML 2020, arXiv 2006.16236), and pay for it with weaker exact recall across the whole context. Flash Attention computes exact attention, so it cuts memory traffic and keeps the quadratic compute.
 
 **SSM offers a radical solution:** abandon attention entirely. Instead of computing relationships between all token pairs, compress history into a fixed-size state and update it sequentially. This yields O(n) complexity, linear, not quadratic.
 
@@ -129,9 +129,9 @@ State Space Models come from an entirely different field: control theory and sig
 
 **Classical SSM formulation:** The system has a hidden state x(t) that updates with each new input u(t) according to learnable parameters A, B, C, D. The output y(t) is computed from the current state.
 
-**Key property:** The state x(t) compresses the entire input history into a fixed size, regardless of sequence length. Whether you have processed 100 tokens or 100K tokens, the state has the same size (typically 16-256 dimensions).
+**Key property:** The state x(t) compresses the entire input history into a fixed size, regardless of sequence length. Whether you have processed 100 tokens or 100K tokens, the state has the same size: 16 to 256 values per channel, which across a layer comes to tens of thousands of numbers (about 82,000 in Mamba-2.8B, with 5,120 channels of 16).
 
-**Fundamental difference from Attention:** In the classic attention mechanism, memory grows linearly with sequence length: keys and values must be stored for all previous tokens. Processing 10K tokens requires storing 10K key-value vector pairs. In SSM, by contrast, memory is constant: regardless of whether 100 or 100K tokens have been processed, the state vector has a fixed size (e.g., 64 dimensions). When a new token is added, the state is updated in-place, compressing new information into the existing representation. This yields O(1) memory footprint instead of O(n).
+**Fundamental difference from Attention:** In the classic attention mechanism, memory grows linearly with sequence length: keys and values must be stored for all previous tokens. Processing 10K tokens requires storing 10K key-value vector pairs. In SSM, by contrast, memory is constant: regardless of whether 100 or 100K tokens have been processed, the state has a fixed size (for example 64 values per channel). When a new token is added, the state is updated in-place, compressing new information into the existing representation. This yields O(1) memory footprint instead of O(n).
 
 ### Mamba: Structured State Space Models
 
@@ -190,10 +190,10 @@ RWKV (Receptance Weighted Key Value) is another approach to linear complexity, d
 
 **Key difference from Mamba:** RWKV is closer to an RNN with attention-like components, while Mamba stems from state space theory. Both achieve O(n) complexity and O(1) inference per token, but via different paths.
 
-**RWKV-6 evolution:** Version 6 added data-dependent decay (adaptive "forgetting") and improved normalization. The Eagle and Finch variants expanded state capacity and added multi-scale processing.
+**RWKV-6 evolution:** Eagle (RWKV-5) replaced vector states with multi-headed matrix-valued states, and Finch (RWKV-6) made the decay and token shift data-dependent, an adaptive "forgetting" (Peng et al., "Eagle and Finch: RWKV with Matrix-Valued States and Dynamic Recurrence", COLM 2024, arXiv 2404.05892).
 
 **When to choose RWKV:**
-- Open-source project with MIT license: full transparency and control
+- Open-source project under the Apache 2.0 license: full transparency and control
 - Active community development: rapid iterations
 - Strong multilingual support, especially for Asian languages
 - Focus on edge devices: well optimized for resource-constrained environments
@@ -203,7 +203,7 @@ RWKV (Receptance Weighted Key Value) is another approach to linear complexity, d
 ### When SSMs Outperform Transformers
 
 **SSMs win:**
-- Long sequences (>32K): constant memory vs. quadratic growth
+- Long sequences (>32K): a constant-size state vs. a KV cache that grows linearly with context
 - Streaming applications: O(1) latency per token vs. O(n) recomputation
 - Edge deployment: smaller memory footprint
 - Document summarization: efficient processing without precise retrieval
@@ -248,7 +248,7 @@ AI21 Labs introduced Jamba (March 2024), the first production-ready hybrid model
 
 ### Architectural Patterns of Hybrid Models
 
-**Pattern 1: Layer alternation**: SSM layers for efficient processing, periodic attention layers for "global synchronization." For example: 7 SSM layers, then 1 attention layer, then 7 SSM, then 1 attention. This yields 87.5% efficiency of pure SSM while preserving attention capabilities.
+**Pattern 1: Layer alternation**: SSM layers for efficient processing, periodic attention layers for "global synchronization." For example: 7 SSM layers, then 1 attention layer, then 7 SSM, then 1 attention. Seven of every eight layers are SSM, so the KV cache is an eighth of a same-depth Transformer's, while the remaining attention layers keep their capabilities and still grow in cost with context.
 
 **Pattern 2: Parallel branches**: SSM and Attention process the input in parallel, results are combined (weighted sum or gating). Delivers better quality but requires more compute. Both paths are active simultaneously.
 
@@ -372,7 +372,7 @@ Measure this yourself before believing any of it. Run a warm-up pass so CUDA ker
 
 **SSMs found their niche but did not replace Transformers:** Mamba-2 (May 2024) established SSM-attention duality, with a core layer 2-8x faster than Mamba-1's. RWKV-6 added adaptive forgetting. Pure SSMs did not surpass Transformers on broad benchmarks. The practical outcome: SSMs excel at long context and edge deployment, but the main event is hybrid architectures.
 
-**Hybrid architectures became the practical path:** Jamba proved the concept in early 2024. By 2025 hybrid designs were widespread: IBM's Bamba and Granite 4.0, NVIDIA's Nemotron-H, and Google's Griffin and Hawk models. The typical pattern is SSM layers for efficiency with periodic attention layers for retrieval precision.
+**Hybrid architectures became the practical path:** Jamba proved the concept in early 2024. By 2025 hybrid designs were widespread: IBM's Bamba and Granite 4.0 and NVIDIA's Nemotron-H, after Google DeepMind's Griffin research model mixed gated linear recurrences with local attention in 2024 (De et al., arXiv 2402.19427). The typical pattern is SSM layers for efficiency with periodic attention layers for retrieval precision.
 
 **Hardware co-evolved with these designs:** NVIDIA's Hopper and Blackwell generations added FP8 and then FP4 tensor-core formats that low-precision training and inference rely on. FP8 mixed-precision training, which the DeepSeek-V3 report validated at the scale of a 671B model, doubles peak tensor-core throughput over BF16 on Hopper GPUs.
 

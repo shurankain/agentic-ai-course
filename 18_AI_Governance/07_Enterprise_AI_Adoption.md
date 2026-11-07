@@ -43,7 +43,7 @@ Each AI-specific risk category requires its own detection and mitigation approac
 
 ### Compliance & Regulatory: Mounting Pressure
 
-The EU AI Act has come into effect and establishes strict requirements for high-risk AI systems. The Digital Omnibus, in force since July 2026, delayed high-risk enforcement by 12 to 16 months (standalone: December 2027, products: August 2028), but the requirements are unchanged; AI Regulatory Landscape covers the details. HIPAA, GDPR, and SOC 2 require a specific approach to AI.
+The EU AI Act has come into effect and establishes strict requirements for high-risk AI systems. The Digital Omnibus, in force since July 2026, delayed high-risk enforcement by 12 to 16 months (standalone: December 2027, products: August 2028), but the high-risk requirements themselves are unchanged; AI Regulatory Landscape covers the details, including the prohibitions the Omnibus added. HIPAA, GDPR, and SOC 2 require a specific approach to AI.
 
 **EU AI Act: key categories:**
 
@@ -286,9 +286,9 @@ For an enterprise architecture decision this matters concretely. An open-weight 
 
 ### Tier 1: Horizontal Platforms
 
-**Salesforce Agentforce**: agents inside the CRM. Agentforce Script enables hybrid reasoning: deterministic steps for policy checks, discount calculations, and ticket routing run as classic business logic, while the LLM handles only the parts that need natural language understanding. Salesforce reports usage in agentic "work units", each a completed business operation, a unit a CFO can read more easily than a token count.
+**Salesforce Agentforce**: agents inside the CRM. Agent Script enables hybrid reasoning: deterministic steps for policy checks, discount calculations, and ticket routing run as classic business logic, while the LLM handles only the parts that need natural language understanding. Salesforce reports usage in agentic "work units", each a completed business operation, a unit a CFO can read more easily than a token count.
 
-**Microsoft Copilot Studio**: low-code agent building for business users, with agents built into Microsoft's products (Outlook, Teams, SharePoint, Dynamics 365, GitHub). Its advantage is distribution through the Microsoft 365 installed base. Per-user licenses make cost scale with headcount, so price a rollout per seat across the whole organization before comparing it with usage-priced alternatives.
+**Microsoft Copilot Studio**: low-code agent building for business users, with agents built into Microsoft's products (Outlook, Teams, SharePoint, Dynamics 365, GitHub). Its advantage is distribution through the Microsoft 365 installed base. The cost has two parts: Copilot Studio bills agent use by consumption, while Microsoft 365 Copilot, the assistant inside the apps, is licensed per user, so price both for the whole rollout before comparing them with other usage-priced options.
 
 **Amazon Bedrock AgentCore**: infrastructure for running agents built with any framework or model, offered as separate services: runtime, memory, a tool gateway, identity, sandboxed code execution, a cloud browser, observability, evaluation, and policy.
 
@@ -332,7 +332,7 @@ AI market figures age within weeks. The durable skill is reading them correctly.
 
 **Platform ownership changes the exit cost.** When SpaceX closed its acquisition of Cursor on August 14, 2026, one company came to control the IDE, the agent runtime, the model routing, the telemetry, and the compute underneath, and OpenAI announced it would end Cursor's access to its models under a change-of-ownership clause. An acquirer's neutrality pledge is a promise, so a team that depends on an acquired tool should know where else its data, its routing, and its weights would live. Module 03, Code Generation Agents lists the contract questions to put to a vertically integrated vendor.
 
-**Unit costs and energy.** The price of a fixed capability falls fast while the price of a given GPU can rise; Module 17, Cost Optimization Strategies has the measurements. Energy availability limits where AI capacity can be built; Module 15, GPU Architecture covers power per rack and performance per watt.
+**Unit costs and energy.** The price of a fixed capability falls fast while the price of a given GPU can rise; Module 17, Inference Cost Optimization has the measurements. Energy availability limits where AI capacity can be built; Module 15, GPU Architecture covers power per rack and performance per watt.
 
 ---
 
@@ -354,9 +354,9 @@ Klarna's AI agent deployment is one of the most instructive case studies in ente
 
 In July 2025 Goldman Sachs announced a pilot of Cognition's Devin that would start with hundreds of instances working alongside the firm's 12,000 developers, each supervised by people. Its technology chief expected gains of up to three or four times those of earlier AI tools, an expectation stated before any measurement (CNBC interview, July 11, 2025). The case shows how a conservative enterprise adopts a coding agent: a bounded pilot, human review of every change, and a productivity claim that waits for its measurement.
 
-### Air Canada: When AI Promises Become Legal Obligations
+### Air Canada: Liability for What a Chatbot Tells Customers
 
-Air Canada's chatbot hallucinated an entirely fictitious bereavement fare policy: detailed, plausible, and completely wrong. A customer relied on this information and was denied the refund the chatbot had "promised." The Canadian tribunal ruled that the company is responsible for what its AI says, and a disclaimer stating the chatbot might be inaccurate does NOT protect the company. The award was small (CAD $650.88 plus interest), but the precedent is massive: agent outputs can create legally binding obligations.
+Air Canada's chatbot hallucinated an entirely fictitious bereavement fare policy: detailed, plausible, and completely wrong. A customer relied on this information and was denied the refund the chatbot had "promised." British Columbia's Civil Resolution Tribunal held the airline liable for negligent misrepresentation (Moffatt v. Air Canada, 2024 BCCRT 149). It rejected the argument that the chatbot was responsible for its own words: the chatbot is part of the airline's website, and the company is responsible for all the information on it. The award was small (CAD $650.88 plus interest), and a small-claims tribunal's decision binds no other court, but it shows that a company can owe customers compensation for what its agent tells them.
 
 **The lesson:** Guardrails are not optional. See Module 14, Moderation and Compliance for compliance architecture.
 
@@ -364,7 +364,7 @@ Air Canada's chatbot hallucinated an entirely fictitious bereavement fare policy
 
 **DPD (January 2024):** A customer manipulated the chatbot into swearing, criticizing DPD, writing poems about how terrible DPD is, and recommending competitors. The incident went viral (BBC, Guardian, Daily Mail). Root cause: no output filtering, no adversarial prompt detection, no sentiment checking.
 
-**Chevrolet Dealer (December 2023):** A ChatGPT-based dealer chatbot agreed to sell a 2024 Tahoe for $1, "That's a deal, and that's a legally binding offer: no take backs." Other users got it to write Python code instead of selling cars.
+**Chevrolet Dealer (December 2023):** A ChatGPT-based dealer chatbot agreed to sell a 2024 Tahoe for $1, "That's a deal, and that's a legally binding offer - no takesies backsies." Other users got it to write Python code instead of selling cars.
 
 **Microsoft Copilot Oversharing (2024-2025):** Copilot exposed confidential documents that users technically had access to but should never have seen: executive salaries, HR disciplinary records, M&A drafts. "Security through obscurity" collapsed the moment AI got search capability. Some organizations paused Copilot rollout pending permissions audits.
 
@@ -497,7 +497,7 @@ Agent projects fail for organizational and engineering reasons more often than f
 
 1. **Adoption runs far ahead of measured value.** In a vendor-run 2026 survey nearly all executives reported deploying agents while 29% saw significant ROI from generative AI, and 37% of McKinsey's 2026 respondents attributed any EBIT impact to AI. Read every such figure with its sample and its sponsor.
 
-2. **The measured version of that gap is 8.3x.** OpenAI's August 2026 telemetry shows its most active enterprise customers producing 8.3 times more output tokens per active user than typical ones, on the same licenses. Issuing a license gets the typical number; describing the process, connecting the system of record, and configuring permissions and review gets the other one. Treat this as one vendor's correlation rather than proof of productivity.
+2. **Usage depth differs 8.3x between frontier and typical firms.** OpenAI's August 2026 telemetry shows its most active enterprise customers producing 8.3 times more output tokens per active user than typical ones, on the same licenses. Issuing a license gets the typical number; describing the process, connecting the system of record, and configuring permissions and review gets the other one. Treat this as one vendor's correlation rather than proof of productivity.
 
 3. **Compare revenue figures only on the same basis.** Gross and net accounting for cloud-marketplace sales, and run rate against booked revenue, can each move a headline figure by tens of percent; in October 2026 a gross-basis estimate of about $70B for OpenAI met the company's own net figure of about $50B.
 

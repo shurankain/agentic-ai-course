@@ -22,13 +22,13 @@ Structured output methods range on a scale from "hoping for the best" to "guaran
 
 **Level 1: Prompt engineering.** You ask the model to return JSON: "Please respond with a JSON object containing fields name, age, and occupation." Modern models understand JSON thanks to training on code and documentation. It works often but without guarantees. The model adds comments, uses single quotes, forgets brackets. This is a request, not a contract.
 
-**Level 2: JSON Mode.** Some providers offer a mode that guarantees valid JSON; OpenAI's JSON mode, added in November 2023, was the first widely used one. Decoding is constrained to valid JSON, so the result always parses. However, only syntactic correctness is guaranteed. It could be {"random": "data"} instead of {"name": "John", "age": 30}. Structure is not controlled.
+**Level 2: JSON Mode.** Some providers offer a mode that guarantees valid JSON; OpenAI's JSON mode, added in November 2023, was the first widely used one. Decoding is constrained to valid JSON, so the result parses unless generation stops at the token limit and cuts the object short; check the response's finish or stop reason before parsing. However, only syntactic correctness is guaranteed. It could be {"random": "data"} instead of {"name": "John", "age": 30}. Structure is not controlled.
 
-**Level 3: JSON Schema / Function Calling.** An exact result schema is specified. In OpenAI: via Function Calling, in Anthropic: via Tool Use. It is guaranteed through **constrained decoding**, at each generation step, the model's logit probabilities are masked so that only tokens that are valid continuations of the schema can be sampled. A finite automaton tracks the current position in the schema: after an opening brace, only key tokens or a closing brace are allowed; after a key, a colon; after a colon: the start of a value of the correct type. The model literally cannot produce invalid JSON because invalid tokens have zero probability.
+**Level 3: JSON Schema / Function Calling.** An exact result schema is specified, through function calling or a native schema mode. Where the provider enforces the schema, as OpenAI's Structured Outputs did from August 2024 and Anthropic's strict tool use from November 2025, the guarantee comes from **constrained decoding**: at each generation step, the model's logit probabilities are masked so that only tokens that are valid continuations of the schema can be sampled. A finite automaton tracks the current position in the schema: after an opening brace, only key tokens or a closing brace are allowed; after a key, a colon; after a colon: the start of a value of the correct type. Invalid tokens get zero probability, so the model cannot produce invalid JSON, except when output stops at the token limit or the model refuses, two cases both providers document. A tool call without strict enforcement carries no such guarantee: Anthropic's documentation warns that without structured outputs Claude can return malformed JSON or tool inputs that break the schema.
 
 This guarantees **syntactic** correctness but not **semantic** correctness. A JSON object can be perfectly valid structurally: all types correct, all required fields present, yet contain hallucinated values (a fictional address, an invented product name, a wrong date). This distinction matters for validation design: constrained decoding eliminates parsing errors, but business-rule validation (Level 4) is still needed for semantic correctness.
 
-Implementations: Outlines (Python, FSM-based, works with vLLM and HuggingFace Transformers), Guidance (Microsoft, template-based), OpenAI Structured Outputs (built into the API with `strict: true`). Note: OpenAI reports a 200-500ms cold start for schema preprocessing on the first structured output call with a new schema.
+Implementations: Outlines (Python, FSM-based, works with vLLM and HuggingFace Transformers), Guidance (Microsoft, template-based), OpenAI Structured Outputs (built into the API with `strict: true`).
 
 You describe a schema: fields, types, required properties. The model returns JSON with the correct structure. Function Calling was originally designed for invoking functions but became a mechanism for structured output: the model "calls a function" with the required arguments, and you intercept them.
 
@@ -52,13 +52,11 @@ The convenience hides two choices that decide the guarantee. One is the mechanis
 
 ## Choosing Between the Techniques
 
-**Prompt engineering** asks the model to return JSON with specific fields and a format example. Problems: the model wraps JSON in markdown blocks, adds preambles, uses single quotes, forgets brackets, adds comments. The solution is a response cleaning layer (remove markdown, extract JSON, parse). Works in 80-90% of cases, but the code is fragile. For prototypes and non-critical experiments.
+**Prompt engineering** asks the model to return JSON with specific fields and a format example. Problems: the model wraps JSON in markdown blocks, adds preambles, uses single quotes, forgets brackets, adds comments. The solution is a response cleaning layer (remove markdown, extract JSON, parse). How often it succeeds depends on the model and the format, so measure the parse failure rate on your own traffic, and the cleaning code stays fragile. For prototypes and non-critical experiments.
 
 **JSON Mode** guarantees valid JSON: decoding keeps brackets, quotes, and commas valid. In OpenAI's API it is a response format setting. Syntax is guaranteed, but not structure: it could be {"random": "stuff"} instead of {"name": "John"}. For cases with flexible data schemas, such as extracting arbitrary facts.
 
 **Function Calling** describes an exact JSON Schema: fields, types, required properties, descriptions. The model "calls a function" with the required arguments, and you intercept them. For example, for an invoice: invoiceNumber (string), vendorName (string), totalAmount (number), currency (string), dueDate (ISO string). The model must return exactly these fields. If information is unavailable, it returns null, and the structure is preserved. For integrations with databases, APIs, and financial systems.
-
-**Typed mapping in a framework** derives the schema from a class or record, sends the request through one of the mechanisms above, parses the reply, and returns a typed object, so the calling code never handles JSON. It suits applications whose types already exist. Its guarantee is that of the mechanism the framework chose, so check it per provider.
 
 ## Provider Comparison for Structured Outputs
 
@@ -79,9 +77,9 @@ A native mode can add latency the first time it sees a schema: OpenAI's launch n
 
 ## Structured Extraction Tooling
 
-Beyond provider APIs, three libraries have emerged as the standard toolkit for structured extraction in production:
+Beyond provider APIs, three open-source libraries show the main approaches to structured extraction:
 
-**Instructor**: wraps any LLM provider with Pydantic schema validation and automatic retry on validation failure. Define a Pydantic model, call the LLM, get a validated object or an automatic retry with the validation error as feedback. Minimal setup, excellent for prototyping and development. The most popular choice for Python applications.
+**Instructor**: wraps any LLM provider with Pydantic schema validation and automatic retry on validation failure. Define a Pydantic model, call the LLM, get a validated object or an automatic retry with the validation error as feedback. Minimal setup, excellent for prototyping and development.
 
 **BAML** (Boundary AI Markup Language): compile-time contracts for structured output. Schema violations are caught before deployment, not at runtime. Generates client code in multiple languages (Python, TypeScript, Ruby). For production systems where a runtime parsing failure is unacceptable.
 

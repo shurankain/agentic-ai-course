@@ -88,7 +88,7 @@ Platforms specialized in LLM observability add what a general tracing backend la
 
 **Framework-native platforms** such as LangChain's LangSmith integrate most deeply with their own framework: chain visualization, prompt versioning, datasets built from production traces, user feedback linked to runs, and built-in evaluation. LangSmith offered self-hosting only as an add-on to its Enterprise plan.
 
-**Open-source platforms you can self-host**, such as Langfuse and Arize Phoenix, suit data-residency and budget constraints. Langfuse moved its remaining product features to the MIT license in June 2025 while keeping enterprise security features under a commercial license, and ClickHouse acquired it in January 2026 with no announced licensing change. Phoenix focuses on embeddings and drift: UMAP views of query clusters, drift scores on embeddings, LLM-based evaluators, and retrieval metrics such as MRR and NDCG.
+**Open-source platforms you can self-host**, such as Langfuse and Arize Phoenix, suit data-residency and budget constraints. Langfuse moved its remaining product features to the MIT license in June 2025 while keeping enterprise security features under a commercial license, and ClickHouse acquired it in January 2026 with no announced licensing change. Phoenix started with embedding and drift analysis, including UMAP views of query clusters, and removed those views along with its model-inference features in February 2026 (Arize Phoenix migration notes, version 13). Its tracing, LLM-based evaluators, and experiments remained.
 
 **Proxy-based gateways** such as Helicone sit between the application and the provider and log every call without instrumentation code. Helicone is open source and self-hostable, and its history shows the ownership risk: Mintlify acquired it in March 2026 and put it into maintenance mode.
 
@@ -123,13 +123,13 @@ LLM traces contain sensitive data by nature: user inputs often include names, em
 
 **Hybrid approach**: regex for structured patterns (fast, cheap, high precision) + NER for unstructured text (higher recall). Run regex first, NER second, and take the union of the results, as regulated deployments commonly do. For LLM traces specifically, apply masking to: user inputs, model outputs, tool call arguments, and tool results. Leave trace metadata (trace_id, timestamps, model name, token counts) unmasked. These are needed for debugging and contain no PII.
 
-**GDPR/CCPA implications for trace storage:** Under GDPR, LLM traces containing personal data are "processing" that requires a legal basis. Article 17 (right to erasure) means you must be able to delete all traces associated with a specific user. This requires indexing traces by user_id, which many observability platforms do not support natively. Retention policies must account for both debugging value (short) and compliance requirements (varies by regulation). A common starting point: 7 days of full traces with masked PII, 90 days of aggregated metrics without PII, and indefinite anonymized compliance audit trails.
+**GDPR/CCPA implications for trace storage:** Under GDPR, LLM traces containing personal data are "processing" that requires a legal basis. Article 17 (right to erasure) means you must be able to delete all traces associated with a specific user. This requires indexing traces by user_id, which many observability platforms do not support natively. Retention policies must account for both debugging value (short) and compliance requirements (varies by regulation). A common starting point: 7 days of full traces with masked PII, 90 days of aggregated metrics without PII, and compliance audit trails with pseudonymous identifiers, kept for as long as the obligation behind them requires. Pseudonymized records are still personal data under GDPR (Recital 26), so they need a retention limit like any other.
 
 ## Multi-Tenant Tracing
 
 When a single observability platform serves multiple customers or business units, tenant isolation in traces becomes critical. Leaking one tenant's trace data to another is a security incident.
 
-**Namespace isolation:** Each tenant's traces are stored in a separate namespace (project in LangSmith, organization in Langfuse). Queries are scoped to the authenticated tenant's namespace: cross-tenant queries are architecturally impossible, not just access-controlled. This is the simplest and strongest isolation model.
+**Namespace isolation:** Each tenant's traces are stored in a separate namespace (project in LangSmith, organization in Langfuse), and every query is scoped to the authenticated tenant's namespace. That is the simplest model, and it rests on the platform's authorization checks over shared storage. Where a single flaw in those checks would be unacceptable, give each tenant its own instance or database, which costs more to run and makes cross-tenant queries impossible by construction.
 
 **Per-tenant retention policies:** Different tenants may have different compliance requirements. A healthcare tenant needs HIPAA-compliant retention (6 years), while a marketing tenant may prefer 30-day retention to minimize data liability. The observability platform must support per-namespace retention configuration.
 
@@ -141,23 +141,19 @@ For regulated industries, observability is a legal requirement. Auditors will as
 
 **What auditors actually ask for:** In healthcare (HIPAA): who accessed patient data, when, for what purpose, and what the AI recommended. In finance (SOX): complete trace of every AI-influenced financial decision, with timestamps and approval chains. In any EU deployment (AI Act): evidence of human oversight for high-risk AI decisions, conformity assessment documentation.
 
-**Immutable audit logs:** Audit trails must be tamper-proof, append-only storage where entries cannot be modified or deleted (except under a court-ordered data deletion). Options: append-only ledger databases (immudb; Amazon QLDB filled this role until AWS retired it in July 2025), cryptographic chaining (each log entry includes a hash of the previous entry), write-once storage (S3 Object Lock, Azure Immutable Blob Storage). The cost of immutable storage is higher, but for regulated deployments, it is non-negotiable.
+**Immutable audit logs:** Audit trails belong in tamper-evident, append-only storage where entries cannot be modified or deleted outside a documented process. That process has to exist, because an erasure request under GDPR needs no court order and reaches audit records unless a legal obligation requires keeping them (Article 17(3)(b)). Options: append-only ledger databases (immudb; Amazon QLDB filled this role until AWS retired it in July 2025), cryptographic chaining (each log entry includes a hash of the previous entry), write-once storage (S3 Object Lock, Azure Immutable Blob Storage). Immutable storage costs more, and in regulated deployments it is the usual way to show that records were not altered. The laws themselves name no storage technology: HIPAA requires audit controls and protection against improper alteration (45 CFR 164.312(b) and (c)), and the AI Act requires providers of high-risk systems to keep automatically generated logs for at least six months (Articles 12 and 19).
 
 **Practical architecture:** LLM observability traces, then PII masking pipeline, then two output streams: (1) debugging traces with masked PII to the observability platform (Langfuse, LangSmith) with short retention, and (2) compliance audit records to immutable storage with long retention and full metadata (but PII replaced with pseudonymous identifiers).
 
 ## Storage and Retention
 
-LLM observability data is voluminous. Tiered storage: hot data in fast storage, cold data in archival storage. Sampling: 1% random + 100% errors + 100% slow requests. Retention policies: 7 days with full prompts (masked PII), 90 days of aggregated metrics, indefinite for compliance audit trails (anonymized). Consider compliance requirements: HIPAA requires 6 years, SOX requires 7 years, GDPR requires deletion upon request but retention for legitimate purposes.
+LLM observability data is voluminous. Tiered storage: hot data in fast storage, cold data in archival storage. Sampling: 1% random + 100% errors + 100% slow requests. Retention policies: 7 days with full prompts (masked PII), 90 days of aggregated metrics, and pseudonymized compliance audit trails for as long as their legal obligation requires. Consider compliance requirements: HIPAA requires 6 years, SOX requires 7 years, and GDPR requires erasure on request unless a legal obligation requires keeping the record.
 
 ## Practical Tracing Implementation
 
-The data model includes a Trace class with traceId, userId, timestamps, and a list of spans. The Span class contains spanId, parentSpanId, operation type, timestamps, status. The LLMSpan class adds model, inputTokens, outputTokens.
+A minimal tracer needs three records. A trace holds its identifier, the user, timestamps, and its spans. A span holds its own identifier, its parent's identifier, an operation type, timestamps, and a status, and a model-call span adds the model and the input and output token counts.
 
-The instrumentation service provides methods: startTrace creates a trace and stores context in ThreadLocal, adds trace_id to MDC. startLLMSpan creates a span with spanId and model. endLLMSpan records the end time and token count. endTrace finalizes the trace, saves it to the repository, and clears ThreadLocal.
-
-Structured logging records successful calls and errors with trace_id for correlation.
-
-Key patterns: ThreadLocal context for automatic propagation, MDC integration for automatic trace_id addition, structured logging for JSON logs.
+Start the trace where the request enters, keep the current trace and span in request-scoped context so nested calls find their parent without passing it along, and copy the trace identifier into the logging context so every structured log line, success or error, carries it. When the request ends, save the trace and clear the context, because a pooled thread would otherwise carry the old trace into the next request. Asynchronous code has to pass the context to each task explicitly, since thread-local storage stays on the thread that set it.
 
 ## Key Takeaways
 
@@ -165,12 +161,12 @@ Key patterns: ThreadLocal context for automatic propagation, MDC integration for
 
 - **PII masking is required for production traces.** Combine regex for structured patterns with NER for free text, measure recall on a labeled sample of your own traces, and mask before storage, in user inputs and model outputs alike.
 
-- **Multi-tenant tracing requires namespace isolation, not just access control.** Cross-tenant queries must be architecturally impossible, with per-tenant retention policies and cost attribution to prevent information leakage.
+- **Multi-tenant tracing requires tenant isolation.** A namespace scoped by the platform's authorization is the simplest form and a separate instance per tenant the strongest, and per-tenant retention policies and cost attribution prevent information leakage.
 
-- **Compliance audit trails serve legal requirements as well as debugging.** Immutable, append-only logs on tamper-proof storage, such as write-once object storage or a ledger database, are non-negotiable for regulated industries under HIPAA, SOX, or the EU AI Act.
+- **Compliance audit trails serve legal requirements as well as debugging.** Append-only logs on tamper-evident storage, such as write-once object storage or a ledger database, are the usual way to meet the audit and integrity duties of HIPAA, SOX, and the EU AI Act, none of which names a storage technology.
 
 - **Follow the GenAI semantic conventions, and pin their version.** They were still in development in 2026 and renamed attributes along the way, so a dashboard depends on a convention version as much as on a schema.
 
 - **Choose a platform by kind, and check its ownership and license.** Framework-native platforms suit teams inside that framework, self-hostable open-source platforms suit data-residency and budget limits, and proxy gateways suit a quick start. Instrument with OpenTelemetry so the platform can change without re-instrumenting.
 
-- **Tiered retention balances debugging value and compliance cost.** 7 days of full traces with masked PII, 90 days of aggregated metrics, and indefinite anonymized audit trails is a common starting pattern.
+- **Tiered retention balances debugging value and compliance cost.** 7 days of full traces with masked PII, 90 days of aggregated metrics, and pseudonymized audit trails kept as long as their legal obligation requires is a common starting pattern.

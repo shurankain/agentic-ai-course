@@ -22,7 +22,7 @@ This project designs a RAG chatbot for enterprise documentation, from document i
 
 ## Architecture
 
-The Document Ingestion Pipeline loads and normalizes documents of formats. The Chunking and Embedding module splits text into semantically meaningful fragments of 512 tokens with an overlap of 64 tokens, generating vector representations via text-embedding-3-small.
+The Document Ingestion Pipeline loads PDF, DOCX, Markdown, and HTML documents and normalizes them. The Chunking and Embedding module splits text into semantically meaningful fragments of 512 tokens with an overlap of 64 tokens, generating vector representations via text-embedding-3-small.
 
 The Vector Store (Qdrant) provides fast similarity search. The Retrieval Service performs hybrid search (dense + sparse) with reranking. LLM Generation (Claude) produces answers based on retrieved context. Response Formatting adds source citations. Conversation Memory provides context for multi-turn dialogs.
 
@@ -44,7 +44,7 @@ A document contains: text content, file source, title, format, creation date, pa
 
 Recursive character splitter with semantic awareness: target size 512 tokens, overlap 64 tokens (12.5%), split boundaries paragraph, then sentence, then word, preserve code blocks in their entirety.
 
-Overlap avoids information loss at boundaries: a split sentence is fully present in at least one fragment.
+Overlap limits what a boundary loses: if a boundary cuts a sentence shorter than the 64-token overlap, the whole sentence still appears in the next fragment. Splitting at paragraph and sentence boundaries first means a longer sentence is cut only when it does not fit in one chunk on its own.
 
 ### Embeddings
 
@@ -150,11 +150,11 @@ The project is done when it passes checks a reviewer can run. The team sets each
 
 ## Key Takeaways
 
-Production RAG requires attention to every layer. Document processing is underestimated, chunking strategy, metadata extraction, and embedding quality affect results more than LLM selection.
+Production RAG requires attention to every layer. Document processing is underestimated: chunking strategy, metadata extraction, and embedding quality affect results more than LLM selection.
 
 Hybrid retrieval (dense + sparse + reranking) outperforms naive semantic search. Query expansion and HyDE further improve quality.
 
-This project builds a static pipeline on purpose, because it is the right thing to get working first and most questions do not need more. Know where the ceiling is: on multi-hop questions that require synthesizing across sources, a static pipeline answers correctly about a third of the time, and adding an orchestrator that can search again when the retrieved context is insufficient roughly doubles that. Module 06, Advanced RAG has the measurement and the five components that produce it. Build this version, evaluate it on your own multi-hop questions, and add the loop only if those questions are the ones failing.
+This project builds a static pipeline on purpose, because it is the right thing to get working first and most questions do not need more. Know where the ceiling is: on multi-hop questions that require synthesizing across sources, a single retrieve-then-generate pass often misses evidence that a second, refined search would find. Module 06, Advanced RAG describes the five components of an agentic loop that searches again when the retrieved context is insufficient. How much that loop gains depends on your question mix. Build this version, evaluate it on your own multi-hop questions, and add the loop only if those questions are the ones failing.
 
 Evaluation is essential: RAGAS provides RAG-specific metrics (faithfulness, relevancy, precision, recall). Automate evaluation as a quality gate in the deployment pipeline.
 

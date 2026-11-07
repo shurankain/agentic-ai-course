@@ -2,7 +2,7 @@
 
 ## Why a Single GPU Is Not Enough
 
-Models grow exponentially. GPT-3 with 175 billion parameters requires 500+ GB of memory for training (weights, gradients, optimizer states). H100 has 80 GB.
+Models grow exponentially. GPT-3 with 175 billion parameters needs about 2.8 TB for training at 16 bytes per parameter (weights, gradients, Adam optimizer states), before activations. H100 has 80 GB.
 
 Training time on a single GPU is unacceptable. GPT-3 would require 355 years on a V100. Distribution across thousands of GPUs reduces this to weeks.
 
@@ -124,10 +124,10 @@ The performance of distributed training is fundamentally constrained by the band
 | NVLink 5.0 | 1.8 TB/s | Blackwell B200 | 2x over NVLink 4.0 |
 | NVLink 4.0 | 900 GB/s | H100/H200 | Per GPU, bidirectional |
 | NVLink-C2C | 900 GB/s | Grace Hopper GH200 | CPU-GPU coherent link |
-| InfiniBand NDR | 50 GB/s | Current datacenter | 400 Gbps per port |
+| InfiniBand NDR | 50 GB/s | H100-era clusters | 400 Gbps per port |
 | RoCE/Ethernet | 12-50 GB/s | Cloud standard | Cheaper, higher latency |
 
-**NVLink 5.0 (Blackwell, 2025):** Doubles bandwidth to 1.8 TB/s per GPU. The GB200 NVL72 rack connects 72 Blackwell GPUs via NVLink 5.0 into a single domain with 130 TB/s aggregate bisection bandwidth. This enables tensor parallelism across the entire rack, not just within a single node, fundamentally changing the TP/PP/DP decomposition strategy.
+**NVLink 5.0 (Blackwell, 2025):** Doubles bandwidth to 1.8 TB/s per GPU. The GB200 NVL72 rack connects 72 Blackwell GPUs via NVLink 5.0 into a single domain with 130 TB/s of NVLink bandwidth in total, 1.8 TB/s for each of the 72 GPUs. This enables tensor parallelism across the entire rack, not just within a single node, fundamentally changing the TP/PP/DP decomposition strategy.
 
 **Strategy:** Tensor parallelism on NVLink intra-node (or intra-rack on NVL72). Pipeline and Data parallelism on InfiniBand/Ethernet inter-node.
 

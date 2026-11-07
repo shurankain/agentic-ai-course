@@ -16,7 +16,7 @@ Data parallel training with Adam stores on each GPU:
 - Parameters FP16: 2N bytes
 - Gradients FP16: 2N bytes
 - Optimizer states FP32: 12N bytes (momentum, variance, master weights)
-- Total: 16N bytes per parameter
+- Total: 16N bytes, 16 bytes per parameter
 
 For a 10B model: 160 GB on each GPU. With 8 GPUs: 1.28 TB total, even though unique data is only 160 GB.
 
@@ -144,7 +144,7 @@ DeepSpeed is configured via a JSON file.
 
 **zero_optimization** is the key section. stage defines the sharding level (0-3). offload_optimizer and offload_param activate ZeRO-Offload. pin_memory enables fast GPU-CPU transfers.
 
-**Communication parameters:** allgather_bucket_size and reduce_bucket_size define buffer sizes. Typically 200-500 MB. overlap_comm enables overlapping communication with computation. contiguous_gradients accelerates AllReduce.
+**Communication parameters:** allgather_bucket_size and reduce_bucket_size define buffer sizes as counts of elements, typically in the hundreds of millions (DeepSpeed configuration reference). overlap_comm enables overlapping communication with computation. contiguous_gradients copies gradients into a contiguous buffer as they are produced, which avoids memory fragmentation during backward.
 
 **optimizer and scheduler** define the optimizer and LR schedule. DeepSpeed provides optimized implementations. The value "auto" extracts parameters from TrainingArguments.
 

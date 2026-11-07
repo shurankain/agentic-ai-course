@@ -40,7 +40,7 @@ Level 1: Basic Filtering: minimum length >50 chars, language detection, deduplic
 
 Level 2: Quality Scoring: resolution success, customer satisfaction (CSAT), response coherence (LLM-based), factual accuracy (verified against knowledge base).
 
-Level 3: Diversity Sampling: topic distribution (all product areas), difficulty distribution (easy, then complex), sentiment distribution (positive, then negative).
+Level 3: Diversity Sampling: topic distribution (all product areas), difficulty distribution (from easy to complex), sentiment distribution (from positive to negative).
 
 ### Data Format
 
@@ -92,7 +92,7 @@ Batch size 4 per device, gradient accumulation 4 (effective batch 16). Learning 
 
 Track: Loss (steady decrease), Validation loss (increase = overfitting), Learning rate (schedule visualization), Gradient norm (spikes = instability). Early stopping if validation loss does not improve for N steps.
 
-### Alignment: DPO and ORPO (2024-2025)
+### Alignment: DPO (2023) and ORPO (2024)
 
 Beyond supervised fine-tuning, preference alignment improves response quality:
 
@@ -104,13 +104,11 @@ Beyond supervised fine-tuning, preference alignment improves response quality:
 
 ### Unsloth for Efficient Training
 
-**Unsloth** (2024-2025) reports about 2x faster fine-tuning with about 70% less VRAM in its README, with per-model figures from 1.5x to 2x faster in its notebook table. These are the vendor's own benchmarks:
+In November 2026 the **Unsloth** README advertised about 2x faster fine-tuning with about 70% less VRAM, and its notebook table gave per-model figures from 1.5x to 2x faster. These are the vendor's own benchmarks. The gains come from custom CUDA kernels for attention, MLP, and LoRA operations, automatic mixed precision, and memory-efficient gradient checkpointing.
 
-Custom CUDA kernels for attention, MLP, and LoRA operations. Automatic mixed-precision optimization. Memory-efficient gradient checkpointing. Supports Llama, Mistral, Qwen, Gemma model families.
+**Practical impact:** with QLoRA, an 8B model fits on a single 24 GB consumer GPU instead of a data-center card, and the speedup applies on top of that. Measure the gain on your own model and data, since the vendor's figures vary by model.
 
-**Practical impact:** with QLoRA, an 8B model fits on a single 24 GB consumer GPU instead of a data-center card, and the speedup applies on top of that. It works as a drop-in replacement for the Hugging Face trainer: change the import and keep the same code. Measure the gain on your own model and data, since the vendor's figures vary by model.
-
-**4-bit QLoRA via Unsloth:** Quantize the base model to 4-bit, train LoRA adapters in FP16. 70B model fine-tuning on a single 48GB GPU. Quality within 1-2% of full-precision LoRA.
+**4-bit QLoRA via Unsloth:** Quantize the base model to 4-bit and train LoRA adapters in 16-bit precision. The QLoRA paper fine-tuned a 65B model on a single 48 GB GPU this way and matched 16-bit full fine-tuning on its benchmarks (Dettmers et al., "QLoRA: Efficient Finetuning of Quantized LLMs", arXiv 2305.14314, 2023). Check the quality on your own evaluation set before relying on it.
 
 ## Evaluation Framework
 
@@ -156,7 +154,7 @@ Each generation of open base models has been a stronger starting point than the 
 
 Multi-level filtering (basic, then quality, then diversity) produces better datasets than naive collection.
 
-LoRA efficiently adapts large models on consumer hardware. Rank 16 is a good default. Unsloth reports about 2x faster LoRA training with about 70% less memory on its own benchmarks.
+LoRA efficiently adapts large models on consumer hardware. Rank 16 is a good default. Unsloth's own benchmarks claimed about 2x faster LoRA training with about 70% less memory, so measure the gain on your own setup.
 
 Alignment after SFT: DPO for preference-based improvement, ORPO for a simpler single-stage pipeline. Both improve response quality beyond SFT alone.
 

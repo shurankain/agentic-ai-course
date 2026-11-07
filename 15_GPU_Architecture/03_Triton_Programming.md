@@ -4,7 +4,7 @@
 
 In an ideal world, libraries like PyTorch would cover all needs. In reality, even the most advanced frameworks cannot anticipate every scenario.
 
-A typical scenario: a model applies a sequence of operations (LayerNorm, then linear, then GELU, then dropout). PyTorch executes each operation as a separate kernel. Between operations, intermediate results are written to HBM and read back. For four operations, that is eight extra passes through slow memory.
+A typical scenario: a model applies a sequence of operations (LayerNorm, then linear, then GELU, then dropout). PyTorch executes each operation as a separate kernel. Between operations, intermediate results are written to HBM and read back. For four operations, that is six extra passes through slow memory: three intermediate results, each written and then read back.
 
 A fused kernel combines all operations into one: data is loaded from HBM once, processed in fast SRAM, and the result is written back. The IO savings can speed up the operation by 2-5x.
 
@@ -55,7 +55,7 @@ For most practical tasks, Triton is the right choice. Development time shrinks f
 
 In Triton, the basic unit is a program instance that operates on a block of data. All threads within a block are abstracted away. You operate on entire tensors.
 
-When you write tl.load(pointer) with a block size of 64, Triton generates code where 64 threads load 64 elements in parallel. Coalescing, bank conflicts, memory alignment: everything is handled by the compiler.
+When you write tl.load(pointer) with a block size of 64, Triton spreads the 64 loads across the program's threads, whose number is set by the kernel's warp count rather than by the block size. Coalescing, bank conflicts, memory alignment: everything is handled by the compiler.
 
 Key concepts:
 
@@ -91,7 +91,7 @@ Softmax is a classic example of an operation that benefits from fusion. The stan
 
 Four passes mean four rounds of reads/writes to slow HBM memory. A fused kernel combines everything into a single pass.
 
-The Triton implementation uses an online algorithm: each program instance processes one row of the matrix. The row is loaded into SRAM once, all operations (max, exp, sum, division) are applied in registers, and the result is written back. During loading, a mask is used for boundary conditions, and elements outside the bounds are set to negative infinity, which is handled correctly by the max operation.
+The Triton implementation keeps a whole row on chip: each program instance processes one row of the matrix. The row is loaded into SRAM once, all operations (max, exp, sum, division) are applied in registers, and the result is written back. During loading, a mask is used for boundary conditions, and elements outside the bounds are set to negative infinity, which is handled correctly by the max operation.
 
 This kernel is efficient for rows up to BLOCK_SIZE in length (typically 1024-2048). For longer rows, a modification with multi-block reduction is required.
 
@@ -132,7 +132,7 @@ Manual parameter tuning is tedious and not portable across hardware. Triton prov
 
 The @triton.autotune decorator automates the search for optimal parameters. You define a list of configurations with different values for BLOCK_SIZE, num_warps, num_stages, and other parameters. You also specify a key, the set of input parameters that the optimal choice depends on (typically data dimensions).
 
-How it works: on the first kernel call with specific dimensions, Triton benchmarks all specified configurations, measures execution time, and selects the best one. The result is cached in the file system: subsequent calls with the same dimensions use the optimal config with no overhead.
+How it works: on the first kernel call with specific dimensions, Triton benchmarks all specified configurations, measures execution time, and selects the best one. The result is cached in memory for the life of the process: subsequent calls with the same dimensions use the optimal config with no overhead. A new process tunes again unless the option to cache results on disk is enabled.
 
 This is especially important for kernels in training loops where tensor sizes are fixed: autotuning runs once at the start, and the entire subsequent training uses optimal parameters.
 
@@ -194,7 +194,7 @@ Usage: instead of calling the kernel directly, create a function via TritonSoftm
 
 PyTorch 2.0+ with torch.compile can automatically generate Triton kernels for your code. The compiler analyzes the operation graph, identifies chains of operations for fusion, and generates optimized Triton kernels automatically.
 
-Simply wrap a function or model with the @torch.compile decorator. The compiler will detect patterns like softmax + matmul + bias add and generate a single fused kernel, eliminating intermediate memory transfers.
+Simply wrap a function or model with the @torch.compile decorator. The compiler fuses chains of pointwise and reduction operations, such as a bias add followed by an activation and dropout, into single kernels and removes the intermediate memory transfers. Matrix multiplications usually go to the vendor library, and with autotuning enabled a generated matmul kernel can absorb a pointwise epilogue (Ansel et al., "PyTorch 2", ASPLOS 2024).
 
 This is a "free" optimization for many cases, you get fusion without writing custom kernels. However, for specific operations or maximum performance, hand-written Triton kernels are still preferable.
 

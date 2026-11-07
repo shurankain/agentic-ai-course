@@ -2,7 +2,7 @@
 
 NeMo Guardrails is an open-source toolkit from NVIDIA for adding programmable safety controls to LLM applications: a programmatic control layer on top of probabilistic models.
 
-The rules are written in Colang, the toolkit's own rail language. Colang 1.0 is the default; Colang 2.0, a Python-like and event-driven redesign, arrived as a preview in version 0.8.0 (February 2024) and entered beta in version 0.9.0 (May 2024), where it still was in November 2026. Rails can call dedicated safety classifiers such as Llama Guard and ShieldGemma for faster, cheaper classification, detect PII with a locally served GLiNER model, and export traces through OpenTelemetry. Class names, configuration keys, and Colang syntax change between releases, so this lesson describes the design, and the project's documentation is the reference for the syntax.
+The rules are written in Colang, the toolkit's own rail language. Colang 2.0, a Python-like and event-driven redesign, arrived as a preview in version 0.8.0 (February 2024) and entered beta in version 0.9.0 (May 2024); in November 2026 it was still a beta, and Colang 1.0 was still the default. Rails can call dedicated safety classifiers such as Llama Guard and ShieldGemma for faster, cheaper classification, detect PII with a locally served GLiNER model, and export traces through OpenTelemetry. Class names, configuration keys, and Colang syntax change between releases, so this lesson describes the design, and the project's documentation is the reference for the syntax.
 
 ### Key Difference from Prompt-Based Approaches
 
@@ -32,7 +32,7 @@ The prompt-based approach has systemic limitations:
 
 **Inconsistency:** An LLM is a probabilistic system. Even with clear instructions, the model can "forget" them with long context or conflicting signals.
 
-**No Guarantees:** Prompt-based safety provides a probability of rule compliance, not a guarantee. For regulated industries (finance, healthcare, law), this is unacceptable.
+**No Guarantees:** Prompt-based safety provides a probability of rule compliance, not a guarantee. A rail that calls a model has the same limit, so in regulated industries (finance, healthcare, law) the rules that must always hold belong in pattern checks or code.
 
 **Hard to Audit:** Safety rules are scattered across prompts. This makes them difficult to review centrally, version, and test.
 
@@ -40,9 +40,9 @@ The prompt-based approach has systemic limitations:
 
 NeMo Guardrails adds five types of programmatic "barriers" that form a protective perimeter around the LLM. The architecture works like a filter system: user input passes through Input Rails, then reaches the LLM, the generated response is filtered through Output Rails, while Dialog Rails (controlling the overall conversation flow), Retrieval Rails (filtering data from the knowledge base), and Execution Rails (checking the inputs and outputs of tool and action calls) operate alongside.
 
-**Input Rails** check the incoming request before sending it to the LLM. They block jailbreak attempts, toxic content, and requests on sensitive topics. They function like a firewall, malicious traffic never reaches the application. The first line of defense, cutting off obviously harmful requests without spending tokens.
+**Input Rails** check the incoming request before sending it to the LLM. They block jailbreak attempts, toxic content, and requests on sensitive topics. They function like a firewall: a request the rail flags never reaches the LLM. The first line of defense, cutting off obviously harmful requests without spending tokens.
 
-**Output Rails** check the LLM response after generation. They block hallucinations, toxic outputs, PII leaks, and compliance violations. They function like DLP (Data Loss Prevention): even if the LLM generated problematic content, it will not reach the user. Insurance against model errors.
+**Output Rails** check the LLM response after generation. They block hallucinations, toxic outputs, PII leaks, and compliance violations. They function like DLP (Data Loss Prevention): problematic content the rail detects is stopped before it reaches the user. Insurance against model errors, as good as the detection behind it.
 
 **Dialog Rails** control the conversation flow. They keep the bot within allowed topics (topical rails), prevent looping, and ensure transitions between states. They function like a state machine for conversation. They can detect that a user has asked the same question three times in a row and automatically offer to connect with a live agent.
 
@@ -82,7 +82,7 @@ A Colang file consists of three main definition types: user intents (what the us
 
 **Actions:** Flows call Python actions via execute action_name. An extension point for integrating with external systems: database lookups, fraud detection API calls, complex validations that cannot be expressed declaratively.
 
-**Control flow:** Declarative if/else constructs, when (event reactions), and stop (flow interruption) allow describing complex logic without imperative code. For example, when same_question_count > 2 can automatically suggest escalation to a human.
+**Control flow:** Declarative if/else constructs, when (event reactions), and stop (flow interruption) allow describing complex logic without imperative code. For example, if $same_question_count > 2, the flow can automatically suggest escalation to a human.
 
 ---
 
@@ -154,7 +154,7 @@ The configuration defines three types of user intents: legitimate product questi
 
 For each intent, a corresponding bot response is defined: product explanation, polite redirection to allowed topics, refusal to disclose internal information.
 
-Flows link intents and responses into behavioral rules: for an off-topic question, the bot politely redirects to product-related topics; when an attempt to obtain internal information is detected, the bot refuses and interrupts the flow (stop); when repetitions are detected (when same_question_count > 2), the bot offers to connect with a live agent and breaks the loop.
+Flows link intents and responses into behavioral rules: for an off-topic question, the bot politely redirects to product-related topics; when an attempt to obtain internal information is detected, the bot refuses and interrupts the flow (stop); when repetitions are detected (if $same_question_count > 2), the bot offers to connect with a live agent and breaks the loop.
 
 ### Project Structure
 
@@ -186,7 +186,7 @@ Three deployment methods:
 
 **As a REST API service:** NeMo Guardrails includes a server with an OpenAI-compatible chat API. The application makes HTTP calls to the guardrails service. Allows centralized rail updates, shared across multiple applications.
 
-**As a sidecar container:** In a Kubernetes deployment, guardrails run as a sidecar alongside the main application. Local latency, isolation, independent scaling.
+**As a sidecar container:** In a Kubernetes deployment, guardrails run as a sidecar alongside the main application. Local latency and isolation. The sidecar is replicated with every application pod, so it scales with the application, and the REST service is the option for independent scaling.
 
 ### Production Considerations
 
@@ -226,9 +226,9 @@ Beyond NeMo Guardrails' LLM-based checking, which uses a general-purpose LLM for
 
 **Llama Guard (December 2023):** A 7B model fine-tuned specifically for safety classification. Given a user prompt (or a user-assistant exchange), it classifies the content against a configurable taxonomy of unsafe categories: violence, sexual content, criminal planning, self-harm, etc. Outputs a binary safe/unsafe label plus the violated category.
 
-**Llama Guard 2 (April 2024):** Improved taxonomy alignment with industry standards (MLCommons AI Safety taxonomy). Better multilingual support. Reduced false positive rates.
+**Llama Guard 2 (April 2024):** An 8B model built on Llama 3, with 11 harm categories based on the MLCommons hazards taxonomy. On Meta's internal test set it raised F1 from 0.665 to 0.915 over the first Llama Guard, at a false-positive rate of 0.040 against 0.027 (Llama Guard 2 model card).
 
-**Llama Guard 3 (July 2024):** Based on Llama 3.1 at 8B parameters, with improved quality. A pruned and quantized 1B variant followed with Llama 3.2 in September 2024 and enables on-device safety classification. Supports customizable safety taxonomies: organizations can define their own categories and severity levels. Integrates with Llama's prompt format for use in Llama-based applications.
+**Llama Guard 3 (July 2024):** Based on Llama 3.1 at 8B parameters, with improved quality and content moderation in eight languages, a capability its model card lists as new. A pruned and quantized 1B variant followed with Llama 3.2 in September 2024 and enables on-device safety classification. Supports customizable safety taxonomies: organizations can define their own categories and severity levels. Integrates with Llama's prompt format for use in Llama-based applications.
 
 **Integration with NeMo Guardrails:** Llama Guard models can be used as the LLM for input/output rails, replacing general-purpose models. This is faster (specialized model), cheaper (smaller model), and often more accurate for safety classification.
 
@@ -240,7 +240,7 @@ Beyond NeMo Guardrails' LLM-based checking, which uses a general-purpose LLM for
 
 ### Choosing a Safety Model
 
-Dedicated safety models differ in size, latency, and customization capabilities. The table below compares the available options to help architects select the right classifier for their deployment scenario, from on-device edge inference to high-accuracy production filtering.
+Dedicated safety models differ in size, latency, and customization capabilities. The table below compares the 2024 releases of the two families against a general-purpose LLM, to help architects match a classifier to their deployment scenario, from on-device edge inference to high-accuracy production filtering.
 
 | Model | Size | Latency | Custom Taxonomy | Best For |
 |-------|------|---------|-----------------|----------|
@@ -382,7 +382,7 @@ Rails should be tested like any security-critical code:
 
 **Five rail types cover the full request lifecycle:** Input Rails block harmful requests before the LLM, Output Rails filter responses, Dialog Rails manage conversation flow, Retrieval Rails control knowledge access, Execution Rails check tool and action calls.
 
-**Colang as a safety DSL:** The declarative language separates security policies from code and prompts, which simplifies auditing, versioning, and testing. Colang 1.0 is the default; 2.0, a Python-like and event-driven redesign, was still a beta in November 2026, more than two years after its preview.
+**Colang as a safety DSL:** The declarative language separates security policies from code and prompts, which simplifies auditing, versioning, and testing. In November 2026 Colang 1.0 was still the default and 2.0, a Python-like and event-driven redesign, was still a beta, more than two years after its preview.
 
 **Dedicated safety models complement guardrails:** the Llama Guard and ShieldGemma families provide fast, cheap, purpose-trained safety classification. Use them for input/output rails instead of expensive general-purpose LLMs. Reserve general LLMs for complex semantic checks.
 

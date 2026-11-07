@@ -236,9 +236,9 @@ Provenance allows tracing the source of a detected error and all affected conclu
 
 ### Confidence Propagation
 
-Confidence in a conclusion cannot be higher than confidence in the premises. If agent A produced a fact with confidence 0.7, and agent B used it for inference, the confidence of B's result should be no more than 0.7 (and usually less, because the uncertainty of the inference itself is added).
+A conclusion that needs every one of its premises cannot be more certain than its weakest premise. If agent A produced a fact with confidence 0.7, and agent B used it for inference, the confidence of B's result should be no more than 0.7 (and usually less, because the uncertainty of the inference itself is added).
 
-Formally, if conclusion Y depends on premises X1, X2,... Xn with confidence c1, c2,... cn, then the confidence of Y is usually bounded by min(c1, c2,... cn), or computed by a more complex formula depending on the type of inference.
+Formally, if conclusion Y depends on premises X1, X2,... Xn with confidence c1, c2,... cn, then the confidence of Y is usually bounded by min(c1, c2,... cn), or computed by a more complex formula depending on the type of inference. The bound does not cover independent evidence for the same conclusion: corroboration from separate sources can raise confidence above any single input, which is what the jury theorem in the voting section relies on.
 
 This creates a useful signal: if the confidence of the final result is very low, it means there were unreliable data or inferences somewhere in the chain.
 
@@ -292,7 +292,7 @@ Newer models also partitioned the repository better on their own. Resource owner
 
 ### The design consequence: a swarm is a distributed system
 
-None of these failures is about model quality, and none is fixed by a better prompt. They are the classic failure modes of distributed systems, arriving in a field that has been discussing agents as if they were conversations.
+None of these five failure modes is about model quality, and none is fixed by a better prompt. They are the classic failure modes of distributed systems, arriving in a field that has been discussing agents as if they were conversations.
 
 Treat a production swarm accordingly. Every shared resource needs an owner or a lease. Queues need backpressure, because agents will poll as fast as you let them. Writes need idempotency keys. Budgets are capped per worker **and** per run, since a runaway loop respects neither alone. An arbiter should verify evidence and side effects rather than tallying votes, and a **minority report should be preserved separately from the consensus**, which is the direct fix for the false-consensus mode above and a concrete improvement to the voting mechanisms described earlier in this chapter. Agents with conflicting objectives belong in isolated environments rather than a shared one.
 
@@ -326,7 +326,7 @@ For multi-agent systems, metrics are needed at several levels: for individual ag
 
 ### Interaction-Level Metrics
 
-**Consistency**: coherence of answers during handoffs between agents. If agent A passes a fact to agent B, and both are later asked about it. They should answer identically.
+**Consistency**: coherence of answers during handoffs between agents. If agent A passes a fact to agent B and both are later asked about it, they should answer identically.
 
 **Information preservation**: how much information is lost during transfers between agents. A long document that has passed through a chain of summarizations may lose important details.
 
@@ -364,7 +364,7 @@ For multi-agent systems, metrics are needed at several levels: for individual ag
 
 ## Key Takeaways
 
-A production swarm is a distributed system, and its measured failures are distributed-systems failures rather than model failures. A job queue absorbing 2.4 million polling requests while accepting 117 jobs, 18 of 30 agents creating the same branch name, and a unique fact lost on the way to an arbiter are all problems with owners, backpressure, and aggregation, not with prompting.
+A production swarm is a distributed system. Apart from merge rates, which held up only with a newer model, its measured failures were distributed-systems failures rather than model failures. A job queue absorbing 2.4 million polling requests while accepting 117 jobs, 18 of 30 agents creating the same branch name, and a unique fact lost on the way to an arbiter are all problems with owners, backpressure, and aggregation, not with prompting.
 
 Coordination buys breadth of search, not quality of answer. Equalize scope before comparing a swarm against independent agents, because that is what made the published cost-per-finding numbers comparable.
 

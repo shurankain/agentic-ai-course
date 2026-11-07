@@ -28,7 +28,7 @@ A typical architecture consists of several layers. The API Gateway provides auth
 
 ### Multi-Provider Failover Architecture
 
-Production systems should not depend on a single LLM provider. A failover architecture uses a **unified abstraction layer**: tools like LiteLLM provide a unified API for 100+ LLM providers with cost routing, budget enforcement, and spend tracking behind a single interface. The application code calls LiteLLM; LiteLLM routes to the configured provider. **Security caveat:** LiteLLM CVE-2026-42271 (added to CISA Known Exploited Vulnerabilities catalog, June 9) demonstrated that proxy libraries inherit and amplify security risk: a vulnerability in the proxy affects every application behind it. Pin proxy library versions, monitor security advisories, and apply patches within hours of disclosure. See Module 14, Agent Security for the full CVE chain and the Mercor breach case study.
+Production systems should not depend on a single LLM provider. A failover architecture uses a **unified abstraction layer**: tools like LiteLLM put many LLM providers behind one API, with cost routing, budget enforcement, and spend tracking. The application code calls LiteLLM; LiteLLM routes to the configured provider. **Security caveat:** LiteLLM CVE-2026-42271 (added to CISA Known Exploited Vulnerabilities catalog, June 9) demonstrated that proxy libraries inherit and amplify security risk: a vulnerability in the proxy affects every application behind it. Pin proxy library versions, monitor security advisories, and apply patches within hours of disclosure. See Module 14, Agent Security for the full CVE chain and the Mercor breach case study.
 
 **Failover chain:** Primary provider (e.g., Anthropic), then Secondary provider (e.g., OpenAI), then Degraded mode (cached responses or simpler model). Each transition is triggered by circuit breaker thresholds. Provider health is monitored continuously: latency percentiles, error rates, and availability.
 
@@ -38,7 +38,7 @@ Production systems should not depend on a single LLM provider. A failover archit
 
 ## Caching
 
-Exact match caching for deterministic operations with temperature=0. Cache key: model, system prompt, user message, generation parameters. Semantic caching uses embeddings: similar queries share a common cache. Effective for FAQ scenarios where different phrasings yield the same answer. TTL depends on data nature: static information is cached for hours, dynamic data requires a short TTL. Caching is not suitable for creative generation where variability is a desired property.
+Exact-match caching suits requests where a stored answer to a repeated input is acceptable, at any temperature. Temperature 0 does not make hosted generation deterministic, so repeat answers come from the cache. Cache key: model, system prompt, user message, generation parameters. Semantic caching uses embeddings: similar queries share a common cache. Effective for FAQ scenarios where different phrasings yield the same answer. TTL depends on data nature: static information is cached for hours, dynamic data requires a short TTL. Caching is not suitable for creative generation where variability is a desired property.
 
 ## Releasing a Change
 
@@ -46,7 +46,7 @@ Classic release strategy assumes one artefact: you built a binary, you ship it g
 
 The application code is one. The prompt is a second, and it changes far more often. The model version is a third, and it can change without you doing anything at all when a provider updates an alias. The retrieval index is a fourth, and reindexing changes answers without touching a line of code. A release process that only gates the first surface will let the other three reach production unreviewed, which is how a system that passed every test starts giving different answers on Tuesday.
 
-**Pin the model, never the alias.** `claude-opus-4-5` style aliases resolve to whatever the provider currently considers that model. Pin the dated identifier, record it alongside every stored response, and treat a version bump as a release. Then when quality moves you can ask which of the four surfaces moved, instead of guessing.
+**Pin the model, never the alias.** An alias such as `claude-opus-4-5` resolves to whatever snapshot the provider currently assigns to it. Pin an identifier the provider documents as a fixed snapshot, record it alongside every stored response, and treat a version bump as a release. A snapshot identifier need not carry a date: Anthropic's model IDs from its 4.6 generation (February 2026) have none, and each names one snapshot (Anthropic, models overview). Then when quality moves you can ask which of the four surfaces moved, instead of guessing.
 
 **Canary by user, not by request.** Routing 5% of requests to the new configuration gives a clean sample and a broken experience: the same user gets the old prompt and then the new one in the same conversation, and the inconsistency reads as the system being unreliable. Hash the user identifier and route by that, so a user stays on one side for the whole session. The cost is that you need more traffic before the sample means anything.
 
@@ -60,7 +60,7 @@ The application code is one. The prompt is a second, and it changes far more oft
 
 Every provider call goes through one layer, and that layer owns five things the application code should never see: which provider serves this request, whether the answer is already cached, whether this provider's circuit is open, how long the call took, and what to do when it fails. Scattering those five across call sites is how a codebase ends up with three different retry policies and no way to answer "what did we spend on Claude last week".
 
-Build the cache key by hashing every input that can change the output: model identifier, each message with its role, temperature, and max tokens. Omitting temperature is the classic bug, because a cached deterministic answer then gets served to a request that asked for variation. Hash rather than concatenate, since prompts are long and a key that contains the prompt makes the cache store the corpus twice.
+Build the cache key by hashing every input that can change the output: model identifier, each message with its role, temperature, and max tokens. Omitting temperature is the classic bug, because an answer cached for a temperature-0 request then gets served to a request that asked for variation. Hash rather than concatenate, since prompts are long and a key that contains the prompt makes the cache store the corpus twice.
 
 Keep the circuit breaker per provider rather than global. One provider degrading should shift traffic to another, and a global breaker turns a single vendor's bad afternoon into a full outage.
 
@@ -76,7 +76,7 @@ Progress reporting is what makes an asynchronous agent bearable to use. Emit the
 
 Stream at the token level, tag every chunk with an event type, and set the content type to `text/event-stream`. The part that breaks in production is error handling: an exception thrown mid-stream cannot become an HTTP 500, because the status line was sent minutes ago. Convert it into a terminal error event on the same stream, and make sure the client treats an unexpected stream end as a failure rather than as completion.
 
-Two infrastructure details defeat more SSE deployments than any application bug. Response buffering must be off at every hop, since a reverse proxy that buffers will hold the whole response and deliver it at once, which looks exactly like streaming not being implemented. And the accumulated response has to be persisted server-side on completion, because the client that reconnects mid-stream has no way to recover what it missed.
+Two infrastructure details defeat more SSE deployments than any application bug. Response buffering must be off at every hop, since a reverse proxy that buffers will hold the whole response and deliver it at once, which looks exactly like streaming not being implemented. And the server has to keep what it sends: give every event an ID and store the response as it streams, so a client that reconnects mid-stream can send the last ID it saw in the `Last-Event-ID` header and receive the rest, and a client that returns after completion can fetch the whole answer.
 
 ## WebSocket for Agents
 
@@ -90,11 +90,11 @@ The request-for-input path is where implementations go wrong. The agent must gen
 
 Serverless platforms (AWS Lambda, Google Cloud Functions, Azure Functions) can host LLM applications, but with significant constraints that differ from traditional web workloads.
 
-**Constraints:** Cold start latency (10-30 seconds for loading dependencies, problematic for interactive agents), execution time limits (15 minutes max on Lambda, insufficient for long-running agent loops), memory limits (10GB max: insufficient for local model inference). These constraints make serverless unsuitable for real-time streaming or autonomous agents with multi-step tool use.
+**Constraints:** Cold start latency (10-30 seconds for loading dependencies, problematic for interactive agents), a time limit on each invocation (15 minutes on Lambda, too short to hold a long agent loop in one call), memory limits (10GB on Lambda: insufficient for local model inference). A long loop needs durable execution, which checkpoints each step and replays the handler after a failure: AWS added it to Lambda as durable functions, with workflows that can run for up to a year (AWS News Blog, "Build multi-step applications and AI workflows with AWS Lambda durable functions", December 2, 2025). Without such a layer, serverless does not suit autonomous agents with multi-step tool use, and it does not suit real-time streaming in any case.
 
 **Where serverless works well:** Async batch processing (document classification, data extraction triggered by S3 uploads), event-triggered agents (process Slack message, handle webhook), low-traffic endpoints where maintaining always-on infrastructure is wasteful, scheduled tasks (daily report generation, periodic evaluation runs).
 
-**Where serverless does NOT work:** Real-time streaming (SSE/WebSocket require persistent connections), long-running agent loops (Devin-style sessions can last hours), self-hosted model inference (memory and timeout constraints), high-throughput production APIs (cold starts degrade P99 latency).
+**Where serverless does NOT work:** Real-time streaming (SSE/WebSocket require persistent connections), long-running agent loops held in one invocation (Devin-style sessions can last hours), self-hosted model inference (memory and timeout constraints), high-throughput production APIs (cold starts degrade P99 latency).
 
 **Hybrid approach:** Use serverless for event-triggered and batch workloads, containers (ECS, GKE, AKS) for real-time and long-running agents. The LLM Orchestration Layer abstracts the difference: the same business logic runs in both environments.
 
@@ -124,7 +124,7 @@ When an agent crashes mid-task: provider timeout, OOM kill, infrastructure failu
 
 **Database schema for agent sessions.** A production agent needs at minimum: a sessions table (session_id, user_id, agent_type, status, created_at, updated_at), a checkpoints table (checkpoint_id, session_id, state_json, step_number, created_at), and a tool_results table (result_id, session_id, tool_name, input_json, output_json, duration_ms, created_at). The checkpoint state_json contains everything needed to resume: conversation messages, plan state, accumulated results, and current step. Index by session_id and step_number for fast recovery.
 
-**Idempotency for resumable agents.** When an agent resumes from a checkpoint, it must not repeat side effects. If the agent sent an email before crashing, it should not send it again on resume. Implementation: each tool call is tagged with a unique idempotency key (session_id + step_number). Tools check whether an action with this key was already completed before executing. This is the same idempotency pattern used in payment systems: apply it to agent tool calls.
+**Idempotency for resumable agents.** When an agent resumes from a checkpoint, it must not repeat side effects. If the agent sent an email before crashing, it should not send it again on resume. Implementation: before each tool call, record the intended call in the checkpoint under an idempotency key built from the session, the step, the tool, and a hash of the arguments, and have the tool skip an action whose key already completed. On resume, a recorded call with no result is the one to check against external state. A key built from the session and step alone would treat a different action, chosen by the resumed agent at the same step, as already done. This is the same idempotency pattern used in payment systems: apply it to agent tool calls.
 
 **Session recovery flow:** On agent startup, check for an incomplete session for this user/task. If found, load the latest checkpoint, verify external state consistency (did the email actually send? did the file actually write?), and resume from the next step. If external state is inconsistent, fall back to the last known-good checkpoint.
 
@@ -148,7 +148,7 @@ Load testing AI systems differs fundamentally from load testing web APIs. A web 
 
 2. **One orchestration layer owns provider choice, caching, breaking, timing, and failure.** Spread those five across call sites and you get three retry policies and no answer to what you spent per provider. Keep the circuit breaker per provider, since a global one turns one vendor's bad afternoon into your outage.
 
-3. **An LLM system has four release surfaces: code, prompt, model version, and retrieval index.** Only the first is a binary, and the third can change without you acting when a provider updates an alias. Pin dated model identifiers, record the version with every stored response, and gate all four.
+3. **An LLM system has four release surfaces: code, prompt, model version, and retrieval index.** Only the first is a binary, and the third can change without you acting when a provider updates an alias. Pin snapshot model identifiers, record the version with every stored response, and gate all four.
 
 4. **Quality regressions are silent, so plan the canary window around the slow signal.** Error rate and latency surface in minutes and can drive automatic rollback. A model that returns confident wrong answers at normal latency and normal cost surfaces in hours, through the evaluation pipeline in Module 11. Canary by user rather than by request, and shadow before canary whenever the metric is quality.
 

@@ -76,7 +76,7 @@ A new benchmark appears, scores rise fast, the top results bunch near a ceiling 
 
 Saturation has two consequences. A difference of a point or two near the ceiling carries no information, least of all on a benchmark with leaked or flawed tasks. And the benchmarks where scores are still low say more about what agents can be trusted with. In 2026 long-horizon agent benchmarks stayed far below the coding ones: Google's own documentation reported Gemini 3.7 Flash failing about 70% of AutomationBench, and frontier systems scored below 50% on ITBench-AA's enterprise SRE tasks in May 2026.
 
-Contamination speeds the cycle. Competition math shows it: OpenAI's o3 scored 96.7% on AIME 2024, a set old enough to have appeared in pretraining data, and AIME 2025, written after most training cutoffs, served as the cleaner test.
+Contamination speeds the cycle. Competition math shows it: OpenAI's December 2024 preview of o3 scored 96.7% on AIME 2024, a set old enough to have appeared in pretraining data, and AIME 2025, written after most training cutoffs, served as the cleaner test.
 
 ### Reading a Benchmark Result
 
@@ -103,7 +103,7 @@ The lessons outlast the dates. A benchmark built from public repositories leaks 
 
 Standard benchmarks measure model capabilities in isolation. Agent benchmarks evaluate the full loop: planning, tool use, multi-step execution, and error recovery.
 
-**GAIA (General AI Assistants)**: questions with unambiguous answers that take 5 to 20 steps of web browsing, tool use, file handling, and reasoning to reach. It measures assistant capability as a whole, beyond isolated skills.
+**GAIA (General AI Assistants)**: 466 questions with short, unambiguous answers that take web browsing, tool use, file handling, and reasoning to reach. Its authors sorted them into three levels by the steps and tools their annotators needed: up to 5 steps and at most one tool at Level 1, roughly 5 to 10 steps at Level 2, and arbitrarily long sequences at Level 3 (Mialon et al., ICLR 2024, arXiv 2311.12983). It measures assistant capability as a whole, beyond isolated skills.
 
 **tau-bench (Tool-Agent-User interaction)**: an agent serves a simulated user through domain APIs while following a written domain policy, in retail and airline customer-service settings (Yao et al., arXiv 2406.12045, 2024). It introduced pass^k, the probability that all k independent trials of a task succeed, which measures what a returning user experiences: gpt-4o fell from 61.2% at pass^1 to under 25% at pass^8 on the retail domain.
 
@@ -205,7 +205,7 @@ A principle for agent evaluation: **grade the result and the constraints, and le
 
 ## Implementing Metrics
 
-Practical implementation includes a service class that encapsulates metrics:
+Each metric fits in a few lines of code, and the details that move scores are normalization, tokenization, and the handling of empty texts:
 
 **Exact Match** returns 1.0 on full match of normalized texts, 0.0 otherwise. Normalization: lowercase, removal of punctuation and extra whitespace.
 
@@ -221,7 +221,7 @@ Practical implementation includes a service class that encapsulates metrics:
 
 **Faithfulness score** for RAG: each sentence of the generation is compared with all source sentences, the maximum similarity is taken, and the final score is the average of these maximums.
 
-The evaluation runner coordinates the process: it accepts a model, a test dataset, and a metric configuration. For each example it records the time, generates a response, computes the enabled metrics, and collects results. Parallel processing via parallelStream accelerates evaluation on large datasets. Aggregation includes metric averages, latency statistics (mean, median, percentiles), breakdown by category, and identification of worst-performing examples.
+An evaluation run takes a model, a test dataset, and a metric configuration, and for each example it records the latency, the response, and every enabled metric. Examples are independent, so a large dataset can run in parallel. Report metric averages, latency statistics (mean, median, percentiles), a breakdown by category, and the worst-performing examples.
 
 ## Key Takeaways
 
@@ -239,6 +239,6 @@ The evaluation runner coordinates the process: it accepts a model, a test datase
 
 - **Completion under Policy (CuP) gates task success on compliance.** A task that succeeds while violating policy scores zero.
 
-- **Benchmarks do not measure what matters most in production.** Error recovery, cost efficiency, user satisfaction, reliability, and composability are invisible to public benchmarks; an evaluation set built from your own workload decides.
+- **Benchmarks do not measure what matters most in production.** Error recovery, cost efficiency, user satisfaction, and composability rarely show in a public score, and consistency shows only where a benchmark reports pass^k. An evaluation set built from your own workload decides.
 
 - **Simulation testing with synthetic personas stress-tests agents before deployment.** Hundreds of multi-turn conversations with diverse and adversarial personas catch failures that benchmarks and random sampling miss.

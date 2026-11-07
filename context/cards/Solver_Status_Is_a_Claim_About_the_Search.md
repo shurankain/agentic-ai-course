@@ -18,4 +18,4 @@
 
 **Activation.** Load it for staff rosters, delivery routes under vehicle capacity, exam timetables, or a budget split across campaigns. The contrasting case is a scheduling request whose rules the stakeholders still argue about. Leave it unloaded for ranking search results.
 
-**Sources.** [Module 03, Problem Framing and Baselines: Optimization](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#optimization-the-model-formulates-and-the-solver-solves). [Module 03, Planning: Classical AI Planning](../../03_AI_Agents_Core/04_Planning.md#classical-ai-planning-theoretical-foundations). Claims `cp-sat-solver-statuses`, `llm-direct-optimization-feasibility`, `optimization-benchmark-errors`, `pddl-translation-solvable-not-correct`, `frontier-llm-planning-with-validator`.
+**Sources.** [Module 03, Problem Framing and Baselines: Optimization](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#optimization-the-model-formulates-and-the-solver-solves). Claims `cp-sat-solver-statuses`, `llm-direct-optimization-feasibility`, `optimization-benchmark-errors`, `pddl-translation-solvable-not-correct`, `frontier-llm-planning-with-validator`.

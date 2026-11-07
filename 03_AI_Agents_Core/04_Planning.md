@@ -161,7 +161,7 @@ Nevertheless, GOAP concepts are valuable. Thinking in terms of "preconditions, t
 
 ### LLM as a Universal Planner
 
-Language models open a radically new approach to planning. Instead of formal algorithms requiring strict specification of states and actions: natural language reasoning. The model receives a task description in human language, a list of available tools, and generates a structured execution plan.
+Language models open a radically new approach to planning. In place of formal algorithms that require a strict specification of states and actions, the model reasons in natural language. The model receives a task description in human language, a list of available tools, and generates a structured execution plan.
 
 This works surprisingly well for several reasons:
 
@@ -189,7 +189,7 @@ Plan quality depends on prompt quality. An effective prompt includes:
 
 Typical problems with LLM-generated plans: missing steps, incorrect dependencies, cycles, inefficient sequencing, nonexistent tools.
 
-**Validation:** LLM critique ("check the plan for correctness, completeness, optimality"), formal checks (dependency graph for cycles, tool existence verification), simulation (dry run without execution).
+**Validation:** Run the sound checks first: formal checks (the dependency graph checked for cycles, every named tool checked for existence), a simulation (dry run without execution), and a plan validator or solver where the domain has one. An LLM critique ("check the plan for correctness, completeness, optimality") is a heuristic that runs after them and replaces none of them, since the critic can share the planner's blind spots (Module 03, Problem Framing and Baselines, on checking a formulation before trusting its solution).
 
 **Optimization:** Identifying parallelism (graph analysis), removing redundancy (merging duplicates), reordering (minimizing context switches).
 
@@ -253,7 +253,7 @@ An agent with adaptive planning asks itself questions at every step:
 
 When a plan step fails, the agent has four primary strategies. The choice depends on the nature of the error, remaining resources, and proximity to the goal.
 
-**Retry:** For transient failures: timeouts, server overload, rate limiting. Use with exponential backoff and an attempt limit. Avoid for fundamental errors (wrong parameters, missing permissions).
+**Retry:** For transient failures: timeouts, server overload, rate limiting. Use with exponential backoff and an attempt limit. Avoid for fundamental errors (wrong parameters, missing permissions), and never retry a timed-out write blindly: its outcome is unknown, so check whether it took effect first (Module 03, Tool Use).
 
 **Modify:** When the error is in the parameters but the approach is correct, wrong URL, data format. Use when it is clear what to fix and how. Avoid for unclear problems or multiple failures.
 
@@ -279,7 +279,7 @@ Reasoning models change how much planning has to be built around the model. Thes
 
 **What stays the same:** For long-running tasks with dozens of steps, external checkpointing, human-in-the-loop approval, or coordination across multiple specialized agents, explicit planning frameworks remain essential. The reasoning model's context window and token budget impose natural limits on how much planning complexity can be internalized.
 
-**Practical rule of thumb:** If the task can be completed in a single model call (even a long one with many tool calls), let the reasoning model plan internally. If the task spans multiple sessions, requires persistent state, or needs human approval at intermediate steps: use an explicit planning framework.
+**Practical rule of thumb:** If the task fits in one session of model calls, one per tool call, with the reasoning carried across them, let the reasoning model plan internally. If the task spans multiple sessions, requires persistent state, or needs human approval at intermediate steps: use an explicit planning framework.
 
 ---
 
@@ -299,7 +299,7 @@ If none of these conditions hold, the steps are independent and can execute in p
 **Building the execution graph:** In practice, identifying parallelism means building a DAG (directed acyclic graph) of dependencies. Nodes are plan steps, edges are dependencies. Then the graph is partitioned into levels:
 - Level 1: steps with no input dependencies (can execute immediately)
 - Level 2: steps depending only on level 1 (execute after level 1 completes)
-- Level 3: steps depending on levels 1 and/or 2
+- Level 3: steps with at least one dependency in level 2
 - And so on
 
 Within each level, all steps execute in parallel.

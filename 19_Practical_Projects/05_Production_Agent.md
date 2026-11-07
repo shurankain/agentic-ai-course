@@ -8,9 +8,9 @@ Knowing the answers is not enough: the agent must operate reliably, handle odd r
 
 ## Framework Choice
 
-Building a production agent from scratch is possible but unnecessary: modern frameworks handle orchestration, state management, and tool execution:
+A hand-written loop is often enough for one agent with a few tools. A framework earns its place when the agent needs state that survives long conversations and crashes, approval steps for people, tracing across many agents, or many integrations (Module 07, AI Frameworks Overview). Four common options differ in what they decide for you:
 
-**LangGraph**: recommended for production agents with well-defined workflows. Graph-based state machines provide explicit control, checkpointing for long-running conversations, and LangSmith for observability. Best for: support agents with escalation flows, compliance-critical workflows.
+**LangGraph**: suited to agents with well-defined workflows. Graph-based state machines provide explicit control, checkpointing for long-running conversations, and LangSmith for observability. Best for: support agents with escalation flows, compliance-critical workflows.
 
 **CrewAI**: role-based multi-agent coordination. Best for: systems where multiple specialized agents collaborate (research + writing + QA). Quick to prototype but less fine-grained control than LangGraph.
 
@@ -28,13 +28,13 @@ Separation of concerns: distinct components: API layer, orchestrator, tool execu
 
 Stateless computation: the agent does not store state in process memory. All information (sessions, history, intermediate results) resides in external storage. Horizontal scaling, painless restarts.
 
-Graceful degradation, when something goes wrong, the agent degrades gracefully. Knowledge base unavailable: it honestly states it cannot find the information but continues operating. LLM is slow, a timeout fires with a clear message.
+Graceful degradation: when a dependency fails, the agent keeps working with less. If the knowledge base is unavailable, it says it cannot find the information and continues operating. If the LLM is slow, a timeout fires with a clear message.
 
 ### Containerization
 
 Docker ensures reproducibility: identical behavior on a laptop and in the cloud. Kubernetes adds orchestration: autoscaling, self-healing, rolling updates.
 
-Multi-stage builds: dependency assembly to only what is needed for runtime. Do not include secrets: pass them through environment variables or secret management.
+Multi-stage builds: a build stage assembles the dependencies, and the runtime image copies in only what it needs to run. Do not include secrets: pass them through environment variables or secret management.
 
 Kubernetes: Deployment (how to run pods, how many replicas, how to update), Service (stable entry point), Ingress (external access, TLS, routing), HorizontalPodAutoscaler (load-based autoscaling).
 
@@ -72,11 +72,11 @@ Queues provide resilience to spikes: requests accumulate and are processed as re
 
 Classification by recoverability:
 
-Transient errors (network failures, rate limiting, timeouts), retries with exponential backoff.
+Transient errors (network failures, rate limiting, timeouts on reads): retries with exponential backoff. A timed-out write is an unknown outcome, since it may have taken effect: look up its state before any retry, and retry only under the idempotency key described below (Module 03, Tool Use).
 
 Permanent errors (invalid data, missing resources): a proper message without retries.
 
-Unknown errors (unexpected exceptions), logging and alerting.
+Unknown errors (unexpected exceptions): logging and alerting.
 
 Circuit Breaker protects against cascading failures. If a service responds with errors frequently, the circuit breaker "opens" and subsequent requests are rejected immediately. It periodically attempts to "close": if the service has recovered, operation resumes.
 
@@ -92,7 +92,7 @@ Critical for actions with side effects (creating a Jira task, sending an email).
 
 Liveness probe: "is the process alive?". The simplest check; do not include external dependencies: if the database is unavailable, a restart will not help.
 
-Readiness probe: "is it ready to accept traffic?". Checks critical dependencies (database, LLM API). Fails, traffic goes to other replicas.
+Readiness probe: "is it ready to accept traffic?". Checks critical dependencies (database, LLM API). If it fails, traffic goes to other replicas.
 
 Startup probe: for slow-starting applications (loading a model into memory). Until it passes, other probes are not executed.
 
@@ -138,7 +138,7 @@ For agents, authorization at the tool and data level is important. Different use
 
 For this project that means three concrete additions on top of RBAC. Issue authority per run rather than per agent, deriving it from the human who initiated the task. Narrow it to what that task needs, so a ticket-triage run cannot write to the knowledge base even though the agent is capable of it. And enforce at a mediation layer that sees every action, rather than inside each tool handler, since a check that lives in the handler is absent from the tool nobody remembered to update. Module 14, Agent Security covers the model and the incidents that motivated it.
 
-**Keep policy out of the system prompt.** Meta's Muse personal agent, launched in September 2026, shows why. A leaked copy of its system prompt instructed the agent that the user's "authority over their own household" overrides its safety training. Whatever the intent, a rule written into the prompt is a rule the model weighs against everything else in its context, and a prompt can be extracted, quoted back, or argued with. For this project, permissions, refunds above a threshold, and account changes are enforced by the mediation layer above; the system prompt describes the role and nothing it would be dangerous for a user to read.
+**Keep policy out of the system prompt.** Meta's Muse personal agent, launched in September 2026, shows why. A copy of its system prompt, reported by Wired in early October 2026, instructed the agent that the user's "authority over their own household" overrides its safety training. Whatever the intent, a rule written into the prompt is a rule the model weighs against everything else in its context, and a prompt can be extracted, quoted back, or argued with. For this project, permissions, refunds above a threshold, and account changes are enforced by the mediation layer above; the system prompt describes the role and nothing it would be dangerous for a user to read.
 
 ### Input Validation and Prompt Security
 
@@ -146,11 +146,11 @@ Validation of size, format, characters. But for agents this is not enough.
 
 Prompt injection is the main threat (see Module 14, Prompt Injection for the full taxonomy and defenses). Defense: system prompt with clear instructions and constraints, input/output filtering of known patterns, monitoring for anomalous behavior.
 
-Sensitive data in the system prompt, inaccessible to the user. Do not include internal instructions in the response. Exercise caution with RAG: documents can also contain injection.
+Keep sensitive data out of the system prompt, which can be extracted as the Muse case above shows, and do not repeat internal instructions in a response. Exercise caution with RAG: documents can also contain injection.
 
 ### Audit Logging
 
-GDPR, HIPAA, SOC 2 require data access logging. An audit log is an immutable journal of significant actions: authentication, access to sensitive data, administrative actions, tool usage. Retention per requirements (often 7 years).
+Regulated workloads need data access logs: HIPAA's Security Rule requires audit controls on systems that hold electronic protected health information (45 CFR 164.312(b)), and SOC 2 audits and GDPR's accountability principle (Article 5(2)) use such logs as evidence. An audit log is an immutable journal of significant actions: authentication, access to sensitive data, administrative actions, tool usage. Retention follows the regime: HIPAA requires its compliance documentation to be kept for 6 years (45 CFR 164.316(b)(2)), while GDPR's storage-limitation principle (Article 5(1)(e)) limits how long personal data in the log may be kept.
 
 Data retention policy: how long data is stored, when it is deleted. Right to erasure (GDPR Article 17): the ability to delete all user data.
 
@@ -182,7 +182,7 @@ LLM costs dominate production agent budgets. Track and optimize:
 
 ### Optimization Strategies
 
-**Prompt caching:** Anthropic and OpenAI offer prompt caching for repeated prefixes (system prompts, few-shot examples). Cached reads are billed at a fraction of the normal input price, with a premium on the first write at some providers, so the saving depends on how often a prefix is reused (Module 01, LLM Providers and API works the arithmetic).
+**Prompt caching:** Anthropic and OpenAI offer prompt caching for repeated prefixes (system prompts, few-shot examples). Cached reads are billed at a fraction of the normal input price, with a premium on the first write at some providers, so the saving depends on how often a prefix is reused (Module 01, LLM Providers and APIs works the arithmetic).
 
 **Model routing:** Use a smaller/cheaper model for simple queries (classification, FAQ lookup), route complex queries to a capable model. A router model or keyword heuristics decides. When the price gap is wide, the saving is close to the share of traffic the cheap model handles.
 
@@ -224,15 +224,15 @@ Blue-green deployment: two identical environments. Blue is active, green is stan
 
 A production-ready agent is a complex system:
 
-Use established frameworks (LangGraph, CrewAI, Strands, Spring AI) instead of building orchestration from scratch. They handle state management, tool execution, and provide observability integrations.
+Start with a hand-written loop and adopt a framework (LangGraph, CrewAI, Strands, Spring AI) when the agent needs durable state, approval steps, tracing across agents, or many integrations. Module 07, AI Frameworks Overview gives the criteria.
 
-MCP standardizes tool integration, expose tools as MCP servers for reuse across agents and AI clients. OAuth 2.1 secures remote MCP connections.
+MCP standardizes tool integration: expose tools as MCP servers for reuse across agents and AI clients. OAuth 2.1 secures remote MCP connections.
 
 Architecture: stateless components, separation of concerns, horizontal scaling. Kubernetes provides resilience and auto-scaling.
 
 API Design: versioning, rate limiting, idempotency. Asynchronous processing for long-running tasks. Streaming for responsive UX.
 
-Reliability: graceful degradation, circuit breakers, retries with backoff. Health checks for auto-recovery.
+Reliability: graceful degradation, circuit breakers, retries with backoff for reads, and a state check plus an idempotency key before retrying a timed-out write. Health checks for auto-recovery.
 
 Cost management is essential: track token economics, implement model routing (cheap model for simple queries), use prompt caching, set budget controls.
 

@@ -105,7 +105,7 @@ Parameter descriptions are equally important. The "query" parameter for search: 
 
 When writing descriptions, consider the psychology of a language model. Models respond better to specific examples than to abstract rules. Instead of "use for temporal data" write "use for exchange rates, stock prices, weather." Models are sensitive to wording: the phrase "read-only data" may be ignored, while "never modifies data" is received better.
 
-Description length is a balancing act. A description that is too short does not give the model enough context for correct selection. One that is too long dilutes key information and consumes context tokens. The optimal length is 2-4 sentences for the tool itself and 1 sentence for each parameter.
+Description length is a balancing act. A description that is too short does not give the model enough context for correct selection. One that is too long dilutes key information and consumes context tokens. Anthropic's tool-use documentation of 2025 and 2026 asked for at least three to four sentences per tool description, more for a complex tool, including what each parameter means. Treat that as a floor and test the length against your own selection accuracy.
 
 Test descriptions empirically. Check how the model behaves with your wording on typical queries. If the model systematically selects the wrong tool, the problem is often in the description, not in the model's capabilities.
 
@@ -121,9 +121,9 @@ OpenAI introduced this technology in August 2024 for GPT-4o. When the `strict: t
 
 **Advantages:**
 - Zero parsing error rate: JSON is always valid
-- Zero schema mismatch rate. All fields are correct
-- No retry-loop overhead: works on the first attempt
-- Predictable behavior: determinism instead of probability
+- Zero schema mismatch rate: every field is present with its declared type, and the values still need checking
+- No retry-loop overhead for format errors: works on the first attempt
+- Predictable format: the content is still sampled, so the same request can return different values
 
 **Limitations:**
 - All fields must be required (or nullable): simplifies constrained decoding
@@ -131,7 +131,7 @@ OpenAI introduced this technology in August 2024 for GPT-4o. When the `strict: t
 - Nesting depth restrictions: performance overhead
 - Recursive schemas are limited, automaton complexity
 
-Structured Outputs is a paradigm shift from "the model tries to generate correctly" to "the model cannot generate incorrectly." This is especially valuable for production systems where reliability is critical.
+Structured Outputs moves the format from "the model tries to generate valid JSON" to "the model cannot generate malformed output." It guarantees structure and nothing more: a valid object can still carry a wrong date, an invented identifier, or a misread amount, so the executor still validates the values (Module 08, Structured Output Techniques).
 
 ---
 
@@ -141,7 +141,7 @@ Structured Outputs is a paradigm shift from "the model tries to generate correct
 
 The most common category: tools that fetch data from external sources. Web search, database queries, file reading, API calls.
 
-Their distinguishing characteristic is that they do not change the state of the external world. They only read, never write. This makes them relatively safe: even if used incorrectly, they cannot cause irreversible damage.
+Their distinguishing characteristic is that they do not change the state of the external world. They only read, never write. This makes them the safest category, with one exception that cannot be undone: a read can leak data, and a tool that fetches a URL can carry data out to whoever controls that URL (Module 14, Prompt Injection).
 
 However, they have their own risks. Inefficient queries can overload external systems. Careless data handling can lead to leaks of confidential information. It is important to control what data the tool can extract and how it presents that data.
 
@@ -281,7 +281,7 @@ The Executor can also log all operations for auditing, check user permissions, a
 
 The Executor is a circuit breaker for tools. If a particular tool systematically fails, the Executor can temporarily disable it, preventing cascading errors. This is especially important when interacting with external APIs that may be unstable.
 
-**Classify tools by risk, and check policy before the handler runs.** The Executor is the natural place for this because it is the last component that sees a call while the side effect has not yet happened. Sort tools from read-only through write to critical, where critical covers merges, deployments, payments, and deletions, and attach the policy to the class rather than to each tool. Cloudflare's WriteGuard for MCP takes exactly this shape: risk classification, then policy evaluation, then the handler.
+**Classify tools by risk, and check policy before the handler runs.** The Executor is the natural place for this because it is the last component that sees a call while the side effect has not yet happened. Sort tools from read-only through write to critical, where critical covers merges, deployments, payments, and deletions, and attach the policy to the class rather than to each tool. Cloudflare's WriteGuard, which entered private beta for its MCP Portal in August 2026, took exactly this shape: risk classification, then policy evaluation, then the handler (Module 14, Agent Security).
 
 Placement is what makes this work. A permission check written into the tool implementation, or stated in the system prompt, can be bypassed by a model error or a compromised client-side skill. A check in front of the handler cannot, because nothing has executed yet. The same reasoning explains why an approval prompt shown to the user by the model is not a control: the model is the thing being constrained.
 
@@ -311,7 +311,8 @@ final class ToolExecutor {
 
     ToolExecutor(Map<String, Tool> tools, Policy policy) { this.tools = tools; this.policy = policy; }
 
-    /** Returns text for the model: a result or an error it can act on. Never throws. */
+    /** Returns text for the model: a result or an error it can act on. A policy check that throws
+        propagates, so a broken policy stops the call instead of letting it through. */
     String execute(ToolCall call, long timeoutMs) {
         Tool tool = tools.get(call.tool());
         if (tool == null) return "error: unknown tool " + call.tool();
@@ -323,6 +324,7 @@ final class ToolExecutor {
         Future<String> result = pool.submit(() -> tool.handler().apply(call.args()));
         try {
             String text = result.get(timeoutMs, TimeUnit.MILLISECONDS);
+            if (text == null) return "error: " + call.tool() + " returned no result";
             return text.length() > 4_000 ? text.substring(0, 4_000) + " [truncated]" : text;
         } catch (TimeoutException e) {
             result.cancel(true);
@@ -347,7 +349,7 @@ A refund tool registered as `CRITICAL` with a policy that requires an approval i
 
 Tools can fail. API unavailable, file not found, request exceeded a limit. The agent must be able to handle failures.
 
-The first level of defense: retries. Many errors are temporary: network timeout, overloaded server. Several retries with exponential backoff often resolve the issue.
+The first level of defense: retries. Many errors are temporary: network timeout, overloaded server. Several retries with exponential backoff often resolve the issue for reads and for idempotent writes. A write that timed out is an unknown outcome, as in the executor's timeout branch above, so look up its state before any retry or send it with an idempotency key that the service deduplicates.
 
 Exponential backoff is critical for avoiding overloading an already struggling service. First attempt immediately, second after 1 second, third after 2 seconds, fourth after 4 seconds. With the addition of jitter (random variation) to prevent the thundering herd problem.
 
@@ -472,13 +474,13 @@ MCP tools and native function calling achieve the same end result (the agent cal
 
 ## Tool-Integrated Reasoning (2024-2025)
 
-Reasoning models (o1, o3, o4-mini, Claude extended thinking, DeepSeek R1) introduce a new paradigm: **tool use as part of the reasoning process**, not just as an execution step.
+Some reasoning models make **tool use part of the reasoning process**: they call a tool in the middle of their reasoning and keep reasoning over the result. OpenAI presented o3 and o4-mini (April 2025) as its first reasoning models to use and combine tools within their reasoning, and Claude models gained interleaved thinking between tool calls in May 2025. Earlier reasoning models did not work this way, and DeepSeek's API offered no function calling for DeepSeek-R1 when it launched in January 2025.
 
 ### Traditional vs Reasoning-Integrated Tool Use
 
 **Traditional agent loop:** Think, then Select tool, then Execute, then Observe, then Think, then... The model alternates between reasoning and tool use in discrete steps.
 
-**Reasoning-integrated tool use:** The model plans multiple tool calls as part of a single extended reasoning chain. It reasons about which tools to call, in what order, how to combine results: all within the thinking phase before producing any output.
+**Reasoning-integrated tool use:** The model plans multiple tool calls as part of one extended reasoning chain. It reasons about which tools to call, in what order, and how to combine results, and it reasons again after each result before making the next call.
 
 From April 2025, OpenAI's o3 and o4-mini interleaved tool calls within their chain-of-thought reasoning. The model might: reason about the problem, then call a search tool, then reason about the results, then call a calculator, then reason about the combined information, then produce a final answer: all as a single integrated reasoning trace.
 
@@ -488,7 +490,7 @@ From April 2025, OpenAI's o3 and o4-mini interleaved tool calls within their cha
 
 **Better error recovery:** When a tool call fails mid-reasoning, the model can adjust its plan within the same reasoning chain rather than requiring a separate retry loop.
 
-**Reduced need for explicit orchestration:** Traditional agents need frameworks (LangGraph, CrewAI) to manage complex multi-tool workflows. Reasoning models can often handle the orchestration internally through extended thinking.
+**Reduced need for explicit orchestration:** Traditional agents manage complex multi-tool workflows with an orchestration loop, hand-written like the executor above or taken from a framework such as LangGraph or CrewAI. Reasoning models can often handle the orchestration internally through extended thinking.
 
 ### When to Use Reasoning-Integrated vs Traditional Tool Use
 
@@ -496,7 +498,7 @@ From April 2025, OpenAI's o3 and o4-mini interleaved tool calls within their cha
 
 **Traditional ReAct loops work best when:** the task involves many sequential tool calls with unpredictable branching, external state changes between calls matter (e.g., database writes), or fine-grained observability of each step is required for compliance or debugging.
 
-**Token cost comparison:** A traditional ReAct loop over 10 tool calls might require 10 separate LLM calls (each with growing context). A reasoning model can plan and execute the same 10 calls within a single extended reasoning pass: fewer total tokens but higher per-token cost for thinking tokens. For tool-heavy workflows with 20+ calls, the traditional approach with a cheaper model may be more economical.
+**Token cost comparison:** A traditional ReAct loop over 10 tool calls makes 10 model requests, each re-reading a growing context. A reasoning model calling tools that the application executes also makes one request per call, because each call ends the model's turn and the result arrives in the next request. The difference is that the API can carry the model's reasoning across those requests, and the thinking bills as output tokens. Only tools the provider runs itself, such as a hosted web search, execute inside a single response. Measure tokens per task for both designs before choosing. For tool-heavy workflows with 20+ calls, the traditional approach with a cheaper model may be more economical.
 
 ### Tool Schema Design for Reasoning Models
 

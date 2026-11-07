@@ -29,9 +29,11 @@ For a model with N parameters on W workers: each stores N/W parameters.
 
 ### Three Levels of Sharding
 
+These are FSDP1's strategy names. FSDP2's fully_shard has no strategy setting: resharding parameters after forward behaves like FULL_SHARD, keeping them unsharded until backward behaves like SHARD_GRAD_OP, a two-dimensional device mesh gives hybrid sharding, and an unsharded replica is plain DDP.
+
 **FULL_SHARD (ZeRO-3):** Sharding of parameters, gradients, optimizer states. A 70B model carries about 1.1TB of parameters, gradients, and AdamW states. FULL_SHARD splits that to ~140GB per GPU on 8 GPUs (still too much for 80GB cards) and ~17.5GB per GPU on 64. Requires AllGather on each forward/backward.
 
-**SHARD_GRAD_OP (ZeRO-2):** Full parameters on each GPU, gradients and optimizer states sharded. ~350GB per GPU, but forward without AllGather. Balance of memory and speed.
+**SHARD_GRAD_OP (ZeRO-2-like):** Gradients and optimizer states sharded. Parameters are gathered for the forward pass and stay unsharded through the backward pass, so backward needs no second AllGather. Peak memory is ~260GB per GPU for the 70B model on 8 GPUs (140 GB of full BF16 weights plus an eighth of the gradients and optimizer states). Balance of memory and speed.
 
 **NO_SHARD:** Equivalent to DDP. For debugging and comparison.
 

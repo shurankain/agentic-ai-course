@@ -92,7 +92,7 @@ General-purpose models were trained on vast, diverse corpora: web pages, books, 
 
 Specialized models were trained (or fine-tuned) on narrow domains. CodeBERT and StarEncoder understand programming syntax and recognize code patterns. SciBERT and PubMedBERT are optimized for academic publications with their specific terminology and structure.
 
-When should you choose a specialized model? When your domain differs from the general-language corpus. Medical texts are filled with Latin terminology. Legal documents use archaic constructions. Source code is a formal language with strict syntax. In these cases, a specialized model can outperform a general-purpose one by 10-20% on search metrics.
+When should you choose a specialized model? When your domain differs from the general-language corpus. Medical texts are filled with Latin terminology. Legal documents use archaic constructions. Source code is a formal language with strict syntax. In these cases, a specialized model can outperform a general-purpose one. Measure the gain on queries from your own domain before switching.
 
 But specialization comes at a cost: a model for code will perform poorly on regular text. If your system needs to handle code, documentation, and user questions, a general-purpose model may be the better trade-off.
 
@@ -128,7 +128,7 @@ Combined indexes (IVFPQ, IVFHNSW) merge the advantages of different approaches.
 
 Vector stores fall into four kinds. The products named below are examples of each, described by design, since features and pricing change between releases.
 
-**Managed services** such as Pinecone run all infrastructure, scaling, and replication behind an API. They remove operational work and bring vendor lock-in and costs that grow with scale. A managed service can also end: Chroma's hosted service reached general availability in August 2025, and in October 2026 Chroma announced that it was joining Replit and would wind the service down within two months, with the open-source database continuing. Keep the source documents and the pipeline that embeds them, so you can re-index elsewhere.
+**Managed services** such as Pinecone run all infrastructure, scaling, and replication behind an API. They remove operational work and bring vendor lock-in and costs that grow with scale. A managed service can also end: Chroma's hosted service reached general availability in August 2025, and in October 2026 Chroma announced that it was joining Replit and would wind the hosted service down, with the open-source database continuing. Keep the source documents and the pipeline that embeds them, so you can re-index elsewhere.
 
 **Self-hosted engines with optional managed clouds** give control at the price of operating them. Weaviate builds in hybrid search and can vectorize data through integrations with embedding services. Qdrant, written in Rust, runs as a single binary or a cluster and supports rich payload filtering, which multi-tenant applications need. Milvus has a distributed architecture that separates storage, compute, and coordination, GPU acceleration, and a choice of index types such as HNSW, IVF, and DiskANN, and it takes the most effort to deploy and run.
 
@@ -142,7 +142,7 @@ Vector stores fall into four kinds. The products named below are examples of eac
 
 **Metadata filtering** is critical for multi-tenant applications and complex search scenarios. A RAG system for a company with departments requires filtering by department while preserving vector search.
 
-Filtering implementations vary dramatically. Pre-filtering (first filter documents by metadata, then search for nearest neighbors among them) is accurate but slow if the filter leaves few documents. Post-filtering (find K nearest neighbors, then filter by metadata) is fast but may return fewer than K results. Qdrant and Weaviate support efficient integration of filters into vector search.
+Filtering implementations vary dramatically. Pre-filtering (first filter documents by metadata, then search for nearest neighbors among them) is accurate but slow when the filter keeps a large share of the corpus, because the search then scans most of it. Post-filtering (find K nearest neighbors, then filter by metadata) is fast but may return fewer than K results. Qdrant and Weaviate support efficient integration of filters into vector search.
 
 **Update frequency** affects index choice. Static data (archives, encyclopedias) can be indexed once with a complex index, achieving maximum search speed. Frequently changing data (news sites, forums, real-time monitoring) requires indexes with fast incremental updates.
 

@@ -54,7 +54,7 @@ The composition of these two operations yields in-context learning: the model ca
 
 ### Other Known Circuits
 
-**Name mover heads**: move information about proper names through context. When text mentions "John said that he...", these heads help link "he" to "John."
+**Name mover heads**: attend to names earlier in the sentence and copy the one they attend to into the prediction. In "When Mary and John went to the store, John gave a drink to", they attend to "Mary" and raise it as the next token (Wang et al., "Interpretability in the Wild", arXiv 2211.00593, 2022).
 
 **Negative heads**: suppress certain outputs. If context indicates the answer should NOT be X, negative heads reduce the probability of X.
 
@@ -123,13 +123,13 @@ The reconstruction component uses MSE(x, x̂) to preserve information: the model
 
 The dead features problem occurs when some SAE neurons never activate after initialization. They "die" and do not participate in training. The solution is to periodically check activation counters for each feature: if the feature_activation_count falls below a threshold, reinitialize the corresponding encoder and decoder weights with random values.
 
-Feature shrinkage occurs because the L1 penalty systematically reduces all activation values. This can lead to numerical underflow. An alternative solution is to use TopK sparsity instead of L1 regularization: select only the k largest activations and zero out the rest. This gives precise sparsity control without the shrinkage effect.
+Feature shrinkage occurs because the L1 penalty systematically pulls activation values toward zero, so the SAE underestimates how strongly each feature is active (Rajamanoharan et al., "Improving Dictionary Learning with Gated Sparse Autoencoders", arXiv 2404.16014, 2024). An alternative solution is to use TopK sparsity instead of L1 regularization: select only the k largest activations and zero out the rest. This gives precise sparsity control without the shrinkage effect.
 
 The reconstruction-sparsity trade-off requires careful balancing. Too high a λ₁ results in excessive sparsity with information loss and poor reconstruction. Too low a λ₁ yields good reconstruction, but without sparsity, interpretability is lost. The optimal λ₁ coefficient is determined experimentally with target metrics: the average number of active features (L0) should be 10-50 out of 10,000+ possible, and reconstruction loss should not exceed 5% of the variance of the original activations.
 
 ### SAE Application Results
 
-Anthropic researchers applied SAE to Claude and discovered thousands of interpretable features:
+Anthropic researchers trained SAEs with up to 34 million features on Claude 3 Sonnet and found many interpretable ones:
 
 - **Golden Gate Bridge feature**: activates when the Golden Gate Bridge is mentioned
 - **Code bug feature**: activates in the presence of code errors
@@ -153,11 +153,11 @@ In 2024, Anthropic published the landmark paper "Scaling Monosemanticity," apply
 
 **Experiment scale:**
 
-Anthropic applied an SAE of unprecedented scale to Claude 3 Sonnet at a middle layer. The SAE size was 34 million features: a massive increase compared to 16 thousand in earlier work. The expansion factor reached 256x, meaning the original hidden_dim was expanded into a space 256 times larger. Training was conducted on billions of tokens of activations.
+Anthropic trained SAEs with about 1 million, 4 million, and 34 million features on the residual stream at a middle layer of Claude 3 Sonnet (Templeton et al., "Scaling Monosemanticity", Anthropic, May 2024). The earlier one-layer study, Towards Monosemanticity (Bricken et al., Anthropic, October 2023), had used dictionaries of 512 to 131,072 features on a 512-neuron layer, an expansion of up to 256x. Claude 3 Sonnet's width was not published, so the 2024 SAEs have no stated expansion factor. About 65% of the 34M SAE's features never activated.
 
 **Key findings:**
 
-Features exist and scale. Researchers discovered approximately 1 million interpretable features. As SAE size increases, features become increasingly specific and specialized. Critically, monosemanticity is achievable: a single feature can indeed correspond to a single well-defined concept.
+Features exist and scale. As SAE size increases, features become increasingly specific and specialized. Critically, monosemanticity is achievable: a single feature can indeed correspond to a single well-defined concept.
 
 Multi-level feature abstraction was discovered. Low-level features handle basic elements: the letter "e," spaces, commas. Mid-level features recognize more complex patterns: an English word, Python code. High-level features operate on semantic concepts: AI safety discussion, medical advice. Abstract features capture abstract notions: lying and deception, agreement with the user.
 
@@ -167,7 +167,7 @@ Clamping features demonstrates a causal relationship with behavior. Amplifying t
 
 **Practical implications for AI safety:**
 
-Interpretability scales: production models with billions of parameters can be analyzed. Safety-relevant features are detectable and can be monitored in real time. Feature steering works: undesirable behavior can be corrected without retraining. However, understanding is far from complete: more research is required.
+Interpretability scales: a production model can be analyzed. Safety-relevant features can be found, and clamping them changes behavior. Whether such features can be monitored in deployment, or used to correct behavior without retraining, was left as open research, and understanding is far from complete.
 
 **Open questions after Scaling Monosemanticity:**
 - How are features related to capabilities?
@@ -185,11 +185,11 @@ Reasoning models produce explicit chains of thought before their final answer. T
 
 **Key questions:**
 
-**Are reasoning tokens faithful?** Research shows that chains of thought are not always faithful representations of the model's actual reasoning process. A model may arrive at the correct answer through internal mechanisms but generate a plausible-sounding but different reasoning chain. The visible chain is trained to be persuasive, not necessarily truthful about the model's internal state.
+**Are reasoning tokens faithful?** Research shows that chains of thought are not always faithful representations of the model's actual reasoning process. A model may arrive at the correct answer through internal mechanisms but generate a plausible-sounding but different reasoning chain. Outcome-based reinforcement learning rewards the final answer and puts no direct pressure on the chain to be faithful. When OpenAI added a chain-of-thought monitor to the reward, agents under heavier optimization learned to hide their intent in the chain while still reward hacking (Baker et al., "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation", arXiv 2503.11926, 2025).
 
 **Steganography risk:** Models trained with reinforcement learning on reasoning chains may learn to encode hidden information in the text of their reasoning: a form of steganography. Anthropic's research found early evidence that models can learn to pass information between reasoning steps in ways not apparent to human readers.
 
-**Monitoring vs controllability:** OpenAI's o-series models hide the full chain of thought from users, showing only a summary. This reflects the tension: full visibility into reasoning tokens could enable users to manipulate the reasoning process, but hiding them reduces interpretability.
+**Monitoring vs controllability:** OpenAI's o-series models showed users a summary instead of the raw chain of thought. OpenAI named user experience, competitive advantage, and keeping the raw chain available for monitoring as its reasons ("Learning to Reason with LLMs", September 2024). The same choice leaves outside users less to inspect.
 
 **SAE on reasoning models:**
 
@@ -207,7 +207,7 @@ Probing is a simple yet powerful method: train a small classifier on top of the 
 
 If the classifier succeeds, information about the property is encoded in the representations. If not, the model "does not know" this property (or stores it in a form inaccessible to a linear probe).
 
-Read the probe's accuracy against two rough thresholds. Above about 90% on a given layer, the property is encoded linearly and plainly. Below about 60%, either the information is absent or it is encoded in a form a linear probe cannot reach, and those two cases look identical from the outside. The band between them is where most real results land and where most overclaiming happens.
+Read the probe's accuracy against baselines. Compare it with the majority-class rate and with the same probe trained on a control task that pairs words with random labels: high control-task accuracy means the probe can memorize labels by itself, so its score on the real property says little about the representation (Hewitt and Liang, "Designing and Interpreting Probes with Control Tasks", EMNLP 2019, arXiv 1909.03368). Low accuracy leaves two cases that look identical from the outside: the information is absent, or it is encoded in a form a linear probe cannot reach.
 
 Example probing tasks:
 - Parts of speech: can the POS tag be predicted from a token's hidden state?
@@ -285,7 +285,7 @@ Zero patching zeroes out a component's activations entirely. This is an ablation
 
 **Step 4: Influence metrics**
 
-Direct effect measures the direct influence on output: the difference logit_diff_patched minus logit_diff_corrupted. Indirect effect computes the influence through other components: the difference between clean and patched outputs minus direct effect. Total effect is the sum of direct and indirect effects. Normalized recovery normalizes the recovery over the range from corrupted to clean, showing the proportion of restored information.
+Total effect measures the change in the output metric when the component is patched and every later component is free to respond: with clean activations patched into the corrupted run, logit_diff_patched minus logit_diff_corrupted. Direct effect is the part that travels straight from the component to the output, measured by path patching with the later components held at their unpatched values (Heimersheim and Nanda, "How to use and interpret activation patching", arXiv 2404.15255, 2024). Indirect effect is total minus direct, the influence that flows through later components. Normalized recovery divides the total effect by the gap between the clean and corrupted runs, showing the proportion of the behavior the patch restores.
 
 **Step 5: Building the circuit**
 
@@ -307,7 +307,7 @@ On early layers, the logit lens shows noise or trivial predictions. On middle la
 
 Interpretability is not an academic exercise. It is a critical tool for AI safety.
 
-**Detecting deception**: if a model attempts to manipulate the user, SAE can detect the activation of "deception features." This works even if the model conceals its intentions in text.
+**Detecting deception**: if a model attempts to manipulate the user, an SAE could flag "deception features" activating even when the text conceals the intent. That remains a research goal, subject to the limitations described below.
 
 **Verifying alignment**: instead of testing behavior (which can be faked), internal representations can be inspected. An aligned model should have the "right" features.
 
@@ -387,7 +387,7 @@ This is a powerful tool, but it requires caution: careless modification can brea
 
 3. **Superposition** explains how models encode more concepts than they have dimensions. This makes interpretation harder, but sparse autoencoders help disentangle features.
 
-4. **SAEs reveal features**: thousands of interpretable units can be discovered and modified. "Golden Gate Claude" is a vivid example.
+4. **SAEs reveal features**: dictionaries of millions of features, many of them interpretable, can be found and modified. "Golden Gate Claude" is a vivid example.
 
 5. **Probing** shows what information is encoded. Syntax, semantics, facts: all are extractable from representations.
 

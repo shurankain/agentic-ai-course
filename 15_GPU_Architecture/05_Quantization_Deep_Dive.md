@@ -109,7 +109,7 @@ OBQ: the predecessor to GPTQ: quantizes weights sequentially, compensating for e
 
 1. Quantize weight w_i
 2. Quantization error: δ = w_i - Q(w_i)
-3. Distribute the error to remaining weights: w_j += δ * (H^(-1))_{ij} / (H^(-1))_{ii}
+3. Distribute the error to remaining weights: w_j -= δ * (H^(-1))_{ij} / (H^(-1))_{ii}
 4. Repeat for the next weight
 
 Where H is the Hessian of the loss function. Intuition: adjust weights to minimize the increase in loss from quantization.
@@ -125,7 +125,7 @@ GPTQ makes OBQ practical for LLMs:
 
 GPTQ algorithm: for each block of columns B and each column i in B, quantize the weight, compute the error, distribute the error to remaining columns using the Hessian inverse, apply lazy updates to remaining columns. Output: quantized weights Q, scales, zero points.
 
-GPTQ quantizes LLaMA-65B to 4 bits in ~4 GPU-hours on an A100, preserving nearly original quality.
+GPTQ quantized OPT-175B and BLOOM-176B to 3 or 4 bits in about four GPU-hours on a single A100, with negligible accuracy loss against the 16-bit baseline (Frantar et al., ICLR 2023, arXiv 2210.17323).
 
 ### Hessian Computation
 
@@ -141,7 +141,7 @@ In practice: collect activations on a small calibration dataset (typically 128-5
 
 ### The Idea: Not All Weights Are Equal
 
-AWQ observation: a small fraction of weights (1-3%) is critical for model quality. These "salient" weights correspond to channels with large activations.
+AWQ observation: a small fraction of weights (0.1% to 1% in the AWQ paper's experiments) is critical for model quality. These "salient" weights correspond to channels with large activations.
 
 Instead of uniform quantization, AWQ:
 1. Identifies salient channels by activation magnitude
@@ -152,11 +152,11 @@ Instead of uniform quantization, AWQ:
 
 For weight matrix W and input X:
 - Find the importance of each input channel: importance_i = ||X[:, i]||
-- Compute scaling factors: s_i = importance_i^α (α is typically 0.5)
+- Compute scaling factors: s_i = importance_i^α, with α found per layer by a grid search over [0, 1] (20 points in the AWQ paper)
 - Scale: W' = W * diag(s), X' = X * diag(1/s)
 - Quantize W' (now salient weights have larger magnitude)
 
-After quantization: W_q * X = (W'_q / s) * (X * s), approximately W * X
+After quantization: Q(W') * X' is approximately W * X, because diag(s) and diag(1/s) cancel. The 1/s factor is usually fused into the preceding operator, so it adds no inference cost (Lin et al., "AWQ", MLSys 2024, arXiv 2306.00978).
 
 Scaling does not change the result (mathematically), but improves quantization quality by protecting important weights.
 
@@ -177,7 +177,7 @@ The practical choice is often determined by tooling: GPTQ is supported via AutoG
 
 ### GGUF (formerly GGML)
 
-GGUF is a format from llama.cpp, optimized for CPU inference:
+GGUF is the model format of llama.cpp, which runs on CPUs, Apple silicon, and discrete GPUs, and can split a model between CPU and GPU when it exceeds GPU memory:
 
 **Features:**
 - Mixed quantization: different layers with different bitwidths
@@ -236,7 +236,7 @@ This is a rough approximation, but it works in practice. The model learns to kee
 
 ### QAT for LLMs
 
-QAT is expensive for LLMs (full training cycle), so it is rarely used. Alternatives:
+QAT for LLMs costs an extra training phase, so it is done mostly by model developers who publish quantized checkpoints: Meta's quantized Llama 3.2 1B and 3B used QAT with LoRA adaptors (October 2024), and Google released QAT versions of Gemma 3 (April 2025). Alternatives for everyone else:
 - QLoRA: fine-tune in 4-bit with LoRA adapters
 - QLoRA + GPTQ: quantize, then fine-tune adapters
 - Partial QAT: QAT only for sensitive layers
@@ -298,9 +298,9 @@ Format comparison:
 
 ### Quality degradation patterns
 
-**Perplexity increase vs bitwidth** (typical for LLMs):
-- 8-bit: +0.1-0.5 PPL
-- 4-bit GPTQ/AWQ: +0.1-0.3 PPL on 70B-class models, up to 1-2 points on small models
+**Perplexity increase vs bitwidth** (rough orders of magnitude that vary with model, method, and dataset, so measure your own):
+- 8-bit: close to zero, and LLM.int8() showed no degradation at up to 175B parameters (Dettmers et al., NeurIPS 2022, arXiv 2208.07339)
+- 4-bit GPTQ/AWQ: +0.1-0.3 PPL for Llama-2 models from 7B to 70B (AWQ paper, Table 4), and about 1 to 3 points for OPT models from 125M to 1.3B (GPTQ paper)
 - 3-bit: +2-5 PPL
 - 2-bit: +5-20 PPL (often unusable)
 
@@ -411,11 +411,11 @@ Three settings dominate, whichever tool you use: bit width, group size, and how 
 
 **AutoAWQ** takes 10 to 20 minutes for the same model because it skips the Hessian, identifying important channels and protecting them with scaling instead. It asks you to pick a kernel variant by workload: GEMM for batched inference, GEMV when batch size is 1. Getting that wrong costs throughput, not quality.
 
-**llama.cpp and GGUF** target CPU rather than GPU. Q4_K_M is the balance point for most uses, Q5_K_M buys quality for size, Q8_0 loses almost nothing, and Q3_K_M is for when the model has to fit at any cost. The real advantage is memory mapping, which lets a model larger than RAM run from disk.
+**llama.cpp and GGUF** run on CPUs as well as GPUs, including Apple silicon, and offload part of a model to the GPU when the whole does not fit. Q4_K_M is the balance point for most uses, Q5_K_M buys quality for size, Q8_0 loses almost nothing, and Q3_K_M is for when the model has to fit at any cost. Memory mapping makes loading fast, and a model larger than RAM can still run from disk, at disk speed.
 
 ### Evaluating Quality After Quantization
 
-The primary metric for evaluation is perplexity on a test dataset (typically WikiText-2). The procedure: load the original model in FP16 and the quantized version, run both through the same set of texts, compute cross-entropy loss for each token, average and exponentiate. This is the perplexity. Lower is better. Typical results for 4-bit GPTQ: a perplexity increase of 0.1-0.3 points on 70B-class models (2-3% relative), rising to 1-2 points on small models, where it starts to show. It is also important to test on downstream tasks: for summarization and translation, quantization usually causes little harm; for code generation and math reasoning, losses are more noticeable.
+The primary metric for evaluation is perplexity on a test dataset (typically WikiText-2). The procedure: load the original model in FP16 and the quantized version, run both through the same set of texts, compute cross-entropy loss for each token, average and exponentiate. This is the perplexity. Lower is better. Typical results for 4-bit GPTQ: a perplexity increase of 0.1-0.3 points on 70B-class models (3-9% relative to Llama-2-70B's 16-bit WikiText-2 perplexity of 3.32 in the AWQ paper), rising to about 1 to 3 points on OPT models from 125M to 1.3B in the GPTQ paper, where it starts to show. It is also important to test on downstream tasks: for summarization and translation, quantization usually causes little harm; for code generation and math reasoning, losses are more noticeable.
 
 An additional check is qualitative evaluation: generate responses to prompts characteristic of your use case with both models and compare. Sometimes perplexity does not correlate with user-perceived quality: the model may preserve quality on simple tasks but degrade on complex reasoning tasks.
 
@@ -435,9 +435,9 @@ Knowing this matters for one reason: the scale is per group, so a single large o
 
 **For maximum quality**: stay at 8-bit (W8A8 or W8A16). Quality loss is nearly imperceptible, memory savings are 2x, and all modern frameworks are well optimized for INT8.
 
-**Do not use quantization for**: training (except QAT), critical tasks where the slightest degradation is unacceptable (medical, legal), models smaller than 7B (they are already small; the overhead from quantization is not justified).
+**Do not use quantization for**: training (except QAT), critical tasks where the slightest degradation is unacceptable (medical, legal). Quantize models smaller than 7B with care: they are the main on-device case, as with Meta's quantized Llama 3.2 1B and 3B, but they lose more quality per bit, so measure them after quantizing.
 
-For deployment-oriented guidance: hardware decision frameworks, serving framework integration (vLLM, TensorRT-LLM), FP8 format details, and production benchmarks, see Module 17, Quantization: Memory vs Quality.
+For deployment-oriented guidance: hardware decision frameworks, serving framework integration (vLLM, TensorRT-LLM), FP8 format details, and production benchmarks, see Module 17, Model Quantization.
 
 ---
 
@@ -453,9 +453,9 @@ For deployment-oriented guidance: hardware decision frameworks, serving framewor
 
 5. **The trade-off is nonlinear**. Going from 8-bit to 4-bit yields 2x compression with moderate quality loss. Going from 4-bit to 2-bit yields another 2x compression, but quality degradation is disproportionately larger: though AQLM and QuIP# are narrowing this gap.
 
-6. **QAT is better than PTQ at low bitwidth**. But for LLMs, QAT is expensive, so advanced PTQ methods are used instead. BitNet b1.58 shows that training-time ternary weights can match FP16 quality.
+6. **QAT is better than PTQ at low bitwidth**. For LLMs, QAT costs a training phase, so mostly model developers run it to ship quantized checkpoints, and everyone else uses advanced PTQ methods. BitNet b1.58 shows that training-time ternary weights can match FP16 quality.
 
-7. **Format matters for deployment**. GGUF for CPU (llama.cpp), GPTQ/AWQ for GPU (exllama, vLLM). Format choice is determined by the inference runtime.
+7. **Format matters for deployment**. GGUF for llama.cpp on CPUs, Apple silicon, and mixed CPU-GPU setups, GPTQ/AWQ for GPU serving engines (exllama, vLLM). Format choice is determined by the inference runtime.
 
 8. **KV-cache quantization is a high-impact production optimization**. INT8/FP8 KV-cache doubles concurrent users or context length with minimal quality loss.
 

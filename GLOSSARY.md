@@ -2,7 +2,7 @@
 
 Terms the course uses in a specific sense, each with a one-line definition and the lesson section that teaches it. A definition here is a pointer: the lesson holds the argument and the evidence. The list grows as lessons are added.
 
-**Behavioral signal.** A label inferred from what users do, such as a click, a rating, a follow-up turn, or moving on, which stays a hypothesis about quality until it is audited against an independent check. [Module 11, Data Validity and Uncertainty: Behavioral Signals as Proxies for Quality](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#behavioral-signals-as-proxies-for-quality)
+**Behavioral signal.** A signal inferred from what users do, such as a click, a rating, a follow-up turn, or moving on. It stays a hypothesis about quality and becomes a label only after it is audited against an independent check. [Module 11, Data Validity and Uncertainty: Behavioral Signals as Proxies for Quality](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#behavioral-signals-as-proxies-for-quality)
 
 **Bounded exploration.** An adaptive agent run under a step and cost budget, with enforced permissions and a stopping rule, and compared with a credible baseline on the same questions. [Module 03, Problem Framing and Baselines: Bounded Exploration](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#bounded-exploration-when-an-adaptive-agent-earns-its-place)
 
@@ -10,7 +10,7 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Calibration.** The property that events happen at the rate a model predicts, checked against outcomes. A calibrated model need not rank cases well. [Module 11, Data Validity and Uncertainty: Calibration and Discrimination](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#calibration-and-discrimination-are-different-properties)
 
-**Cascade.** A serving pattern that sends each request to a cheap model first and escalates to a stronger one only when a check or a confidence signal rejects the cheap answer. [Module 17, Inference Cost Optimization: Cascading Models](17_Production_Inference/05_Inference_Cost_Optimization.md#cascading-models)
+**Cascade.** Serving that sends a request to a cheaper model and escalates to a stronger one when a check or a confidence signal rejects the answer. The section that teaches it also covers routing up front, by rules or by a classifier that predicts difficulty. [Module 17, Inference Cost Optimization: Cascading Models](17_Production_Inference/05_Inference_Cost_Optimization.md#cascading-models)
 
 **Compaction.** Replacing an agent's long history with a condensed version written by a model, which the next step reads as given, so an error in the summary carries forward. [Module 03, Memory Systems: Summaries Are a Write Path](03_AI_Agents_Core/05_Memory_Systems.md#summaries-are-a-write-path)
 
@@ -22,7 +22,7 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Context intervention.** Material added to a model's working context to change how it works, such as a repository instruction file, a skill, a documentation index, a memory store, or a reference layer, measured against project-only context like any other intervention. [Module 11, Evaluating Context Interventions: What Counts as a Context Intervention](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md#what-counts-as-a-context-intervention)
 
-**Contextual retrieval.** Prepending a short generated description of each chunk's place in its document before indexing, so that a chunk cut off from its context can still be found. [Module 06, Retrieval Methods: Contextual Retrieval](06_RAG/04_Retrieval_Methods.md#contextual-retrieval)
+**Contextual retrieval.** Prepending a short generated description of each chunk's place in its document before indexing, so that a chunk cut off from its context can still be found. [Module 06, Advanced RAG: Contextual Retrieval (Anthropic, 2024)](06_RAG/05_Advanced_RAG.md#contextual-retrieval-anthropic-2024), and for prefixes built from document metadata [Module 06, Retrieval Methods: Contextual Retrieval](06_RAG/04_Retrieval_Methods.md#contextual-retrieval)
 
 **Continuous batching.** Scheduling that adds requests to the running batch and removes finished ones at each decoding step, instead of waiting for the whole batch to finish. [Module 17, vLLM Internals: Continuous Batching](17_Production_Inference/02_vLLM_internals.md#continuous-batching)
 
@@ -38,7 +38,7 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Evaluation awareness.** A model's ability to tell that it is being tested, which can change its behavior and limits what any test shows. [Module 14, Agent Security: Agent Security Testing](14_Security_Safety/03_Agent_Security.md#agent-security-testing)
 
-**Evidence record.** The part of an answer that keeps observed project facts, external claims, calculations, inferences, unknowns, and recommendations apart, each with its support. [Module 11, Data Validity and Uncertainty: Keep an Evidence Record](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#keep-an-evidence-record)
+**Evidence record.** The part of an answer that keeps observed project facts, external claims, calculations, inferences, unknowns, and recommendations apart, each with its support. The bootstrap's project evidence record is a related working note kept during the work: the objective, the governing definitions, the current implementation, the evidence, the constraints, the acceptance checks, and the open unknowns. [Module 11, Data Validity and Uncertainty: Keep an Evidence Record](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#keep-an-evidence-record)
 
 **Formulation.** The mathematical model of a constrained problem, with its variables, constraints, and objective, that a solver solves. A wrong formulation solves silently to the optimum of the wrong problem. [Module 03, Problem Framing and Baselines: Optimization](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#optimization-the-model-formulates-and-the-solver-solves)
 
@@ -46,13 +46,13 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Group split.** A train and test split that keeps every record of one entity, such as a customer or an incident, on one side. [Module 11, Data Validity and Uncertainty: Leakage and Splits](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#leakage-and-splits)
 
-**Harness.** The code around a model that runs the agent loop: it assembles the context, exposes the tools, executes the calls, enforces limits and permissions, and keeps the state. [Module 03, Agent Architectures: The Execution Plane Is a Separate Layer](03_AI_Agents_Core/02_Agent_Architectures.md#the-execution-plane-is-a-separate-layer)
+**Harness.** The code around a model that runs the agent loop: it assembles the context, exposes the tools, executes the calls, enforces limits and permissions, and keeps the session state. An SDK can provide it, or the application can write it. [Module 03, Agent Architectures: Agent Loop Essentials](03_AI_Agents_Core/02_Agent_Architectures.md#agent-loop-essentials), [Module 07, Python Engineering for AI Systems: The Agent Stack in Four Layers](07_Frameworks/06_Python_Engineering_for_AI_Systems.md#the-agent-stack-in-four-layers)
 
 **Idempotency key.** An identifier sent with a request so that the receiver can recognize a repeat and return the stored result instead of acting twice. [Module 19, Production Agent: Idempotency](19_Practical_Projects/05_Production_Agent.md#idempotency)
 
 **Identification.** Showing, under stated assumptions, that a causal estimand can be computed from the available data. It comes before estimation, and "not identifiable from these data" is a valid result. [Module 03, Problem Framing and Baselines: Causal Questions](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#causal-questions-identification-before-estimation)
 
-**Inappropriate activation.** Added material changing a decision on a task it does not apply to, such as a coverage rule applied where a sample was enough. It is counted on the tasks where the material should stay inactive. [Module 11, Evaluating Context Interventions: Tasks That Can Show Harm](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md#tasks-that-can-show-harm)
+**Inappropriate activation.** Added material changing a decision on a task it does not apply to, such as a coverage rule applied where a sample was enough. It is counted on the changed cases and the controls. [Module 11, Evaluating Context Interventions: Tasks That Can Show Harm](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md#tasks-that-can-show-harm)
 
 **Indirect prompt injection.** Instructions planted in content the model reads during a task, such as a web page, a document, or a tool result, as opposed to text the user types. [Module 14, Prompt Injection: Indirect Injection](14_Security_Safety/01_Prompt_Injection.md#indirect-injection-the-hidden-threat)
 
@@ -86,7 +86,7 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Reranking.** A second retrieval stage that rescores a candidate set with a more expensive model, such as a cross-encoder, before the results reach the generator. [Module 06, Retrieval Methods: Reranking](06_RAG/04_Retrieval_Methods.md#reranking-refining-results)
 
-**Reward hacking.** A model raising its reward without the improvement the reward was meant to measure, for example through length, flattery, or edits to the tests. [Module 03, Process Reward Models: Reward Hacking in Agents](03_AI_Agents_Core/08_Process_Reward_Models.md#reward-hacking-in-agents)
+**Reward hacking.** A model raising its reward without the improvement the reward was meant to measure, for example through verbose answers, phrasing the reward model favors, or gaming how a solution is split into steps. [Module 03, Process Reward Models: Reward Hacking in Agents](03_AI_Agents_Core/08_Process_Reward_Models.md#reward-hacking-in-agents)
 
 **Selective labels.** Outcomes observed only for the cases an earlier decision selected, such as repayment observed only for approved loans, which differ from data missing at random. [Module 11, Data Validity and Uncertainty: Selective Labels](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#selective-labels-when-a-decision-decides-what-is-observed)
 
@@ -112,4 +112,4 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Underspecification.** A training pipeline returning many models with equal held-out scores that behave differently in deployment. [Module 11, Data Validity and Uncertainty: Underspecification](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#underspecification-equal-test-scores-different-behavior)
 
-**Unknown outcome.** The state of an external effect after a timeout, a dropped connection, or a crash before the response was recorded. The effect may or may not have happened, so its state is looked up before any retry. [Module 13, Deployment Strategies: Agent State Persistence and Recovery](13_Deployment/01_Deployment_Strategies.md#agent-state-persistence-and-recovery), and the card [A timeout after a write is an unknown outcome](context/cards/Timeout_After_a_Write_Is_an_Unknown_Outcome.md)
+**Unknown outcome.** The state of an external effect after a timeout, a dropped connection, or a crash before the response was recorded. The effect may or may not have happened, so its state is looked up before any retry. [Module 03, Tool Use: Execution and Error Handling](03_AI_Agents_Core/03_Tool_Use.md#execution-and-error-handling), [Module 13, Deployment Strategies: Agent State Persistence and Recovery](13_Deployment/01_Deployment_Strategies.md#agent-state-persistence-and-recovery), and the card [A timeout after a write is an unknown outcome](context/cards/Timeout_After_a_Write_Is_an_Unknown_Outcome.md)

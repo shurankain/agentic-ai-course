@@ -46,9 +46,9 @@ What distinguishes a true agentic RAG system from a pipeline with a few extra st
 2. **Specialized retriever agents**: different sources require different retrieval strategies. A vector search agent for the knowledge base, a SQL agent for structured data, a web search agent for current information. The orchestrator delegates to the right specialist.
 3. **Short-term memory**: the current workflow state: what has been retrieved so far, which queries have been tried, what gaps remain. This prevents redundant searches and enables the agent to build on previous results.
 4. **Long-term memory**: historical knowledge: what queries have been seen before, what retrieval strategies worked, user preferences. See Module 03, Memory Systems.
-5. **Evaluation and refinement loop**: the agent assesses whether retrieved context is sufficient and relevant before generating an answer. If not, it iterates. This fifth component is what creates the accuracy jump: the system does not assume that retrieval always works.
+5. **Evaluation and refinement loop**: the agent assesses whether retrieved context is sufficient and relevant before generating an answer. If not, it iterates. This fifth component is what lets the system recover from a failed retrieval: it does not assume that retrieval always works.
 
-Basic RAG (components 1-2 only) handles simple single-hop queries well. Adding components 3-5 is what makes the system genuinely agentic, and it is where the gains on complex, multi-hop queries come from.
+A router built from components 1-2 alone handles simple single-hop queries well. Adding components 3-5 is what makes the system genuinely agentic, and it is where the gains on complex, multi-hop queries come from.
 
 ### Planning and Reasoning
 
@@ -97,17 +97,17 @@ CRAG defines fallback scenarios for situations:
 **CRAG Process in Detail:**
 
 1. **Retrieve**: obtain candidates from the vector store
-2. **Evaluate**: assess the relevance of each document (0-1 score)
+2. **Evaluate**: a lightweight retrieval evaluator scores each document's relevance to the query
 3. **Decide**: make a decision based on scores:
-   - All scores high: use the documents
-   - Scores moderate: filter out irrelevant parts
-   - Scores low: fall back to web search or another source
-4. **Refine**: for partially relevant documents, extract only the relevant fragments
+   - At least one score above the upper threshold: refine the retrieved documents and use them
+   - All scores below the lower threshold: discard them and search the web with a rewritten query
+   - Anything in between: combine the refined documents with web search results
+4. **Refine**: split each relevant document into short strips, score every strip, and keep only the relevant ones
 5. **Generate**: generate an answer factoring in source quality assessment
 
 The critical difference from basic RAG: the system does not assume that retrieval always works. It verifies the assumption and adjusts strategy when necessary.
 
-The CRAG process can be simplified to a **three-path decision**: **Correct** (high relevance scores, then use the documents directly), **Incorrect** (low scores, then fall back to web search or another source entirely), **Ambiguous** (moderate scores, then combine retrieved documents with a reformulated query for a second retrieval pass). This explicit branching is what distinguishes CRAG from naive pipelines that always use whatever was retrieved. On knowledge-intensive tasks, CRAG outperforms naive RAG by 15-25% in answer quality.
+The CRAG paper (Yan et al., arXiv 2401.15884) names the three paths **Correct** (refine the retrieved documents and use them), **Incorrect** (discard them and search the web with a rewritten query), and **Ambiguous** (combine the refined documents with the web results). This explicit branching is what distinguishes CRAG from naive pipelines that always use whatever was retrieved. In the paper's experiments on four datasets, CRAG's gain over standard RAG ranged from 2.8 to 36.6 points of accuracy or FactScore, depending on the dataset and the generator model, so measure it on your own questions.
 
 ## Self-RAG
 
@@ -320,7 +320,7 @@ This enables search by description: "sales growth chart" will find a visualizati
 **Practical applications:**
 - Searching for diagrams and charts by text description
 - Answering questions about image content
-- Cross-modal search: text, then image or image, then text
+- Cross-modal search: text-to-image and image-to-text
 - Indexing presentation slides, infographics, schematics
 
 ### ColPali: Vision-Language Retrieval Without OCR
@@ -404,7 +404,7 @@ Caching is critical for production performance. It is applied at several levels:
 
 **Response cache:** Full answers to frequent questions. The most aggressive cache with the greatest savings. But requires caution: invalidation upon data updates is critical.
 
-**Invalidation strategy:** When a document is updated, all caches related to that document are invalidated. This can be expensive: an alternative: TTL-based cache with a reasonable time-to-live (1-24 hours).
+**Invalidation strategy:** When a document is updated, all caches related to that document are invalidated. This can be expensive. The alternative is a TTL-based cache with a reasonable time-to-live (1-24 hours).
 
 ### Streaming
 
@@ -432,15 +432,15 @@ Offline preprocessing reduces online latency:
 
 ---
 
-## Research Frontiers: Trainable RAG Systems
+## Trainable RAG Systems, 2019 to 2023
 
-Current research focuses on training RAG components end-to-end rather than using pre-trained models as-is.
+A line of research from 2019 to 2023 trained RAG components end-to-end instead of using pre-trained models as-is.
 
 ### From Frozen Retriever to Learned Retrieval
 
 Standard RAG uses a "frozen" retriever: the embedding model is trained separately and used as-is. Learned retrieval trains the retriever together with the generator, optimizing for final answer quality. The retriever learns to find documents that help the generator, not just semantically similar ones.
 
-**REPLUG (2023):** Trains the retriever via KL-divergence between answer probabilities with and without the document. Documents that increase the probability of the correct answer receive a reward. Works with any LLM as a black box.
+**REPLUG (2023):** Its training variant, REPLUG LSR, minimizes the KL divergence between the retriever's distribution over the top-k documents and a distribution built from how likely the frozen LM finds the correct continuation given each document (Shi et al., arXiv 2301.12652). Documents under which the LM assigns the correct output a higher probability move up in the ranking. Works with any LLM as a black box.
 
 **Atlas (2022):** Meta showed that retrieval-augmented models require less data for fine-tuning. Atlas 11B with retrieval competes with PaLM 540B on knowledge-intensive tasks thanks to joint training of the retriever and generator.
 
@@ -484,7 +484,7 @@ RAG System Design is a standard question in ML System Design interviews. Intervi
 
 ### Structured Approach
 
-**1. Clarifying Questions (5 minutes):** Scale (documents, QPS)? Latency requirements (<1s)? Accuracy vs recall trade-off? Data types (text/multimodal)? Regulatory constraints (GDPR, HIPAA)?
+**1. Clarifying Questions (5 minutes):** Scale (documents, QPS)? Latency requirements (<1s)? Precision vs recall trade-off? Data types (text/multimodal)? Regulatory constraints (GDPR, HIPAA)?
 
 **2. High-Level Design (10 minutes):** Core components: Ingestion Pipeline, then Vector Store, then Retrieval Service, then Generation Service, then Evaluation Pipeline. Key decisions: sync vs async ingestion, hosted vs self-hosted embeddings, vector DB selection, single-stage vs multi-stage retrieval.
 
@@ -580,19 +580,19 @@ Each technique below targets one failure in the retrieval pipeline.
 
 ### CAG: Cache-Augmented Generation
 
-**Idea:** Load the entire knowledge base into the model's extended context window, completely bypassing the retrieval pipeline.
+**Idea:** Load the entire knowledge base into the model's extended context window once, precompute its key-value (KV) cache, and answer every query against that stored cache, bypassing the retrieval pipeline (Chan et al., "Don't Do RAG: When Cache-Augmented Generation is All You Need for Knowledge Tasks", arXiv 2412.15605). The knowledge base is processed once however many queries follow, and the cache is reset between queries by truncating the tokens each query appended.
 
 **When it works:** The knowledge base fits in context (< 200K tokens), non-obvious connections between documents are needed, retrieval systematically misses relevant content.
 
-**When it does not fit:** Large knowledge base (millions of documents), frequent updates, latency is critical (prefill is slow), limited budget.
+**When it does not fit:** Large knowledge base (millions of documents), frequent updates (each one means recomputing the cache), limited budget.
 
-**Hybrid approach:** RAG filters the corpus (1M docs) down to 100, then CAG loads all 100 into context, then LLM synthesizes.
+**Hybrid approach:** RAG filters the corpus (1M docs) down to 100, then all 100 are loaded into context, then the LLM synthesizes. This is long-context RAG: the documents change with every query, so there is no reusable cache to precompute.
 
-### Context-Aware RAG (Anthropic, 2024)
+### Contextual Retrieval (Anthropic, 2024)
 
-A deceptively simple technique: before embedding each chunk, **prepend a short context explanation** describing where the chunk fits in the original document. Instead of embedding "He was elected in 1860" in isolation, embed "The following is from a biography of Abraham Lincoln, Chapter 3 (Political Career): He was elected in 1860."
+A deceptively simple technique, which Anthropic named Contextual Retrieval: before embedding each chunk, **prepend a short context explanation** describing where the chunk fits in the original document. Instead of embedding "He was elected in 1860" in isolation, embed "The following is from a biography of Abraham Lincoln, Chapter 3 (Political Career): He was elected in 1860."
 
-In Anthropic's evaluation it cut the top-20 retrieval failure rate by 35%, from 5.7% to 3.7% ("Introducing Contextual Retrieval", September 19, 2024). The context explanation is generated by an LLM once during indexing (not at query time), adding minimal latency to retrieval. The benefit is substantial because many retrieval failures stem from ambiguous chunks that lack the surrounding context needed to match the right query. A chunk about "the company's Q3 results" is ambiguous without knowing which company, the context prefix resolves this.
+In Anthropic's evaluation it cut the top-20 retrieval failure rate by 35%, from 5.7% to 3.7% ("Introducing Contextual Retrieval", September 19, 2024). The same prefix can go into a BM25 index as well, which Anthropic called Contextual BM25. In the same evaluation, adding contextual BM25 brought the reduction to 49% (failure rate 2.9%), and adding a reranker on top brought it to 67% (1.9%). The context explanation is generated by an LLM once during indexing (not at query time), adding minimal latency to retrieval. The benefit is substantial because many retrieval failures stem from ambiguous chunks that lack the surrounding context needed to match the right query. A chunk about "the company's Q3 results" is ambiguous without knowing which company, the context prefix resolves this.
 
 **When to apply:** Any RAG system where chunks are extracted from longer documents. The technique is complementary to hybrid search and reranking. It improves the quality of the initial embedding, which benefits all downstream stages.
 
@@ -605,10 +605,6 @@ In Anthropic's evaluation it cut the top-20 retrieval failure rate by 35%, from 
 **Result:** Each chunk "remembers" the document's context, so pronouns, references, and abbreviations keep their meaning. In the paper (Günther et al., arXiv 2409.04701), averaged over three embedding models and four BEIR datasets, late chunking raised nDCG@10 by 2.7% to 3.6% relative, depending on how chunk boundaries were set.
 
 **Limitations:** Requires a model with long context (8K tokens), expensive preprocessing.
-
-### Contextual Retrieval (Anthropic)
-
-**Contextual Retrieval** is another name for the Context-Aware RAG technique described above. In the same evaluation, adding contextual BM25 brought the reduction to 49% (failure rate 2.9%), and adding a reranker on top brought it to 67% (1.9%).
 
 ### ColPali: Vision-Language for RAG
 
@@ -624,7 +620,7 @@ Each recent technique targets a specific failure mode in the retrieval pipeline:
 
 | Technique | Solves | Trade-off | Use When |
 |---------|--------|-----------|-----------------|
-| **CAG** | Retrieval misses | Cost, latency | Small knowledge base, full context |
+| **CAG** | Retrieval misses | KV-cache memory, recompute on every update | Small knowledge base, full context |
 | **Late Chunking** | Context isolation | Preprocessing cost | Pronouns, references |
 | **Contextual Retrieval** | Chunk ambiguity | LLM calls | Critical precision |
 | **ColPali** | OCR errors | GPU | PDFs with tables |

@@ -137,7 +137,7 @@ MLPerf, run by the MLCommons consortium, is the standard cross-vendor benchmark 
 
 Cold starts are the other cost such frameworks attack. Checkpoint and restore of a warmed-up inference process saves the GPU and CPU state and restores it on the same or another node instead of loading weights and compiling kernels from scratch. NVIDIA added this to Dynamo as a preview in June 2026 and reported a 21x faster start for one large model, a vendor figure for one setup.
 
-**When to disaggregate.** Split prefill and decode when strict time-to-first-token and per-token latency targets meet long prompts at scale, the conditions under which the published studies found large gains (Module 17, Production Inference Architecture). A deployment of a few GPUs serving short prompts gains little, and it pays for the KV-cache transfer and a second pool to operate.
+**When to disaggregate.** Split prefill and decode when strict time-to-first-token and per-token latency targets meet long prompts at scale, the conditions under which the published studies found large gains (Module 17, Inference Architecture). A deployment of a few GPUs serving short prompts gains little, and it pays for the KV-cache transfer and a second pool to operate.
 
 ## Test-Time Compute: Quality vs Cost
 
@@ -145,7 +145,7 @@ Longer chain-of-thought does **not** guarantee better answers. In a study of rea
 
 This has direct implications for agent loops: use the provider's reasoning-effort or thinking-budget setting as a quality control as well as a cost control. Low reasoning effort on routine steps (tool call formatting, simple decisions), high reasoning only on complex decisions (architectural choices, ambiguous requirements).
 
-**Reasoning for verification, not generation:** A cost-effective pattern: use a cheap, fast model to generate candidate responses, then use a reasoning model to **verify** the best one. Verification is cheaper than generation because the reasoning model works with a concrete answer rather than an open-ended problem. This mirrors the Architect/Editor pattern from coding agents (see Module 03, Code Generation Agents).
+**Reasoning for verification, not generation:** A cost-effective pattern: use a cheap, fast model to generate candidate responses, then use a reasoning model to **verify** the best one. Verification is cheaper than generation because the reasoning model works with a concrete answer rather than an open-ended problem. It reverses the roles of the Architect/Editor pattern from coding agents (see Module 03, Code Generation Agents), where a reasoning model plans the change and a cheaper model writes the edits.
 
 ## Production Considerations
 

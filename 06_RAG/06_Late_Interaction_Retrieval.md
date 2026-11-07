@@ -39,7 +39,7 @@ Instead of a single vector, multiple vectors are created: one per token (or grou
 
 ### Why "Late"?
 
-- **Early Interaction** (Cross-Encoder): query and document are processed together through a transformer: accurate but slow (O(n²))
+- **Early Interaction** (Cross-Encoder): query and document are processed together through a transformer: accurate but slow, because every query-document pair needs its own forward pass at query time
 - **No Interaction** (Bi-Encoder): separate embeddings, only cosine similarity, fast but loses nuances
 - **Late Interaction**: separate embeddings but sophisticated interaction via MaxSim: a balance of speed and quality
 
@@ -60,7 +60,7 @@ For each query token, the most similar document token is found:
 
 ### Formula
 
-The final score between query Q and document D is computed as a sum over all query tokens qᵢ, where for each query token the maximum dot product with document tokens dⱼ is taken. Mathematically: Score equals the sum from i to m (where m is the number of query tokens) of the maximum dot product of qᵢ and dⱼ across all j (where j ranges over all document tokens from 1 to n).
+The final score between query Q and document D is computed as a sum over all query tokens qᵢ, where for each query token the maximum dot product with document tokens dⱼ is taken. Mathematically: Score equals the sum over i from 1 to m (where m is the number of query tokens) of the maximum dot product of qᵢ and dⱼ across all j (where j ranges over all document tokens from 1 to n).
 
 ### Intuition
 
@@ -237,18 +237,11 @@ The optimal production architecture often combines approaches:
 
 For documents with visual content:
 
-**Stage 1:** Dense retrieval on metadata and descriptions
-**Stage 2:** ColPali on page images
-**Stage 3:** Cross-encoder for final ranking
+1. Dense retrieval on metadata and descriptions
+2. ColPali on page images
+3. Cross-encoder for final ranking
 
----
-
-## Related Topics
-
-- Retrieval Methods: basic search approaches
-- Advanced RAG, taxonomy of RAG architectures
-- Embeddings and Vector Stores, vector storage
-- Module 11, RAG Evaluation: retrieval quality metrics
+Measure recall at the first stage and precision at the last with the retrieval metrics in Module 11, RAG Evaluation.
 
 ---
 

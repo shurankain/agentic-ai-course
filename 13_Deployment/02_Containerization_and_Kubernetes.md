@@ -6,7 +6,7 @@ Docker ensures environment reproducibility: the application runs identically on 
 
 **Docker Layer Theory.** An image consists of layers from bottom to top. Lower layers (base OS, runtime) are fixed. Middle layers (system packages, dependencies) change rarely. Upper layers (source code) change frequently. Typical structure: Base OS debian-slim 70MB, Java runtime 150MB, System packages 50MB, Dependencies 200MB, Application code 4MB.
 
-**Caching Principle.** Each Dockerfile instruction creates an immutable layer with a SHA256 hash. During rebuild, Docker checks for changes: if none: uses cache, if changed, rebuilds that and all subsequent layers. Critical rule: place frequently changing instructions at the bottom, rarely changing ones at the top.
+**Caching Principle.** Each Dockerfile instruction creates an immutable layer with a SHA256 hash. During a rebuild, an unchanged instruction reuses its cached layer, and a changed one is rebuilt along with every layer after it. Critical rule: put rarely changing instructions first in the Dockerfile and frequently changing ones last, where they form the upper layers.
 
 **Anti-pattern:** copying all code at once followed by building. Changing a single file invalidates the cache, forcing re-download of hundreds of megabytes of dependencies. **Correct approach:** first copy only the dependency file (pom.xml, requirements.txt), install dependencies, then copy the code. The dependency layer remains in cache. Rebuild takes seconds instead of minutes.
 
@@ -16,7 +16,7 @@ Instruction order determines cache usage. Base image, then system dependencies, 
 
 **Multi-stage build** separates builder and runtime environments. Builder contains compilers, build tools, dev dependencies. Runtime contains only JRE/Python runtime and the compiled application. Reduces image size by 2-5x, lowers the attack surface.
 
-**Java:** Spring Boot layertools splits the JAR into layers: dependencies, spring-boot-loader, snapshot-dependencies, application. When only your code changes, only the last layer is rebuilt. Use a non-root user: create a dedicated user, assign permissions, switch before ENTRYPOINT.
+**Java:** Spring Boot can extract an executable JAR into layers: dependencies, spring-boot-loader, snapshot-dependencies, application. The extraction command changed in Spring Boot 3.3, which deprecated the layertools jar mode, so take it from the reference documentation of the version you build with. When only your code changes, only the last layer is rebuilt. Use a non-root user: create a dedicated user, assign permissions, switch before ENTRYPOINT.
 
 **Python:** use pip install --no-cache-dir, install dependencies into a virtual environment, copy only it to runtime. Compile files to bytecode via python -m compileall, speeds up first startup by 5-15 seconds.
 
@@ -30,7 +30,7 @@ The UseContainerSupport flag (enabled by default in Java 11+) forces JVM to resp
 
 Liveness probe answers "is the application still running?". Failure leads to restart. For LLM applications, it checks basic functionality: the application responds, main threads are not blocked. Checking external LLM API availability in liveness is dangerous: temporary provider issues will cause infinite restarts.
 
-Readiness probe determines readiness to accept traffic. Failure removes the pod from load balancing without restart. It checks database connections, vector stores, caches. LLM provider unavailability is a borderline case: depends on whether a fallback provider exists.
+Readiness probe determines readiness to accept traffic. Failure removes the pod from load balancing without restart. It checks database connections, vector stores, caches. Keep LLM provider availability out of it: every pod calls the same provider, so an outage would mark all pods unready at once and leave none to return a fallback answer or an error message.
 
 Graceful shutdown: upon SIGTERM, the application stops accepting new requests, waits for current ones to complete, then exits. For agent operations lasting minutes, terminationGracePeriodSeconds should be 180-300 seconds.
 
@@ -56,11 +56,11 @@ Deployment defines the desired state: replica count, image, resources. Rolling u
 
 Service abstracts pods behind a stable DNS name and IP. Clients connect to the service, Kubernetes balances requests. ClusterIP for internal services, LoadBalancer or Ingress for external access.
 
-Ingress provides HTTP(S) access from outside the cluster. Ingress Controller (nginx, traefik, istio) configures the reverse proxy. For LLM, timeout settings are critical: the standard 60 seconds is insufficient for long generations. TLS termination at Ingress simplifies certificate management. Cert-manager automatically obtains certificates from Let's Encrypt.
+Ingress provides HTTP(S) access from outside the cluster through a controller that configures the reverse proxy, such as Traefik, Istio, or an NGINX-based one, and the Gateway API is the newer Kubernetes interface for the same job. Controllers can be retired: Kubernetes SIG Network announced in November 2025 that the community ingress-nginx controller would stop receiving releases and security fixes in March 2026, and pointed users to the Gateway API. For LLM traffic, timeout settings are critical: a common 60-second default is too short for long generations. TLS termination at Ingress simplifies certificate management. Cert-manager automatically obtains certificates from Let's Encrypt.
 
-Timeout annotations are controller-specific. Nginx: proxy-read-timeout, proxy-send-timeout. For streaming, disable buffering: proxy-buffering: "off". Without this, SSE and WebSocket work incorrectly.
+Timeout and buffering settings are controller-specific. Set the read and send timeouts above the longest generation you serve, and disable response buffering for streaming. Without this, SSE and WebSocket work incorrectly.
 
-**Session affinity:** for stateful interactions, sessionAffinity: ClientIP may be required, requests from the same IP go to the same pod. For production, external session storage (Redis) is preferable. This allows any pod to handle any request. Rate limiting on Ingress protects against abuse: limit-rps restricts requests per second per IP. CORS settings allow cross-origin requests: specific origins instead of wildcard for production.
+**Session affinity:** for stateful interactions, sessionAffinity: ClientIP may be required, requests from the same IP go to the same pod. For production, external session storage (Redis) is preferable. This allows any pod to handle any request. Rate limiting on Ingress protects against abuse: most controllers can cap requests per second per client IP. CORS settings allow cross-origin requests: specific origins instead of wildcard for production.
 
 ## Horizontal Pod Autoscaler
 
@@ -76,7 +76,7 @@ The behavior section of HPA controls scaling speed. Scale-up is aggressive durin
 
 ## Resource Management
 
-Requests define guaranteed resources for the scheduler. Limits restrict maximum consumption. For LLM, memory is critical: context, prompts, caches. Insufficient limits: OOMKilled. Excessive limits, inefficient utilization. Rule: requests = typical consumption, limits = peak + buffer.
+Requests define guaranteed resources for the scheduler. Limits restrict maximum consumption. For LLM, memory is critical: context, prompts, caches. Insufficient memory limits: OOMKilled. Excessive requests waste capacity, because pods are scheduled by their requests and the node reserves that amount whether or not it is used, while limits far above requests let pods overcommit a node and risk eviction under memory pressure. Rule: requests = typical consumption, limits = peak + buffer.
 
 CPU limits are less critical: most time is spent on network I/O to the LLM API. Throttling is less painful than OOMKilled. Some practices do not set CPU limits, only requests.
 
@@ -90,7 +90,7 @@ ConfigMaps store configuration: prompts, model settings, feature flags. Secrets 
 
 Mounting as a volume is safer for complex configurations and secrets. Environment variables are simpler but visible in describe pod and can leak into logs.
 
-**Automatic updates:** to restart pods when a ConfigMap changes, use a checksum annotation. Compute the ConfigMap hash and add it to the Deployment annotations. When the hash changes, Kubernetes triggers a rolling update. For dynamic reload without restart, implement file watching: Spring Boot supports config refresh via Actuator.
+**Automatic updates:** to restart pods when a ConfigMap changes, use a checksum annotation. Compute the ConfigMap hash and add it to the pod template's annotations (`spec.template.metadata.annotations`): Kubernetes starts a rolling update only when the pod template changes, so the hash on the Deployment's own metadata would do nothing. For reload without a restart, watch the mounted file, which the kubelet updates in place when the ConfigMap changes (not for subPath mounts or environment variables), or, in a Spring application, call Spring Cloud's refresh endpoint to rebuild refresh-scoped beans.
 
 **Secrets security:** enable encryption at rest in etcd via EncryptionConfiguration. By default, base64-encoded Secrets are NOT encrypted. External Secrets Operator syncs from Vault, AWS Secrets Manager, Azure Key Vault, GCP Secret Manager. Pods receive secrets on the fly, rotation is automated. RBAC restricts access: a ServiceAccount should only have access to its own secrets.
 
@@ -100,7 +100,7 @@ AI workloads have unique multi-region considerations beyond traditional applicat
 
 **Data residency and GDPR.** Under GDPR, personal data processed by AI systems must remain within approved jurisdictions. EU users' data must be processed by models running in EU regions, sending prompts containing personal data to a US-based inference endpoint violates GDPR. This means: EU deployment region for EU users, separate vector stores per region (embeddings derived from personal data are personal data), and prompt/response logging in the same region as the user. The practical architecture: a global load balancer routes users to the nearest region, each region runs its own inference stack and vector store, and cross-region replication is limited to anonymized aggregated metrics.
 
-**Model proximity and latency.** For real-time agent interactions, every 100ms of added latency degrades user experience. A user in Frankfurt connecting to an inference endpoint in Virginia adds ~100ms network round-trip. For streaming responses where every token travels this distance, the cumulative effect is noticeable. Self-hosted models in the user's region eliminate this. For cloud API providers, choose the region closest to your users. Most providers now offer multi-region endpoints.
+**Model proximity and latency.** For real-time agent interactions, every 100ms of added latency degrades user experience. A user in Frankfurt connecting to an inference endpoint in Virginia adds ~100ms network round-trip. In a streamed response that distance delays the first token by at least one round trip, and later tokens follow on the same connection without paying it again. Self-hosted models in the user's region remove the delay. For cloud API providers, choose the region closest to your users where the provider offers a choice.
 
 **Cross-region failover.** When a region goes down (provider outage, infrastructure failure), traffic must fail over to another region. For AI systems, this means: model weights cached in multiple regions (avoid re-downloading 140GB on failover), vector store replicas in the failover region (stale by replication lag but functional), and session state accessible cross-region (Redis Cluster or DynamoDB Global Tables). The failover target: RTO < 5 minutes for the inference layer, RPO < 1 hour for the knowledge base.
 
@@ -138,9 +138,9 @@ In pod specifications, request GPU resources through `resources.limits` with `nv
 
 Everything above assumes the unit of deployment is a service: a long-lived process, a stable image, a request that arrives and completes. An agent breaks two of those assumptions, and the deployment shape has to change with them.
 
-**An agent's work is not uniform, so one container per agent is the wrong granularity.** Reading a file, editing a string, and running `git status` do not need a Linux userspace, while `npm install` and native binaries do. Cloudflare's `@cloudflare/computer` splits the difference at runtime: a lightweight isolate for file and data work, a container when the command genuinely needs one, both over a shared SQLite-backed filesystem exposed to the container by FUSE mount. Its stated target is that containers cover under 10% of an agent's operations. The generalizable point is that a single isolation level for a session either over-isolates the cheap work or under-isolates the risky work, and you get to pick which mistake.
+**An agent's work is not uniform, so one container per agent is the wrong granularity.** Reading a file, editing a string, and running `git status` do not need a Linux userspace, while `npm install` and native binaries do. Cloudflare's `@cloudflare/computer`, released in August 2026, split the difference at runtime: a lightweight isolate for file and data work, a container when the command genuinely needs one, both over a shared SQLite-backed filesystem exposed to the container by FUSE mount. Its stated target was that containers cover under 10% of an agent's operations (Module 03, Agent Architectures). The generalizable point is that a single isolation level for a session either over-isolates the cheap work or under-isolates the risky work, and you get to pick which mistake.
 
-**Agent environments hold state that ordinary pods do not.** Cursor Builds pre-warms environments and forks warm machines; Grok Bot keeps a persistent cloud computer running on a schedule. Anything persistent accumulates files, cookies, credentials, running processes, half-finished task state, and occasionally a stale error that outlives its task. Treat that environment as a stateful resource with a lifecycle: TTL, snapshot and rollback, base-image patching, secret scanning, permission revocation, and guaranteed destruction. A pod you forget about is idle cost. An agent environment you forget about is idle cost holding live credentials.
+**Agent environments hold state that ordinary pods do not.** Two products of 2026 showed it: Cursor's Builds prepared environments in advance and forked warm machines, and xAI's Grok Bot kept a persistent cloud computer running on a schedule. Anything persistent accumulates files, cookies, credentials, running processes, half-finished task state, and occasionally a stale error that outlives its task. Treat that environment as a stateful resource with a lifecycle: TTL, snapshot and rollback, base-image patching, secret scanning, permission revocation, and guaranteed destruction. A pod you forget about is idle cost. An agent environment you forget about is idle cost holding live credentials.
 
 **Cold start belongs in the SLA.** Browser startup, repository clone, and dependency install land inside the latency a user experiences. Optimizing token throughput while an agent waits 40 seconds for `npm install` is measuring the wrong half of the request.
 

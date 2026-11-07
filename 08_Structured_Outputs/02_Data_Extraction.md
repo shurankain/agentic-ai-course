@@ -14,7 +14,7 @@ However, reliable production use requires understanding patterns, limitations, a
 
 **Entity Extraction**: finding mentions of objects: people's names, organizations, locations, dates, amounts, products. LLMs understand semantics: "Apple introduced a new iPhone" contains an organization (Apple) and a product (iPhone), while "I ate an apple" does not. The model extracts even unknown categories: ask it to find spaceship names in a science fiction text: it handles it without special training.
 
-**Relationship Extraction**: understanding connections between entities. "John works at Google": EMPLOYED_BY between PERSON and ORGANIZATION. "Microsoft acquired LinkedIn": ACQUIRED between ORGANIZATION. Relationships transform a list of entities into a knowledge graph: a coherent picture of the world for analytics and reasoning. LLMs easily handle complex sentences, passive constructions, and nested relationships.
+**Relationship Extraction**: understanding connections between entities. "John works at Google": EMPLOYED_BY between PERSON and ORGANIZATION. "Microsoft acquired LinkedIn": ACQUIRED between two ORGANIZATION entities. Relationships transform a list of entities into a knowledge graph: a coherent picture of the world for analytics and reasoning. LLMs easily handle complex sentences, passive constructions, and nested relationships.
 
 **Attribute Extraction**: obtaining characteristics of an entity. Not just "iPhone mentioned," but "iPhone 15 Pro, price $1199, storage 256GB, color titanium." Attributes can be explicit (stated) or implied (requiring inference): "The latest flagship" implicitly indicates top-tier specifications.
 
@@ -44,7 +44,7 @@ Context is the key to high-quality extraction. An isolated sentence is ambiguous
 
 Real-world texts are full of ambiguities. A good system handles them explicitly rather than ignoring them.
 
-**Multiple Interpretations.** "Apple released new chips": semiconductor chips? snack chips? The Apple context suggests semiconductors. But if the context is ambiguous, the system returns options with confidence scores: "85%: PRODUCT, 10%: PERSON (model as advertising persona)."
+**Multiple Interpretations.** "Apple released new chips": semiconductor chips? snack chips? The Apple context suggests semiconductors. But if the context is ambiguous, the system returns options with confidence scores: "85%: semiconductor chips, 15%: snack chips."
 
 **Incomplete Information.** "The meeting will take place next Tuesday": the date is not specified. "The price is several million": the exact amount is unknown. The system returns partial information with incompleteness flags or requests clarification in an interactive scenario.
 
@@ -74,9 +74,7 @@ Extraction is not limited to text. Vision-language models can extract structured
 
 ## Extraction with a Validation Loop
 
-Architecture: an EntityExtractor interface with an extract method takes text and returns a list of entities. Each entity contains text, type (PERSON, ORGANIZATION, LOCATION, DATE, MONEY, PRODUCT), and confidence level.
-
-The ValidatedExtractionService performs extraction in three stages:
+A validation loop runs extraction in three stages, shown here on a contract:
 
 1. **Initial Extraction**: the model receives contract text and returns structured data: effective date, expiration date, list of parties.
 

@@ -48,11 +48,11 @@ Router Confidence: the average value of the maximum probability after softmax. H
 
 **Token Dropping Under Overload:**
 
-With Top-K routing and a capacity factor, the maximum tokens per expert is defined: capacity equals c multiplied by batch_size multiplied by seq_len divided by N, where c is the capacity factor. If the number of tokens exceeds capacity, excess tokens are dropped. At c = 1.0 drops happen frequently, the standard c = 1.25 provides a 25% buffer, and at c = 2.0 drops are rare but require twice the memory.
+With Top-K routing and a capacity factor, the maximum tokens per expert is defined: capacity equals c multiplied by K multiplied by batch_size multiplied by seq_len divided by N, where c is the capacity factor and K the number of experts each token is routed to. If the number of tokens exceeds capacity, excess tokens are dropped. At c = 1.0 drops happen frequently, the standard c = 1.25 provides a 25% buffer, and at c = 2.0 drops are rare but require twice the memory.
 
-### Mixtral: The Modern Standard
+### Mixtral: The Open-Weight Reference (December 2023)
 
-Mixtral 8x7B (December 2023) from Mistral AI became the benchmark for open-source MoE:
+Mixtral 8x7B (December 2023) from Mistral AI became the reference point for open-weight MoE models:
 
 Architecture: 8 experts per MoE layer, Top-2 routing (each token is routed to 2 experts), 32 transformer layers each with an MoE FFN, 47B total params but only approximately 13B active params.
 
@@ -60,21 +60,21 @@ Technical decisions: Top-2 instead of Top-1 provides more capacity and less risk
 
 Results: in Mistral's evaluation, Mixtral 8x7B matched or beat Llama 2 70B across the benchmarks reported while using about 13B active parameters per token, roughly a fifth of Llama 2 70B's per-token compute (Jiang et al., arXiv 2401.04088).
 
-### DeepSeek V3: State-of-the-Art (December 2024)
+### DeepSeek V3 (December 2024)
 
-DeepSeek V3 is the defining release of the year, redefining the economics of training large models. The model achieves GPT-4o quality at a radically lower training cost.
+DeepSeek V3 changed what a frontier-class training run was believed to cost. Its report placed the model close to GPT-4o on its own evaluation setup at a reported training cost far below what closed labs were thought to spend, and the comparison below shows what that claim covered and what it left out.
 
-Specifications: 671B total parameters, 37B activated per token, 2.788M H800 GPU-hours for the full training run, which the report priced at $5.576M at an assumed $2 per GPU-hour while excluding earlier research and ablation runs, 14.8T training tokens, 128K context length, MIT license (fully open).
+Specifications: 671B total parameters, 37B activated per token, 2.788M H800 GPU-hours for the full training run, which the report priced at $5.576M at an assumed $2 per GPU-hour while excluding earlier research and ablation runs, 14.8T training tokens, 128K context length. The weights were released under DeepSeek's own model license, with the code under MIT, and the DeepSeek-V3-0324 update moved the weights to MIT in March 2025.
 
 **Architectural Innovations:**
 
 **Multi-Head Latent Attention (MLA):** Standard Multi-Head Attention requires storing K and V for each head: KV cache for 128K context x 70B model amounts to hundreds of GB of memory. MLA compresses KV representation through a learned projection into a latent space of much smaller dimensionality. Result: KV cache is reduced by 5-10x with minimal quality loss. This enables long context without proportional memory growth. This makes inference on 128K context practical.
 
-**Multi-Token Prediction (MTP):** Instead of predicting a single next token, the model predicts several simultaneously, probability distributions for tokens at positions t+1, t+2, and beyond given the context. During training, additional prediction heads are trained in parallel, predicting future tokens at different horizons. During inference, a speculative-like approach is used where the model predicts multiple tokens, then verifies them and accepts or rejects. Result: in the DeepSeek-V3 report, the second predicted token was accepted 85% to 90% of the time, which raised decoding speed to 1.8 times the tokens per second of standard decoding.
+**Multi-Token Prediction (MTP):** During training, the model predicts the token after next as well as the next one. DeepSeek V3 does this with one sequential MTP module that keeps the full causal chain (prediction depth D = 1), where Gloeckle et al. had predicted several future tokens in parallel through independent output heads. At inference the module can be dropped, or reused to draft a token that the main model then verifies, as in speculative decoding. Result: in the DeepSeek-V3 report, the second predicted token was accepted 85% to 90% of the time, which raised decoding speed to 1.8 times the tokens per second of standard decoding.
 
 **FP8 Mixed Precision Training:** DeepSeek V3 became the first model of this scale trained with FP8 precision across all parts of the pipeline. The forward pass uses FP8 for weights and activations, the backward pass applies FP8 for gradients, and master weights are stored in FP32 for stability. Challenges addressed through adaptive loss scaling for the limited FP8 range, gradient overflow handling, and quantization noise compensation. Result: approximately 2x compute efficiency compared to FP16.
 
-**Auxiliary-loss-free Load Balancing:** The traditional approach uses an auxiliary loss added to the main loss. The problem is that the balance loss can conflict with the main loss, degrading quality. DeepSeek V3 uses an expert bias term instead of auxiliary loss: each expert has a learnable bias adjusted through running load statistics. Overloaded experts receive negative bias, underloaded experts receive positive bias. Advantage: balance is achieved without affecting the main optimization objective.
+**Auxiliary-loss-free Load Balancing:** The traditional approach uses an auxiliary loss added to the main loss. The problem is that the balance loss can conflict with the main loss, degrading quality. DeepSeek V3 relies mainly on an expert bias term instead: each expert's bias is added to its routing score when the top experts are selected, and after every training step the bias of an overloaded expert drops by a fixed step while that of an underloaded expert rises by it. The bias is not learned by gradient, and the gate values that weight the expert outputs still come from the unbiased scores. Advantage: balance is achieved without a loss term pulling against the main objective. The report kept a complementary sequence-wise balance loss with a very small weight (alpha = 0.0001) to prevent extreme imbalance within a single sequence.
 
 **Comparison with Competitors:**
 
@@ -91,9 +91,9 @@ DeepSeek's technical report compared DeepSeek V3 with the leading chat models of
 
 Inference efficiency: 37B active parameters cost about as much compute per token as a 37B dense model, while MMLU quality matched the 405B dense model.
 
-Memory requirements: Full precision approximately 1.3TB, INT8 approximately 670GB, INT4 approximately 340GB. Requires multi-GPU setup, but MLA reduces KV cache overhead.
+Memory requirements: BF16 approximately 1.3TB, FP8 (the precision DeepSeek released the weights in) or INT8 approximately 670GB, INT4 approximately 340GB. Requires multi-GPU setup, but MLA reduces KV cache overhead.
 
-Democratization: MIT license plus low training cost means companies can fine-tune on their own data, the research community gets a SOTA baseline, and competition with closed-source models becomes realistic.
+Democratization: open weights, under MIT from March 2025, and a low reported final-run cost let companies fine-tune on their own data and gave researchers an open baseline close to the closed models of its time.
 
 Training at scale: $5.5M training cost proves that the right architecture matters more than brute-force compute, FP8 training is practical for production, and MoE plus architectural innovations deliver massive efficiency gains.
 
@@ -119,7 +119,7 @@ Soft MoE (2023) from Google proposes a fully differentiable approach: the output
 
 Idea: Instead of hard routing, each expert receives a weighted combination of input tokens. This allows gradients to flow to all experts.
 
-Trade-off: Compute efficiency is lost (all experts are active), but training stability improves.
+Trade-off: every expert is active, but each processes only a fixed number of slots, so cost follows the total slot count, whatever the number of experts. Puigcerver et al. reported Soft MoE-B/16 matching or beating ViT-H/14 trained on a similar budget at a tenth of its inference FLOPs ("From Sparse to Soft Mixtures of Experts", ICLR 2024, arXiv 2308.00951). The price of the soft assignment is causality: each slot mixes all tokens of the sequence, which makes Soft MoE hard to use in autoregressive decoders.
 
 ### Learned vs Fixed Routing
 
@@ -133,7 +133,7 @@ Cluster routing: Tokens are grouped (k-means on embeddings), each cluster is rou
 
 With a fixed batch size and Top-K routing, the number of tokens for each expert varies. One expert may receive 100 tokens, another, 10.
 
-The capacity factor defines the maximum tokens per expert: tokens in batch multiplied by K divided by the number of experts multiplied by C, where C is the capacity factor (typically 1.0-2.0). At C = 1.0, there is perfect balance but overflow is inevitable. At C = 2.0, there is double buffer with less overflow but twice the memory.
+The capacity factor defines the maximum tokens per expert: tokens in batch multiplied by K divided by the number of experts multiplied by C, where C is the capacity factor (typically 1.25-2.0). At C = 1.0, each expert has room for exactly its share under perfectly balanced routing, so any imbalance overflows. At C = 2.0, there is double buffer with less overflow but twice the memory.
 
 **Handling Overflow:**
 
@@ -167,7 +167,7 @@ Communication cost: AllToAll time is defined as (N-1) multiplied by data volume 
 
 For very large numbers of experts (over 64), a hierarchical structure with two levels is used: the Group Router selects a group of experts, the Expert Router selects a specific expert within the group.
 
-Advantages: fewer parameters in the router (logarithmic growth instead of linear), the possibility of locality-aware routing where groups are placed on the same node, and hierarchical specialization where a group specializes in a broad area (e.g., "math") while experts within it specialize in narrow sub-areas (e.g., "algebra").
+Advantages: fewer routing scores per token (the group scores plus the experts of one group, at best about 2 x sqrt(N) instead of N for a flat router over N experts), the possibility of locality-aware routing where groups are placed on the same node, and hierarchical specialization where a group specializes in a broad area (e.g., "math") while experts within it specialize in narrow sub-areas (e.g., "algebra").
 
 ## Sparse vs Dense: Trade-offs
 
@@ -175,7 +175,7 @@ Advantages: fewer parameters in the router (logarithmic growth instead of linear
 
 Large inference budget: If you can afford a large model but compute is limited, MoE provides more parameters for the same FLOP.
 
-Diverse tasks: MoE naturally specializes experts on different tasks and domains.
+Diverse tasks: a model that must cover many tasks and domains gets more parameters per FLOP, though the routing analyses below found little expert specialization by domain.
 
 Scaling: MoE scales to trillions of parameters more efficiently than dense.
 
@@ -201,7 +201,7 @@ Research reveals interesting specialization patterns:
 
 Syntactic specialization: Some experts specialize in nouns, verbs, punctuation, and numbers.
 
-Semantic specialization: Scientific text, code, casual conversation, and formal language.
+Domain specialization: weak in the published analyses. Mixtral's authors found expert assignment nearly the same for ArXiv papers, biology abstracts, and philosophy texts, and routing that followed syntax instead, such as Python's "self" and code indentation going to the same experts (Jiang et al., arXiv 2401.04088, Section 5).
 
 Positional specialization: Sentence beginnings, sentence endings, and the middle of long contexts.
 
@@ -215,7 +215,7 @@ Ablation studies: An expert is completely disabled, then the model's quality dro
 
 ### Practical Observations
 
-Not all experts are equally useful: Often 20% of experts process 80% of tokens even with balance loss.
+Not all experts are equally useful: balancing narrows the spread of load across experts without removing it, so measure per-expert utilization on your own model before pruning or quantizing any of them.
 
 Specialization emerges: Experts specialize even without explicit supervision.
 
@@ -229,7 +229,7 @@ By 2025 MoE had become the common architecture for the largest models whose desi
 
 DeepSeek R1 (January 2025) combined the MoE architecture of DeepSeek V3 (671B total, 37B active) with GRPO (Group Relative Policy Optimization) to create a reasoning model that competes with OpenAI o1.
 
-**Key insight:** MoE provides the capacity (671B parameters of knowledge), while GRPO provides the reasoning capability through pure RL training. R1 showed that an MoE model can reason at the frontier level.
+**Key insight:** MoE provides the capacity (671B parameters of knowledge), while GRPO-based reinforcement learning provides the reasoning capability. Pure RL describes R1-Zero, below. R1 itself began with a small cold-start SFT set before RL and then added rejection-sampling SFT and a second RL stage (DeepSeek-AI, arXiv 2501.12948). R1 showed that an MoE model can reason at the frontier level.
 
 **R1-Zero:** Applying GRPO to the base MoE model without SFT on reasoning traces led to spontaneous emergence of chain-of-thought reasoning. The MoE architecture's large parameter count (knowledge capacity) combined with RL incentives produced reasoning without explicit teaching.
 
@@ -255,23 +255,23 @@ Meta's Llama 4 (April 2025) advanced MoE architecture:
 
 ### MoE Design Patterns in 2025
 
-The frontier models converged on a few patterns:
+The disclosed frontier designs of 2025 shared three patterns, though not uniformly:
 
-**Shared + routed experts:** DeepSeek V3, Llama 4, and Qwen 3 all use one or more "shared" experts that are always active (providing base capabilities) alongside routed experts. This prevents information loss from routing failures.
+**Shared + routed experts:** DeepSeek V3 and Llama 4 use one or more "shared" experts that are always active (providing base capabilities) alongside routed experts. This guards against information loss from routing failures. Qwen 3 went the other way: its MoE models dropped the shared experts of Qwen2.5-MoE and route each token to 8 of 128 experts (Qwen Team, "Qwen3 Technical Report", arXiv 2505.09388).
 
 **Fine-grained experts:** The trend is toward more, smaller experts (DeepSeek V3: 256 experts, Llama 4 Maverick: 128) rather than fewer, larger experts (Mixtral: 8). Finer granularity enables more specialized routing.
 
-**Auxiliary-loss-free balancing:** DeepSeek V3's approach of using expert bias terms instead of auxiliary loss is being adopted more broadly, as it avoids the conflict between balance loss and the main optimization objective.
+**Auxiliary-loss-free balancing:** DeepSeek V3's expert bias terms avoid the conflict between a balance loss and the main optimization objective. Not every design followed: Qwen 3 kept an auxiliary balancing loss, computed over the whole global batch to leave experts room to specialize.
 
 ## Connections to Other Course Topics
 
-Distributed Training (section 16): Expert parallelism is a specific type of model parallelism. AllToAll communication requires optimization just like AllReduce.
+Distributed Training (Module 16, Distributed Training Basics): Expert parallelism is a specific type of model parallelism. AllToAll communication requires optimization just like AllReduce.
 
 Scaling Laws (see Module 01, Scaling Laws): MoE changes scaling laws: parameters vs compute become decoupled. "Chinchilla optimal" for MoE is different.
 
-Inference (section 17): MoE inference requires loading all experts (memory), AllToAll for distributed inference, and specific KV cache management.
+Inference (Module 17, Inference Cost Optimization): MoE inference requires loading all experts (memory), AllToAll for distributed inference, and specific KV cache management.
 
-Quantization (section 15): Unused experts can be quantized more aggressively, active ones more carefully.
+Quantization (Module 17, Inference Cost Optimization): Unused experts can be quantized more aggressively, active ones more carefully.
 
 ## Key Takeaways
 
@@ -285,7 +285,7 @@ Capacity factor is a trade-off. More capacity equals less overflow but more memo
 
 Expert parallelism scales efficiently. Each expert on its own GPU, AllToAll for routing. Linear scaling with the number of experts.
 
-Specialization is emergent. Experts automatically specialize on different aspects of language and tasks without explicit supervision.
+Specialization is emergent and mostly syntactic. Experts specialize on token types and syntax without explicit supervision, while specialization by topic or domain was weak in Mixtral's routing analysis.
 
 Top-K selects precision vs efficiency. K=1 is maximally efficient, K=2 provides a safety margin, K greater than 2 is rarely justified.
 
@@ -297,4 +297,4 @@ Memory footprint remains high. All experts must reside in memory, even if only a
 
 MoE + reasoning is a powerful combination. DeepSeek R1 showed that MoE's large parameter count (knowledge capacity) combined with GRPO-style RL training produces strong reasoning models.
 
-Design patterns converged: shared plus routed experts, fine-grained expert counts, auxiliary-loss-free balancing, and native multimodal fusion (Llama 4) were the common choices by 2025.
+Common design patterns by 2025: fine-grained expert counts (DeepSeek V3, Llama 4 Maverick, Qwen 3), shared plus routed experts (DeepSeek V3 and Llama 4, not Qwen 3), bias-based balancing (DeepSeek V3), and native multimodal fusion (Llama 4).

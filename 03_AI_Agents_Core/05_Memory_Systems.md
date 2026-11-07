@@ -94,11 +94,11 @@ MemGPT (UC Berkeley, 2023) introduced an influential concept: giving an LLM the 
 
 **Core idea:** The model's context window is "RAM" (fast but limited), and external storage (vector DB) is "disk" (slower but unlimited). A Memory Manager dynamically "swaps" information between context and storage, loading relevant data in, offloading stale data out.
 
-**Architecture:** Main Context (system prompt + working context + recent messages) and External Storage (archival memory via vector DB + recall memory for key facts). The LLM calls memory_read/memory_write functions to manage its own memory: self-directed rather than developer-programmed.
+**Architecture:** Main Context (system prompt + working context + a queue of recent messages) and External Storage (archival storage, a vector-indexed store for arbitrary text, and recall storage, the database of every past message). Key facts about the user and the persona sit in the working context, which the model rewrites through function calls (Packer et al., arXiv 2310.08560). The LLM calls memory functions to manage its own memory: self-directed rather than developer-programmed.
 
-**Key innovations:** Self-directed memory management (the LLM decides what to save and retrieve via tool calls), a heartbeat mechanism for proactive background consolidation, and the separation of archival vs. recall memory tiers.
+**Key innovations:** Self-directed memory management (the LLM decides what to save and retrieve via tool calls), function chaining (a heartbeat flag on a call asks for another inference step at once, so the model can page through search results before it answers), timed events that let it run without a user message, and the separation of archival vs. recall memory tiers.
 
-**Legacy:** While MemGPT as a specific system saw limited production adoption (the Letta project that grew out of it pivoted to a broader agent platform), its core ideas: self-directed memory, tiered storage, and tool-based memory operations: became foundational patterns. Modern production memory systems (Claude Code's file-based memory, MCP-based memory servers) are simpler but embody the same principles: the agent manages its own persistence through explicit operations rather than hoping the context window is large enough.
+**Legacy:** While MemGPT as a specific system saw limited production adoption (the Letta project that grew out of it pivoted to a broader agent platform), its core ideas (self-directed memory, tiered storage, and tool-based memory operations) became foundational patterns. Modern production memory systems (Claude Code's file-based memory, MCP-based memory servers) are simpler but embody the same principles: the agent manages its own persistence through explicit operations rather than hoping the context window is large enough.
 
 ---
 
@@ -124,19 +124,19 @@ Choosing the right storage backend depends on scale, access patterns, and infras
 
 The MemGPT concept described above was influential but saw limited direct adoption. **Letta** is its production evolution, a platform that takes the core ideas (self-directed memory, tiered storage, tool-based operations) and makes them work at scale.
 
-**The LLM-as-Operating-System paradigm:** Letta treats the LLM as a CPU managing its own memory hierarchy. Three tiers of memory map to hardware analogy: **Core Memory** (always loaded in prompt, analogous to CPU registers), **Recall Memory** (searchable conversation history, analogous to RAM), and **Archival Memory** (large-scale vector-indexed storage, analogous to disk). The agent accesses all three tiers through explicit tool calls.
+**The LLM-as-Operating-System idea:** Letta treats the LLM as a CPU managing its own memory hierarchy, with the tiers of MemGPT's analogy: **Core Memory** (always loaded in the prompt, the editable part of the context the model works in, its "RAM"), and on the "disk" side **Recall Memory** (searchable conversation history) and **Archival Memory** (large-scale vector-indexed storage). The agent edits core memory and searches the other two tiers through explicit tool calls.
 
 **The key differentiator: agent editability.** Unlike systems where memory is written by the application and read by the agent, Letta agents actively **update, delete, and reorganize** their own memory blocks. The agent decides what is worth remembering, what is outdated, and how to structure its knowledge. This is self-directed context engineering at the memory level, see Module 02, Context Engineering.
 
 **Core Memory** consists of named blocks (persona, human, goals, preferences) that are version-controlled. The agent modifies these blocks as it learns. For example, after discovering a user prefers concise answers, the agent updates its "human" block. This update persists across sessions and influences all future interactions.
 
-**Letta Code** (launched February 2026) is a coding agent built on Letta's memory architecture. Its distinguishing feature is the **Skill Library**: the agent saves learned coding patterns as `.md` files (Markdown skill descriptions) and reuses them in future tasks. This is a practical implementation of Karpathy's LLM-as-OS concept: the agent builds its own knowledge base through experience, without model retraining. The three-tier memory (Core Memory in context, Recall Memory as searchable history, Archival Memory as long-term vector-indexed storage) provides the foundation for this learning loop.
+**Letta Code** (announced December 16, 2025, in the Letta blog post "Letta Code: A Memory-First Coding Agent") is a coding agent built on Letta's memory architecture. Its distinguishing feature is skills: the agent saves learned coding patterns as `.md` files and reuses them in future tasks. This is a practical implementation of Karpathy's LLM-as-OS concept: the agent builds its own knowledge base through experience, without model retraining. The three-tier memory (Core Memory in context, Recall Memory as searchable history, Archival Memory as long-term vector-indexed storage) provides the foundation for this learning loop.
 
 **Alternative approaches to agent memory:**
 
 **Mem0** takes a different path, middleware for automatic fact extraction combining vector, graph, and key-value storage. Instead of the agent managing its own memory, Mem0 intercepts conversations and automatically extracts facts, preferences, and patterns. This is simpler to integrate (plug-and-play) but gives the agent less control over what gets remembered. **Zep** is built around a temporal knowledge graph. In its own paper it scored 71.2% on LongMemEval with gpt-4o, against 60.2% for the whole conversation placed in context (Rasmussen et al., arXiv 2501.13956, January 2025). By 2026 vendors including Mastra and Mem0 self-reported above 90% on the same benchmark, each with its own answer model and judge, so the scores do not rank architectures. LongMemEval tests five abilities of chat-assistant memory, namely information extraction, multi-session reasoning, temporal reasoning, knowledge updates, and abstention (Wu et al., ICLR 2025), and a score speaks to those abilities on chat histories.
 
-**Amazon Bedrock AgentCore** introduces **episodic memory**, agents remember specific situations, decisions, and outcomes (not just facts). When a similar situation arises, the agent can recall how it handled it before. This goes beyond semantic memory (knowing facts) to experiential memory (knowing what worked).
+**Amazon Bedrock AgentCore** added **episodic memory** to its memory service in December 2025: agents remember specific situations, decisions, and outcomes (not just facts). When a similar situation arises, the agent can recall how it handled it before. This goes beyond semantic memory (knowing facts) to experiential memory (knowing what worked).
 
 The three approaches represent different points on the automation-control spectrum: Mem0 (fully automated, no agent control), Letta (agent-directed), and Bedrock episodic memory (experience-based, automated but structured).
 
@@ -252,7 +252,7 @@ However, decay should not be uniform for all memory types. Semantic facts (gener
 
 **Vector DBs** (Pinecone, Weaviate, Milvus, Qdrant): specialized for ANN search, scale to millions of items. Cost: additional infrastructure, paid SaaS, complex metadata filtering. For production with 100k+ items.
 
-**PostgreSQL + pgvector**: a hybrid: ACID transactions, complex queries, plus vector search. Unifying memory in a single database. Widely adopted and often the simplest production choice when PostgreSQL is already in the stack. Performance is adequate for most workloads up to ~100K-500K vectors with HNSW indexes.
+**PostgreSQL + pgvector**: a hybrid: ACID transactions, complex queries, plus vector search. Unifying memory in a single database. Widely adopted and often the simplest production choice when PostgreSQL is already in the stack. Where it stops being adequate depends on the vector count, the dimensions, the filters, and the latency target, so load-test it with HNSW indexes at your expected size before moving to a dedicated store. The 100K boundary in the decision guide above is a rough starting point with no benchmark behind it.
 
 **LanceDB**: an embedded vector database (no server). Stores data in Lance columnar format, supports hybrid search (vector + full-text), and runs in-process. Ideal for desktop agents, edge deployment, and local-first applications where running a database server is impractical.
 
@@ -270,7 +270,7 @@ Metadata is critical: without it, search is binary (relevant/not), with it, mult
 
 ### Performance and Scale
 
-Memory grows unboundedly, hundreds of thousands of items within a month. Critical techniques:
+Memory grows without bound unless something removes items: an agent that writes a few hundred items a day for each of a few thousand users reaches millions within a month, while a developer tool's memory file stays in the hundreds. Estimate the write rate before choosing a store. Critical techniques:
 
 **Indexes**: vector (HNSW/IVF) for similarity search, metadata (B-tree) for filtering. Trade-off: they consume space and slow down writes.
 
@@ -288,12 +288,12 @@ Memory grows unboundedly, hundreds of thousands of items within a month. Critica
 
 ### Claude Code Memory: File-Based Persistent Memory
 
-Claude Code (Anthropic's CLI agent) implements a pragmatic memory system that has become an influential pattern for production agents.
+Claude Code, Anthropic's command-line agent, used a pragmatic memory system in 2025 and 2026 that shows the pattern.
 
-**CLAUDE.md files** serve as persistent memory across sessions:
-- **Project-level** (`CLAUDE.md` in the project root): shared across all sessions in the project. Contains: project conventions, architectural decisions, common patterns, known issues.
-- **User-level** (`~/.claude/CLAUDE.md`): personal preferences and workflow patterns.
-- **Auto-memory** (`~/.claude/projects/<project>/memory/MEMORY.md`): automatically accumulated insights from working on the project.
+**Memory files** persisted across sessions at three levels:
+- **Project level**, a `CLAUDE.md` file in the project root: shared across all sessions in the project, holding project conventions, architectural decisions, common patterns, and known issues.
+- **User level**, a file in the user's home configuration directory: personal preferences and workflow patterns.
+- **Auto-memory**, a memory file per project: insights the agent accumulated as it worked on the project.
 
 **Why this works:** The memory is stored as plain text files in the filesystem: human-readable, version-controllable (via git), and trivially debuggable. The agent reads these files at session start, writes updates during work, and accumulates knowledge over time. No vector database, no embedding model, no complex infrastructure.
 

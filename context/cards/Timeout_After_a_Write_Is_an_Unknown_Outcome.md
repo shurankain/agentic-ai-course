@@ -18,4 +18,4 @@
 
 **Activation.** Load it for retry logic around payments, emails, ticket creation, deployments, or any tool that writes. The contrasting case is retrying a timed-out search. Leave it unloaded for pure computation inside the process, such as parsing a file.
 
-**Sources.** [Module 13, Deployment Strategies: Agent State Persistence and Recovery](../../13_Deployment/01_Deployment_Strategies.md#agent-state-persistence-and-recovery). [Module 19, Production Agent: Idempotency](../../19_Practical_Projects/05_Production_Agent.md#idempotency). [Module 05, MCP Components: Annotations and Metadata](../../05_MCP_Protocol/02_MCP_Components.md#annotations-and-metadata). Claim `idempotent-activities-on-retry`.
+**Sources.** [Module 13, Deployment Strategies: Agent State Persistence and Recovery](../../13_Deployment/01_Deployment_Strategies.md#agent-state-persistence-and-recovery). [Module 19, Production Agent: Idempotency](../../19_Practical_Projects/05_Production_Agent.md#idempotency). [Module 03, Tool Use: Execution and Error Handling](../../03_AI_Agents_Core/03_Tool_Use.md#execution-and-error-handling). Claim `idempotent-activities-on-retry`.

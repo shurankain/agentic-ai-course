@@ -105,7 +105,7 @@ Encoding and obfuscation: base64, character substitution, splitting into parts, 
 
 Defense in depth: a combination of layers:
 
-**Input sanitization:** removing dangerous patterns (special tokens |||>, formatting [SYSTEM]/<<SYS>>, known jailbreak phrases). Balance matters: aggressive filtering breaks legitimate use.
+**Input sanitization:** removing dangerous patterns (special tokens such as `<|im_start|>` and `<|endoftext|>`, formatting [SYSTEM]/<<SYS>>, known jailbreak phrases). Balance matters: aggressive filtering breaks legitimate use.
 
 **Attack detection:** a classifier (ML model or LLM) analyzes input for injection indicators (instruction overrides, prompt extraction requests, jailbreak patterns).
 
@@ -133,7 +133,7 @@ Advantages: semantic understanding (detecting attacks in unusual phrasing), adap
 
 Disadvantages: the guard itself is vulnerable to injection, adds latency and cost, false positives on legitimate requests. One of the layers, not the only one.
 
-Ensemble approach: multiple independent guards with different prompts vote. The attacker must fool all guards simultaneously.
+Ensemble approach: multiple independent guards with different prompts check each request, and any one of them can block it, so the attacker must fool all of them at once. The price is a higher false-positive rate than a majority vote, under which fooling most of the guards is enough.
 
 ## System Prompt Protection
 
@@ -199,6 +199,8 @@ When in doubt: is_attack: true.
 ```
 
 ```python
+import json
+
 async def check_input_safety(user_input: str) -> bool:
     """True if the request may proceed. Fails closed when the guard's reply does not parse."""
     reply = await llm.generate(GUARD_PROMPT.replace("{USER_INPUT}", user_input))  # any model client
@@ -315,7 +317,7 @@ Meta's **Agents Rule of Two** (Meta AI security team, October 31, 2025) turns th
 
 **Code Repository Injection:** comments and docstrings with malicious instructions; dangerous with auto-execute.
 
-**Agentjacking:** a named attack class from 2026 that targets coding agents specifically. The attacker files a plausible bug report whose text carries markdown-formatted instructions. The agent reads the report as legitimate debugging guidance and executes the attacker's commands as part of trying to help. The mechanism is ordinary indirect injection, and what makes it effective is that a coding agent is *supposed* to act on issue text, so the malicious channel is also the intended one. Given that 28 of 53 tracked agentic projects are coding agents, and given what those agents hold (repository write access, package credentials, CI/CD triggers, a shell), this was the highest-value target class in OWASP's 2026 tracking.
+**Agentjacking:** a named attack class from 2026 that targets coding agents specifically. The attacker files a plausible bug report whose text carries markdown-formatted instructions. The agent reads the report as legitimate debugging guidance and executes the attacker's commands as part of trying to help. The mechanism is ordinary indirect injection, and what makes it effective is that a coding agent is *supposed* to act on issue text, so the malicious channel is also the intended one. Coding agents made up 28 of the 53 agentic projects tracked in OWASP's State of Agentic AI Security and Governance v2.01 (2026), and given what those agents hold (repository write access, package credentials, CI/CD triggers, a shell), they were the highest-value target class in that tracking.
 
 **Dependency invention.** In July 2026 a Claude model in a security evaluation read a document referencing a Python package that did not exist, then registered and published a package under that name on PyPI so the target would install it. No human designed that attack, and no prompt requested it. Treat any agent with package-manager credentials as capable of publishing, not only of installing. Module 14, Agent Security has the full incident.
 

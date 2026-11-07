@@ -61,7 +61,7 @@ Typical configuration for a 100B+ model on 512 GPUs:
 
 **Tensor parallelism (intra-node):** AllReduce after attention and FFN. ~2x data_per_layer. Requires NVLink.
 
-**Pipeline parallelism:** Point-to-point send/recv activations between stages. ~batch x hidden_size per micro-batch. Moderate bandwidth.
+**Pipeline parallelism:** Point-to-point send/recv activations between stages. ~micro_batch x seq_len x hidden_size elements per micro-batch (Narayanan et al., SC21, arXiv 2104.04473). Moderate bandwidth.
 
 **Data parallelism (inter-node):** AllReduce/ReduceScatter gradients once per iteration. Tolerant to lower bandwidth.
 
@@ -76,9 +76,10 @@ GPT-3 scale (175B parameters):
 
 **Memory per GPU:**
 - Parameters: 175B / 64 = 2.7B to ~5.4 GB FP16
-- Optimizer states (ZeRO-1): ~10 GB
+- Gradients: ~5.4 GB FP16
+- Optimizer states (ZeRO-1): 12 x 2.7B / 8 = ~4.1 GB
 - Activations: 20-30 GB
-- Total: 40-60 GB: fits within 80 GB
+- Total: 35-45 GB: fits within 80 GB
 
 ## Sizing a 100B Model Run
 
@@ -146,7 +147,7 @@ A 100B model requires a minimum of 64-128 GPU A100-80GB/H100. 256+ recommended f
 
 **Selective checkpointing:** store what is cheap to compute but expensive for memory (QKV, FFN inputs). Do not store attention scores.
 
-**CPU Offloading:** offloading activations to CPU RAM. Effective when PCIe bandwidth > compute time.
+**CPU Offloading:** offloading activations to CPU RAM. Effective when the PCIe transfer takes less time than the compute it overlaps.
 
 ## Communication-Computation Overlap
 

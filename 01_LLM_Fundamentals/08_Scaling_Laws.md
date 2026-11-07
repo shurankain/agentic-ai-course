@@ -9,7 +9,7 @@ This discovery transformed LLM development from an empirical art into an enginee
 Imagine you are planning to train a model with a budget of 10 million dollars. Before scaling laws, you would have proceeded by trial and error. Now you can mathematically compute: how many parameters the model should have, how many tokens it needs to be trained on, and what quality you will get in the end, all within a few percent accuracy.
 
 Understanding scaling laws goes far beyond academic interest. For an AI architect, these laws determine:
-- How much it costs to train a model of the required quality (e.g., if you need a GPT-3.5-level model, it will cost approximately 5 million dollars in compute)
+- How much it costs to train a model of the required quality (training compute is about 6 x N x D floating-point operations for N parameters and D tokens, and the price of that compute falls quickly, so price it from current GPU rates)
 - What model size is optimal for a given budget (with 1 million dollars, it is better to train a 7B parameter model for longer than a 70B model briefly)
 - When it makes sense to increase data versus parameters (for most tasks, a balanced ratio of 20:1 tokens to parameters)
 - What qualitative leaps to expect during scaling (chain-of-thought reasoning appears at approximately 10B parameters)
@@ -78,7 +78,7 @@ The table below contrasts pre-Chinchilla and post-Chinchilla models by their dat
 | Gopher | 280B | 300B | 1.1x | Undertrained |
 | Chinchilla | 70B | 1.4T | 20x | Compute-optimal |
 | LLaMA | 65B | 1.4T | 21x | Compute-optimal |
-| LLaMA 2 | 70B | 2T | 29x | Over-optimal* |
+| LLaMA 2 | 70B | 2T | 29x | Over-optimal |
 
 Note: GPT-3 with 175 billion parameters was trained on only 300 billion tokens, a ratio of just 1.7. By Chinchilla standards, it should have been trained on 3.5 trillion tokens: almost 12 times more! Gopher is even worse: 280B parameters on 300B tokens. This is catastrophic undertraining.
 
@@ -110,7 +110,7 @@ Chinchilla optimal minimizes training cost for a fixed quality level. This is an
 
 The break-even point occurs at 1 billion requests: 10 million dollars divided by $0.01 per request. A service with 100 million daily users making 10 requests each reaches that in one day, after which inference cost exceeds training cost.
 
-Over a year of operation, inference will cost 3.65 billion dollars, while training was only 10 million, meaning inference is 365 times more expensive. In this scenario, even a 50% reduction in inference cost (through a smaller model) justifies 2-3 times higher training cost.
+Over a year of operation, inference will cost 3.65 billion dollars, while training was only 10 million, meaning inference is 365 times more expensive. In this scenario, a 50% reduction in inference cost (through a smaller model) saves about $1.8 billion a year, enough to justify a training budget about 180 times the original $10 million.
 
 **Total Cost of Ownership formula:** The total cost of ownership for a model is TCO = Training_cost + Inference_cost x Total_requests. Inference cost is proportional to the number of parameters, context length, and number of tokens in the response. If you expect billions of requests, reducing the model from 70B to 7B cuts the compute per generated token by roughly 10 times, which quickly recoups additional training cost.
 
@@ -120,7 +120,7 @@ The optimal training strategy depends on the deployment scenario. The table belo
 
 | Scenario | Strategy | Example |
 |----------|-----------|--------|
-| High volume API | Overtrain small | GPT-4o-mini: 8B, 10T+ tokens |
+| High volume API | Overtrain small | Llama 3 8B: over 15T tokens |
 | Edge deployment | Max overtrain | Phi-3-mini: 3.8B, aggressive training |
 | Low volume, quality critical | Chinchilla large | Research models |
 | One-off analysis | Undertrain large | Quick experiments |
@@ -267,22 +267,20 @@ Fine-tuning operates under fundamentally different scaling dynamics than pretrai
 |--------|-------------|-------------|
 | Data requirement | D ∝ N (proportional to parameters) | D << N (100-10K examples sufficient) |
 | Compute | C ≈ 6ND (enormous) | Orders of magnitude below pretraining |
-| Scaling exponent | ~0.3 (slow growth) | ~0.1-0.2 (fast saturation) |
+| Scaling exponent | About 0.3 for parameters and for data in the Chinchilla fits | Task-dependent; fit it on your own data |
 | Bottleneck | Compute/Data quantity | Data quality |
 
-**Formula for fine-tuning scaling:** Performance grows proportionally to the base model quality, multiplied by a saturation function of the fine-tuning data volume. Mathematically: Performance is proportional to base_model_quality multiplied by (1 - exp(-k x D_ft / D_saturation)).
+**What has been measured:** Zhang, Liu, Cherry, and Firat fitted fine-tuning results for bilingual models of 1B to 16B parameters, on translation and summarization, to a power-based multiplicative joint scaling law between fine-tuning data size and each other factor, such as model size or pretraining data ("When Scaling Meets LLM Finetuning", ICLR 2024, arXiv 2402.17193). Fine-tuning gained more from a larger model than from more pretraining data, and the best fine-tuning method depended on the task and the amount of data.
 
-Here D_ft is the fine-tuning data volume, D_saturation is the saturation point (typically 10K-100K examples for most tasks), and k is a task-specific constant determining how quickly learning occurs.
-
-The key difference from pretraining: exponential saturation. In pretraining, more data is almost always better. In fine-tuning, beyond a certain volume, additional data yields minimal gains.
+The practical difference from pretraining is where returns flatten. In pretraining, more data is almost always better. In fine-tuning, each added example buys less, and the point where gains become minimal is a property of the task that you measure.
 
 **Practical observations and numbers:**
 
 **Returns diminish quickly:** An illustrative curve for a classification task: 100 examples yield 60% accuracy, 1000 examples 80%, 10000 examples 90%, 100000 examples 92%. In such a curve, going from 10K to 100K (a 10x increase in data) yields 2 points. Where your task saturates is a measurement on your data.
 
-**Base model size matters more than fine-tuning data for complex tasks:** A 70B model with 1000 fine-tuning examples typically outperforms a 7B model with 100000 examples on complex tasks (reasoning, creative writing, code). For simple tasks (sentiment classification, named entity recognition), the difference is smaller: even small models saturate.
+**Base model size and fine-tuning data multiply:** in the joint law above, the two factors scale the remaining loss together, so neither can be judged alone. Whether a large model with 1,000 examples beats a small one with 100,000 on your task is a comparison to run, and for simple tasks such as sentiment classification or named entity recognition even small models saturate early.
 
-**LoRA/PEFT scaling laws:** Parameter-efficient fine-tuning (PEFT) methods like LoRA have their own scaling laws. LoRA rank 8 is sufficient for most tasks and yields 80-90% of full fine-tuning quality. Rank 64 is practically indistinguishable from full fine-tuning. Rank above 64 yields diminishing returns: you spend more memory and compute with almost no quality gain. Performance scales approximately as the logarithm of rank up to the saturation point.
+**LoRA and other PEFT methods:** the published comparisons disagree, so measure. Biderman et al. found that, in standard low-rank settings, LoRA substantially underperformed full fine-tuning on code and math while forgetting less of the base model's other skills ("LoRA Learns Less and Forgets Less", TMLR 2024, arXiv 2405.09673). Zhang et al. found that adding more PEFT parameters was generally ineffective. Compare a LoRA run with a full fine-tune on your own evaluation set before settling on a rank.
 
 **When to use fine-tuning vs prompting:**
 
@@ -293,9 +291,9 @@ The choice between prompting and fine-tuning depends primarily on how much label
 | <100 examples | Few-shot prompting | Fine-tuning will overfit, prompting is more effective |
 | 100-1K | LoRA rank 8-16 | Sufficient data for adaptation, low rank is adequate |
 | 1K-10K | LoRA rank 32-64 | Can learn complex patterns, higher rank is beneficial |
-| >10K | Full fine-tuning or QLoRA | Maximum adaptation, use all parameters |
+| >10K | Full fine-tuning, or QLoRA when memory is short | Full fine-tuning updates all parameters; QLoRA trains low-rank adapters on a frozen 4-bit base (Dettmers et al., arXiv 2305.14314) |
 
-**Critically important insight:** Fine-tuning cannot add knowledge that is absent from the base model. It "activates" and "specializes" existing capabilities. If the base model does not understand medical terminology, no amount of fine-tuning on medical tasks will teach it that terminology from scratch: a base model trained on medical texts is needed, or a massive fine-tuning dataset.
+**Fine-tuning adds new knowledge slowly:** Gekhman et al. found that fine-tuning examples carrying facts new to the model were learned much more slowly than examples consistent with what it already knew, and that once learned they increased its tendency to hallucinate ("Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?", EMNLP 2024, arXiv 2405.05904). Fine-tuning mostly helps a model use what it learned in pretraining, so a domain the base model barely saw, such as specialized medical terminology, calls for a base model trained on that domain or for retrieval.
 
 ---
 
@@ -325,9 +323,9 @@ The more common scenario is selecting from existing models for your use case.
 
 **Step 2:** Evaluate several model sizes on your task: for example, 7B, 13B, 70B. Use publicly available models.
 
-**Step 3:** Build a scaling curve and extrapolate if needed. If 7B gives 60%, 13B gives 70%, 70B will give approximately 80-85% (extrapolation).
+**Step 3:** Build a scaling curve and extrapolate if needed, and expect saturation. If 7B gives 60% and 13B gives 70%, a straight line in log model size predicts about 97% at 70B, which a bounded metric rarely reaches. Plan for a smaller gain, for example 80-85%, and confirm it by testing the 70B model.
 
-**Step 4:** Factor in inference cost. A 70B model is 10 times slower and more expensive than 7B. Are the additional 15% in quality worth a 10x increase in cost? That depends on your use case.
+**Step 4:** Factor in inference cost. A 70B model is 10 times slower and more expensive than 7B. Are the additional 20 to 25 points over 7B worth a 10x increase in cost? That depends on your use case.
 
 ### Trade-off: Train-Time vs Inference-Time Compute
 
@@ -400,7 +398,7 @@ Condition: Cost_TTC must be less than Cost_larger_model. This holds with: low re
 
 **Architectural implications:**
 
-**Adaptive compute allocation:** A system with a router that determines task complexity from the request. Simple requests (factual questions, translation) receive minimal deliberation, fast response. Complex requests (math, code, reasoning) receive extended reasoning: the model "thinks" for minutes. The saving depends on the share of simple requests and the cost gap between the two paths. Module 01, LLM Providers and API works the arithmetic for routing.
+**Adaptive compute allocation:** A system with a router that determines task complexity from the request. Simple requests (factual questions, translation) receive minimal deliberation, fast response. Complex requests (math, code, reasoning) receive extended reasoning: the model "thinks" for minutes. The saving depends on the share of simple requests and the cost gap between the two paths. Module 01, LLM Providers and APIs works the arithmetic for routing.
 
 **Latency/quality toggle for the user:** The user can choose a mode: "Fast mode": 1-2 seconds, reduced quality, for quick questions. "Thinking mode": 30-60 seconds, maximum quality, for important tasks. "Background mode": hours, best quality + cheaper (very extended deliberation), for non-urgent analysis.
 
@@ -426,7 +424,7 @@ DeepSeek's R1 models demonstrated that reasoning capabilities can emerge from pu
 
 **Reasoning models can be smaller:** It is not necessary to train a gigantic model for reasoning tasks. A small model with effective test-time compute can outperform a large model with minimal thinking. Small distilled reasoning models such as DeepSeek's R1-distilled 7B (2025) outscored much larger standard models on math benchmarks.
 
-**Adaptive compute by task type:** Different tasks require radically different inference budgets. The architecture should determine the task type and allocate corresponding compute. Classification: 1x, summarization: 2-5x, reasoning: 10-100x. Budget control APIs (`reasoning_effort`, `budget_tokens`, `thinkingBudget`) enable per-request optimization.
+**Adaptive compute by task type:** Different tasks require radically different inference budgets. The architecture should determine the task type and allocate corresponding compute. Classification: 1x, summarization: 2-5x, reasoning: 10-100x. Reasoning controls, a token budget or an effort level depending on the provider and the model generation, enable per-request optimization (Module 01, Generation Parameters).
 
 **Cost modeling becomes more complex:** You cannot simply multiply the cost per request by the number of requests. Thinking tokens add variable inference cost. You need to model the distribution of task complexity, adaptive compute allocation, and the latency-quality trade-off for each request type.
 
@@ -438,7 +436,7 @@ DeepSeek's R1 models demonstrated that reasoning capabilities can emerge from pu
 
 **Chinchilla optimal: D ≈ 20N**: for compute-optimal training, the number of tokens should be approximately 20 times the number of parameters. This radically changed the industry in 2022, showing that GPT-3 and other models were catastrophically undertrained. Modern models follow this rule or deliberately deviate from it for economic reasons.
 
-**Emergence is real but often overstated**: some abilities genuinely appear abruptly upon reaching a critical scale (chain-of-thought reasoning, multi-step arithmetic). But many "jumps" are artifacts of binary measurement metrics. Use continuous metrics to see the real picture of gradual improvement.
+**Emergence is real but often overstated**: some abilities appear abruptly at a critical scale on the metrics used, chain-of-thought gains among them. But many "jumps" are artifacts of binary measurement metrics: multi-digit arithmetic scored with partial credit improves smoothly. Use continuous metrics to see the real picture of gradual improvement.
 
 **Overtraining is economically justified for inference efficiency**: if your model will handle billions of requests, it is worth overpaying on training to get a smaller, faster model. Inference cost dominates for high-volume services. LLaMA 2 7B was overtrained 14x relative to Chinchilla optimal precisely for this reason.
 
@@ -448,4 +446,4 @@ DeepSeek's R1 models demonstrated that reasoning capabilities can emerge from pu
 
 **Data is becoming the main bottleneck**: with Chinchilla-optimal scaling, a 70B model requires 1.4 trillion tokens of quality data. High-quality text is not infinite. The industry is moving toward synthetic data, aggressive filtering, and multimodal data to overcome this limitation.
 
-**Fine-tuning has different scaling laws**: saturation occurs quickly (10K-100K examples), base model quality matters more than the volume of fine-tuning data, and knowledge absent from the base model cannot be added. Understanding these differences is critical for efficient resource utilization.
+**Fine-tuning has different scaling laws**: model size and fine-tuning data act jointly, each added example buys less, and facts new to the base model are learned slowly and raise hallucination. Where your task saturates, and whether LoRA matches a full fine-tune on it, are measurements on your own data.

@@ -20,7 +20,7 @@ Effective moderation uses a multi-layered approach, where each layer filters out
 
 **Third layer: LLM-as-Judge.** Using a large language model to analyze complex cases. Understands nuances, context, implicit harm. Slower and more expensive, applied selectively: for borderline cases or spot checks.
 
-Cascade architecture: keyword filter passes 95% of requests instantly, ML classifier processes the suspicious 5%, LLM judge handles the 0.1% of particularly complex cases. Balances latency, cost, and accuracy.
+Cascade architecture: the keyword filter blocks obvious cases instantly, the ML classifier checks every request the filter lets through, and the LLM judge handles the small share the classifier cannot decide. Keywords are easy to obfuscate, so passing the filter must not mean skipping the classifier. Balances latency, cost, and accuracy.
 
 ## Harmful Content Categories
 
@@ -74,7 +74,7 @@ Regulatory requirements define minimum standards for data and content processing
 
 The EU AI Act is no longer future regulation. It is active law with enforcement:
 
-**February 2025: Prohibited practices ban in force:** Social scoring, real-time biometric identification in public spaces, emotion recognition in workplaces and schools, and manipulative AI targeting vulnerable groups are now prohibited. Fines up to 7% of global turnover.
+**February 2025: Prohibited practices ban in force:** Social scoring, real-time remote biometric identification in publicly accessible spaces for law enforcement (with narrow exceptions such as searching for abduction victims), emotion recognition in workplaces and schools, and manipulative AI targeting vulnerable groups are now prohibited. Fines up to 7% of global turnover.
 
 **August 2025: GPAI obligations in force:** All General Purpose AI model providers must provide: technical documentation (architecture, training process, data sources), training data summaries, copyright compliance policies, and cooperation with regulators. Models exceeding 10^25 FLOPS (systemic risk) face additional requirements: adversarial testing, incident reporting, cybersecurity measures.
 
@@ -92,7 +92,7 @@ The EU AI Act is no longer future regulation. It is active law with enforcement:
 
 **Colorado AI Act (SB 24-205):** signed May 2024 as the first comprehensive US state AI law, and it never took effect in any form. SB 26-189 (signed May 14, 2026) **repealed and reenacted** it after a federal court paused enforcement, replacing the risk-based framework with automated-decision-making transparency and dropping the duty of care and most deployer obligations. The replacement applies from January 1, 2027 and only once the attorney general completes rulemaking. Module 18 has the full sequence.
 
-**California:** SB-1047 was vetoed (September 2024), but California passed **SB-53** (signed into law September 2025): a narrower alternative requiring frontier model developers to publish transparency reports about safety testing and precautions, and to report critical safety incidents to the state Office of Emergency Services within 15 days of discovery, or within 24 hours to an appropriate authority when there is an imminent risk of death or serious injury. California also passed 18+ additional AI-related bills in 2024 addressing AI literacy, election integrity, deepfakes, and AI watermarking. California remains the most active US state on AI regulation.
+**California:** SB-1047 was vetoed (September 2024), but California passed **SB-53** (signed into law September 2025): a narrower alternative requiring frontier model developers to publish transparency reports about safety testing and precautions, and to report critical safety incidents to the state Office of Emergency Services within 15 days of discovery, or within 24 hours to an appropriate authority when there is an imminent risk of death or serious injury. California also passed 18+ additional AI-related bills in 2024 addressing AI literacy, election integrity, deepfakes, and AI watermarking.
 
 **Other states:** Illinois (AI Video Interview Act), Texas, Connecticut: sector-specific AI legislation is proliferating. The trend: in the absence of federal legislation, states are creating a patchwork of requirements.
 
@@ -176,9 +176,9 @@ The answer is less than the regulation implies, and knowing the gap is the pract
 
 **Statistical watermarking of text.** Anthropic described its implementation in August 2026, having signed the Article 50(2) Code of Practice. Text from Claude models launched on or after August 2 carries an invisible watermark produced with SynthID-Text, which slightly biases token selection according to a secret key. Nothing is inserted into the text: no hidden characters, no personal identifiers, no special tokens. The bias lives in the distribution, which is why it survives copying and reformatting.
 
-**The first large text-watermark deployment came with its own limits.** In October 2026 OpenAI began watermarking ChatGPT and Codex text for EU users under the name textGrain, citing Article 50, with the feature available but off by default for API developers elsewhere. It published the weakness alongside the launch: replacing 10% of the words with synonyms drops detection accuracy from 92% to 66%, and short or translated passages fare worse. Google opened its SynthID checker to the public on October 7. Two vendors, two schemes, and one shared result, which is that a text watermark survives copying and fails under light editing.
+**OpenAI's text watermark came with published limits.** In October 2026 OpenAI began watermarking ChatGPT and Codex text for EU users under the name textGrain, citing Article 50, with the feature available but off by default for API developers elsewhere. It published the weakness alongside the launch: replacing 10% of the words with synonyms drops detection accuracy from 92% to 66%, and short or translated passages fare worse. Google opened its SynthID checker to the public on October 7. Two vendors, two schemes, and one shared result, which is that a text watermark survives copying and fails under light editing.
 
-**File-bound provenance.** For generated `.svg`, `.png`, and `.jpg` files, Anthropic attaches signed C2PA metadata, the cross-industry standard for content credentials. Google applies SynthID across Gemini outputs on the same principle.
+**File-bound provenance.** In 2026 Anthropic attached signed C2PA metadata, the cross-industry standard for content credentials, to the `.svg`, `.png`, and `.jpg` files its products generated. Google's SynthID, which it applied across Gemini outputs, is a different kind of mark: a watermark embedded in the content itself, the first of the three sources in the table below.
 
 ### What they do not prove
 

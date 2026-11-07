@@ -36,9 +36,9 @@ The history of context windows is a story of rapid growth. The table below trace
 | Llama 4 Scout | 2025 | 10,000,000 tokens |
 | Frontier models of OpenAI, Anthropic, and Google | 2026 | about 1,000,000 tokens |
 
-What do these numbers mean in practice? 4,000 tokens is roughly 8 pages of text or 3,000 words. Enough for a short conversation, but not enough for analyzing a long document.
+What do these numbers mean in practice? 4,000 tokens is roughly 3,000 words, about six pages at 500 words a page. Enough for a short conversation, but not enough for analyzing a long document.
 
-128K tokens is already around 250-300 pages. You can load a small book in its entirety.
+128K tokens is around 96,000 words, roughly 190 pages. You can load a small book in its entirety.
 
 1M+ tokens in Gemini is a library. Theoretically, you could load "War and Peace" and ask questions about it.
 
@@ -76,7 +76,7 @@ Several KV-cache compression techniques have been developed for working with lon
 
 How MLA works: instead of saving full Key and Value matrices for each attention head, the system saves one compact latent vector per token in each layer. In DeepSeek-V2 that is 576 numbers (a 512-dimensional latent plus a 64-dimensional positional key), where standard multi-head attention over its 128 heads of 128 dimensions would cache 32,768, about 57 times more. The report equates MLA's cache to grouped-query attention with 2.25 groups. When needed, this latent vector is projected back into the full space to compute Key and Value. This is similar to image compression: instead of storing each pixel individually, we save a compact representation and decompress it when viewing.
 
-MLA in DeepSeek-V2 shrinks the KV-cache by **about 93%, roughly 14x**, without noticeable quality loss. This allows a model with 236B parameters to process a 128K context on hardware that otherwise could not handle it.
+Against DeepSeek's earlier dense 67B model, the DeepSeek-V2 report measured a KV-cache reduction of **93.3%, roughly 15x**, without noticeable quality loss (DeepSeek-AI, arXiv 2405.04434, 2024). This allows a model with 236B parameters to process a 128K context on hardware that otherwise could not handle it.
 
 **Quantized KV-Cache**: Stores KV in INT8 or INT4 instead of FP16, which by bit width is 2x or 4x smaller. The quality cost depends on the model, the method, and the context length, and is larger at INT4.
 
@@ -117,7 +117,7 @@ This has practical implications for prompt design and RAG systems. If you load 2
 
 ### Mitigation Strategies
 
-**Document reordering.** Place the most important documents at the beginning and end of the context, not in the middle. This exploits the U-shaped attention curve, position the highest-relevance content where the model pays the most attention.
+**Document reordering.** Place the most important documents at the beginning and end of the context, not in the middle. This exploits the U-shaped curve of accuracy by position: put the highest-relevance content where the model uses it best.
 
 **Reciprocal rank fusion.** When combining results from multiple retrieval sources, use reciprocal rank fusion to ensure the most relevant results appear in positions with the highest attention (beginning of context). This is especially important in multi-source RAG pipelines where document ordering is otherwise arbitrary.
 
@@ -139,7 +139,7 @@ Advantages: complexity becomes linear O(n), memory as well. Very long sequences 
 
 Disadvantages: direct connections between distant parts of the text are lost. A token at the beginning of the document cannot directly "look at" a token at the end.
 
-Mistral models and some versions of Llama use sliding window in a subset of layers, combining it with full attention in other layers.
+Mistral 7B used a 4,096-token sliding window in all 32 of its layers, which stacked to a theoretical reach of about 131K tokens (Jiang et al., arXiv 2310.06825, 2023), and Mistral 7B v0.2 dropped the window. Gemma 2 alternated sliding-window and global attention layer by layer (Gemma Team, arXiv 2408.00118, 2024), and Gemma 3 used five local layers for each global one (arXiv 2503.19786, 2025).
 
 ### Sparse Attention
 
@@ -157,7 +157,7 @@ Traditional positional encodings are fixed: the model is trained on sequences of
 
 **ALiBi (Attention with Linear Biases)** adds a simple linear penalty based on distance between tokens. The farther apart the tokens, the less "attention" they receive. An elegant solution that does not require positional embeddings at all.
 
-Modern long-context models (Claude, Gemini) use combinations of these techniques. This enables effective processing of hundreds of thousands of tokens.
+Anthropic and Google have not published the position encodings of Claude or Gemini. Open long-context models document theirs: Llama 3 used RoPE with a raised base frequency (Llama Team, arXiv 2407.21783, 2024), and Gemma 2 combined RoPE with its alternating local and global layers.
 
 ### How 1M+ Context Is Achieved: Ring Attention and Sequence Parallelism
 

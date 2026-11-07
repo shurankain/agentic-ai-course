@@ -26,7 +26,7 @@ Validation is a multi-layered defense. Each level catches its own class of error
 
 ## Error Handling Strategies
 
-**Rejection and retry**: reject the invalid result, ask the model to try again. You can retry with the same prompt (sometimes helps due to randomness), but it is more effective to add feedback about the error. Example: "Your previous answer contained an error: age cannot be negative. Re-read the text carefully and extract the correct data." The model, upon receiving feedback, often self-corrects. It understands what it did wrong and adjusts its approach. Three to five attempts are usually sufficient.
+**Rejection and retry**: reject the invalid result, ask the model to try again. You can retry with the same prompt (sometimes helps due to randomness), but it is more effective to add feedback about the error. Example: "Your previous answer contained an error: age cannot be negative. Re-read the text carefully and extract the correct data." The model, upon receiving feedback, often self-corrects. It understands what it did wrong and adjusts its approach. Cap the loop: the pipeline below stops at three attempts, because each retry costs a full call and a document that keeps failing belongs with a person. Tune the cap from your logs of how often a later attempt succeeds.
 
 **Partial acceptance**: accept the valid portion, re-request only the problematic fields. Example: "Name and company were extracted correctly. But the 'age' field contains -5. Find the person's actual age in the text." This saves tokens and time while preserving correct information.
 
@@ -64,13 +64,11 @@ The most powerful improvement mechanism is feedback loops with the model.
 
 ## Validation with Retries, Stage by Stage
 
-Architecture: ValidationService implements the extraction-with-retries pattern. The extractWithValidation method takes the source text and the target type class.
-
-The process works in six stages:
+Extraction with retries takes the source text and the target type and works in six stages:
 
 1. **First attempt**: the model receives the text and extraction instructions, returns a structured result.
 
-2. **Multi-level validation**: the result passes through three levels: structural validation via Bean Validation (checking @NotNull, @Min, @Max annotations), semantic validation (value ranges, string formats, business rules), and consistency checks (field coherence).
+2. **Multi-level validation**: the result passes through three levels: structural validation against the constraints the target type declares (required fields, minimum and maximum values), semantic validation (value ranges, string formats, business rules), and consistency checks (field coherence).
 
 3. **Error handling**: all discovered errors are collected into a list with a detailed description of each problem.
 
@@ -80,7 +78,7 @@ The process works in six stages:
 
 6. **Attempt limit**: the process repeats a maximum of 3 times. If validation is not passed after all attempts: an exception is thrown.
 
-An alternative approach is the Self-reflection pattern via the SelfCheckingExtractor interface. After extraction, the model checks completeness (are all fields filled), logical consistency (are there contradictions), format correctness (do values match their types), and fixes any issues found before returning the result. This reduces the number of external validation iterations by moving part of the checks inside the generation process.
+An alternative is self-reflection: after extraction, the model checks completeness (are all fields filled), logical consistency (are there contradictions), format correctness (do values match their types), and fixes any issues found before returning the result. This reduces the number of external validation iterations by moving part of the checks inside the generation process.
 
 Key patterns: cumulative feedback helps avoid repeating errors, detailed problem descriptions improve correction quality, attempt limits prevent infinite loops, self-checking saves tokens and time.
 

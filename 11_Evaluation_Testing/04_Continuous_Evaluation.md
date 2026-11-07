@@ -74,7 +74,7 @@ Wilcoxon Signed-Rank Test for paired data with non-normal distribution: compute 
 
 Bonferroni correction: divides the significance level by the number of tests (α/m), but is overly strict.
 
-Holm-Bonferroni correction: less conservative: sorts p-values, applies sequentially decreasing thresholds.
+Holm-Bonferroni correction is less conservative: it sorts the p-values from smallest to largest, compares the k-th smallest with α/(m + 1 - k), so the threshold loosens from α/m toward α, and stops at the first p-value that fails (Holm, "A Simple Sequentially Rejective Multiple Test Procedure", Scandinavian Journal of Statistics, 1979).
 
 Benjamini-Hochberg FDR method: controls the false discovery rate: sorts p-values, finds the maximum index where p-value <= (index/number_of_tests) x α, rejects hypotheses for all smaller indices.
 
@@ -86,11 +86,11 @@ Benjamini-Hochberg FDR method: controls the false discovery rate: sorts p-values
 
 The difference between "we evaluate" and "we have a production evaluation system" is the pipeline: an automated, continuously running process that detects quality issues before users do.
 
-**Sampling strategy for production.** Once the 5-10% starting sample has established a baseline, a mature setup combines multiple strategies: 1% random (baseline quality monitoring: cheap, continuous, representative), 100% errors (every error is evaluated to understand failure modes and detect systemic issues), 10% edge cases (queries that match known-difficult patterns: long inputs, multi-language, adversarial-looking), and 100% high-risk actions (financial transactions, medical recommendations, any action with material consequences). This gives coverage at manageable cost: for a system processing 100K requests/day, this evaluates approximately 2,000-3,000 requests daily.
+**Sampling strategy for production.** Once the 5-10% starting sample has established a baseline, a mature setup combines multiple strategies: 1% random (baseline quality monitoring: cheap, continuous, representative), 100% errors (every error is evaluated to understand failure modes and detect systemic issues), 10% edge cases (queries that match known-difficult patterns: long inputs, multi-language, adversarial-looking), and 100% high-risk actions (financial transactions, medical recommendations, any action with material consequences). This gives coverage at manageable cost. In an illustrative system processing 100K requests a day with 0.5% errors, 5% edge cases, and 0.5% high-risk actions, it evaluates about 2,500 requests daily: 1,000 random, 500 errors, 500 edge cases, and 500 high-risk actions.
 
 **Evaluation frequency and alert thresholds.** Real-time: error rate monitoring (alert on >2x baseline), latency monitoring (alert on P95 exceeding SLA). Hourly: aggregated quality metrics from sampled evaluations (alert on >10% quality drop vs 7-day rolling average). Daily: quality report with breakdown by query type, model, and feature. Weekly: deep-dive analysis including LLM-as-Judge evaluation on a curated sample, trend review, and comparison with human evaluation on a 5% subset.
 
-**From Braintrust merge-blocking gates to weekly quality reports.** Braintrust (and similar platforms like DeepEval) support merge-blocking quality gates, PRs that introduce prompt or model changes are blocked if evaluation quality drops below a configured threshold. This integrates evaluation directly into the development workflow, not just the production monitoring workflow. The pattern: developer changes prompt, then CI runs evaluation suite, then if score drops below baseline - N%, the PR is blocked with a clear report of which test cases regressed, then developer fixes the regression before merging.
+**Merge-blocking quality gates.** Evaluation platforms such as Braintrust and DeepEval offered merge-blocking quality gates in 2026: a pull request that changes a prompt or model is blocked when evaluation quality drops below a configured threshold. This integrates evaluation directly into the development workflow, not just the production monitoring workflow. The pattern: developer changes prompt, then CI runs evaluation suite, then if score drops below baseline - N%, the PR is blocked with a clear report of which test cases regressed, then developer fixes the regression before merging.
 
 **Keep the suite portable.** Hosted evaluation platforms can close. On June 3, 2026, OpenAI announced the shutdown of its hosted Evals platform, made existing evals read-only at the end of October, and pointed users to Promptfoo, an open-source tool (OpenAI API deprecations page). Keep datasets, graders, and thresholds in your own repository in a plain format, and treat the platform as a runner, so the CI gate survives a change of platform.
 
@@ -102,7 +102,7 @@ One of the most insidious quality issues in LLM applications: the model behind a
 
 **A/B quality comparison for model changes.** When a provider releases a new model version, do not switch production immediately. Run a canary: 5% of traffic on the new model, 95% on the old. Compare quality metrics over 24-48 hours. Only expand when the new model meets or exceeds the old model's quality on your specific workload. Generic benchmarks (SWE-bench, MMLU) do not predict how the model will behave on your prompts.
 
-**What to do when model behavior changes silently.** Provider-side model updates (without version change) can alter behavior. Detection: monitor quality metrics on the golden dataset daily. If scores change with no code change on your side: the provider updated something. Response: re-run the golden dataset evaluation, compare with the historical baseline, identify which test cases regressed, and file a support ticket with the provider if the regression is significant. Longer term: maintain a version-pinned model configuration where possible (many providers offer dated model versions, e.g., `claude-sonnet-4-6-20250923`) and upgrade explicitly rather than tracking the latest alias. Note: Anthropic retired `claude-sonnet-4-20250514` on June 15, 2026 with no grace period: a real-world example of why version-pinned configurations need monitoring for deprecation notices.
+**What to do when model behavior changes silently.** Provider-side model updates (without version change) can alter behavior. Detection: monitor quality metrics on the golden dataset daily. If scores change with no code change on your side: the provider updated something. Response: re-run the golden dataset evaluation, compare with the historical baseline, identify which test cases regressed, and file a support ticket with the provider if the regression is significant. Longer term: maintain a version-pinned model configuration where possible (many providers publish dated snapshot identifiers alongside short aliases) and upgrade explicitly rather than tracking the latest alias. Note: Anthropic notified users on April 14, 2026 that `claude-sonnet-4-20250514` would retire, and requests to it failed from June 15, 2026 (Anthropic, model deprecations page), a real-world example of why version-pinned configurations need someone watching for deprecation notices.
 
 ## Regression Testing in CI/CD
 
@@ -110,7 +110,7 @@ One of the most insidious quality issues in LLM applications: the model behind a
 
 **Regression thresholds**: acceptable degradation. "Accuracy >= 95% of the baseline level" or "Latency must not increase >10%".
 
-**Blocking vs warning**: serious regressions block deployment, minor ones generate warnings. Braintrust and DeepEval support this as CI/CD integration.
+**Blocking vs warning**: serious regressions block deployment, minor ones generate warnings. Platforms such as Braintrust and DeepEval offered this as a CI integration in 2026.
 
 **Incremental testing**: for major changes, first test on a portion of traffic (canary deployment), then gradually expand.
 
@@ -154,7 +154,7 @@ One of the most insidious quality issues in LLM applications: the model behind a
 
 Experiment management creates an experiment with configuration: variants, traffic allocation, primary and guardrail metrics. Before launch, power analysis is conducted to determine the required sample size based on the expected effect size, baseline metric, desired test power, and significance level.
 
-Variant assignment is determined deterministically based on userId and experimentId through hashing. This ensures consistency: one user always sees one variant. The hash is computed as (userId + experimentId).hashCode(), converted to a 0-1 value, then compared against the cumulative distribution of variants.
+Assign variants deterministically: hash the user identifier together with the experiment identifier, with a separator between them, map the hash to a number between 0 and 1, and compare it with the cumulative traffic split. One user then always sees one variant, and assignments in different experiments stay independent.
 
 Metric collection records each event tied to the experiment, variant, user, and timestamp. Data is aggregated by variant.
 
@@ -164,7 +164,7 @@ Continuous production evaluation asynchronously processes requests: the sampling
 
 Periodic analysis (hourly) aggregates metrics over the window, compares with the previous week's baseline, computes z-scores, and sends alerts for significant deviations (z > 2.5 for WARNING, z > 3.5 for CRITICAL).
 
-Regression testing in CI/CD on each commit loads the golden dataset, runs the model with the current configuration, generates an evaluation report, compares with the baseline, identifies regressions (degradations exceeding thresholds), and classifies them as blocking or warning. Status: FAILED if there are blocking regressions, WARNING if there are minor issues, PASSED if everything is in order. On successful merge to main, the baseline is updated.
+Regression testing in CI runs the golden dataset on every commit, compares the result with the baseline, and sorts regressions into blocking and warning: a blocking regression fails the build, and a minor one passes with a warning. Do not let the baseline simply follow main. With a gate at 95% of a baseline that updates after every merge, ten merges that each lose 5% end at 60% of the starting score, so gate against a fixed floor or a pinned reference release as well.
 
 ---
 
@@ -177,7 +177,7 @@ Automated evaluation catches regressions, and A/B testing validates improvements
 2. For each persona, generate 20-50 multi-turn conversation scenarios covering typical workflows and known edge cases
 3. Run all conversations against the agent, measuring: task completion rate per persona, guardrail trigger rate, response quality scores, failure modes
 
-**Tools:** Maxim AI provides end-to-end simulation with synthetic personas and multi-turn trajectory testing: it simulates realistic user behavior including follow-up questions, corrections, and escalation. DeepEval (open-source) offers synthetic conversation generation with configurable personas and automated evaluation.
+**Tools:** in 2026, Maxim AI offered end-to-end simulation with synthetic personas and multi-turn trajectory testing, including follow-up questions, corrections, and escalation, and the open-source DeepEval offered synthetic conversation generation with configurable personas and automated evaluation.
 
 **When to use:** Before any major deployment or model change for user-facing agents. The investment (setting up personas and scenarios) pays for itself by catching failures that would otherwise reach production users. Particularly valuable for customer service agents, onboarding assistants, and any agent where user dissatisfaction has direct business cost.
 
@@ -205,7 +205,7 @@ Evaluating multi-agent systems is fundamentally harder than single-agent evaluat
 
 **Task completion rate**: does the system solve the end-to-end task? This is the primary metric. An individual agent may execute its subtask flawlessly, but if the orchestration fails to combine subtask results correctly, the system fails.
 
-**Coordination overhead**: the ratio of coordination tokens (agent-to-agent communication, delegation messages, status updates) to productive tokens (actual work output). High overhead indicates architectural problems: too many handoffs, unclear task boundaries, or excessive confirmation loops. Well-designed multi-agent systems keep coordination overhead below 20% of total tokens.
+**Coordination overhead**: the ratio of coordination tokens (agent-to-agent communication, delegation messages, status updates) to productive tokens (actual work output). High overhead indicates architectural problems: too many handoffs, unclear task boundaries, or excessive confirmation loops. Baseline the ratio per workflow and investigate when it rises, since a healthy level depends on the task.
 
 **Individual agent accuracy**: evaluate each agent independently on its subtask. This identifies the weakest link in the pipeline and determines where improvement effort should be focused.
 
@@ -227,7 +227,7 @@ Evaluating multi-agent systems is fundamentally harder than single-agent evaluat
 
 ### Practical Recommendation
 
-Start with end-to-end task completion rate as the primary metric. Add coordination overhead and cascade failure rate once the system is stable and the basic success rate is satisfactory. Most multi-agent failures are coordination failures, not individual agent failures: evaluate the system as a whole, not just its parts. When a multi-agent system underperforms, the first diagnostic question should be "is the orchestration failing?" rather than "is an individual agent failing?"
+Start with end-to-end task completion rate as the primary metric. Add coordination overhead and cascade failure rate once the system is stable and the basic success rate is satisfactory. In the MAST taxonomy, built from more than 1,600 annotated traces across seven multi-agent frameworks, system-design issues accounted for about 44% of failures and inter-agent misalignment for about 32%, against about 24% for task verification (Cemri et al., "Why Do Multi-Agent LLM Systems Fail?", NeurIPS 2025 Datasets and Benchmarks Track, arXiv 2503.13657 v3): evaluate the system as a whole, not just its parts. When a multi-agent system underperforms, the first diagnostic question should be "is the orchestration failing?" rather than "is an individual agent failing?"
 
 ## Key Takeaways
 

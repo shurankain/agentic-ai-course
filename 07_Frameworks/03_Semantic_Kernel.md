@@ -90,7 +90,7 @@ Every function call and model request emits OpenTelemetry traces and metrics, an
 
 ## How to Evaluate It
 
-For a system that already runs on Semantic Kernel, the questions are about time and features. The fix commitment runs for at least a year after Agent Framework's general availability in April 2026, so plan the migration inside that window. A feature that exists only in Agent Framework, such as its multi-agent workflows, is a reason to move sooner. Within Semantic Kernel itself, check the general criteria of Module 07, AI Frameworks Overview: whether functions can be tested against a stub model service, whether traces show each function call with its arguments, and how much of your code calls kernel APIs directly instead of your own interfaces.
+For a system that already runs on Semantic Kernel, the questions are about time and features. Microsoft's October 2025 commitment covered critical fixes for at least a year after Agent Framework's general availability in April 2026, so plan the migration inside that window and check Microsoft's current support statement before counting on more. A feature that exists only in Agent Framework, such as its multi-agent workflows, is a reason to move sooner. Within Semantic Kernel itself, check the general criteria of Module 07, AI Frameworks Overview: whether functions can be tested against a stub model service, whether traces show each function call with its arguments, and how much of your code calls kernel APIs directly instead of your own interfaces.
 
 ## How to Leave It
 

@@ -18,7 +18,7 @@ A formalized framework for LLM-as-Judge through chain-of-thought reasoning. Thre
 
 **Probability-weighted scoring:** instead of taking the generated digit, probabilities of all digit tokens are analyzed. The final score is the sum over i of i x P(token = i). If P(3)=0.2, P(4)=0.6, P(5)=0.2, then the score = 3x0.2 + 4x0.6 + 5x0.2 = 4.0. This yields continuous scores instead of discrete ones.
 
-**Advantages:** correlation with human scores increases from ~0.35 to ~0.51, consistency is higher, and explainability emerges through chain-of-thought.
+**Advantages:** on SummEval, G-Eval with GPT-4 reached an average Spearman correlation of 0.514 with human ratings, against 0.474 for UniEval, the best earlier evaluator in the comparison (Liu et al., "G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment", EMNLP 2023, arXiv 2303.16634). Removing either the chain of thought or the probability weighting lowered it to about 0.50, and the chain of thought gives each score an explanation.
 
 ## Architecture
 
@@ -115,15 +115,15 @@ Evaluation criteria are defined through a structure with a name, description, an
 
 The prompt is assembled from sections: judge role description ("You are an expert evaluator..."), original question, response to evaluate, detailed description of each criterion with anchor points, output format (JSON schema with fields scores, reasoning, overall_quality, critical_issues).
 
-Parsing extracts JSON from text, processes scores as a Map, reasoning as textual explanations for each criterion, computes overall_quality (if not provided, average), collects critical_issues into a list.
+Parsing extracts the JSON from the reply, reads a score and an explanation for each criterion, computes overall_quality as the average when the judge omits it, and collects critical_issues into a list.
 
 Reference-based evaluation adds a "Reference Answer (Gold Standard)" section to the prompt and reformulates the task as a comparison.
 
 Pairwise judge implements a dual run: (A vs B), then (B vs A) with aggregation. The prompt requests JSON with analysis_a, analysis_b, comparison, decision (A_BETTER/B_BETTER/TIE), confidence (0-1), reasoning. Aggregation: if both runs agree, keep the decision and record that it survived the swap. One TIE and one preference: take the preference and flag the pair. Opposing decisions: return INCONCLUSIVE and route the pair to review, since the disagreement can come from position bias. Any confidence value the code reports stays uncalibrated until it is compared with human-reviewed cases.
 
-Faithfulness for RAG includes source documents, question, response. The task is to break the response into claims, for each determine a verdict: SUPPORTED (confirmed by sources), NOT_SUPPORTED (unverifiable), CONTRADICTED (conflicts with sources). The result contains a list of claims with evidence, overall_faithfulness score (0-1), summary of issues, counts of supportedCount, unsupportedCount, contradictedCount.
+Faithfulness for RAG includes source documents, question, response. The task is to break the response into claims, for each determine a verdict: SUPPORTED (confirmed by sources), NOT_SUPPORTED (unverifiable), CONTRADICTED (conflicts with sources). The result contains a list of claims with evidence, an overall_faithfulness score (0-1), a summary of issues, and the number of supported, unsupported, and contradicted claims.
 
-Multi-judge aggregation runs evaluation with several models in parallel via CompletableFuture, collects results, filters parsing errors. For each metric, mean, median, stdDev, min/max are computed. Inter-judge agreement is measured through mean score variance normalized to the scale. Outlier detection identifies judges with systematic deviation (deviation > 1.5).
+Multi-judge aggregation runs several judge models in parallel, drops replies that fail to parse, and computes the mean, median, standard deviation, minimum, and maximum for each metric. Inter-judge agreement is the mean score variance normalized to the scale, and a judge with a systematic deviation above 1.5 points is flagged as an outlier.
 
 ## Practical Prompt Examples
 

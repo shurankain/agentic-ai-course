@@ -96,7 +96,7 @@ Even if you are not interviewing at Amazon, these principles serve as a good fra
 
 **Insist on the Highest Standards**: code quality in ML code (not "it is just an experiment"), reproducibility, proper evaluation.
 
-**Bias for Action**: quick iterations over a perfect model, MVP iterate, but not move fast and break things with production models.
+**Bias for Action**: quick iterations over a perfect model: ship an MVP, then iterate, but do not move fast and break things with production models.
 
 **Deliver Results**: business impact not just model metrics, shipping matters, done over perfect.
 
@@ -104,7 +104,7 @@ Even if you are not interviewing at Amazon, these principles serve as a good fra
 
 ## Preparing Stories
 
-Create a project table with columns: project, impact, challenge, my role, outcome, learnings. For example: RAG system, search time reduced by sixty percent, retrieval quality, Tech Lead, CSAT plus thirteen percent, narrow MVP.
+Create a project table with columns: project, impact, challenge, my role, outcome, learnings. For example: RAG system, search time reduced by sixty percent, retrieval quality, Tech Lead, CSAT plus thirteen points, narrow MVP.
 
 For each story, prepare a two-minute version for most questions and a five-minute version if they ask for more detail. Be ready for follow-ups: what would you do differently, how did you measure success, what was the hardest part.
 
@@ -141,7 +141,7 @@ Red Flags in answers: "we" without "I" (your role is unclear), no specific numbe
 - Five to seven prepared stories with variations
 - Each story covers two to three question types
 - Know specific impact metrics
-- Prepared one to two stories about failures
+- Prepared two to three stories about failures
 - Questions for the interviewer
 - Practiced out loud at least three times
 - Research on the company and team

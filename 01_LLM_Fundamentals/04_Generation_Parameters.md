@@ -174,7 +174,7 @@ Top-k has a significant drawback. It does not adapt to the situation:
 
 When the model is uncertain, many tokens have similar probabilities. With top_k = 5, we may cut off good options.
 
-Example: 10 tokens with probabilities of 10-12% each. Top_k = 5 cuts off half the reasonable options.
+Example: 10 tokens at about 9-10% each. Top_k = 5 cuts off half the reasonable options.
 
 **Problem 2: top_k is too large**
 
@@ -214,7 +214,7 @@ This is **adaptive**: when the model is confident (best token at 90%), the thres
 
 ### Advantages of Min-P
 
-The following table compares the four main sampling methods across two dimensions: whether they adapt to the model's confidence level and whether they account for absolute token probabilities. Min-P is the only method that scores positively on both, which explains its growing popularity for local model inference.
+The following table compares the four main sampling methods across two dimensions: whether they adapt to the model's confidence level and whether they account for absolute token probabilities. Min-P is the only one of the four that scores positively on both.
 
 | Method | Adapts to confidence? | Accounts for absolute probabilities? |
 |--------|----------------------|--------------------------------------|
@@ -223,7 +223,7 @@ The following table compares the four main sampling methods across two dimension
 | Top-p | Partially | No |
 | **Min-p** | **Yes** | **Yes** |
 
-Min-P is popular in the community for local models (llama.cpp, Ollama) and demonstrates better results on creative tasks than top-p when properly tuned.
+Min-P is available in local runtimes such as llama.cpp and Ollama. Its authors reported better results than top-p on creative writing (Nguyen et al., "Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs", arXiv 2407.01082, 2024), and a re-analysis reported flaws in each line of evidence behind that claim (Schaeffer, Kazdan, and Denisov-Blanch, "Min-p, Max Exaggeration: A Critical Analysis of Min-p Sampling in Language Models", arXiv 2506.13681, 2025). Compare it with top-p on your own task before switching.
 
 **Recommended values:** min_p = 0.05-0.1
 
@@ -265,7 +265,7 @@ Reasoning models (OpenAI's o-series from 2024, Claude with extended thinking, Ge
 
 **Temperature constraints:**
 
-Reasoning models do not honor sampling controls the way standard models do. OpenAI's o-series models (o1, o3, o4-mini) ran at a fixed temperature of 1, with no user control over sampling. Anthropic went further: from Claude Opus 4.7 (April 2026), a non-default `temperature`, `top_p`, or `top_k` returned a 400 error, and the guidance was to leave them out and steer the model through instructions and its effort setting. Frontier APIs have been removing the sampling dial from reasoning models, so the rest of this lesson describes the parameters on models that still accept them, which includes most open-weight models served locally. Temperature 0 never guaranteed identical outputs either. DeepSeek R1 recommended temperature 0.6 for reasoning tasks, noting that lower values could cause repetitive loops in the thinking process.
+Reasoning models do not honor sampling controls the way standard models do. OpenAI's o-series models (o1, o3, o4-mini) ran at a fixed temperature of 1, with no user control over sampling. Anthropic went further: from Claude Opus 4.7 (April 2026), a non-default `temperature`, `top_p`, or `top_k` returned a 400 error, and the guidance was to leave them out and steer the model through instructions and its effort setting. Anthropic's API version 2026-10-21 then removed all three parameters for every model, so requests that set them returned a 400 error (Anthropic, "Model deprecations", Claude Platform documentation). Frontier APIs have been removing the sampling dial from reasoning models, so the rest of this lesson describes the parameters on models that still accept them, which includes most open-weight models served locally. Temperature 0 never guaranteed identical outputs either. DeepSeek R1 recommended temperature 0.6 for reasoning tasks, noting that lower values could cause repetitive loops in the thinking process.
 
 **Thinking budget parameter:**
 
@@ -294,7 +294,7 @@ Recommendations by task:
 Character sequences that cause generation to stop when encountered. Useful for structured responses:
 
 - `"\n"`: stop after the first line
-- `"```"`: stop after a code block
+- `"```"`: stop at the closing fence of a code block. This works only when the prompt or a prefilled reply has already opened the block, because otherwise the opening fence triggers it and the reply comes back empty
 - `"\nObservation:"`: stop before the next step in an agent
 - `"</answer>"`: stop after the closing tag
 
@@ -347,7 +347,7 @@ Optimal settings: temperature = 0, max_tokens = 50-100, stop_sequences = ["\n"].
 
 ### Argument Generation
 
-Tool arguments must be precise, correct JSON syntax, valid parameter values. Use temperature = 0, max_tokens = 200-500, stop_sequences = ["```"].
+Tool arguments must be precise, correct JSON syntax, valid parameter values. Use temperature = 0 and max_tokens = 200-500. A stop sequence of ["```"] helps only after a prefilled opening fence. Without one, prefer the provider's tool calling or schema-constrained output (Module 01, LLM Providers and APIs).
 
 ### Reasoning (Chain of Thought)
 

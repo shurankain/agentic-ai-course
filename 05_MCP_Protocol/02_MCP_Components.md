@@ -2,7 +2,7 @@
 
 Model Context Protocol defines a set of primitives for client-server interaction. The three original primitives (Resources, Tools, and Prompts) form the foundation, while Sampling, Elicitation, and Tasks extend the protocol's capabilities.
 
-Resources answer the question "what can be read?", Tools: "what can be done?", Prompts: "how to formulate a request?", Elicitation, "how to ask the user?", Tasks: "how to track long-running work?". This architecture separates concerns between components, similar to the MVC pattern.
+Resources answer the question "what can be read?", Tools "what can be done?", Prompts "how to formulate a request?", Sampling "how to ask the client's model?" (deprecated in the 2026-07-28 revision), Elicitation "how to ask the user?", and Tasks "how to track long-running work?". This architecture separates concerns between components, similar to the MVC pattern.
 
 ## Resources: Data and Content Access
 
@@ -16,7 +16,7 @@ Why is this separation so important? Consider a situation where an AI agent anal
 
 ### Resource Structure and Identification
 
-Each resource in MCP is identified by a URI: a universal resource identifier. The URI scheme is defined by the server and can be arbitrary. This gives flexibility in namespace organization. For example, a file system server might use the `file://` scheme, a database server, `db://`, and an API server, `api://`.
+Each resource in MCP is identified by a URI, a Uniform Resource Identifier as RFC 3986 defines it. The URI scheme is defined by the server and can be arbitrary. This gives flexibility in namespace organization. For example, a file system server might use the `file://` scheme, a database server, `db://`, and an API server, `api://`.
 
 A resource contains data and metadata. The MIME type indicates the content format: text, JSON, image, or another type. The name and description help the client and user understand the resource's purpose. This metadata is critically important for proper information processing and presentation.
 
@@ -52,11 +52,11 @@ Well-designed URIs make the resource system intuitive for both developers and AI
 
 Example: `db://tables/{tableName}/rows/{+rowId}` allows addressing any row in any table.
 
-**URI Normalization.** For correct URI comparison, MCP recommends normalization: converting scheme and host to lowercase, removing redundant slashes, decoding percent-encoded characters where safe.
+**URI Normalization.** The MCP specification sets no normalization rule, so for correct URI comparison apply the steps in RFC 3986, section 6: lowercase the scheme and host, decode percent-encoded octets that stand for unreserved characters, and remove dot-segments from the path.
 
 ### Resource Templates
 
-Resource Templates play a special role in the resource system. Instead of enumerating all possible resources, which may be impossible for dynamic data sources: the server declares URI templates with parameters.
+Resource Templates play a special role in the resource system. Instead of enumerating all possible resources, which may be impossible for dynamic data sources, the server declares URI templates with parameters.
 
 A template describes a family of resources with a shared structure. For example, the template `db://tables/{tableName}/rows/{rowId}` describes access to any row in any table in a database. The client can substitute specific parameter values to obtain the desired resource.
 
@@ -68,7 +68,7 @@ MCP provides a mechanism for subscribing to resource changes, useful for monitor
 
 The 2026-07-28 specification reworked how those notifications arrive. The HTTP GET endpoint and the `resources/subscribe` and `resources/unsubscribe` methods are gone, replaced by `subscriptions/listen`: a single long-lived POST-response stream. The client opts into specific notification types (`toolsListChanged`, `promptsListChanged`, `resourcesListChanged`, `resourceSubscriptions`), the server acknowledges, and each notification carries an `io.modelcontextprotocol/subscriptionId` tag. Notifications scoped to one request, such as `notifications/progress`, still travel on that request's own response stream rather than the shared one.
 
-The subscription mechanism keeps MCP from being purely request-response: a server can inform a client about a change without waiting to be asked. What changed is that one stream now carries every subscription instead of one endpoint per resource.
+The subscription mechanism keeps MCP from being purely request-response: a server can inform a client about a change without waiting to be asked. What changed is that one stream now carries every subscription, where a client used to send one `resources/subscribe` call per resource and receive the updates on the shared GET stream.
 
 ## Tools: Performing Actions
 
@@ -164,17 +164,17 @@ Understanding the complete Sampling request cycle is important for secure implem
 
 **Server Initiation:** The server sends a `sampling/createMessage` request to the client containing a message array and generation parameters (model, maximum token count, temperature). At this stage, the server formulates what it needs from the language model but has no direct access to it.
 
-**Client Processing:** The client receives the request and performs several critically important validation and modification steps. First, it checks whether the server has the right to perform Sampling according to the agreed-upon capabilities. Then the client can modify the request: change the system prompt for additional security, add context, restrict generation parameters, or even completely block the call.
+**Client Processing:** The client receives the request and performs several critically important validation and modification steps. First, it checks that it declared the `sampling` capability itself and that its policy allows this server to request a model call. Then the client can modify the request: change the system prompt for additional security, add context, restrict generation parameters, or even completely block the call.
 
 **Model Interaction:** Only after all checks and modifications does the client perform the actual API call to the language model. This is the single point of contact with the LLM in MCP architecture. The model processes the request and returns a response to the client.
 
-**Filtering and Return:** After receiving the response from the model, the client can filter or modify it once more before sending it to the server. This is the second layer of protection, preventing sensitive information leakage. Finally, the filtered response is sent back to the server in the `SamplingResponse` format.
+**Filtering and Return:** After receiving the response from the model, the client can filter or modify it once more before sending it to the server. This is the second layer of protection, preventing sensitive information leakage. Finally, the filtered response is sent back to the server as a `CreateMessageResult`.
 
 **Processing Stages on the Client Side:**
 
 The first stage is request reception. The client receives the `sampling/createMessage` message from the server containing all necessary parameters for the model call.
 
-The second stage is validation. The client verifies that the server has the right to perform Sampling according to the capabilities agreed upon during connection establishment. If the server did not declare this capability or was explicitly blocked, the request is rejected.
+The second stage is validation. Sampling is a client capability: a client that supports it declares `sampling`, and servers declare nothing for it (MCP specification, client sampling section). The client rejects a `sampling/createMessage` request if it never declared the capability or if its policy blocks the requesting server.
 
 The third stage is modification. The client applies its security policies: it can change the system prompt, add warnings, limit the token count, lower the temperature for more deterministic responses.
 
@@ -182,7 +182,7 @@ The fourth stage is model invocation. The client performs the actual API call to
 
 The fifth stage is filtering. The response received from the model is analyzed for sensitive information, inappropriate content, or other policy violations. The client can edit or block the response.
 
-The sixth stage is result return. The final, filtered response is sent to the server as a `SamplingResponse` structure containing the selected model, generated content, and the generation stop reason.
+The sixth stage is result return. The final, filtered response is sent to the server as a `CreateMessageResult` containing the role, the generated content, the model that produced it, and the stop reason.
 
 **Sampling Security Model:**
 
@@ -249,9 +249,9 @@ A task's status is `working` while it runs, `input_required` when it needs somet
 
 ### Task Capabilities
 
-Tasks support cancellation: the client can request that a running task be stopped. They support progress reporting: the server sends structured updates about completion percentage and current step. They support partial results: intermediate outputs can be returned before the task completes.
+Tasks support cancellation: the client can request that a running task be stopped. They report progress through the task's status and an optional status message, which the client reads by polling `tasks/get` or receives as `notifications/tasks` on `subscriptions/listen`. They return no partial results: the `result` field appears only when the task reaches `completed`, and it holds what the request would have returned synchronously (MCP Tasks extension, `io.modelcontextprotocol/tasks`).
 
-This primitive is especially valuable for agentic systems where an agent may launch multiple long-running operations in parallel and needs to monitor their progress, cancel them if the strategy changes, or collect partial results to inform subsequent decisions.
+This primitive is especially valuable for agentic systems where an agent may launch multiple long-running operations in parallel and needs to monitor their progress, cancel them if the strategy changes, or act on each result as its task completes.
 
 ### Tasks and Multi-Agent Coordination
 
@@ -260,7 +260,6 @@ Tasks transform MCP from a synchronous request-response protocol into an asynchr
 - **Parallel execution with progress:** An orchestrator agent launches CI builds, test suites, and deployment checks via different MCP servers simultaneously, monitoring each task's progress and making decisions as results arrive
 - **Adaptive cancellation:** If an early task reveals a critical error, the agent cancels remaining tasks rather than wasting compute on doomed work
 - **Human-in-the-loop for long operations:** Tasks can pause for approval at critical checkpoints (e.g., before deploying to production), resuming when the human approves via Elicitation
-- **Partial result streaming:** A data processing task returns intermediate results (e.g., rows processed so far). This allows the agent to start analysis before the full dataset is ready
 
 Tasks, combined with Elicitation for human checkpoints, give MCP servers the building blocks for long-running workflows. Since the 2026-07-28 specification both checkpoints and model calls travel through MRTR results instead of server-initiated requests, and a server that needs a model calls a provider API directly.
 
@@ -284,7 +283,7 @@ The MCP specification includes an OAuth 2.1 authorization framework as a standar
 
 The client discovers the server's authorization requirements via Protected Resource Metadata. It then performs the OAuth 2.1 authorization code flow with PKCE against the designated authorization server. Upon receiving tokens, the client includes the access token in subsequent MCP requests. Token refresh happens transparently when tokens expire.
 
-This standardized approach replaces the ad-hoc authentication patterns (API keys in environment variables, custom token headers) that characterized early MCP deployments.
+On public remote servers, this standardized approach replaces the ad-hoc authentication patterns (API keys in environment variables, custom token headers) that characterized early MCP deployments.
 
 ### Choosing an Authentication Approach
 
@@ -352,9 +351,9 @@ Sampling is deprecated, so treat this as guidance for maintaining existing serve
 
 ### Capabilities and Negotiation
 
-There is no connection establishment left to negotiate during. Since 2026-07-28 the client's capabilities ride in `_meta` on every request, under `io.modelcontextprotocol/clientCapabilities`, and the server's identity comes back in each result's `_meta`. A server must implement `server/discover`, which a client may call once to learn supported protocol versions and capabilities up front, or use as a compatibility probe on stdio.
+Since 2026-07-28 nothing is negotiated when a connection opens: the client's capabilities ride in `_meta` on every request, under `io.modelcontextprotocol/clientCapabilities`, and the server's identity comes back in each result's `_meta`. A server must implement `server/discover`, which a client may call once to learn supported protocol versions and capabilities up front, or use as a compatibility probe on stdio.
 
-Both sides also declare extensions. `ClientCapabilities` and `ServerCapabilities` gained an `extensions` field, which is how Tasks, MCP Apps, and Enterprise Managed Authorization are advertised now that they sit outside the core protocol.
+Both sides also declare extensions. `ClientCapabilities` and `ServerCapabilities` gained an `extensions` field, which is how Tasks, MCP Apps, and Enterprise Managed Authorization are advertised, since all three sit outside the core protocol.
 
 ### Dynamic Discovery
 
@@ -366,7 +365,7 @@ The server can notify about changes to the component list. If the server adds a 
 
 Servers are found in four ways.
 
-The first is static configuration. The client (for example, Claude Desktop or Claude Code) uses a configuration file such as `claude_desktop_config.json`, where available servers are listed by hand with their launch commands and parameters. This remains the most common approach for local stdio servers.
+The first is static configuration. The client (for example, Claude Desktop or Claude Code) uses a configuration file such as `claude_desktop_config.json`, where available servers are listed by hand with their launch commands and parameters.
 
 The second is the official MCP Registry, launched in preview in September 2025. Publishers prove ownership of a namespace through GitHub, DNS, or HTTP challenges, so a server named after a company has to come from someone who controls that company's account or domain. The registry stores metadata that points to packages published elsewhere, and it leaves security scanning to the package registries and curation to downstream aggregators.
 
@@ -388,10 +387,10 @@ Prompts standardize typical scenarios, lowering the entry barrier for users and 
 
 Sampling and Elicitation both let a server ask for something it could not produce alone, and neither works by calling into the client any more. As of 2026-07-28 Sampling is deprecated in favor of integrating with a provider API directly, and server-initiated requests are replaced by MRTR: the server returns `input_required` with what it needs, and the client retries. Elicitation still covers the case where servers request user input at runtime for decisions requiring human judgment. Tasks support long-running asynchronous operations with progress tracking and cancellation.
 
-OAuth 2.1 authorization provides a standardized security framework for remote MCP connections, replacing ad-hoc authentication patterns.
+OAuth 2.1 authorization provides a standardized security framework for remote MCP connections, and on public servers it replaces ad-hoc authentication patterns.
 
 A plugin format such as Agent Plugins (August 2026) packages skills, instructions, and MCP server configuration as one versioned unit. Treat an installed plugin as a supply-chain dependency and as a bulk addition to the agent's tool surface: it can carry executable code, and the first version of that format omitted signing, permission UX, and enterprise approval.
 
-WebMCP lets a page declare its own tools instead of forcing an agent to infer them from the DOM or a screenshot. It is experimental, it runs inside the page origin with the user's session, and it is a different security model from remote MCP, which is a separate service with its own identity.
+WebMCP lets a page declare its own tools instead of forcing an agent to infer them from the DOM or a screenshot. Chrome first offered it as an early preview in February 2026, it runs inside the page origin with the user's session, and it is a different security model from remote MCP, which is a separate service with its own identity.
 
 Understanding these components and their proper use is the key to building effective MCP servers that elegantly integrate into the AI ecosystem.

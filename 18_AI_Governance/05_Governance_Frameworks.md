@@ -6,7 +6,7 @@ AI technical capabilities outpace organizational readiness to use them. A compan
 
 Governance is not bureaucratic overhead but an enabler. Organizations with mature AI governance ship AI products faster because they know what guardrails are needed. They avoid costly post-hoc remediations because they built safety into the process. They attract talented AI specialists who want to work in an ethical environment.
 
-History shows the cost of absent governance. Amazon abandoned its AI recruiting tool after discovering gender bias, millions spent on development, reputational damage, missed opportunities. Microsoft's Tay chatbot became racist within 24 hours: no red teaming or content moderation. Clearview AI faced lawsuits worldwide for using facial recognition without consent.
+History shows the cost of absent governance. Amazon abandoned its AI recruiting tool after discovering gender bias, millions spent on development, reputational damage, missed opportunities. Microsoft took its Tay chatbot offline within a day of its March 2016 launch after a coordinated group taught it to post racist content. Microsoft said it had filtered and stress-tested Tay but missed that specific attack. Clearview AI faced lawsuits worldwide for using facial recognition without consent.
 
 ## Organizational Models of AI Governance
 
@@ -372,7 +372,7 @@ The first formal requests for information went to more than 30 AI providers at t
 
 Organizations preparing for compliance encounter recurring challenges:
 
-**Training data documentation:** The requirement to publish a "sufficiently detailed summary" of training data is vague. Organizations struggle with what level of detail is sufficient. Web-scraped data is particularly difficult to document comprehensively.
+**Training data documentation:** The "sufficiently detailed summary" of training content follows a mandatory template the Commission published on July 24, 2025, which fixes what a provider reports about its data sources and how it processed them. The work that remains is assembling those answers: web-scraped data is particularly difficult to document after the fact.
 
 **Continuous compliance:** The EU AI Act requires ongoing compliance, not a one-time assessment. Model updates, capability changes, and new deployment contexts can change risk classifications. Organizations without continuous monitoring processes discover compliance gaps too late.
 

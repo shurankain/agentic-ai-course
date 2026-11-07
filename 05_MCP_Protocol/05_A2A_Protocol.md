@@ -145,7 +145,7 @@ A2A is not the only approach to communication between agents. The table compares
 
 MCP connects an agent to tools and A2A connects agents to each other. Neither says how a person's own agent gets into a business it does not control, such as a retailer, a bank, or an airline, and acts there with the person's authority. Until October 2026 the working answer was for the agent to drive the website as if it were the person, which businesses blocked and could not audit.
 
-The **Personal Agent Protocol**, code name Poppy, is the first serious attempt at that layer. Sierra and Meta announced it on October 6, 2026 and published draft 0.1 under Apache 2.0 on October 9, adding 35 design partners that include OpenAI, Visa, Mastercard, PayPal, Bank of America, Shopify, Stripe, Walmart, Okta, and Cloudflare. Anthropic was not among them.
+The **Personal Agent Protocol**, code name Poppy, addresses that layer. Sierra and Meta announced it on October 6, 2026 and published draft 0.1 under Apache 2.0 on October 9, adding 35 design partners that include OpenAI, Visa, Mastercard, PayPal, Bank of America, Shopify, Stripe, Walmart, Okta, and Cloudflare. Anthropic was not among them.
 
 Mechanically it is OAuth applied to agents:
 

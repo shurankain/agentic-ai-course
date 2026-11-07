@@ -73,11 +73,11 @@ Consider a concrete scenario. You have a customer support agent and want to test
 
 **Metric:** Customer satisfaction score (1-5) collected after each interaction.
 
-**Sample size:** Use a statistical power calculator. To detect a 0.3-point improvement with 80% power and alpha = 0.05, you need approximately 175 interactions per variant (350 total).
+**Sample size:** Use a statistical power calculator. To detect a 0.3-point improvement with 80% power and alpha = 0.05, assuming a standard deviation of 1.0 point on the 1-5 scale, you need approximately 175 interactions per variant (350 total). At a standard deviation of 1.2 the figure is about 250, and detecting a 0.2-point gain at 1.0 needs about 390 per variant.
 
 **Duration:** Run for at least 2 weeks to account for day-of-week and time-of-day effects. Customer behavior on Monday morning differs from Friday afternoon, a test that runs only on weekdays may miss important patterns.
 
-**Key pitfall: cost vs. quality trade-off:** Variant A uses 200 tokens per call; Variant B uses 450. Even if Variant B scores higher, calculate whether the quality improvement justifies the token cost increase. A prompt that scores 4.2 at $0.02/call may be a better business decision than one scoring 4.4 at $0.05/call, depending on volume. At 100K calls/month, the difference is $3,000/month for a 0.2-point quality gain.
+**Key pitfall: cost vs. quality trade-off:** Variant A uses 200 tokens per call; Variant B uses 450. Even if Variant B scores higher, calculate whether the quality improvement justifies the token cost increase. At the illustrative rate of $2 per million input tokens used below, the 250 extra tokens cost $0.0005 a call: $50 a month at 100K calls, which a 0.2-point gain easily pays for, and $50,000 a month at 100 million calls, where the gain has to be worth that much. A 0.2-point gain also needs the larger sample above before you can see it at all.
 
 **One variable at a time:** Always test a single variable: prompt text, temperature, or model: to isolate the effect. Changing both the prompt and the model simultaneously makes it impossible to attribute the improvement.
 
@@ -98,9 +98,9 @@ Reducing the prompt by 30% yields proportional savings regardless of model tier.
 
 **Removing redundancy**: many prompts contain repetitions, filler words, verbose formulations.
 
-**Contractions**: "do not", then "don't", "cannot", then "can't". Saves tokens without losing meaning.
+**Contractions**: replacing "do not" with "don't" or "cannot" with "can't" can save a token, cost one, or change nothing, depending on the tokenizer, so count both forms with the target model's tokenizer (Module 01, Tokenization).
 
-**Simplifying instructions**: instead of detailed explanations: concise essence. Instead of "I would really appreciate if you could analyze..." becomes "Analyze...".
+**Simplifying instructions**: state the essence instead of a detailed explanation. "I would really appreciate if you could analyze..." becomes "Analyze...".
 
 **Removing politeness**: LLMs do not need "please" and "thank you." They understand instructions without polite forms.
 
@@ -182,7 +182,7 @@ A paradoxical idea: using an LLM to optimize prompts for an LLM. It works thanks
 
 APE results are impressive: on many tasks it outperforms human-written prompts, and is especially effective when the human does not know the optimal formulation.
 
-**Reflexion** adds a feedback loop: execute the prompt, then evaluate the result, then analyze failures, then improve the prompt, then repeat. The model learns from its own mistakes.
+**Reflexion** is an agent method that sits next to these optimizers: after each failed attempt at a task, the agent writes a verbal reflection on the feedback it received and keeps it in an episodic memory that conditions its next attempt at the same task, with no weight updates (Shinn et al., "Reflexion: Language Agents with Verbal Reinforcement Learning", arXiv 2303.11366, 2023). It improves later trials of one task and leaves no reusable prompt behind.
 
 **Automatic Prompt Optimization (APO)** from Pryzant et al. ("Automatic Prompt Optimization with 'Gradient Descent' and Beam Search", arXiv 2305.03495, EMNLP 2023) applies gradient descent ideas to the discrete space of prompts. On a minibatch of errors, the LLM writes a natural-language "gradient" that criticizes the current prompt, then edits the prompt in the opposite direction; a beam search with bandit selection decides which edited prompts to keep. The similarly named ProGrad (arXiv 2205.14865) is a different method, a prompt-tuning technique for vision-language models such as CLIP.
 
@@ -242,7 +242,7 @@ DSPy uses **meta-prompting**: an LLM optimizes prompts for an LLM. The model rec
 
 ### Optimization Algorithms in DSPy
 
-**BootstrapFewShot** automatically generates examples: iterates over the training set, then executes the current pipeline, then saves correct results as demonstrations, then selects top-k demonstrations by diversity, then adds them to the prompt.
+**BootstrapFewShot** automatically generates examples: it runs a teacher program, by default a copy of the student, over the training set, keeps the traces that pass the metric as demonstrations up to a set maximum, fills the remaining slots with labeled examples from the training set, and adds them to the prompt.
 
 **MIPROv2 (Multiprompt Instruction Proposal Optimizer, version 2)** optimizes instructions and demonstrations: generates instruction candidates via meta-prompting, then creates variations with different demonstrations for each, then evaluates on a validation set, then uses Bayesian optimization to select the next candidates.
 
@@ -290,15 +290,17 @@ Instead of a single generation pass, the model first generates, then critiques i
 
 ### When Self-Critique Works
 
-**Effective for:** complex reasoning (math, logic), code generation (finds bugs), factual questions (cross-checks), creative tasks (improves style).
+Self-critique can help on some tasks and lower accuracy on others. In a controlled comparison on 100 instances per domain with GPT-4, self-critique lowered accuracy on graph coloring from 16% to 2% and raised Blocksworld planning from 40% to 55%, while a sound external verifier raised the same tasks to 34% to 38% and 60% to 87% (Stechly, Valmeekam, and Kambhampati, "On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks", ICLR 2025, arXiv 2402.08115). The study used one 2023 model and no reasoning-trained models.
 
-**Less effective for:** simple tasks (overhead is not justified), subjective evaluations, real-time scenarios (increases latency by 2-3x).
+**Use a sound checker where one exists:** tests the model cannot edit for code, a schema and domain validator for structured output, a solver or calculator for math and constraints. The checker decides, and the model's critique only proposes fixes.
+
+**Treat self-review as a heuristic** where no sound checker exists and an error is cheap to catch later, for example style and clarity edits on a draft a person will read, or a completeness pass against a checklist. Each round adds a model call and its latency, so skip it for simple tasks and real-time paths.
 
 ### Limitations of Self-Critique
 
 The model can be "confidently wrong": the critic reproduces the same misconceptions as the generator. This is especially problematic for: factual errors (the model does not know the correct answer), systemic biases (built into the model), logical errors the model is "blind" to.
 
-**Mitigation:** Use different models for generation and critique, or add external verification.
+**Mitigation:** Add a sound external check wherever one exists. A different model as the critic reduces shared blind spots, and it is still a heuristic.
 
 ---
 
@@ -308,7 +310,7 @@ The model can be "confidently wrong": the critic reproduces the same misconcepti
 
 LLMs are surprisingly sensitive to "insignificant" changes: whitespace and formatting, instruction order, choice of synonyms, position of examples.
 
-Research shows that changing a single word can shift accuracy by 10-20%.
+Formatting alone can move accuracy a long way: across plausible formats for the same few-shot prompts, Sclar et al. measured differences of up to 76 accuracy points with LLaMA-2-13B ("Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design", ICLR 2024, arXiv 2310.11324). Measure the spread on your own task before trusting one prompt's score.
 
 ### Sources of Instability
 
@@ -328,7 +330,7 @@ Research shows that changing a single word can shift accuracy by 10-20%.
 
 **Explicit structure:** instead of ambiguous "write a summary," use explicit structure with clearly defined fields.
 
-**Negative examples:** explicitly show what NOT to do. Negative instructions are often more effective than positive ones for preventing undesired behavior.
+**Negative examples:** show a concrete example of what to avoid, and pair it with the behavior you want. Anthropic's and OpenAI's prompting guides both advise stating what to do instead of only what not to do.
 
 ### Robustness Testing
 
@@ -364,9 +366,9 @@ Rapid iterations, limited data (fewer than 100 examples), broad capabilities nee
 
 Stable task (requirements unchanged for months), abundant data (thousands of labeled examples), specialized domain, quality is critical (every percentage point of accuracy matters), cost is critical (long prompts are too expensive).
 
-### Hybrid Approach
+### Choosing by Failure
 
-The optimal path: Start with prompting (quickly validate the idea), then Improve prompts (optimize on test data), then Collect examples (successful interactions, then training data), then Fine-tune the model when the task stabilizes (quality plateaus + sufficient data), then Retain the prompting layer (fine-tuned model + instructions for flexibility).
+No fixed order of methods fits every problem, so choose by the failure you observe. Information that never reaches the model calls for better context selection, an unstable format for schema-constrained output, and weak instructions on a repeatable task for prompt optimization against a development set. Fine-tuning fits when stable domain behavior stays inadequate after the application design is sound, and it needs enough quality data, a measured gain, and a plan for serving and maintenance. A fine-tuned model usually keeps a prompting layer for instructions that change. Module 10, Fine-Tuning Basics gives the full matrix of failures, interventions, and the evidence to collect before escalating.
 
 ---
 
@@ -384,8 +386,8 @@ The optimal path: Start with prompting (quickly validate the idea), then Improve
 
 6. **DSPy shifts the paradigm**: from manual prompt writing to programmatic optimization
 
-7. **Self-critique improves quality** through an additional pass but adds latency
+7. **Self-critique is a heuristic**: it can raise or lower accuracy and adds latency, and a sound external checker such as tests, a validator, or a solver beats it wherever one exists
 
 8. **Prompt robustness is critical**: small changes can radically affect results
 
-9. **Prompting vs Fine-tuning** is not a binary choice but a spectrum: start with prompts, transition to fine-tuning when the task has stabilized
+9. **Prompting vs fine-tuning** is chosen by the observed failure, with no fixed order of methods: fine-tune when stable domain behavior stays inadequate after the context and the prompts are sound and the data and evaluation exist

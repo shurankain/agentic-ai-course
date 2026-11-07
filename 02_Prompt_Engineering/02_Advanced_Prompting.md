@@ -62,7 +62,7 @@ In ToT, each node is a "thought" or intermediate state. Branches extend from eac
 
 ### Connection to Monte Carlo Tree Search
 
-ToT is related to MCTS: an algorithm from game AI (AlphaGo). MCTS operates through four phases: Selection of a promising thought, Expansion, generating new reasoning steps, Simulation, playing out to an answer, Backpropagation, updating ancestor scores.
+ToT is related to MCTS: an algorithm from game AI (AlphaGo). MCTS operates through four phases: Selection (choosing a promising thought), Expansion (generating new reasoning steps), Simulation (playing out to an answer), and Backpropagation (updating ancestor scores).
 
 **UCB (Upper Confidence Bound)** balances exploitation (using what is known) and exploration (searching for new options), preventing premature convergence.
 
@@ -76,13 +76,13 @@ ToT is related to MCTS: an algorithm from game AI (AlphaGo). MCTS operates throu
 
 **Limitations**: cost (10-100+ requests), complexity (orchestration, state management), latency (minutes vs seconds).
 
-**Note:** Reasoning models (o3, Claude extended thinking) perform ToT-like internal exploration within a single call, see the section below on "Chain-of-Thought Without Prompting." For most tasks, a reasoning model removes the need for explicit ToT orchestration. Explicit ToT remains valuable when you need custom evaluation functions at each node or domain-specific search strategies.
+**Note:** Reasoning models perform ToT-like internal exploration within a single call, see the section below on "Chain-of-Thought Without Prompting." For most tasks, a reasoning model removes the need for explicit ToT orchestration. Explicit ToT remains valuable when you need custom evaluation functions at each node or domain-specific search strategies.
 
 ---
 
 ## Chain-of-Thought Without Prompting: The o1 Era
 
-Until 2024, Chain-of-Thought required explicit instructions. OpenAI o1/o3 changed the paradigm: **models are trained to think without being asked**. CoT is built in through specialized training.
+Until 2024, Chain-of-Thought required explicit instructions. OpenAI's o1, released in September 2024, changed the paradigm: **models are trained to think without being asked**. CoT is built in through specialized training.
 
 ### How It Works
 
@@ -90,9 +90,9 @@ Until 2024, Chain-of-Thought required explicit instructions. OpenAI o1/o3 change
 
 **Key differences**: CoT activates automatically, quality is optimized through RL, the model decides on its own when to think deeper. However: internal iterations increase cost, the reasoning process is hidden, latency is higher.
 
-**When to use**: o1 for complex mathematical tasks and reasoning, multi-step problems, high-stakes tasks. Standard models + explicit CoT for simple tasks, when control is needed, or budget is limited.
+**When to use**: a reasoning model for complex mathematical tasks and reasoning, multi-step problems, high-stakes tasks. Standard models + explicit CoT for simple tasks, when control is needed, or budget is limited.
 
-**Prompting o1**: paradoxically, less "engineering" is needed. CoT instructions are not required. What matters: clear task formulation, context and constraints, output format.
+**Prompting a reasoning model**: paradoxically, less "engineering" is needed. CoT instructions are not required. What matters: clear task formulation, context and constraints, output format.
 
 ---
 
@@ -150,7 +150,7 @@ The simplest case: describe the task and ask the model to create a prompt to sol
 
 ### Activating Expert Knowledge
 
-Role-Based Prompting works through a detailed description of expertise, experience, and approach, which goes well past "imagine you are an expert". Detail improves quality: the model "tunes in," activating relevant knowledge.
+Role-Based Prompting works through a detailed description of expertise, experience, and approach, which goes well past "imagine you are an expert". The detail sets scope, priorities, and vocabulary. It does little for accuracy on its own: on 2,410 factual questions across four model families, personas in system prompts did not beat a prompt with none (Zheng, Pei, and Jurgens, Findings of EMNLP 2024, arXiv 2311.10054). Judge a role by the reviews it produces on your own cases.
 
 **Role anatomy**: Expertise (specific domain, specialization, experience), Context (industry, systems, scale), Methodologies (expert approaches), Philosophy (Security-first vs Move fast), Communication style.
 
@@ -168,7 +168,7 @@ An advanced application, analyzing a task from multiple role-based perspectives.
 
 ---
 
-## Structured Output: Guaranteed Formats
+## Structured Output: Schema Guarantees and Their Limits
 
 ### The Problem of Unpredictable Formats
 
@@ -190,7 +190,7 @@ The main problem when integrating LLMs into production is unpredictable output f
 
 ### Native Structured Outputs
 
-Modern APIs (OpenAI, Anthropic) provide native support for structured outputs: the model is **guaranteed** to return valid JSON conforming to the schema. This is more reliable than prompt-based approaches.
+Modern APIs (OpenAI, Anthropic) provide native structured outputs through constrained decoding, which guarantees that the output parses against the schema for the schema features the provider supports. A response can still fail: generation can stop at the token limit in the middle of an object, the model can refuse, and the values themselves still need validation (Module 01, LLM Providers and APIs). This is more reliable than prompt-based approaches.
 
 However, understanding prompt techniques remains important: not all models support native mode, sometimes formats other than JSON are needed, and the understanding helps diagnose problems.
 
@@ -247,14 +247,14 @@ Format:
 Thought: [reasoning about the situation and next step]
 Action: [tool(parameters)]
 Observation: [result - filled by the system]
+Final Answer: [reply to the user, ends the loop]
 
 Thought: I need to find out the current temperature in Kyiv. I will use search.
 Action: search("current temperature Kyiv")
 Observation: The temperature in Kyiv is currently +8°C, cloudy, wind 5 m/s.
 
 Thought: At +8°C with wind, a jacket is definitely needed. I can provide a recommendation.
-Action: Final answer
-Observation: It is +8°C in Kyiv with 5 m/s wind. I recommend taking a jacket, preferably a windproof one.
+Final Answer: It is +8°C in Kyiv with 5 m/s wind. I recommend taking a jacket, preferably a windproof one.
 ```
 
 ---
@@ -308,33 +308,37 @@ Partitioning:
 Task: Maria has 3 more apples than Peter. Peter has 2 times fewer apples than Anna.
 There are 27 apples in total. How many does each person have?
 
-Instruction: Solve in 5 different ways, then select the consensus.
+Instruction: Solve step by step and end with "Answer:".
+(The same prompt is sent in 5 separate calls at temperature 0.7.
+The five sampled answers follow.)
 
---- Solution 1: System of equations ---
-M = P + 3, P = A/2, P + M + A = 27
-P + (P + 3) + 2P = 27 -> 4P = 24 -> P = 6
+--- Sample 1: system of equations ---
+M = P + 3, A = 2P, P + M + A = 27
+P + (P + 3) + 2P = 27, so 4P = 24 and P = 6
 Answer: Peter = 6, Maria = 9, Anna = 12
 
---- Solution 2: Starting from Anna ---
-A + A/2 + A/2 + 3 = 27 -> 2A = 24 -> A = 12
+--- Sample 2: starting from Anna ---
+A + A/2 + (A/2 + 3) = 27, so 2A = 24 and A = 12
 Answer: Peter = 6, Maria = 9, Anna = 12
 
---- Solution 3: Starting from Peter ---
-P + (P + 3) + 2P = 27 -> 4P = 24 -> P = 6
+--- Sample 3: starting from Maria ---
+P = M - 3, A = 2(M - 3)
+M + (M - 3) + 2(M - 3) = 27, so 4M - 9 = 27 and M = 9
 Answer: Peter = 6, Maria = 9, Anna = 12
 
---- Solution 4: Substitution ---
-P = 5: total = 23 no
-P = 6: total = 27 yes
-P = 7: total = 31 no
+--- Sample 4: trial values ---
+P = 5: total = 23, no
+P = 6: total = 27, yes
+P = 7: total = 31, no
 Answer: Peter = 6, Maria = 9, Anna = 12
 
---- Solution 5: Via base variable ---
-x + (x + 3) + 2x = 27 -> 4x = 24 -> x = 6
+--- Sample 5: shares ---
+Set aside Maria's extra 3 apples: 24 remain, shared 1:1:2 by Peter, Maria, Anna
+One share = 24 / 4 = 6
 Answer: Peter = 6, Maria = 9, Anna = 12
 
---- Consensus ---
-Result "P=6, M=9, A=12": 5/5 solutions
+--- Vote over the five answers ---
+Result "P=6, M=9, A=12": 5/5 samples
 Confidence: HIGH (100% agreement)
 ```
 

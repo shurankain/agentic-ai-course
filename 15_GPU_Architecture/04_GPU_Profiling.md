@@ -14,7 +14,7 @@ The modern toolkit spans several levels: from the high-level PyTorch profiler to
 
 PyTorch profiler is the most accessible tool for analyzing GPU code. It is integrated into PyTorch, requires no additional installation, and provides information at the PyTorch operation level.
 
-Basic usage involves wrapping the code under investigation in the torch.profiler.profile() context manager. During initialization, you specify activity types: CPU and CUDA. Additional parameters allow recording tensor shapes (record_shapes=True), tracking memory usage (profile_memory=True), and capturing the call stack (with_stack=True). After execution, the key_averages() method aggregates results by operation type, and.table() outputs a formatted table.
+Basic usage involves wrapping the code under investigation in the torch.profiler.profile() context manager. During initialization, you specify activity types: CPU and CUDA. Additional parameters allow recording tensor shapes (record_shapes=True), tracking memory usage (profile_memory=True), and capturing the call stack (with_stack=True). After execution, the key_averages() method aggregates results by operation type, and `.table()` outputs a formatted table.
 
 Sorting by cuda_time_total shows operations that consumed the most total GPU time.
 
@@ -201,15 +201,15 @@ Fusion is the primary source of speedup for memory-bound operations. By combinin
 
 **Mixed precision**: using FP16 or BF16 instead of FP32. Benefits: half the memory for tensor storage, double the effective memory bandwidth, plus the ability to use Tensor Core acceleration. torch.autocast automatically selects the appropriate precision for each operation, preserving numerical stability where it is critical. A context manager with parameters device_type='cuda' and dtype=torch.float16 activates mixed precision for all operations within the block.
 
-**Efficient data layouts**: using contiguous tensors and specialized memory formats. Channels-last format for convolutions provides better access locality. Non-contiguous tensors require scatter/gather operations during reads, reducing effective bandwidth. Calling.contiguous() before intensive operations can speed up execution.
+**Efficient data layouts**: using contiguous tensors and specialized memory formats. Channels-last format for convolutions provides better access locality. Non-contiguous tensors require scatter/gather operations during reads, reducing effective bandwidth. Calling `.contiguous()` before intensive operations can speed up execution.
 
 ### Reducing Synchronization
 
-**Avoid.item() and.cpu()**: these operations synchronize GPU and CPU. Calling.item() on a GPU tensor blocks the CPU thread until all pending GPU operations complete, copies the value to the CPU, and only then returns control. In a training loop, calling loss.item() every iteration for logging can add hundreds of milliseconds of overhead. A better strategy is to log less frequently (e.g., every 100 steps) or accumulate losses on the GPU and transfer a batch of values.
+**Avoid `.item()` and `.cpu()`**: these operations synchronize GPU and CPU. Calling `.item()` on a GPU tensor blocks the CPU thread until all pending GPU operations complete, copies the value to the CPU, and only then returns control. In a training loop, calling loss.item() every iteration for logging can add hundreds of milliseconds of overhead. A better strategy is to log less frequently (e.g., every 100 steps) or accumulate losses on the GPU and transfer a batch of values.
 
 **Non-blocking transfers**: for data loading, use the non_blocking=True parameter when transferring data to the GPU: data.to(device, non_blocking=True). This allows the CPU to continue execution while the transfer happens in the background. Works optimally with pinned memory (pin_memory=True in DataLoader).
 
-**CUDA Graphs**: a mechanism for capturing and replaying sequences of operations without kernel launch overhead. The graph is "recorded" once through the torch.cuda.graph() context manager, capturing the entire sequence of CUDA operations. Then the graph can be "replayed" multiple times via.replay(), avoiding kernel launch overhead. Critical: the graph requires fixed tensor shapes and cannot contain CPU-GPU synchronizations.
+**CUDA Graphs**: a mechanism for capturing and replaying sequences of operations without kernel launch overhead. The graph is "recorded" once through the torch.cuda.graph() context manager, capturing the entire sequence of CUDA operations. Then the graph can be "replayed" multiple times via `.replay()`, avoiding kernel launch overhead. Critical: the graph requires fixed tensor shapes and cannot contain CPU-GPU synchronizations.
 
 ### Batch Size Tuning
 
@@ -279,7 +279,7 @@ Turn on FLOP counting when you collect. It is what lets you compute arithmetic i
 
 **Memory-bound operations** are characterized by low arithmetic intensity (0.1-0.5 FLOP/byte for element-wise operations) and high memory throughput close to the GPU's peak bandwidth. Examples: add, ReLU, softmax. Optimization strategies: fusion to reduce memory access, improved cache utilization, coalesced memory patterns.
 
-**Compute-bound operations** have high arithmetic intensity (100+ FLOP/byte for large matmul) and high compute throughput approaching the GPU's peak performance. The memory subsystem is idle. Optimization strategies: use Tensor Cores, lower precision (FP16/BF16), algorithmic improvements.
+**Compute-bound operations** have arithmetic intensity above the GPU's ridge point (about 300 FLOP/byte in dense FP16 on an H100, which large matmuls exceed) and compute throughput approaching the GPU's peak performance. Memory traffic stays below peak bandwidth. Optimization strategies: use Tensor Cores, lower precision (FP16/BF16), algorithmic improvements.
 
 torch.compile automatically applies fusion by analyzing the operation graph and combining sequences of memory-bound operations. The speedup depends on how fragmented the code is, because it comes from eliminating intermediate writes to HBM. Measure it on your model.
 
@@ -312,6 +312,6 @@ For accurate inference latency measurement:
 
 **Fusion is usually the answer.** For memory-bound operations (the majority of ML operations), kernel fusion is the primary source of speedup.
 
-**Eliminate synchronization.** Hidden syncs (.item(),.cpu(), print) can destroy performance.
+**Eliminate synchronization.** Hidden syncs (`.item()`, `.cpu()`, print) can destroy performance.
 
 **Profile in production-like conditions.** Batch size, sequence length, hardware. Everything affects the profile. Optimizing for the wrong workload is useless.

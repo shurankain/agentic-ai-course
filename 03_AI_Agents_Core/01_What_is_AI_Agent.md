@@ -2,7 +2,7 @@
 
 ## From Chatbots to Autonomous Systems
 
-A fundamental shift has occurred in the world of artificial intelligence. While the first LLM applications were "smart chatbots", systems that answer questions in a "question becomes answer" format: modern AI agents are something fundamentally different. These are autonomous software systems capable of planning, acting, observing results, and adjusting their behavior.
+A fundamental shift has occurred in the world of artificial intelligence. While the first LLM applications were "smart chatbots", systems that answered each question with a single reply, modern AI agents are something fundamentally different. These are autonomous software systems capable of planning, acting, observing results, and adjusting their behavior.
 
 An **AI agent** is a software system that uses a large language model to execute tasks autonomously: it perceives the environment, makes decisions, and performs actions to achieve specified goals.
 
@@ -94,7 +94,7 @@ The agent works completely independently until the task is completed or limits a
 
 ### Criteria for Transitioning Between Autonomy Levels
 
-**Autonomy Decision Matrix:** Risk assessment is calculated as the product of three factors: Impact (on a 1-10 scale), Probability of agent error (from 0 to 1), and irreversibility of the action (1 minus Reversibility). The resulting Risk Score helps choose the mode: a value below 2 allows full autonomy, 2-5 suggests semi-autonomous mode with policies, and above 5 requires human oversight at every step.
+**Autonomy Decision Matrix:** Risk assessment is calculated as the product of three factors: Impact (on a 1-10 scale), Probability of agent error (from 0 to 1), and irreversibility of the action (1 minus Reversibility). The product reaches 10 only when an error is certain, so the bands have to sit low. With illustrative cut-offs, a score below 0.1 allows full autonomy, 0.1 to 1 suggests semi-autonomous mode with policies, and above 1 requires human oversight at every step: an irreversible action of impact 10 with a 5% error rate scores 0.5. Set the cut-offs from what an error costs in your system, and require human approval for an irreversible high-impact action whatever its score, since a low error rate can still hide a catastrophic outcome.
 
 **Criteria for "upgrading" autonomy:** Transitioning from Human-in-the-Loop to Semi-Autonomous requires: accumulated statistics from 100+ tasks with approval rate above 95%, identified patterns of "safe" operations, established policies for automatic decisions, monitoring with alerts configured. Transitioning from Semi-Autonomous to Fully Autonomous: operating in semi-autonomous mode for more than 1 month without critical incidents, error rate below 1% on automatically executed operations, all edge cases documented and handled, automatic rollback mechanisms in place.
 
@@ -148,7 +148,7 @@ AI agents are not universal. Different task types require different agent config
 
 **Scalability**: easy scaling to large task volumes. A single agent can analyze thousands of documents or respond to hundreds of tickets.
 
-**Consistency**: uniform quality of work regardless of time and workload. An agent does not get tired, distracted, or make errors due to inattention.
+**Consistency**: the same instructions applied to every task at any hour. An agent does not get tired, though its output still varies between runs (see Unpredictability below) and can degrade as its context fills (Module 01, Context Windows).
 
 **Integration**: the ability to work with different systems through tools. An agent can simultaneously use ten different APIs, which would be difficult for a human to achieve.
 
@@ -192,7 +192,7 @@ One of the key mistakes when building AI agents is attempting to build a complex
 
 Agent system evolution happens in stages, from simple to complex:
 
-**Level 1: AUGMENTED LLM**: a base language model with a well-crafted system prompt. This is sufficient for simple tasks: question-answering, text classification, basic content generation.
+**Level 1: PROMPTED LLM**: a base language model with a well-crafted system prompt. This is sufficient for simple tasks: question-answering, text classification, basic content generation. Anthropic's "augmented LLM" is a model that already has retrieval, tools, and memory, so it spans Levels 1 to 3 of this ladder (Module 03, Agent Architectures).
 
 **Level 2: + TOOLS**: adding the ability to call tools when external actions are needed: API access, database operations, file read/write, command execution.
 
@@ -208,7 +208,7 @@ Evaluation is not the final stage after all improvements. It is a continuous pro
 
 ### Practical Recommendation
 
-When starting a new project: define the MVP (what is the minimum functionality needed for initial value?), start with Level 1-2 (Augmented LLM plus necessary tools), measure (what works, what does not?), add complexity as needed (only when the current level is insufficient), document the reasons (why was this component added?).
+When starting a new project: define the MVP (what is the minimum functionality needed for initial value?), start with Level 1-2 (a prompted LLM plus necessary tools), measure (what works, what does not?), add complexity as needed (only when the current level is insufficient), document the reasons (why was this component added?).
 
 This approach reduces risk, accelerates time-to-value, and avoids unnecessary complexity.
 

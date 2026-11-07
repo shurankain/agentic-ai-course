@@ -150,13 +150,13 @@ Practical applications: large technical documents (hundreds of pages), legal tex
 
 Late chunking (Günther et al., Jina AI, arXiv 2409.04701, 2024) inverts the traditional pipeline: first embed the entire document, then split.
 
-**Traditional approach (Chunk-then-Embed):** Split the document into chunks, embed each chunk in isolation. Problem: the chunk "It became the largest company" does not know that "It" = "Apple".
+**Traditional approach (Chunk-then-Embed):** Split the document into chunks, embed each chunk in isolation. Problem: the chunk "It became the largest technology company" does not know that "It" is Apple.
 
 **Late Chunking (Embed-then-Chunk):** Embed the entire document at once, obtain embeddings for each token (they have "seen" the entire document through attention), group token embeddings by chunks (pooling). Result: the chunk embedding preserves the context of the entire document.
 
-Consider a document about Apple. With the traditional approach, the sentence "It became the largest technology company" ends up in a separate chunk and is embedded in isolation. The model does not know that the pronoun "It" refers to Apple, so the embedding is not associated with technology. With Late Chunking, the entire document is processed through the transformer at once. The tokens "It became" see the word "Apple" from the first sentence in their attention context, and their embeddings correctly reflect that the topic is a technology company.
+Consider a document about Apple. With the traditional approach, the sentence "It became the largest technology company" ends up in a separate chunk and is embedded in isolation. The model does not know that the pronoun "It" refers to Apple, so the embedding carries no link to Apple, and a query about Apple can miss the chunk. With Late Chunking, the entire document is processed through the transformer at once. The tokens "It became" see the word "Apple" from the first sentence in their attention context, and their embeddings reflect that the company is Apple.
 
-**When Late Chunking is critical:** Documents with pronouns and references, technical texts with context-dependent terminology, academic texts with abbreviations, dialogues and correspondence with implicit context. **Limitations:** The document must fit within the embedding model's context window, requires a model with long context (8K+ tokens), computationally more expensive for very short documents. **Practical recommendation:** Late Chunking is most effective for medium-sized documents (2K-8K tokens) with high contextual dependency.
+**When Late Chunking is critical:** Documents with pronouns and references, technical texts with context-dependent terminology, academic texts with abbreviations, dialogues and correspondence with implicit context. **Limitations:** A document must fit the embedding model's context window, so long documents need a long-context model (8K+ tokens) or long late chunking, which embeds overlapping windows (Günther et al., arXiv 2409.04701). One pass over a long document costs more attention compute than separate passes over its chunks, and a document short enough to be a single chunk gains nothing. **Practical recommendation:** Late Chunking is most effective for medium-sized documents (2K-8K tokens) with high contextual dependency.
 
 ### Metadata Enrichment
 

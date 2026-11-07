@@ -2,7 +2,7 @@
 
 ## From Theory to Practice
 
-AI agents have been solving real-world problems in production environments since 2021. This chapter provides a practical map of applications: major use case categories, key players, technology maturity levels, and deployment examples.
+Language models first reached production as code completion in 2021, and agents that plan and act in a loop followed in 2024 and 2025. This chapter provides a practical map of applications: major use case categories, example products, technology maturity levels, and deployment examples.
 
 Understanding agent capabilities helps you correctly identify areas for adoption and avoid applying complex agentic systems where a simple API call would suffice.
 
@@ -12,7 +12,7 @@ Understanding agent capabilities helps you correctly identify areas for adoption
 
 ### Maturity vs Potential
 
-Not all agent applications are at the same maturity level. Some are mature products with large revenue; others remain promising prototypes. The distinction matters when planning projects. The table below maps each major category to its maturity, example companies, and what decides success in it.
+Not all agent applications are at the same maturity level. Some are mature products with large revenue; others remain promising prototypes. The distinction matters when planning projects. The table below maps each major category to its maturity in 2026, with example companies from 2025 and 2026, and to what decides success in it.
 
 | Category | Maturity | Example Companies | What Decides Success |
 |-----------|----------|------------------|-------------|
@@ -35,7 +35,7 @@ Not all agent applications are at the same maturity level. Some are mature produ
 
 ### Why Coding Is the Ideal Use Case for Agents
 
-Coding agents have become the most successful category of AI agents, and this is no coincidence:
+By 2025 coding was the category in which agents had gone furthest into production, for structural reasons:
 
 **Formal verifiability.** Code can be verified automatically: compilation, tests, static analysis. This provides a clear feedback loop for the agent: success or failure.
 
@@ -45,17 +45,9 @@ Coding agents have become the most successful category of AI agents, and this is
 
 **High ROI.** Development acceleration directly converts into cost savings, justifying investment in the technology.
 
-### Key Players
+### Examples
 
-**Cursor**: an AI-first IDE built on VS Code. Integrates full project context, supports multi-file editing, understands codebase structure. Has become the standard for many developers.
-
-**GitHub Copilot**: the category pioneer, integrated into most IDEs, which grew from autocomplete to an agent mode in the editor and a coding agent that works from GitHub issues.
-
-**Devin (Cognition)**: an autonomous software engineer that operates in its own development environment and can execute tasks end-to-end.
-
-**Roo Code (Roo Cline)**: an open-source agent that runs in VS Code with the model of your choice.
-
-**Aider**: an open-source CLI coding agent with a minimalist, Git-native approach that pioneered the Architect/Editor dual-role pattern.
+The products of 2025 and 2026 covered the shapes that Module 03, Code Generation Agents describes. Cursor was an IDE built on VS Code, with project-wide context and multi-file edits. GitHub Copilot, the earliest of them, grew from autocomplete into an agent mode in the editor and a coding agent that worked from GitHub issues. Cognition's Devin ran tasks end to end in its own development environment. Roo Code was an open-source agent inside VS Code that ran on a model of the user's choice, and Aider an open-source, Git-native command-line agent known for its Architect/Editor split. Owners, prices, and features changed often in those two years, so read the names as examples of each shape.
 
 **Developer cost reality:** per-developer spend on coding agents varies by an order of magnitude with the billing model (seats, usage, or your own API keys) and with how heavily people use them, so measure it in a pilot before a rollout. Module 03, Code Generation Agents tells how usage-based billing outran one company's budget in 2026.
 
@@ -85,13 +77,9 @@ Classic RAG (Retrieval-Augmented Generation) is a simple pipeline: find relevant
 - Synthesizes information from multiple sources
 - Verifies facts through cross-referencing
 
-### Key Players
+### Examples
 
-**Perplexity**: a consumer answer engine that combines web search with LLM reasoning and transparently displays sources.
-
-**Glean**: enterprise search with AI. Indexes a company's internal systems (Confluence, Slack, email) and answers employee questions.
-
-**You.com**: web search with citation and multi-source synthesis.
+In 2025 and 2026 the category included Perplexity, a consumer answer engine that combined web search with a language model and showed its sources; Glean, enterprise search that indexed a company's internal systems such as Confluence, Slack, and email and answered employees' questions; and You.com, web search with citations drawn from several sources.
 
 ### Agentic RAG Patterns
 
@@ -111,13 +99,9 @@ Classic RAG (Retrieval-Augmented Generation) is a simple pipeline: find relevant
 
 Workflow automation is the area where AI agents became accessible to a mass audience through no-code platforms. This democratizes the technology. This enables business users to automate processes without programming.
 
-### Key Players
+### Examples
 
-**n8n**: self-hosted workflow automation. 200K+ businesses use the platform. Native MCP support since 2024, 100+ integrations. Open-source, deployable on-premise.
-
-**Make (formerly Integromat)**: visual automation. An AI assistant helps build scenarios.
-
-**Zapier AI**: AI Actions enable agents to perform actions across 6000+ applications.
+In 2025 and 2026 the category included n8n, an open-source workflow platform that could run on-premise and connected agents to MCP servers; Make, formerly Integromat, a visual automation tool with an assistant that helped build scenarios; and Zapier, whose AI Actions let agents act in the applications it connected. The section on no-code and low-code builders below returns to n8n.
 
 ### Typical Use Cases
 
@@ -133,25 +117,21 @@ Workflow automation is the area where AI agents became accessible to a mass audi
 
 ### The Latency Breakthrough
 
-Voice agents long remained a "tomorrow's technology" due to high latency. A 2-3 second delay between utterances made conversations unnatural. In 2024 a breakthrough occurred: ElevenLabs achieved 75ms latency. This makes conversations virtually indistinguishable from human interaction.
+Voice agents long remained a "tomorrow's technology" due to high latency. A 2-3 second delay between utterances made conversations unnatural. Each stage of the pipeline then got faster. In December 2024 ElevenLabs released Flash, a speech model it rated at about 75 ms, a figure for model inference alone that excluded application and network time (ElevenLabs changelog and model documentation). A third-party test by Vapi that included the network measured a median time to first audio of about 226 ms over 50 streaming trials of the same model, and a whole turn also waits for speech recognition and the language model, so the end-to-end time of a turn decides whether a conversation feels natural (Module 09, Voice and Multimodality).
 
 ### Technical Stack
 
-**Speech-to-Text.** Whisper (OpenAI), Deepgram, AssemblyAI. Real-time transcription with low latency.
+**Speech-to-Text.** Real-time transcription with low latency, from models such as OpenAI's Whisper or services such as Deepgram and AssemblyAI in 2025 and 2026.
 
 **LLM Processing.** Fast, small models from the high-volume tier. Time-to-first-token is critical.
 
-**Text-to-Speech.** ElevenLabs, PlayHT, LMNT. High-quality synthesis with expression control.
+**Text-to-Speech.** High-quality synthesis with expression control, from services such as ElevenLabs and LMNT in 2025 and 2026. Vendors here changed hands quickly: Meta acquired PlayAI, maker of PlayHT, in July 2025 and moved its whole team into Meta (TechCrunch, July 13, 2025).
 
 **Voice Activity Detection (VAD).** Detecting the start and end of user speech for natural turn-taking.
 
-### Key Players
+### Examples
 
-**ElevenLabs**: leader in voice synthesis quality. 75ms latency in Conversational AI.
-
-**VAPI**: voice agent infrastructure. API-first approach, integration with any LLM.
-
-**Retell AI**: enterprise voice agents. Focus on call center automation.
+In 2025 and 2026 the category included ElevenLabs, which added a platform for conversational agents to its speech synthesis; Vapi, API-first voice agent infrastructure that worked with any language model; and Retell AI, which focused on call-center automation.
 
 ### Use Cases
 
@@ -169,11 +149,9 @@ Voice agents long remained a "tomorrow's technology" due to high latency. A 2-3 
 
 Computer Use Agents interact with a computer the same way a human does: they see the screen, move the mouse, press keys. This is a universal interface: the agent can work with any application, even without an API.
 
-### Key Players
+### Examples
 
-**Anthropic Computer Use**: the category pioneer. Claude can see screenshots and generate actions (clicks, text input). It launched in beta in October 2024.
-
-**ChatGPT agent** (formerly OpenAI Operator, rebranded July 2025), OpenAI's browser automation capability, which OpenAI folded into ChatGPT instead of keeping a standalone product.
+Anthropic released computer use for Claude as a beta in October 2024, the first such release from a major lab: the model read screenshots and returned clicks and keystrokes. OpenAI launched Operator, a browser agent, in January 2025 and folded it into ChatGPT as ChatGPT agent in July 2025 instead of keeping a standalone product. Module 03, Computer Use Agents covers the environments and how the benchmarks measure them.
 
 ### Technical Challenges
 
@@ -203,21 +181,21 @@ Not justified when:
 
 Browser Automation Agents are a subcategory of Computer Use, specialized for web browsers. They are optimized for DOM manipulation, form filling, and navigation.
 
-### Key Players
+### Three Designs, with Examples
 
-**Browser Use**: open source. Full AI reasoning on every browser step: the agent re-reasons on every action rather than caching selectors. Model-agnostic (OpenAI, Anthropic, Gemini, Ollama). Best for unpredictable pages and exploratory tasks.
+Browser agents of 2025 and 2026 followed three designs, which trade adaptability against cost.
 
-**Stagehand 2.0** (Browserbase): extends Playwright with three AI methods: `act()`, `extract()`, `observe()`. Deterministic-first philosophy: uses standard Playwright selectors when possible, falls back to AI only for dynamic elements. Key innovation: **auto-caching of selectors**: first run is expensive (AI figures out selectors), subsequent runs are near-free (cached selectors).
+**Re-reasoning on every step.** The agent calls the model for each action and caches nothing, which suits unpredictable pages and exploratory tasks and spends a model call per click. The open-source Browser Use worked this way, with a model of the user's choice.
 
-**Playwright MCP** (Microsoft): uses **accessibility snapshots** instead of screenshots, eliminating the need for a vision model entirely. Reduces token usage by 4x (114K->27K tokens via `@playwright/cli`). Is a bridge between coding agents (Claude Code, Cursor) and browser automation.
+**Deterministic first, with cached selectors.** Ordinary Playwright selectors handle what they can, and the model handles only dynamic elements. Browserbase's Stagehand added `act()`, `extract()`, and `observe()` methods to Playwright and cached the selectors the model found, so the first run was expensive and a repeated run cost little.
 
-**Amazon Nova Act**: part of Amazon Nova models. Optimized for web automation in the AWS ecosystem with deterministic action replay.
+**Accessibility snapshots instead of screenshots.** The page's accessibility tree goes to the model as text, so no vision model is needed and each step costs fewer tokens. Microsoft's Playwright MCP server worked this way and gave coding agents a browser through MCP. Amazon's Nova Act, a related product, targeted web automation in the AWS ecosystem with action replay.
 
-### The 80/20 Production Pattern
+### Deterministic Steps First, the Model for the Rest
 
-Production browser automation converges on a pragmatic hybrid: **80% deterministic Playwright** for known, stable UI elements (login forms, navigation, standard buttons) and **20% AI** for dynamic or unpredictable elements (changing layouts, A/B test variants, new UI components). The principle: "Don't use AI for a button with a known ID."
+A pragmatic production design runs known, stable steps (login forms, navigation, buttons with known IDs) as ordinary Playwright code and calls the model only for elements that change, such as shifting layouts, A/B test variants, and new components. The split depends on the site, so measure which steps break before moving them to the model. The principle: "Don't use AI for a button with a known ID."
 
-**Evolution path:** Prototype (100% Browser Use: fast to build, expensive to run), then MVP (Stagehand, caching reduces cost), then Production (80/20 hybrid: maximum reliability at minimum cost).
+**A common path:** prototype with full re-reasoning, which is fast to build and expensive to run; add selector caching for an MVP; then move every stable step into code for production, which buys reliability and lowers cost.
 
 ---
 
@@ -235,10 +213,11 @@ The agent autonomously modifies code or configuration, measures the result, and 
 
 **Beyond ML:** Any domain with a measurable metric and an automatable feedback loop is a candidate:
 - **CI/CD optimization**: agent modifies pipeline config, measures build time, iterates
-- **A/B testing**: agent generates page variants, measures conversion, iterates
 - **Infrastructure tuning**: agent adjusts Kubernetes resource limits, measures latency/cost, iterates
 - **SQL query optimization**: agent rewrites queries, measures execution time, iterates
 - **Prompt engineering**: agent modifies prompts, measures eval scores, iterates (this is what DSPy automates)
+
+Live A/B tests on conversion fall outside the pattern. Each variant needs days of real traffic, the metric is noisy and easy to game, and a loop with no human in it would ship untested pages to real users.
 
 autoresearch represents a philosophical shift from "agents that help humans do research" to "agents that conduct research independently." The human role shifts from doing to directing, defining the metric, constraining the search space, and evaluating whether the discovered optimizations are genuinely useful or merely overfitting the metric.
 
@@ -260,13 +239,9 @@ A research agent runs a full research process involving:
 - A structured final report
 - Transparent source citations
 
-### Key Players
+### Examples
 
-**Gemini Deep Research** (Google): integrated into Gemini. Creates a research plan, performs multi-step research, and generates structured reports.
-
-**OpenAI Deep Research**: integrated into ChatGPT Pro. Now connects to MCP servers. This enables research over private enterprise data. Supports trusted site whitelisting for enterprise deployments.
-
-**OWL** (CAMEL-AI): the leading open-source research agent. 69.09% on the GAIA benchmark (#1 open-source, surpassing OpenAI Deep Research by 2.34%). Apache 2.0 license, fully self-hostable. Multi-tool architecture for web browsing, file manipulation, and multi-step reasoning.
+Google's Gemini Deep Research (December 2024) and OpenAI's deep research in ChatGPT (February 2025) brought the pattern to consumer products: a research plan, many searches, and a structured report with citations. In June 2025 OpenAI let workspace administrators connect deep research to their own MCP servers, which opened research over private enterprise data. CAMEL-AI's OWL was an open-source, self-hostable multi-agent system for the same work, with tools for web browsing and file handling, and its authors reported its results on the GAIA benchmark.
 
 ### Difference from Agentic RAG
 
@@ -288,9 +263,9 @@ Deep Research and Agentic RAG are often confused because both involve retrieval 
 
 Specialized multi-agent systems that review pull requests for security vulnerabilities, performance issues, style violations, and architectural concerns. Each agent focuses on a narrow domain (see Module 19, Multi-Agent System for a detailed implementation).
 
-**Maturity:** Production-ready. GitHub, GitLab, and third-party tools (CodeRabbit, Sourcery) offer automated AI code review. Enterprise teams deploy custom agents tuned to their coding standards.
+**Maturity:** Production-ready. In 2025 and 2026 GitHub, GitLab, and third-party tools such as CodeRabbit and Sourcery offered automated AI code review, and enterprise teams deployed custom agents tuned to their coding standards.
 
-**Key pattern:** Multi-agent specialization: one agent per concern (security, performance, style), outperforms a single "review everything" agent by avoiding cognitive overload.
+**Key pattern:** Multi-agent specialization, one agent per concern (security, performance, style). No study cited in this course shows it beating a single reviewer with the same checklist, so compare the two on your own pull requests before paying for several agents, in line with the single-agent-first rule (Module 03, Agent Architectures).
 
 ### Data Analysis Agents
 
@@ -314,27 +289,23 @@ A rapidly growing segment that allows non-developers (and developers seeking rap
 
 ### Workflow Automation Platforms
 
-**n8n**: an open-source workflow automation platform with hundreds of integrations and a self-hosted option. Its 2.0 release (January 2026) added sandboxed execution, persistent agent memory, and traces for each reasoning step. The self-hosted option is critical for enterprise scenarios with data sovereignty requirements. Native MCP support connects agents to the growing MCP server ecosystem.
+Four platforms of 2025 and 2026 show the range.
 
-**Dify**: a drag-and-drop visual canvas for building agentic workflows with built-in RAG pipeline, model management, and observability. Self-hostable. Occupies the middle ground between pure no-code (Flowise) and full frameworks (LangGraph), visual building with code escape hatches.
+**n8n**: an open-source workflow automation platform with hundreds of integrations and a self-hosted option. Its 2.0 release (January 2026) added sandboxed execution, persistent agent memory, and traces for each reasoning step. The self-hosted option mattered for enterprise scenarios with data sovereignty requirements, and its MCP support connected agents to MCP servers.
 
-**Flowise**: a transparent LangChain visual builder where every chain node is visible and editable. Best for teams that want the visual metaphor but need to understand (and modify) the underlying LangChain constructs.
+**Dify**: a self-hostable drag-and-drop canvas for agentic workflows, with a built-in RAG pipeline, model management, and observability. It sat between visual builders and full frameworks such as LangGraph, offering visual building with code escape hatches.
 
-**Langflow**: visual canvas with a live chat pane for instant testing while building. Useful for rapid iteration: modify the graph, test immediately in the same window.
+**Flowise**: a visual builder over LangChain in which every chain node was visible and editable, for teams that wanted the visual metaphor and still needed to understand and modify the underlying LangChain constructs.
+
+**Langflow**: a visual canvas with a live chat pane for testing while building, so a change to the graph could be tried in the same window.
 
 ### AI App Builders
 
 A parallel trend: platforms that generate full applications (not just agent workflows) from natural language descriptions.
 
-**Lovable**: generates React applications from descriptions. No built-in database: relies on Supabase for persistence.
+In 2025 and 2026 the category included Lovable, which generated React applications from descriptions; Bolt.new, which ran the generated application in the browser on WebContainer technology; Vercel's v0, which grew from a component generator into a full-stack platform with integrated deployment; and Replit Agent, which built and hosted applications, bots, and data pipelines on Replit's own infrastructure.
 
-**Bolt.new**: built on WebContainer technology (Node.js running in the browser), with token-based pricing. Supports multiple frameworks (Next.js, Remix, Astro, SvelteKit).
-
-**v0** (Vercel): evolved from a component generator to a full-stack platform with built-in databases and integrated deployment. Uses shadcn/ui as the default component library.
-
-**Replit Agent**: the most autonomous of the app builders. 30+ integrations, built-in PostgreSQL/SQLite/KV store, multi-language support (Python, JS, Go, Java). Can create bots, CLIs, and data pipelines, not just web apps.
-
-**Key market split:** Built-in databases (v0, Replit) vs external Supabase dependency (Bolt, Lovable). This is a critical friction point for non-technical users: built-in databases reduce setup steps.
+**Where the data lives.** The builders differed most in the backend: a database built into the platform, or an external service such as Supabase that the user had to set up and connect. For non-technical users the external backend was the main friction point, and the platforms moved toward built-in backends; Lovable added one, Lovable Cloud, in September 2025, running on Supabase underneath. Check which arrangement a builder uses before choosing it, because it decides who owns the database and how hard it is to leave.
 
 **Security concern for generated code:** AI-generated applications commonly contain SQL injection vulnerabilities, XSS, tokens in client-side code, and missing rate limiting. A human security review before production deployment is mandatory. The correct strategy: vibe-code a prototype, then gather stakeholder feedback, then human code review, then decide whether to refactor or rewrite.
 
@@ -352,7 +323,7 @@ Can you automatically verify that the agent completed the task correctly? Code c
 
 **2. Tolerance to errors**
 
-What is the cost of failure? For a coding agent, incorrect code simply fails tests. For an agent sending emails to clients, reputational damage. For a medical agent: a potential health risk.
+What is the cost of failure? For a coding agent, incorrect code usually fails tests when the tests cover the requirement, and weak tests let it through: in the SWE-Bench+ study of SWE-Agent with GPT-4, 31.08% of the patches that passed were suspect because the tests were weak (October 2024, arXiv 2410.06992). For an agent sending emails to clients, reputational damage. For a medical agent: a potential health risk.
 
 **3. Availability of a feedback loop**
 
@@ -388,7 +359,7 @@ Exercise caution if:
 
 3. **Workflow Automation**: no-code platforms make agents accessible to business users
 
-4. **Voice Agents**: the latency breakthrough opened up production use cases
+4. **Voice Agents**: faster speech models opened up production use cases, and the end-to-end time of a turn decides whether a conversation feels natural
 
 5. **Computer Use**: maturing capability. **Browser Automation**: production-ready, justified when no API exists
 

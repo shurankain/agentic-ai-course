@@ -46,7 +46,7 @@ For each word (token) in the text, three vectors are created:
 
 **Value**: "what exact information do I transmit?" The actual content that a token passes to those attending to it.
 
-The process: the Query of each token is compared with all Keys in the sequence. The more similar the Query and Key, the higher the "attention score." These scores are normalized through softmax, turning them into weights. The final result for each token is a weighted sum of all Values, where the weights are determined by the attention scores. The result is divided by the square root of the dimension (scaled dot-product attention) to prevent excessively large or small values that could destabilize training.
+The process: the Query of each token is compared with all Keys in the sequence by a dot product. The more similar the Query and Key, the higher the "attention score." Each score is divided by the square root of the key dimension, which is where the name scaled dot-product attention comes from: unscaled dot products grow with the dimension and push softmax toward a single token, where its gradients vanish. Softmax then turns the scaled scores into weights, and the final result for each token is a weighted sum of all Values.
 
 ### Multi-Head Attention: Looking from Different Perspectives
 
@@ -123,7 +123,7 @@ Each successive Transformer layer builds increasingly abstract representations. 
 
 The attention mechanism in its basic form does not account for token positions, for it, "the cat ate the mouse" and "the mouse ate the cat" would look identical. To enable the model to understand word order, positional encoding is used.
 
-The original Transformer paper used sinusoidal positional encodings, a mathematically elegant approach where position is encoded using a combination of sines and cosines at different frequencies. This allows the model to easily compute relative positions and even extrapolate to sequences longer than those seen during training.
+The original Transformer paper used sinusoidal positional encodings, a mathematically elegant approach where position is encoded using a combination of sines and cosines at different frequencies. Its authors expected relative positions to be easy to learn from them and hoped they would extrapolate to sequences longer than those seen during training. In practice they extrapolate poorly: Press, Smith, and Lewis found that sinusoidal and other position methods of the time did not extrapolate efficiently past the training length ("Train Short, Test Long", ICLR 2022, arXiv 2108.12409).
 
 Modern models often use more advanced techniques. **RoPE (Rotary Position Embedding)**, used in Llama, encodes positions through vector rotation in complex space. **ALiBi (Attention with Linear Biases)** adds a linear distance penalty between tokens directly to the attention scores. These techniques show better results when working with long contexts.
 
@@ -147,7 +147,7 @@ Simply increasing model size does not guarantee improved quality. There are "sca
 
 ## Scaling Laws and Emergent Abilities
 
-Model quality follows predictable mathematical laws when scaling: larger models trained on more data improve in regular, measurable ways. The Chinchilla law (Google DeepMind, 2022) established that the optimal ratio is approximately 20 tokens per parameter. Modern practice deliberately over-trains smaller models (Llama 3 8B used 2,000 tokens per parameter: 100x the Chinchilla optimum) to reduce inference cost while maintaining quality.
+Model quality follows predictable mathematical laws when scaling: larger models trained on more data improve in regular, measurable ways. The Chinchilla law (DeepMind, 2022) established that the optimal ratio is approximately 20 tokens per parameter. Modern practice deliberately over-trains smaller models (Llama 3 8B used 2,000 tokens per parameter: 100x the Chinchilla optimum) to reduce inference cost while maintaining quality.
 
 Beyond predictable scaling, models exhibit **emergent abilities**, skills that appear abruptly once a certain scale is reached. Multi-step reasoning, code generation, and complex instruction following do not improve gradually but emerge as qualitative jumps. Whether this reflects genuine phase transitions or measurement artifacts is actively debated.
 

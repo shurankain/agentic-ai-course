@@ -44,7 +44,7 @@ Advantages: Does not require global batch normalization (simpler distributed tra
 
 EVA-CLIP: Scaling CLIP to 18B parameters with an improved training recipe.
 
-DINOv2: Self-supervised vision encoder without text pairs. Uses self-distillation: Teacher (momentum average) and student on different augmentations of the same image, contrastive loss between them. DINOv2 yields richer representations than CLIP for certain tasks (depth estimation, segmentation) without explicit language supervision.
+DINOv2: Self-supervised vision encoder without text pairs. Uses self-distillation: a teacher (a moving average of the student) and a student see different crops of the same image, and the loss is a cross-entropy between their output distributions, with no negative pairs. A masked-patch loss from iBOT and a KoLeo regularizer complete the objective (Oquab et al., arXiv 2304.07193). DINOv2 yields richer representations than CLIP for certain tasks (depth estimation, segmentation) without explicit language supervision.
 
 ## Contrastive Learning: Deeper into the Mechanics
 
@@ -104,7 +104,7 @@ Advantages: Fixed number of tokens regardless of resolution, less compute for th
 
 Modalities are combined at the input: visual and text tokens are concatenated together and fed into a single Transformer, which processes the entire sequence as a unified whole.
 
-LLaVA approach: Visual tokens concatenated with text tokens, single LLM processes everything, visual tokens as "virtual prefix."
+LLaVA approach: Visual tokens concatenated with text tokens, single LLM processes everything, visual tokens as "virtual prefix." The term early fusion covers two designs. LLaVA fuses at the input of a pretrained LLM, with a vision encoder trained separately and kept frozen, which is why the native-multimodality section below groups it with adapter designs. Llama 4's early fusion means training on mixed text and image tokens from the start of pre-training.
 
 Advantages: Deep integration of modalities, all layers see both modalities, simple architecture. Disadvantages: Long sequences (many visual tokens), compute grows with image resolution.
 
@@ -130,11 +130,11 @@ Dialogue format: Human asks a question about the image (with an image position m
 
 LLaVA (2023) is a simple but effective architecture.
 
-Components: CLIP ViT-L/14 (frozen or fine-tuned), Linear projection layer, Vicuna LLM (fine-tuned).
+Components: CLIP ViT-L/14 (frozen), Linear projection layer, Vicuna LLM (fine-tuned).
 
 Visual tokens as text: H_v equals W times Z_v, X equals concatenation [<image>, H_v, </image>, X_text].
 
-Training: Stage 1 (Pre-training): only the projection layer on image-caption pairs. Stage 2 (Fine-tuning): full model on instruction data.
+Training: Stage 1 (Pre-training): only the projection layer on image-caption pairs. Stage 2 (Fine-tuning): the projection layer and the LLM on instruction data, with the vision encoder still frozen (Liu et al., arXiv 2304.08485).
 
 LLaVA 1.5 improvements: Higher resolution (336x336 or multiple scales), more training data, better base LLM.
 
@@ -154,7 +154,7 @@ Approach 2: Discrete visual tokenization. VQ-VAE/VQGAN quantize images into disc
 
 VQ-VAE (Vector Quantized VAE) is an architecture for discrete image tokenization. Process: the image passes through an encoder (creates a continuous latent representation), then quantization converts each spatial location to the nearest discrete code from the codebook, and these discrete codes can be decoded back into an image through a decoder.
 
-Codebook: K learned embedding vectors (e.g., K=8192), each spatial position mapped to the nearest codebook entry. For multimodal: the image is tokenized into a sequence of codebook indices, these indices are added to the LLM vocabulary, the LLM can generate images as well. DALL-E, Parti use this approach for image generation.
+Codebook: K learned embedding vectors (e.g., K=8192), each spatial position mapped to the nearest codebook entry. For multimodal: the image is tokenized into a sequence of codebook indices, these indices are added to the LLM vocabulary, the LLM can generate images as well. The original DALL-E (2021) and Parti use this approach for image generation.
 
 ### Trade-offs
 
@@ -222,7 +222,7 @@ The line between "understanding" and "generation" models is blurring:
 
 **Diffusion models (Stable Diffusion, DALL-E 3, Midjourney):** led high-quality image generation from 2022. DALL-E 3 used GPT-4 for prompt understanding: the LLM rewrote user prompts into detailed image descriptions, and the diffusion model generated from the refined prompt.
 
-**Autoregressive generation:** Some models generate images as sequences of discrete tokens (VQ-VAE codes), similar to text generation. This enables unified architectures where the same model can both understand and generate images. Gemini and GPT-4o generate images as part of their multimodal output, and OpenAI described GPT-4o's image generation (March 2025) as an autoregressive model built into the multimodal model, in contrast to DALL-E's diffusion.
+**Autoregressive generation:** Some models generate images as sequences of discrete tokens (VQ-VAE codes), similar to text generation. This enables unified architectures where the same model can both understand and generate images. Gemini and GPT-4o generate images as part of their multimodal output, and OpenAI described GPT-4o's image generation (March 2025) as an autoregressive model built into the multimodal model, in contrast to the diffusion model behind DALL-E 3.
 
 **Video generation:** Sora (OpenAI, 2024), Veo 2 (Google, 2025), and others demonstrated that diffusion transformer architectures can generate coherent video clips. These models treat video as sequences of spatial-temporal patches processed by transformer layers with temporal attention.
 
@@ -250,7 +250,7 @@ Its composition maps onto this chapter directly. A **ViT-G/14 perception encoder
 
 That local-and-global alternation is the interesting part, and it is a direct answer to the quadratic cost problem. Three cheap local layers cut full-attention compute and KV traffic, then one global layer restores the long-range mixing those layers gave up. The ratio is a tunable knob between cost and reach, and seeing it published with a real number is more instructive than the general claim that hybrid attention exists.
 
-**Be precise about what "runs locally" means.** 4-bit text weights occupy roughly 16.8 to 19.7 GB, which invites the conclusion that a 24 GB card is enough. The vision encoder, the KV cache, activations, and runtime buffers also consume memory, and at 131K context the KV cache is not a rounding error. Any claim that a model fits a given card is incomplete without the quantization, the context length, and the serving stack that produced it. Module 15 covers how to compute the real figure.
+**Be precise about what "runs locally" means.** 4-bit text weights occupy roughly 16.8 to 19.7 GB, which invites the conclusion that a 24 GB card is enough. The vision encoder, the KV cache, activations, and runtime buffers also consume memory, and at 131K context the KV cache is not a rounding error. Any claim that a model fits a given card is incomplete without the quantization, the context length, and the serving stack that produced it. Module 17, Inference Architecture shows how to compute the real figure, starting from the size of the KV cache.
 
 ## Research Directions Beyond Understanding and Generation
 
@@ -260,7 +260,7 @@ Research is extending multimodal AI from perceiving and generating content towar
 
 World models are AI systems that learn to predict how environments evolve over time: given a scene, they simulate what happens next. A world model takes a current state and an action as input and predicts the resulting state. This is fundamentally different from image classification or generation: it requires understanding physics, causality, and temporal dynamics.
 
-Applications include autonomous navigation (Wayve's GAIA-2 learns driving behavior from video rather than hand-coded rules), digital twins (simulating factory layouts, supply chains, or clinical trials before physical execution), AR/VR (predicting how objects will behave in mixed-reality environments), and robotics (planning movements in unstructured environments).
+Applications include autonomous driving (Wayve's GAIA-2 simulates driving scenes as controllable multi-camera video for developing and testing driving systems, Russell et al., arXiv 2503.20523, March 2025), digital twins (simulating factory layouts, supply chains, or clinical trials before physical execution), AR/VR (predicting how objects will behave in mixed-reality environments), and robotics (planning movements in unstructured environments).
 
 For AI architects, world models matter because they extend what agents can reason about. Agents that work with text and code would, with a world model, also reason about physical spaces, predict the consequences of physical actions, and plan in three-dimensional environments.
 
@@ -286,21 +286,21 @@ The pattern for scientific AI: the model generates hypotheses from existing lite
 
 AI systems that improve AI systems are the fourth direction.
 
-**Karpathy's autoresearch** (March 2026) demonstrated the concept on a small scale. An agent edited a stripped-down LLM training script, ran five-minute training jobs, and kept the changes that lowered validation loss. Over about two days it tried roughly 700 changes and kept about 20, cutting the time to train a GPT-2-class model by about 11%, by Karpathy's own account (Module 03, Agent Use Cases).
+**Karpathy's autoresearch** (March 2026) demonstrated the concept on a small scale. An agent edited a stripped-down LLM training script, ran five-minute training jobs, and kept the changes that lowered validation loss. Over about two days it tried roughly 700 changes and kept about 20, cutting the time to train a GPT-2-class model by about 11%, by Karpathy's own account (Module 03, Practical AI Agent Use Cases).
 
 **Agent0** (Xia et al., arXiv 2511.16043, November 2025) takes a different approach: two agents initialized from the same base model co-evolve, a curriculum agent proposing harder tasks and a tool-using executor learning to solve them, with no human-curated training data. The authors reported that it improved a Qwen3-8B base model by 18% on mathematical reasoning and 24% on general reasoning benchmarks. The idea echoes AlphaZero's self-play, applied to general reasoning.
 
-The trajectory is clear: AI systems are beginning to participate in their own improvement. Current systems require human guidance at the goal-setting level (what to research, what metrics matter). The research question is how far this automation extends before fundamental limits, or safety concerns: intervene. Sam Altman has referenced this as the "recursive self-improvement" trajectory. Whether this leads to rapid capability gains or diminishing returns is one of the most important open questions in the field.
+Both systems took part in improving AI systems, and both needed people to set the goal: what to research and which metric counts. The open research question is how far this automation extends before it meets fundamental limits or safety concerns, and whether it leads to rapid capability gains or to diminishing returns.
 
 ## Connections to Other Course Topics
 
-Scaling (section 01): Multimodal models show emergence at large scale. GPT-4V capabilities appeared at sufficient size.
+Scaling (Module 01, Scaling Laws): multimodal models improve with scale as text models do, and the labs behind the largest closed ones did not disclose their sizes.
 
-RLHF (section 10): Multimodal RLHF is harder: visual understanding needs to be evaluated, not just text quality. Human feedback for image descriptions is more subjective.
+RLHF (Module 10, RLHF and Alignment): Multimodal RLHF is harder: visual understanding needs to be evaluated, not just text quality. Human feedback for image descriptions is more subjective.
 
-Inference (section 17): Visual tokens increase context length. KV cache for 576+ visual tokens is substantial. Strategies: visual token compression, caching.
+Inference (Module 17, Long Context Inference): Visual tokens increase context length. KV cache for 576+ visual tokens is substantial. Strategies: visual token compression, caching.
 
-Distributed Training (section 16): Multimodal training requires larger batch sizes (contrastive learning), cross-modal synchronization, different parallelism for vision and language.
+Distributed Training (Module 16, Distributed Training Basics): Multimodal training requires larger batch sizes (contrastive learning), cross-modal synchronization, different parallelism for vision and language.
 
 ## Interpretability and Activation Research
 
@@ -314,7 +314,7 @@ Contrastive learning requires scale. Large batch sizes, many negatives, and the 
 
 Cross-modal alignment is non-trivial. Projection layers, cross-attention, Perceiver: different trade-offs between complexity and expressiveness.
 
-Early fusion is deeper, late fusion is simpler. LLaVA-style concatenation provides deep integration. BLIP-2 style frozen encoders plus adapter is easier to train.
+Early fusion is deeper, late fusion is simpler. LLaVA-style concatenation at the LLM input lets every layer see the visual tokens. BLIP-2's middle fusion, a trainable Q-Former between frozen models, is cheaper to train.
 
 Instruction tuning transforms capabilities. Going from CLIP embeddings to a full-fledged vision-language assistant requires instruction fine-tuning.
 

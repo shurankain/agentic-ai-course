@@ -50,7 +50,7 @@ Optimal K is usually 3-8 tokens. Too large a K reduces acceptance (error accumul
 ## Draft Model Selection
 
 **Smaller models from the same family:**
-LLaMA-70B + LLaMA-7B. Identical tokenizer (mandatory), similar training, architectural similarity. High acceptance 70-90%, speedup 1.5-2.5x. Trade-off: draft requires GPU memory.
+LLaMA-70B + LLaMA-7B. A shared tokenizer (required unless the engine maps between vocabularies), similar training, architectural similarity. High acceptance 70-90%, speedup 1.5-2.5x. Trade-off: draft requires GPU memory.
 
 **EAGLE and EAGLE-2:**
 Draft operates at the feature level, not the token level. Target generates hidden states, a lightweight network predicts subsequent states, and tokens are extracted.
@@ -60,16 +60,16 @@ EAGLE (Li et al., ICML 2024): a 2.7x-3.5x latency speedup and doubled throughput
 EAGLE-2 (2024): Introduces **context-aware dynamic draft trees**. Instead of a fixed tree structure, EAGLE-2 builds the draft tree adaptively based on the confidence of each draft token. High-confidence tokens branch further; low-confidence tokens are pruned early. Results: speedup ratios of 3.05x to 4.26x across three model families and six tasks, 20% to 40% faster than EAGLE-1 (Li et al., EMNLP 2024).
 
 **Medusa:**
-Multiple prediction heads in the target model. Head 1: next token, Head 2: one token ahead, and so on. All heads are simple MLPs, running in parallel. Tree-based verification checks combinations. Minimal memory overhead (~2-5%), but requires fine-tuning. Acceptance 60-75%.
+Multiple prediction heads in the target model. The model's own head predicts the next token, Medusa head 1 the token after it, head 2 the one after that, and so on (Cai et al., arXiv 2401.10774). All heads are simple MLPs, running in parallel. Tree-based verification checks combinations. Minimal memory overhead (~2-5%), but requires fine-tuning. Acceptance 60-75%.
 
 **Draftless Speculative Decoding (2024):**
 Methods that avoid a separate draft model entirely:
 
-**Jacobi decoding:** Initialize all positions with random tokens, then iteratively refine all positions in parallel using the target model. Each iteration is a single forward pass. When tokens converge (stop changing), generation is complete. No draft model needed, no additional memory. Speedup 1.5-2x for predictable outputs.
+**Jacobi decoding:** Initialize all positions with random tokens, then iteratively refine all positions in parallel using the target model. Each iteration is a single forward pass. When tokens converge (stop changing), generation is complete. No draft model needed, no additional memory. On its own it gains little over autoregressive decoding, because an iteration seldom fixes more than one token correctly (Kou et al., "CLLMs: Consistency Large Language Models", arXiv 2403.00835, 2024), so the practical gains come from lookahead decoding below and from models trained for consistency.
 
 **Lookahead decoding (2024):** Combines Jacobi decoding with n-gram caching. During generation, observed n-grams are cached. When the model generates a token matching the start of a cached n-gram, the cached continuation is verified in parallel. Effectively "free" speculation from patterns already seen in the output.
 
-**Token recycling (2024):** Reuses rejected tokens from previous speculation rounds as draft candidates for subsequent rounds. Rejected tokens are not discarded but stored in a pool. When generating the next draft, the pool is consulted first: tokens already computed by the target model are "recycled" as high-quality draft candidates. This is effectively free since the target model's logits for these positions were already computed during verification. Speedup improvement: +10-20% on top of base speculative decoding.
+**Token recycling (2024):** Keeps the candidate tokens that decoding would discard in an adjacency matrix and builds each draft tree from it with a breadth-first search. The tree is verified with tree attention, and every step's new candidates update the matrix. It needs no draft model and no training, uses under 2 MB of extra storage, and its authors report about 2x over autoregressive decoding across model sizes, about 30% ahead of other train-free methods (Luo et al., "Turning Trash into Treasure", ACL 2025, arXiv 2408.08696).
 
 ## When to Use
 
@@ -83,9 +83,9 @@ Methods that avoid a separate draft model entirely:
 - High-throughput batch serving (batch > 8-16)
 - Memory-constrained environments
 - Very short outputs (<20 tokens)
-- Mismatched vocabularies (different tokenizers)
+- Mismatched vocabularies (different tokenizers), unless the engine maps between them
 
-**Real-world speedups:**
+**Illustrative speedups by task** (rough ranges without a single study behind them; measure on your own workload):
 - Code generation: 2-3x
 - Chat/conversational: 1.5-2.5x
 - Creative writing: 1.3-1.8x
@@ -95,13 +95,13 @@ Methods that avoid a separate draft model entirely:
 
 The rule "do not use above batch 8 to 16" is the most surprising line in this lesson, and the reason behind it explains the whole technique.
 
-Speculative decoding is free because decode is memory-bound. Generating one token at batch size 1 reads the entire KV-cache and performs almost no arithmetic, so the GPU's compute units sit idle waiting on memory. Verifying four draft tokens in that same pass costs almost nothing extra: the memory read already happened, and the extra matrix work fits in capacity that was going to waste. You are spending idle compute to buy latency.
+Speculative decoding is free because decode is memory-bound. Generating one token at batch size 1 reads every weight of the model and the whole KV-cache while performing almost no arithmetic per byte, so the GPU's compute units sit idle waiting on memory. Verifying four draft tokens in that same pass costs almost nothing extra: the memory read already happened, and the extra matrix work fits in capacity that was going to waste. You are spending idle compute to buy latency.
 
-Batching spends that same idle compute. Each additional concurrent request amortizes the weight read across more tokens, which is exactly what raises arithmetic intensity. Somewhere around batch 8 to 16 the workload crosses from memory-bound to compute-bound, and at that point the spare capacity speculation was living on is gone. Verification now competes with real requests for the same units, rejected tokens become pure waste, and aggregate throughput falls.
+Batching spends that same idle compute. Each additional concurrent request amortizes the weight read across more tokens, which is exactly what raises arithmetic intensity, and each draft token adds work to every step. The weight multiplications alone stay memory-bound for a long way: in FP16 they reach the example GPU's balance point of about 330 operations per byte (1000 TFLOPS over 3 TB/s, Module 17, Inference Architecture) only near 330 tokens per step, about 65 sequences with four draft tokens each. The spare capacity usually runs out sooner through the other costs: every sequence still reads its own KV-cache, verification competes with real requests for the same units, rejected tokens become pure waste, and aggregate throughput falls. Where that happens depends on the model, the context length, and the hardware, so treat the batch 8 to 16 rule as a starting point to measure against.
 
 So the two techniques draw on one budget. A service optimizing per-token latency for a handful of interactive users should speculate. A service maximizing tokens per dollar across a full queue should batch. Running both hard is a configuration that looks thorough and performs worse than either alone.
 
-Two consequences for capacity planning. The acceptance rate is the number to watch, not the speedup: below about 70% the rejected work outweighs the saving, and a draft model that was fine on English prose can fall below that on code or on another language without anything else changing. And speculation raises cost per token even when it lowers latency, because rejected tokens were computed and thrown away. On self-hosted hardware that shows up as reduced concurrency rather than as a line on an invoice, which makes it easy to miss.
+Two consequences for capacity planning. The acceptance rate is the number to watch, and its break-even follows from the draft's cost and K. With the costs in the calculation example above, each draft token at a tenth of a target pass and four draft tokens per step, speculation at batch 1 pays once per-token acceptance passes about 30%, and a cheaper draft or a smaller K lowers that line. A draft model that was fine on English prose can lose much of its acceptance on code or on another language without anything else changing. And speculation raises cost per token even when it lowers latency, because rejected tokens were computed and thrown away. On self-hosted hardware that shows up as reduced concurrency rather than as a line on an invoice, which makes it easy to miss.
 
 ## Trade-offs
 
@@ -134,13 +134,13 @@ Measure three numbers on your own traffic, with speculation off and on. The draf
 
 Mathematical precision: output is identical to the target model, not an approximation.
 
-Draft model selection is critical: acceptance rate determines speedup. EAGLE-2's context-aware dynamic trees topped Spec-Bench in 2024 at about 3-4x on coding tasks; newer head-based methods followed, so measure acceptance on your own workload.
+Draft model selection is critical: acceptance rate determines speedup. EAGLE-2's context-aware dynamic trees reached about 4x to 5x on HumanEval code generation for 7B and 13B models in its authors' 2024 evaluation; newer head-based methods followed, so measure acceptance on your own workload.
 
-Draftless methods (Jacobi, lookahead decoding) eliminate the draft model entirely. Token recycling reuses rejected tokens as free draft candidates.
+Draftless methods (Jacobi, lookahead decoding) eliminate the draft model entirely. Token recycling reuses the candidate tokens that decoding would discard as free draft candidates.
 
-Optimal for specific workloads: single-user, long-form. Large batch does not benefit, and the reason is that speculation and batching spend the same resource. Speculation is cheap only while decode is memory-bound and compute sits idle; batching raises arithmetic intensity until that idle compute is gone, somewhere around batch 8 to 16. Running both hard performs worse than either alone.
+Optimal for specific workloads: single-user, long-form. Large batch does not benefit, and the reason is that speculation and batching spend the same resource. Speculation is cheap only while compute sits idle. Batching spends that idle compute, and per-sequence cache reads, verification work, and rejected tokens use up the rest at a batch size that depends on model, context length, and hardware. Batch 8 to 16 is the rule of thumb to measure against. Running both hard performs worse than either alone.
 
-Watch the acceptance rate rather than the advertised speedup. Below about 70% the rejected work outweighs the saving, and a draft model that holds up on English prose can fall under that on code or another language with nothing else changed.
+Watch the acceptance rate rather than the advertised speedup. Its break-even follows from the draft's cost and K, about 30% per token in this lesson's example at batch 1, and a draft model that holds up on English prose can lose much of its acceptance on code or another language with nothing else changed.
 
 Speculation raises cost per token even while lowering latency, since rejected tokens were computed and discarded. On self-hosted hardware that surfaces as reduced concurrency rather than as an invoice line, which is why it goes unnoticed.
 

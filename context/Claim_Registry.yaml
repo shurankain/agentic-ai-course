@@ -887,7 +887,7 @@
       reads: "trained in 2.17 minutes on the Weather dataset, where Time-LLM took 3,003"
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
-      reads: "the ablations beat Time-LLM in 26 of 26 dataset-metric cases and trained in 2.17 minutes where Time-LLM took 3,003"
+      reads: "the ablations beat Time-LLM in 26 of 26 dataset-metric cases and trained in 2.17 minutes on the Weather dataset where Time-LLM took 3,003"
   status: verified
   superseded_by: []
 
@@ -1031,6 +1031,9 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "On 100 graph-coloring instances, self-critique lowered one model's accuracy from 16% to 2%, while a sound external verifier raised it to 34% to 38%"
+    - file: 02_Prompt_Engineering/04_Prompt_Optimization.md
+      heading: When Self-Critique Works
+      reads: "self-critique lowered accuracy on graph coloring from 16% to 2% and raised Blocksworld planning from 40% to 55%, while a sound external verifier raised the same tasks to 34% to 38% and 60% to 87%"
   status: verified
   superseded_by: []
 
@@ -1464,10 +1467,10 @@
     document context, so measure it on your own corpus.
   course_locations:
     - file: 06_RAG/05_Advanced_RAG.md
-      heading: Context-Aware RAG (Anthropic, 2024)
+      heading: Contextual Retrieval (Anthropic, 2024)
       reads: "it cut the top-20 retrieval failure rate by 35%, from 5.7% to 3.7%"
     - file: 06_RAG/05_Advanced_RAG.md
-      heading: Contextual Retrieval (Anthropic)
+      heading: Contextual Retrieval (Anthropic, 2024)
       reads: "adding contextual BM25 brought the reduction to 49% (failure rate 2.9%), and adding a reranker on top brought it to 67% (1.9%)"
     - file: 06_RAG/05_Advanced_RAG.md
       heading: Key Takeaways
@@ -1636,7 +1639,7 @@
       reads: "a controlled comparison of 260 configurations across six benchmarks found multi-agent setups ranging from 80.8% better than a single agent on decomposable financial reasoning to 70.0% worse on sequential planning"
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
-      reads: "Across 260 configurations, multi-agent setups changed success by +80.8% on decomposable financial reasoning and -70.0% on sequential planning, and independent agents amplified errors 17.2x against 4.4x with central coordination"
+      reads: "Across 260 configurations, multi-agent setups changed success by +80.8% on decomposable financial reasoning and -70.0% on sequential planning, and by -0.3% on average across all of them"
   status: verified
   superseded_by: []
 
@@ -2001,6 +2004,30 @@
   status: verified
   superseded_by: []
 
+- claim_id: open-weight-swe-bench-verified-vals
+  claim: >-
+    On Vals AI's SWE-bench Verified leaderboard, which ran every model in one standardized,
+    bash-only harness (mini-SWE-agent) and was last updated on September 1, 2026, DeepSeek V4 Pro
+    scored 96.4% and Kimi K3 93.4%, against 97.0% for Claude Opus 5, the top entry.
+  source: Vals AI, SWE-bench Verified leaderboard, last updated September 1, 2026, then archived
+  evidence_type: benchmark result; third-party, one shared harness
+  evaluated_population: The 500 SWE-bench Verified tasks, run for more than 80 models
+  configuration_and_budget: The same mini-SWE-agent harness for every model, with no vendor scaffolding
+  metric_and_denominator: Share of the 500 tasks resolved, judged by the repositories' tests
+  applicability_limits: >-
+    One harness, so scores differ from vendor-reported runs; the benchmark had saturated by then
+    and OpenAI had stopped reporting it in February 2026, so the figures show open weights
+    reaching the frontier on an exhausted test, not a ranking.
+  course_locations:
+    - file: 01_LLM_Fundamentals/05_LLM_Providers_and_API.md
+      heading: Open-Weight Models
+      reads: "DeepSeek V4 Pro scored about 96.4% on SWE-bench Verified"
+    - file: 01_LLM_Fundamentals/05_LLM_Providers_and_API.md
+      heading: Open-Weight Models
+      reads: "Kimi K3 about 93.4%"
+  status: verified
+  superseded_by: []
+
 - claim_id: harness-swap-rerun-noise
   claim: >-
     On the 45 hardest SWE-bench Verified tasks, swapping the harness around a fixed model flipped
@@ -2030,6 +2057,9 @@
     - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
       heading: Statistics for Few Tasks and Many Trials
       reads: "a paired test on 45 tasks would catch a 13-point gap only about half the time"
+    - file: 02_Prompt_Engineering/05_Context_Engineering.md
+      heading: "Evolution: from Prompt Engineering to Context Engineering"
+      reads: "while cost per task varied up to threefold"
   status: verified
   superseded_by: []
 
@@ -2153,7 +2183,7 @@
     Cui, Demirer, Jaffe, Musolff, Peng, Salz, "The Effects of Generative AI on High-Skilled
     Work: Evidence from Three Field Experiments with Software Developers", working paper,
     2024-2025
-  evidence_type: controlled comparison; independent, working paper
+  evidence_type: controlled comparison; working paper with two Microsoft-affiliated authors, one experiment at Microsoft
   evaluated_population: 4,867 developers at three companies
   configuration_and_budget: Randomized access to Copilot code completion, 2022-2023
   metric_and_denominator: Weekly completed pull requests per developer, treated against control
@@ -2385,7 +2415,7 @@
     building the model.
   course_locations:
     - file: 20_Architecture_Research/01_Mixture_of_Experts.md
-      heading: "DeepSeek V3: State-of-the-Art (December 2024)"
+      heading: DeepSeek V3 (December 2024)
       reads: "2.788M H800 GPU-hours for the full training run, which the report priced at $5.576M at an assumed $2 per GPU-hour"
     - file: 01_LLM_Fundamentals/07_Modern_Architectures.md
       heading: "Historical Evolution: From Idea to Production"

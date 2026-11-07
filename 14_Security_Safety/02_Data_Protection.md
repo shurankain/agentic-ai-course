@@ -18,7 +18,7 @@ Detection combines methods:
 
 **Regex-based detection** quickly finds structured data: email addresses, phone numbers, card numbers, SSN. Patterns are stable and easily recognized. It cannot handle names, addresses, or unstructured data.
 
-**NER (Named Entity Recognition)** models recognize named entities: people's names, organization names, geographic locations. Modern NER models (spaCy, Flair, Presidio) achieve high accuracy and require fine-tuning for specific domains.
+**NER (Named Entity Recognition)** models recognize named entities: people's names, organization names, geographic locations. Modern NER models, such as those in spaCy and Flair, achieve high accuracy and require fine-tuning for specific domains. Microsoft's Presidio is a de-identification SDK that combines such models with pattern, checksum, and context recognizers.
 
 **Contextual analysis** considers the surrounding context. The number "1234567890" could be a phone number or a random number. Context ("call me at 1234567890") helps classify it.
 
@@ -86,7 +86,7 @@ When using cloud LLM APIs (OpenAI, Anthropic), data leaves the perimeter. Additi
 
 **Data Processing Agreements (DPA)** are signed with the provider. The DPA defines data protection obligations, audit rights, and breach responsibilities.
 
-**Data usage policies** decide whether prompts are used for training, how long they are stored, and who can access them. They differ by provider and by tier, and defaults change. For example, Gemini API projects on the paid tier that were created after October 26, 2026 store Generate Content requests by default, with an opt-out per request or in the project's logging settings, while older projects kept their existing setting. Configure retention and training use explicitly, record the setting, and recheck it whenever the provider's terms change.
+**Data usage policies** decide whether prompts are used for training, how long they are stored, and who can access them. They differ by provider and by tier, and defaults change. For example, from October 26, 2026 the Gemini API stored Generate Content requests by default for newly created paid-tier projects, with an opt-out per request or in the project's logging settings, while older projects kept their existing setting (Gemini API release notes, October 26, 2026). Configure retention and training use explicitly, record the setting, and recheck it whenever the provider's terms change.
 
 **Residency requirements** may mandate that data does not leave the jurisdiction. This limits the choice of providers or requires using regional endpoints.
 

@@ -22,6 +22,5 @@ Lesson sections, in the order a design usually needs them:
 - [Module 11, Data Validity and Uncertainty: Leakage and Splits](../../11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#leakage-and-splits)
 - [Module 11, Data Validity and Uncertainty: Selective Labels](../../11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#selective-labels-when-a-decision-decides-what-is-observed)
 - [Module 11, Data Validity and Uncertainty: Uncertainty Should Change the Action](../../11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#uncertainty-should-change-the-action), for calibration, thresholds, and deferral
-- [Module 18, Enterprise AI Adoption: Reading Vendor and Market Numbers](../../18_AI_Governance/07_Enterprise_AI_Adoption.md#reading-vendor-and-market-numbers)
 
 Leave the agent, framework, and serving modules unloaded unless the formulation calls for an agent or a service.

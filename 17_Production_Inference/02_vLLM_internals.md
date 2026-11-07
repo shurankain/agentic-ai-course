@@ -1,6 +1,6 @@
 # vLLM: Modern Inference Engine
 
-## Why vLLM Became the Standard
+## Origins and Release Cadence
 
 vLLM (UC Berkeley, 2023) solved the problem of inefficient memory usage through PagedAttention: an algorithm inspired by OS virtual memory. The vLLM paper reports 2-4x the throughput of FasterTransformer and Orca at the same latency, with larger gains for longer sequences, larger models, and more complex decoding (Kwon et al., SOSP 2023, arXiv 2309.06180). In 2025 the project replaced its engine core with a rewrite, V1, which became the default and retired the original. vLLM ships a release every few weeks, and a minor release can change behavior: in August 2026, release 0.24 stopped setting `CUDA_VISIBLE_DEVICES` internally, so deployments that relied on it bound GPUs differently after upgrading, with no error to flag it. Pin exact versions, read each changelog before upgrading, and test the upgrade on a staging deployment.
 
@@ -17,7 +17,7 @@ Advantages:
 
 The traditional approach allocates contiguous memory for the maximum sequence length. Internal fragmentation: 2 GB allocated, 0.5 GB used: 1.5 GB wasted. External fragmentation: after requests complete, memory is fragmented, a new large request cannot find contiguous space.
 
-In production, 60-80% of memory is lost to fragmentation. A system with 32 GB effectively uses only 6-12 GB.
+Before paged attention, serving systems lost 60% to 80% of their KV-cache memory to this kind of waste: of 32 GB set aside for the cache, only about 6.5 to 12 GB held token states (profiling in the vLLM paper, under Results below).
 
 **Solution through paging:**
 
@@ -53,7 +53,7 @@ The scheduler balances memory management (whether there are enough blocks, wheth
 
 Chunked prefill splits long prompts into parts to reduce processing time variance.
 
-**Disaggregated prefill/decode:** Prefill (processing the prompt) and decode (generating tokens) have different compute characteristics: prefill is compute-bound (parallel processing of many tokens), while decode is memory-bandwidth-bound (sequential token generation). Disaggregated serving separates them onto different GPU pools, each sized for its workload. Prefill GPUs maximize throughput with large batch sizes; decode GPUs maximize memory efficiency with continuous batching. Communication between pools transfers KV-cache state. Module 17, Production Inference Architecture covers when the split pays and what the published studies measured.
+**Disaggregated prefill/decode:** Prefill (processing the prompt) and decode (generating tokens) have different compute characteristics: prefill is compute-bound (parallel processing of many tokens), while decode is memory-bandwidth-bound (sequential token generation). Disaggregated serving separates them onto different GPU pools, each sized for its workload. Prefill GPUs maximize throughput with large batch sizes; decode GPUs maximize memory efficiency with continuous batching. Communication between pools transfers KV-cache state. Module 17, Inference Architecture covers when the split pays and what the published studies measured.
 
 ## Tensor Parallelism
 
@@ -75,24 +75,24 @@ A chatbot uses the same system prompt for all users. RAG includes the same conte
 
 **Automatic prefix caching:**
 
-The --enable-prefix-caching parameter. vLLM computes a hash of the prefix and searches the cache. Cache hit: reuses KV blocks, computes only the unique part. Cache miss: performs prefill, saves blocks with the hash.
+The V1 engine turns automatic prefix caching on by default, and a launch setting turns it off. vLLM hashes each full block of the prefix and looks the hashes up in the cache. Cache hit: reuses KV blocks, computes only the unique part. Cache miss: performs prefill, saves blocks with the hash.
 
 An illustrative case: if prefilling a chatbot's 1000-token system prompt takes 100 ms and the unique part of a request 2 ms, a cache hit cuts prefill from 102 ms to 2 ms, about 50x faster for that step. Cached blocks are physically shared through PagedAttention: all requests reference the same blocks.
 
 ## Practical Deployment
 
 **Basic launch:**
-python -m vllm.entrypoints.openai.api_server with model and port parameters.
+The engine runs as an OpenAI-compatible HTTP server, started with a model name and a port.
 
 **Production configuration:**
-- --tensor-parallel-size for multi-GPU
-- --dtype bfloat16 for H100
-- --max-model-len sets the maximum context
-- --gpu-memory-utilization 0.90 (typically 0.85-0.90 in production)
-- --enable-prefix-caching
-- --disable-log-requests
+- Tensor parallelism: how many GPUs one copy of the model is split across
+- Weight data type: BF16 on H100-class GPUs
+- Maximum context length the server accepts
+- GPU memory fraction the engine may claim, usually 0.85 to 0.90 in production
+- Prefix caching, on by default in the V1 engine
+- Request logging, which recent releases leave off unless it is enabled
 
-The gpu-memory-utilization parameter controls the reservation for KV-cache. max-model-len determines allocation planning: a smaller value allows more requests.
+The memory fraction sets how much memory is left for KV-cache after the weights. The maximum context length drives allocation planning: a smaller value allows more requests. Flag names for these settings change between releases, so take them from the documentation of the version you run.
 
 ## vLLM V1 Engine Architecture
 
@@ -112,7 +112,7 @@ Production systems often need to serve multiple fine-tuned variants of the same 
 - The base model weights are loaded once and shared across all requests
 - LoRA adapter weights (typically 0.1-1% of base model size) are loaded per-adapter
 - Request-level routing: each request specifies which LoRA adapter to use
-- **S-LoRA optimization:** adapters are dynamically loaded and unloaded from GPU memory based on demand, with a unified memory pool for both base model KV-cache and adapter weights
+- **Adapter memory:** vLLM holds as many adapters on the GPU as one batch may use, sized by the maximum adapter rank, and keeps more in CPU memory to load on demand. S-LoRA (Sheng et al., MLSys 2024, arXiv 2311.03285), a separate research system, went further and paged the KV cache and adapter weights through one shared memory pool
 - This enables serving hundreds of fine-tuned models on a single GPU cluster without deploying separate instances for each
 
 ### Structured Output (Guided Decoding)
@@ -137,12 +137,12 @@ The V1 engine brings significant architectural improvements:
 RadixAttention keeps cached prefixes in a radix tree and matches them at token granularity, where vLLM's hash-based cache matches whole KV blocks. Python DSL for constrained generation.
 
 **TensorRT-LLM (NVIDIA):**
-Deep kernel optimization for NVIDIA GPUs. It once required compiling each model into a TensorRT engine; it moved to a PyTorch backend in 2025 and loads Hugging Face checkpoints directly (Module 17, Quantization: Memory vs Quality).
+Deep kernel optimization for NVIDIA GPUs. It once required compiling each model into a TensorRT engine; it moved to a PyTorch backend in 2025 and loads Hugging Face checkpoints directly (Module 17, Model Quantization).
 
 **llama.cpp:**
 Edge and local deployments. GGUF quantization for extreme compression. Simple setup, low requirements. Popular for local AI.
 
-**Choosing:** decide by the features the workload needs, meaning prefix-cache behavior, structured output, quantized formats, disaggregated prefill and decode, speculative decoding, and hardware support, and check each engine against them; Module 17, SGLang and vLLM Alternatives lists them. Local and edge deployments decide by platform first: llama.cpp, or MLX on Apple Silicon.
+**Choosing:** decide by the features the workload needs, meaning prefix-cache behavior, structured output, quantized formats, disaggregated prefill and decode, speculative decoding, and hardware support, and check each engine against them; Module 17, SGLang and Alternatives lists them. Local and edge deployments decide by platform first: llama.cpp, or MLX on Apple Silicon.
 
 ## Key Takeaways
 

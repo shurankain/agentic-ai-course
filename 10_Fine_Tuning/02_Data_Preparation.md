@@ -4,7 +4,7 @@
 
 The model learns to reproduce patterns from examples. If the examples contain errors, the model will learn to make errors. If the examples are inconsistent, the model will be inconsistent.
 
-Data preparation is typically the most labor-intensive stage of fine-tuning. From experience, 70-80% of time is spent working with data: collection, cleaning, labeling, validation.
+Data preparation is typically the most labor-intensive stage of fine-tuning: collection, cleaning, labeling, validation. A rule of thumb puts it at 70-80% of a project's time; measure your own split on the first project.
 
 ## Data Sources
 
@@ -112,7 +112,7 @@ Augmented data must undergo the same quality validation as original data.
 
 Data quality determines the ceiling of model quality.
 
-Data preparation accounts for 70-80% of fine-tuning work.
+Data preparation usually takes most of a fine-tuning project's time; 70-80% is a rule of thumb, not a measurement.
 
 Combine sources: historical logs, expert labeling, synthetic generation.
 

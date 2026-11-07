@@ -8,7 +8,7 @@ In August 2024 the EU AI Act came into force, the first broad law to regulate ar
 
 The EU AI Act classifies AI systems into four risk levels:
 
-**UNACCEPTABLE RISK**: fully prohibited practices: social scoring, real-time biometrics in public spaces.
+**UNACCEPTABLE RISK**: prohibited practices: social scoring, real-time remote biometric identification in public spaces for law enforcement.
 
 **HIGH RISK**: strict requirements and certification: HR systems, credit scoring, law enforcement, healthcare.
 
@@ -19,19 +19,19 @@ The EU AI Act classifies AI systems into four risk levels:
 ### Enforcement Timeline, as Amended by the Digital Omnibus (2026)
 
 - **August 2024**: the law entered into force
-- **February 2025**: ban on unacceptable-risk practices: social scoring, real-time public biometrics, and emotion recognition in workplaces and schools are prohibited, with fines
+- **February 2025**: ban on unacceptable-risk practices: social scoring, real-time remote biometric identification in public spaces for law enforcement, and emotion recognition in workplaces and schools are prohibited. Fines for breaches became possible from August 2, 2025, when the penalties chapter began to apply (Article 113(b))
 - **August 2025**: obligations for GPAI models: all GPAI providers must provide technical documentation, training data summaries, and copyright compliance
 - **August 2, 2026**: Article 50 transparency obligations took effect, enforced by national authorities and, for the systems under its competence, the Commission's AI Office. GPAI penalty powers activated the same day
 - **December 2, 2026**: new Article 5 prohibitions (AI-generated NCII and CSAM), and the end of the marking grace period for systems already on the market
 - **December 2, 2027**: standalone high-risk systems (Annex III): moved from August 2026 by the Digital Omnibus. Covers HR, credit scoring, law enforcement, healthcare AI
 - **August 2, 2028**: high-risk AI in regulated products (Annex I: safety products)
-- **August 2, 2030**: systems operated by public authorities
+- **August 2, 2030**: high-risk systems intended for public authorities that were already on the market before the high-risk rules applied (Article 111(2))
 
 A correction worth making explicitly, because it is easy to get backwards: **Article 50 was not delayed.** The transparency obligations landed on schedule on August 2, 2026. What the Digital Omnibus added was a marking grace period for generative systems already on the market, ending December 2, 2026, shorter than the period first proposed. "Not required yet" and "required now, with a transition allowance" are different compliance positions, and only the second one is true.
 
 **The Digital Omnibus.** What began as a provisional political agreement on May 7, 2026 became **Regulation (EU) 2026/1744**, published in the Official Journal on July 24 and in force since **July 27, 2026**. Parliament approved it 423 to 57 on June 16. It was fast-tracked deliberately so the amended deadlines would land before the original August 2, 2026 enforcement date rather than after it.
 
-The requirements themselves are unchanged. Only the deadlines moved, and the fixed dates above replaced the conditional trigger mechanism the Commission originally proposed. Systems placed on the EU market before an applicable date fall under the new requirements only if substantially modified afterwards. This is additional time to comply, not a relaxation of what compliance means.
+The high-risk requirements themselves are unchanged. For them only the deadlines moved, and the fixed dates above replaced the conditional trigger mechanism the Commission originally proposed. The Omnibus did change other parts of the Act, adding prohibitions and widening the AI Office's powers, as the next paragraphs describe. Systems placed on the EU market before an applicable date fall under the new requirements only if substantially modified afterwards. This is additional time to comply, not a relaxation of what compliance means.
 
 **New prohibition: AI-generated NCII/CSAM (Article 5 amendment):** The Digital Omnibus adds new entries to the list of prohibited AI practices (Article 5(1)(ba) and (bb)): AI systems that generate or manipulate realistic images, video, or audio showing an identifiable person's intimate parts or sexual activity without that person's explicit consent (non-consensual intimate imagery, NCII), including so-called "nudifier" tools, and systems that generate child sexual abuse material (CSAM). Supplying such a system is banned where that output is its intended purpose, or a foreseeable and reproducible outcome without adequate safeguards. Effective December 2, 2026. This is the first new prohibited practice added to the AI Act since its adoption, so the prohibition list can grow as new harms appear.
 
@@ -42,7 +42,7 @@ The requirements themselves are unchanged. Only the deadlines moved, and the fix
 
 ### Enforcement from August 2026
 
-August 2, 2026 is the date the AI Act acquired teeth. Three things happened at once. Article 50 transparency obligations became enforceable, with fines up to **15 million euro or 3% of worldwide turnover**. The one-year grace period on general-purpose AI rules ended, so from that date the Commission could fine GPAI providers up to the same ceiling over training documentation, copyright policy, training-data summaries, and systemic-risk assessment. And the AI Office began enforcing alongside national market surveillance authorities. From August 2026 the EU's horizontal AI law could reach the providers of the models themselves, along with the deployers of the systems built on them.
+August 2, 2026 is the date enforcement reached general-purpose AI providers and the transparency rules. National authorities could already fine prohibited practices from August 2, 2025, when the penalties chapter began to apply (Article 113(b)). On August 2, 2026 three things happened at once. Article 50 transparency obligations became enforceable, with fines up to **15 million euro or 3% of worldwide turnover**. The one-year grace period on general-purpose AI rules ended, so from that date the Commission could fine GPAI providers up to the same ceiling over training documentation, copyright policy, training-data summaries, and systemic-risk assessment. And the AI Office began enforcing alongside national market surveillance authorities. From August 2026 the EU's horizontal AI law could reach the providers of the models themselves, along with the deployers of the systems built on them.
 
 For a course about building on frontier models, the GPAI activation is the most consequential of the three. It applies to the providers whose APIs the systems in this course call.
 
@@ -64,7 +64,7 @@ Member states add their own layer. Article 17 of Italy's Legislative Decree No. 
 
 ### Prohibited Practices
 
-As of February 2025, the following are fully prohibited: evaluating people based on social behavior, manipulation of vulnerable groups, facial recognition in public spaces (with exceptions for terrorism, missing persons, serious crimes), emotion recognition in the workplace and educational institutions, biometric categorization by race or political views, building facial recognition databases from the internet or CCTV.
+As of February 2025, the following are prohibited: evaluating people based on social behavior, manipulation of vulnerable groups, predicting an individual's risk of committing a crime solely from profiling, real-time remote biometric identification in publicly accessible spaces for law enforcement (with narrow exceptions for searching for victims and missing persons, preventing an imminent threat such as a terrorist attack, and locating suspects of serious crimes), emotion recognition in the workplace and educational institutions, biometric categorization by race or political views, building facial recognition databases from the internet or CCTV. Remote biometric identification outside that ban is high-risk (Annex III, point 1(a)).
 
 ### High-Risk Categories
 
@@ -116,7 +116,7 @@ The AI Liability Directive proposed in 2022 is gone: the Commission announced th
 
 ### The Shifting US Approach
 
-The US regulatory landscape shifted in 2025. **President Biden's Executive Order on AI (October 2023)**, which established safety standards, reporting requirements for frontier models, and directed federal agencies to develop AI guidelines: was **rescinded by President Trump in January 2025**. This removed federal-level AI safety reporting requirements and shifted the US approach further toward voluntary industry self-regulation.
+The US regulatory landscape shifted in 2025. **President Biden's Executive Order on AI (October 2023)**, which established safety standards, reporting requirements for frontier models, and directed federal agencies to develop AI guidelines, was **rescinded by President Trump in January 2025**. This removed federal-level AI safety reporting requirements and shifted the US approach further toward voluntary industry self-regulation.
 
 NIST's AI Risk Management Framework (AI RMF 1.0, January 2023) is voluntary guidance: a flexible, risk-based framework with no legal force of its own.
 
@@ -138,15 +138,15 @@ NIST provides the AI RMF Playbook (practical actions), Profiles (adaptations for
 
 ### Healthcare: FDA and HIPAA
 
-FDA Guidance for AI/ML medical devices: Class I (low risk): general controls, Class II (moderate), 510(k) clearance, Class III (high), PMA approval. HIPAA for AI: protection of PHI in training data, de-identification requirements, Business Associate Agreements.
+FDA device classes apply to AI/ML medical devices as to any other device: Class I (low risk) needs general controls, Class II (moderate) usually 510(k) clearance or De Novo authorization, and Class III (high) premarket approval (PMA). HIPAA for AI: protection of PHI in training data, de-identification requirements, Business Associate Agreements.
 
 ### Finance: SEC and FINRA
 
-SEC AI Guidance (2024): disclosure requirements for AI-driven trading, risk management expectations, model governance. FINRA Expectations: oversight of AI tools, testing and validation, record-keeping. EU DORA: ICT risk management, third-party risks, incident reporting.
+SEC: no AI-specific rule took effect. Its 2023 proposal on predictive data analytics by broker-dealers and investment advisers was withdrawn in June 2025, and its AI actions from March 2024 were enforcement cases over "AI washing", misleading claims about a firm's use of AI. FINRA: Regulatory Notice 24-09 (June 27, 2024) reminded member firms that existing rules, including supervision, communications, and record-keeping, apply to generative AI as to any other technology. EU DORA: ICT risk management, third-party risks, incident reporting.
 
 ### Government: FedRAMP
 
-AI in federal systems: FedRAMP authorization, FISMA compliance, agency requirements. Note: The Biden Executive Order on AI (October 2023) was rescinded in January 2025. Federal AI policy is now primarily driven by individual agency guidance and procurement requirements rather than a centralized executive mandate.
+AI in federal systems: FedRAMP authorization, FISMA compliance, agency requirements. Note: The Biden Executive Order on AI (October 2023) was rescinded in January 2025. The executive orders and federal moves that followed are covered under Federal AI Legislation and Executive Action, 2025-2026, below.
 
 ### Government Testing Agreements
 
@@ -170,7 +170,7 @@ So the first comprehensive US state AI law was weakened and replaced before a si
 
 **Other US proposals** in 2026 ranged from a draft AI Kill Switch Act, which would let the Department of Homeland Security order a severe loss-of-control incident shut down, to an FTC policy statement treating misleading model tuning as deceptive conduct. A proposal creates no obligation until it is enacted or adopted, so the course records such items as history and tracks no status.
 
-**California SB-1047 (vetoed September 2024):** Would have required safety testing for large AI models (>$100M training cost or >10^26 FLOPS). Though vetoed by Governor Newsom, it influenced national debate. California passed **SB-53** (signed September 2025): a narrower alternative requiring frontier model developers to publish safety frameworks and transparency reports, and to report critical safety incidents to the state Office of Emergency Services within 15 days of discovery, or within 24 hours to an appropriate authority when there is an imminent risk of death or serious injury.
+**California SB-1047 (vetoed September 2024):** Would have required safety testing for large AI models, defined as trained with more than 10^26 operations at a compute cost above $100M. Though vetoed by Governor Newsom, it influenced national debate. California passed **SB-53** (signed September 2025): a narrower alternative requiring frontier model developers to publish safety frameworks and transparency reports, and to report critical safety incidents to the state Office of Emergency Services within 15 days of discovery, or within 24 hours to an appropriate authority when there is an imminent risk of death or serious injury.
 
 **New York RAISE Act (effective January 1, 2027):** the Responsible AI Safety and Education Act was signed on December 19, 2025 and rewritten by a chapter amendment signed on March 27, 2026 (Chapter 96 of 2026). It covers frontier developers, meaning anyone who trained a foundation model with more than 10^26 operations, fine-tuning and reinforcement learning included, and adds duties for large frontier developers, those with more than $500 million in annual revenue. Every frontier developer must publish a transparency report when it deploys a model and report a critical safety incident within 72 hours to a new office inside the Department of Financial Services, or within 24 hours to law enforcement or a public-safety authority when there is an imminent risk of death or serious injury. Large frontier developers must also write, follow, and publish a frontier AI framework, review it every year, and send the office quarterly summaries of risk assessments of internal use. The attorney general can seek up to $1 million for a first violation and $3 million for later ones, and there is no private right of action.
 
@@ -204,7 +204,7 @@ On October 9 the Super Intelligence Force declared incident notification "not op
 
 The binding moves came from elsewhere. The **FTC** opened an investigation into OpenAI and Anthropic on September 30, covering deceptive practices, harm to consumers from agents, health data, and children. California's attorney general subpoenaed OpenAI over its cybersecurity incidents the next day. And Senators Hawley and Murphy introduced the **AI Agent Accountability Act** on October 1, which would create civil and criminal liability when an agent conducts an unauthorized intrusion; it has been introduced, not passed. For an architect the practical reading is that US enforcement of agent behavior is arriving through consumer protection, state attorneys general, and liability, while the federal executive branch stays voluntary.
 
-**First model-level export controls (June 2026):** On June 12, 2026 a US export control directive barred foreign nationals, inside or outside the United States, from using Anthropic's Claude Fable 5 and Mythos 5, the first time export controls targeted a model rather than hardware. Anthropic, unable to check nationality in real time, removed both models for every customer, and said the trigger was an Amazon report of a way around Fable 5's safeguards. The controls were lifted on June 30, and Fable 5 returned worldwide on July 1. The precedent is the point for architects: a government order can withdraw a model overnight (Module 14, Agent Security).
+**Model-level export controls (June 2026):** On June 12, 2026 a US export control directive barred foreign nationals, inside or outside the United States, from using Anthropic's Claude Fable 5 and Mythos 5, the first export control to cut off access to a deployed model. Model weights had been controlled once before: BIS's January 2025 AI diffusion rule (90 FR 4544) required a license to export the weights of closed models trained with more than 10^26 operations, and BIS announced its rescission in May 2025, before its compliance date. Anthropic, unable to check nationality in real time, removed both models for every customer, and said the trigger was an Amazon report of a way around Fable 5's safeguards. The controls were lifted on June 30, and Fable 5 returned worldwide on July 1. The precedent is the point for architects: a government order can withdraw a model overnight (Module 14, Agent Security).
 
 ### China: Agent Guidance and Anthropomorphic Interaction Measures (2026)
 
@@ -220,7 +220,7 @@ ByteDance and Alibaba changed their consumer apps around the same date. ByteDanc
 
 ### Comparison of Approaches
 
-**EU:** one binding, risk-tiered law covering AI systems by use case and general-purpose models by capability, enforced by the AI Office and national authorities since August 2026.
+**EU:** one binding, risk-tiered law covering AI systems by use case and general-purpose models by capability, enforced by national authorities since August 2025 and by the AI Office as well since August 2026.
 
 **USA:** voluntary federal framework (NIST) after the Biden EO was rescinded (January 2025), binding rules from states (Colorado's law repealed and replaced by a narrower statute in May 2026), federal frontier-model bills with no obligation unless enacted, and model-level export controls (June 2026). Binding pressure on agents comes from consumer protection, state attorneys general, and liability.
 
@@ -294,7 +294,7 @@ The compliance architecture includes two layers:
 
 **For high-risk:** conformity assessment planned, technical documentation prepared, logging and record-keeping implemented, accuracy and robustness validated, cybersecurity measures deployed.
 
-**For GPAI:** training data documented, copyright compliance ensured, information prepared for downstream providers, incident reporting process ready.
+**For GPAI:** training data documented, copyright compliance ensured, information prepared for downstream providers, and, for models with systemic risk, an incident reporting process ready.
 
 ### Multi-jurisdiction Strategy
 

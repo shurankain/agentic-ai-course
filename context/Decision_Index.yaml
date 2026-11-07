@@ -60,7 +60,7 @@
       hash: 82b63d9c5713
     - heading: 'The Transformer Architecture: A Revolution in Language Processing'
       purpose: Why recurrent networks fell short, then query, key, and value attention, multiple heads, KV sharing in MQA and GQA, and the causal mask
-      hash: 4e9a2628898f
+      hash: 6b643b768389
     - heading: 'Feed-Forward Networks: Where Knowledge Is Stored'
       purpose: The per-token feed-forward network as the place factual knowledge is stored, and why it holds most of the parameters
       hash: 2f6129a694a5
@@ -69,13 +69,13 @@
       hash: 83ce5ed95dbe
     - heading: 'Positional Encoding: Understanding Word Order'
       purpose: Why attention needs position information, and how sinusoidal encodings, RoPE, and ALiBi supply it
-      hash: 2d0fc4291d3a
+      hash: efbb5bbcb4f5
     - heading: Scale of Modern Models
       purpose: Parameter, layer, and head counts for frontier models by year, disclosure shrinking over time, and why size alone does not guarantee quality
       hash: b93e4688e355
     - heading: Scaling Laws and Emergent Abilities
       purpose: A short preview of compute-optimal scaling, overtraining small models, emergent abilities, and inference-time compute, which the Scaling Laws lesson covers in full
-      hash: 072534f8437e
+      hash: 7b9f2c649bff
     - heading: 'In-Context Learning: Learning Without Training'
       purpose: Zero-shot, one-shot, and few-shot prompting, the hypothesis that examples activate existing skills, and why example quality beats quantity
       hash: 8172cefbcfad
@@ -117,7 +117,7 @@
   sections:
     - heading: Why Not Simply Use Characters or Words?
       purpose: Why character sequences grow too long and word vocabularies miss new words, and how subword tokenization sits between them
-      hash: 984f5277dc31
+      hash: 3bc96ed50a7b
     - heading: 'BPE: The Algorithm That Conquered the World'
       purpose: How BPE learns merges from pair frequencies, why merge order makes it deterministic, and why byte-level BPE needs only 256 base symbols
       hash: 363358fe2331
@@ -129,19 +129,19 @@
       hash: 0455e5efac12
     - heading: 'Practical Aspects: Counting and Saving Tokens'
       purpose: Rules of thumb for characters per token in English and Russian, and four ways to cut prompt tokens
-      hash: e41b29306361
+      hash: ac5caafc804d
     - heading: Code Tokenization Specifics
       purpose: How camelCase and snake_case identifiers, indentation, and digits in source code split into tokens
-      hash: 6a0f1b0b58f4
+      hash: 62792ef5ad6b
     - heading: Tokenization Problems and Their Consequences
       purpose: Tokenizer fertility and its cost across languages, rare names split into fragments, and why number splitting hurts arithmetic, with calculator tools as one fix
-      hash: 6b3076620d05
+      hash: 9b88ec3850c2
     - heading: Tokenization in the Context of AI Agents
       purpose: Token costs of system prompts, tool descriptions, and growing conversation history, with three ways to manage history
       hash: f7ac3d9ed28f
     - heading: Counting Tokens and Estimating Cost
       purpose: Counting with the model's own tokenizer, cost heuristics by language, re-measuring after a tokenizer change, FIFO history trimming, and role-marker formatting
-      hash: 60764465f1e1
+      hash: 4dfeba179ff3
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 3f568a2f5957
@@ -181,16 +181,16 @@
       hash: cbb7a85d35a0
     - heading: Evolution of Context Sizes
       purpose: A table of context window sizes by model and release year, with rough page equivalents for token counts
-      hash: 8fa8df66c1c5
+      hash: 13b01e6c49ab
     - heading: Why Context Is Limited
       purpose: Quadratic attention cost, linear KV-cache growth, cache compression with PagedAttention, GQA, MLA, and quantization, and how context length drives cost
-      hash: e331f16daa46
+      hash: 2373f0ed1665
     - heading: The "Lost in the Middle" Problem
       purpose: Why models use the start and end of a context better than the middle, and five mitigations such as document reordering and citations
-      hash: 1b57b3b791fb
+      hash: 05b352763508
     - heading: Context Extension Techniques
       purpose: Sliding window and sparse attention, RoPE and ALiBi, ring attention across GPUs, and a table for choosing long context or RAG
-      hash: be5131f36d82
+      hash: 7deaa91dd2ff
     - heading: Context Management in AI Agents
       purpose: Budgeting history with FIFO truncation, summarizing older turns, and keeping messages by importance, with the two common budgeting bugs
       hash: 725caea1d1e0
@@ -244,19 +244,19 @@
       hash: a5da9fe7044f
     - heading: 'Top-k: Hard Limit'
       purpose: Top-k keeps a fixed number of candidates, which cuts good options when the model is unsure and helps mainly as a safety cap
-      hash: 00578fcc9d96
+      hash: 15232900919e
     - heading: 'Min-P: Adaptive Threshold (2024)'
       purpose: Min-p keeps tokens above a fraction of the top token's probability, with a comparison of four sampling methods on adaptivity
-      hash: 1c00f1d0e8bd
+      hash: 07c6654e5e2b
     - heading: Combining Parameters
       purpose: The order of temperature, softmax, top-k, top-p, and selection, why temperature zero bypasses the rest, batch nondeterminism, and starting combinations
       hash: b15034a09b15
     - heading: Other Important Parameters
       purpose: Reasoning-model limits on sampling, the thinking budget or effort control, max_tokens, stop sequences, and presence, frequency, and repetition penalties
-      hash: e8f1a375c07d
+      hash: 414bfe7b4d40
     - heading: Generation Parameters in AI Agents
       purpose: Suggested settings for tool selection, argument generation, chain-of-thought reasoning, and the final reply to the user
-      hash: 7604a3d1982c
+      hash: 3f80b87943c2
     - heading: Impact on Cost and Performance
       purpose: How max_tokens and stop sequences cut output cost, and a claim that temperature zero enables response caching
       hash: 0a6121abf515
@@ -301,10 +301,10 @@
       hash: 37a68bc1aaa3
     - heading: 'Reasoning Models: How They Change the API'
       purpose: How thinking tokens, effort settings, and rejected sampling parameters change requests and cost, when to use reasoning, and the arithmetic of routing between tiers
-      hash: 8000056805d4
+      hash: d966a430c4a4
     - heading: Open-Weight Models
       purpose: Open weights against open source, license checks, constraints benchmarks miss, methods from open labs, a selection table, and interview questions
-      hash: 6a404ef10e1b
+      hash: ba2e3887b92a
     - heading: 'API Structure: Common Principles'
       purpose: The messages format and its roles, the core request parameters, and the response fields a cost model and an agent loop read
       hash: 3c21a4241024
@@ -325,7 +325,7 @@
       hash: dd9d6be3506e
     - heading: Local Models
       purpose: When to self-host, desktop runners against production inference servers, and GPU memory for weights at 16-bit and 4-bit precision
-      hash: e66e6d05a898
+      hash: eb4188256091
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: f0ce480a6c2d
@@ -360,19 +360,19 @@
   sections:
     - heading: Synchronous vs Asynchronous Requests
       purpose: Why blocking calls exhaust threads, async futures and reactive streams, three backpressure strategies, and a bounded-concurrency pipeline with Reactor operators
-      hash: de77a709a4f1
+      hash: 1a09574241a9
     - heading: Streaming Responses
       purpose: Why streaming shortens perceived wait, how server-sent events deliver tokens, and when a web client needs WebSocket instead
       hash: c65da9b19d0d
     - heading: Rate Limiting and Retry
       purpose: Request and token limits, exponential backoff with jitter, Retry-After, a token bucket for proactive control, and a pointer to queueing theory
-      hash: 3db6f883290e
+      hash: 6bf8d43a1919
     - heading: Caching
       purpose: Exact-match and semantic caching, a table of cosine thresholds by hit rate and false-positive risk, invalidation methods, and provider prompt caching
-      hash: af65d2028c81
+      hash: b84f18cfa5ea
     - heading: Cost Optimization
       purpose: Routing queries by complexity to cheaper models, compressing prompts, and batch APIs for work that can wait
-      hash: 18faa45a3486
+      hash: 0d8ef61baade
     - heading: Error Handling
       purpose: Five API error types and the response to each, the circuit breaker's three states, and fallbacks including a stale cache
       hash: cc8f6417515e
@@ -415,19 +415,19 @@
   sections:
     - heading: Beyond the Classic Transformer
       purpose: Quadratic attention and dense computation as the limits behind two paths, sparse experts and state space models, plus hybrids
-      hash: 71a3a7caf75e
+      hash: 1a2f06c82fed
     - heading: 'Mixture of Experts: Sparse Computation'
       purpose: How a router sends each token to top-k experts, Mixtral and DeepSeek designs, load balancing methods, and the cost of expert parallelism
-      hash: 3e0607d954b0
+      hash: 58a207a5577d
     - heading: 'State Space Models: Linear Complexity'
       purpose: How SSMs keep a fixed-size state, Mamba's input-dependent selection, Mamba-2's duality with attention, RWKV, and where SSMs or Transformers win
-      hash: eb14abaf3c34
+      hash: d9306bbf3b16
     - heading: 'Hybrid Architectures: The Best of Both Worlds'
       purpose: Why hybrids mix SSM and attention layers, Jamba's design, three hybrid patterns, and a selection guide by task, hardware, team, and risk
-      hash: f95e72055586
+      hash: ccea433bace3
     - heading: Practical Implications for the AI Lead
       purpose: How context-length mix, infrastructure, and team skill decide the choice, the quantities that move cost, an illustrative comparison table, and trends through 2025
-      hash: 5a9c66c9dbe1
+      hash: 5b899ee764df
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: fb67fa8374d9
@@ -464,28 +464,28 @@
   sections:
     - heading: When Bigger Really Is Better
       purpose: Why predictable scaling turned model training into planning, and the budget, size, data, and capability questions it answers
-      hash: 90a8a43d4f94
+      hash: 0b4e52932bce
     - heading: Original OpenAI Scaling Laws
       purpose: Kaplan's power laws for loss against parameters, data, and compute, smooth extrapolation, diminishing returns, and the size-first strategy behind early large models
       hash: b9cd13194514
     - heading: 'Chinchilla: Rethinking Optimal Scaling'
       purpose: Why Chinchilla found earlier models undertrained, the equal scaling of parameters and tokens, and when overtraining a small model beats compute-optimal training
-      hash: 4a40396af371
+      hash: 523b73741788
     - heading: 'Emergence: Qualitative Leaps During Scaling'
       purpose: Reported emergent abilities with their thresholds, phase-transition and metric-artifact explanations, advice to use continuous metrics, and grokking
       hash: 3996d2dac844
     - heading: Scaling Laws for Downstream Tasks
       purpose: How task metrics scale, a five-step sizing procedure for one's own task, limits of scale, and fine-tuning saturation with LoRA rank guidance
-      hash: 48f44e88aaff
+      hash: eacf7707ae04
     - heading: Practical Implications for Architectural Decisions
       purpose: Step-by-step sizing for a new or existing model, the break-even arithmetic of overtraining, and a decision matrix for model, data, and compute
-      hash: c4e9f9562c14
+      hash: 9f36e4db4a4f
     - heading: 'Scaling Laws 2.0: Modern Developments'
       purpose: Test-time compute as a scaling dimension, how providers exposed it, when it beats a larger model, self-consistency, GRPO, and distillation into small models
-      hash: a4d075ec5511
+      hash: c5bde5c33f0c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 38043a12fc5d
+      hash: d39cc0275695
 - id: interpretability
   kind: lesson
   source_path: 01_LLM_Fundamentals/09_Interpretability.md
@@ -522,28 +522,28 @@
       hash: 235c5e6aac1c
     - heading: 'Circuits: Computational Units in Transformers'
       purpose: Circuits as neuron groups with one function, induction heads as a two-head copying mechanism, and name mover, negative, and backup heads
-      hash: ed24599304ac
+      hash: 5478e1a494a1
     - heading: 'Superposition: How Models Store More Than They Can'
       purpose: The hypothesis that sparse features share dimensions with small interference, and why this causes concept confusion and hard-to-read neurons
       hash: 3c031eeb893f
     - heading: 'Sparse Autoencoders: Decoding Superposition'
       purpose: SAE architecture and loss, dead features and shrinkage, findings and steering from Scaling Monosemanticity, limits, and the faithfulness of reasoning chains
-      hash: f7cd5363c5d5
+      hash: 70bbac9fcf0f
     - heading: 'Probing: What the Model "Knows"'
       purpose: Training a small classifier on hidden states, rough accuracy thresholds for reading it, what probes have found, and why presence does not show use
-      hash: cbe8902d1e63
+      hash: d40531e6ed1e
     - heading: 'Activation Patching: Causal Analysis'
       purpose: Patching activations between clean and corrupted runs to find causal components, the indirect object example, a five-step method, and logit and tuned lenses
-      hash: 718f290fa5ff
+      hash: bd02f683a66b
     - heading: Connection to Alignment and Safety
       purpose: Safety uses such as deception detection and surgical correction, three worked scenarios, a monitoring workflow, and the limits of present methods
-      hash: 2c221fb18550
+      hash: c1ac198208c0
     - heading: Practical Applications
       purpose: Interpretability for error diagnosis, prompt design, and choosing layers for LoRA, and steering features at inference with care
       hash: a9da767bd3de
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 2ef75ccb00df
+      hash: 4b41250a480f
 - id: implementation-from-scratch
   kind: lesson
   source_path: 01_LLM_Fundamentals/10_Implementation_from_Scratch.md
@@ -582,10 +582,10 @@
       hash: 2b95f32f3c42
     - heading: 'Tokenizer: Byte Pair Encoding'
       purpose: BPE training by merging frequent pairs, deterministic encoding by merge order, and vocabulary size as a hyperparameter
-      hash: 060aa1f9da6e
+      hash: 3433007371c1
     - heading: Layer Normalization
       purpose: Why LayerNorm suits sequences better than BatchNorm, and RMSNorm as LayerNorm without mean subtraction
-      hash: 6684582c4e5d
+      hash: 637950221c12
     - heading: Feed-Forward Network
       purpose: The position-wise FFN with its usual four-times width, and the gated three-matrix SwiGLU variant
       hash: 8169b6e63d31
@@ -594,19 +594,19 @@
       hash: e4692ea6d61e
     - heading: Gradient Checkpointing
       purpose: Recomputing activations from saved checkpoints, the square-root-of-layers schedule, and its roughly one-third compute overhead
-      hash: acbc18199b7c
+      hash: 8663a9a64b39
     - heading: Mixed Precision Training
       purpose: Bit layouts of FP32, FP16, BF16, and TF32, why BF16 suits LLM training, loss scaling for FP16, and which tensors stay in FP32
-      hash: 1028cb1786b1
+      hash: b67aeaf1f026
     - heading: Flash Attention and IO-Awareness
       purpose: Why naive attention is bound by memory transfers, tiling in on-chip SRAM with online softmax, and the reported gains of later versions
-      hash: 13c836dfacaf
+      hash: 7bf68005c432
     - heading: Text Generation
       purpose: The autoregressive loop with temperature and top-p sampling, and the top-p procedure step by step
       hash: 0bc3b0d4fb35
     - heading: Interview Tips
       purpose: Four typical interview questions with expected answer points, and red flags interviewers watch for
-      hash: c77402a988cf
+      hash: aeed67488a3d
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: e6b818212d5e
@@ -652,7 +652,7 @@
       hash: 2eff9e412857
     - heading: Anatomy of an Effective Prompt
       purpose: The five parts of a prompt, role and context, instructions, separated input data, output format, and examples
-      hash: 9f40dc3b1778
+      hash: a97cf93547a2
     - heading: Basic Prompting Techniques
       purpose: When zero-shot, few-shot, and chain-of-thought prompting fit, and why reasoning models need no step-by-step instruction
       hash: 45fb9d7f3caa
@@ -670,7 +670,7 @@
       hash: 52cd662b6b43
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: b7a8da016304
+      hash: 75b99435b66c
 - id: advanced-prompting
   kind: lesson
   source_path: 02_Prompt_Engineering/02_Advanced_Prompting.md
@@ -709,10 +709,10 @@
       hash: bdf93ca963ad
     - heading: 'Tree of Thoughts: Exploring the Solution Space'
       purpose: Thought generation, evaluation, search, and backtracking over a tree, branch factor and pruning, the MCTS link, and when it is worth the cost
-      hash: b74e48446e78
+      hash: 7894a5139479
     - heading: 'Chain-of-Thought Without Prompting: The o1 Era'
       purpose: How reasoning models trained with RL think without being asked, when to use them over explicit CoT, and how prompting them differs
-      hash: 6235f0db17e8
+      hash: d5b0a83a98ca
     - heading: 'ReAct: Merging Reasoning and Actions'
       purpose: The thought, action, and observation cycle, why explicit thoughts between tool calls help, and ReAct as the base agent pattern
       hash: 4f26747c2a31
@@ -721,16 +721,16 @@
       hash: 09ec75630839
     - heading: 'Role-Based Prompting: Expert Roles'
       purpose: The parts of a detailed expert role, and multi-role analysis that runs one task through separate specialist perspectives
-      hash: 501342115cd5
-    - heading: 'Structured Output: Guaranteed Formats'
+      hash: 49784a765903
+    - heading: 'Structured Output: Schema Guarantees and Their Limits'
       purpose: Prompt techniques for parseable output, JSON Schema, interfaces, examples, and explicit instructions, against native structured output support
-      hash: 0cc030918be5
+      hash: af3d688dec9c
     - heading: 'Prompt Chaining: Decomposing Complexity'
       purpose: Splitting a task into chained prompts, gains in modularity and debugging, and costs in error accumulation and latency
       hash: 2f529673e59c
     - heading: Practical Prompt Examples
       purpose: Worked ReAct, tree of thoughts, and self-consistency prompts, with a note on when each applies
-      hash: 2cf29aba9a61
+      hash: d0b2b60a5539
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 16e314ffb2df
@@ -771,10 +771,10 @@
       hash: c9d34f9b7d2c
     - heading: 'System Prompt: The Agent''s Constitution'
       purpose: The five sections of an agent system prompt, its link to Constitutional AI, five agent principles, a conflict priority order, and a self-check
-      hash: 8474fc3af629
+      hash: 8f044c816cea
     - heading: 'Role-Based Design: Context Determines Structure'
       purpose: How prompts differ for code, data analysis, and customer support agents, including concrete escalation triggers and limits on promises
-      hash: 3e11003d4232
+      hash: 147ea560244b
     - heading: 'Tool Descriptions: The Art of Precision'
       purpose: What a tool description states, figures on how its parts and length affect selection, negative examples, tool hierarchies, and consistent format
       hash: 1f55be58e85d
@@ -789,7 +789,7 @@
       hash: e9a0fafcbee0
     - heading: Anti-Patterns in Agent Prompts
       purpose: Four agent prompt anti-patterns with fixes, and before and after rewrites for tool criteria, failure handling, and overloaded prompts
-      hash: c89e69ba73de
+      hash: 9e5b29e85338
     - heading: 'Prompt Injection Resistance: Protecting Agent Systems'
       purpose: Why agents are exposed, four attack types, prompt-level defenses such as separation and sandwiching, and architectural controls like least privilege
       hash: 77d3035b4094
@@ -837,10 +837,10 @@
       hash: 07e71df96fa3
     - heading: A/B Testing of Prompts
       purpose: Comparing prompt versions on live traffic, the metrics to collect, significance rules, and a worked support-agent example weighing quality against token cost
-      hash: e107752fa365
+      hash: 673d164d2a91
     - heading: Token Optimization
       purpose: Illustrative token cost arithmetic, four reduction techniques, the risk of cutting before quality is reached, and including context per request
-      hash: 5d1e96fdd9b9
+      hash: 0e8a577d89e7
     - heading: Prompt Versioning
       purpose: Why prompts need version control, a versioning schema with lineage, and source in Git with active versions in a fast store
       hash: 326bec9bb51c
@@ -849,25 +849,25 @@
       hash: ea6aa953f7ba
     - heading: Automatic Optimization
       purpose: Model-driven prompt search with APE, Reflexion, textual-gradient APO, and EvoPrompt, plus the limits of automated optimization
-      hash: ca19de6ee663
+      hash: f4c838a08730
     - heading: 'DSPy: Programmatic Prompt Optimization'
       purpose: DSPy signatures, modules, and optimizers, how BootstrapFewShot, MIPROv2, COPRO, and GEPA work, and which to choose by bottleneck
-      hash: 6ca0518c40e8
+      hash: 48a36a4358ff
     - heading: 'Prompt Compression: Reducing Size Without Losing Quality'
       purpose: LLMLingua token pruning, rephrasing, and trained gist tokens, and when compression justifies its quality risk
       hash: 5ec12b12561d
     - heading: Self-Critique and Self-Refinement
       purpose: The generate, critique, and refine loop, where it helps, and why a model critiquing itself repeats its own errors
-      hash: 27a17a96236a
+      hash: e216dcece155
     - heading: Prompt Sensitivity and Robustness
       purpose: Why small wording and order changes shift results, four sources of instability, techniques for stable prompts, and perturbation testing
-      hash: 7c07b5741fb8
+      hash: 8a5c4967ffb7
     - heading: Prompting vs Fine-Tuning
       purpose: Prompting against fine-tuning on speed, cost, quality, and data needs, when each fits, and a hybrid path between them
-      hash: d31efbef3741
+      hash: ac4950f89dd3
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 91bf9cc3d430
+      hash: b31dad779ab8
 - id: context-engineering
   kind: lesson
   source_path: 02_Prompt_Engineering/05_Context_Engineering.md
@@ -907,10 +907,10 @@
       hash: ba7d9e0f5eb3
     - heading: The Lost-in-the-Middle Problem
       purpose: Why position in the context changes what the model uses, and where to place instructions, constraints, and retrieved documents
-      hash: 4d8733ef0f46
+      hash: 276b008d748f
     - heading: Four Context Engineering Strategies
       purpose: Write, select, compress, and isolate, each with its problem and techniques, including file memory, reranking, hierarchical summaries, and agent splits
-      hash: 4716fddbbc48
+      hash: ac8924f58ffd
     - heading: Context Engineering for Different Tasks
       purpose: How the four strategies apply to a customer support agent and to a code assistant
       hash: 18bcedf9c368
@@ -922,16 +922,16 @@
       hash: e451b54f0dd6
     - heading: MCP as Context Engineering Infrastructure
       purpose: How MCP resources, tools, and prompts map to the strategies, and agentic search, where the agent plans and iterates its own retrieval
-      hash: b021e292fb54
+      hash: 3dae34eb8a58
     - heading: Karpathy's Context Hierarchy
       purpose: Four context levels from system prompt to long-term memory, with the update rate and the caching, compression, or persistence each needs
       hash: 792041c8f8fe
     - heading: Self-Directed Context Engineering
       purpose: Agents that manage their own context through editable memory, automatic compaction, offline memory rewriting, mid-conversation system records, and focused sub-agents
-      hash: b64cb3e911b5
+      hash: 5a9112a39b58
     - heading: Token Budget Management
       purpose: Just-in-time tool loading by an outside selector or by model-side tool search, a budget for tool descriptions, and three filter types
-      hash: 5318dd157921
+      hash: abc607efcc0b
     - heading: Production Context Patterns
       purpose: Header deduplication, per-intent tool loading, conversation compaction, semantic caching, and progressive disclosure as five cost-cutting patterns
       hash: d3d184a92972
@@ -940,13 +940,10 @@
       hash: 568a17658c63
     - heading: The LLM Wiki Pattern
       purpose: Compiling sources into a model-maintained wiki with ingest, query, and lint operations, and when it beats or loses to RAG
-      hash: 7713e291128c
-    - heading: Related Topics
-      purpose: Pointers to the lessons on prompt optimization, RAG, multi-agent systems, memory, and MCP
-      hash: f83cd512fb32
+      hash: e5b9e8a7c125
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 36c175045664
+      hash: 503e95e89376
 
 # Module 03: AI Agents Core
 
@@ -985,7 +982,7 @@
       hash: fe251976ce41
     - heading: A Decision Procedure for Choosing the Formulation
       purpose: Ten ordered steps from naming the output to checking contamination and who built the benchmark
-      hash: 864bbca5684c
+      hash: ac179566fc0e
     - heading: Six Roles for the Language Model
       purpose: Solver, modeler, interface, search operator, context provider, or absent, and why the product need not inherit the assistant's loop
       hash: 2948b860280a
@@ -1000,7 +997,7 @@
       hash: 71d5ae86c09d
     - heading: 'Optimization: The Model Formulates and the Solver Solves'
       purpose: Why the model writes the formulation and a solver solves it, with evidence on direct solving, evolutionary search, and solver statuses
-      hash: 78de8115acb1
+      hash: 8ab13fe71baa
     - heading: 'Causal Questions: Identification Before Estimation'
       purpose: Estimand, graph, identification, estimation, and refutation in that order, and the four artifacts called an explanation
       hash: 75fed4bdb1ab
@@ -1055,7 +1052,7 @@
   sections:
     - heading: From Chatbots to Autonomous Systems
       purpose: Defines an AI agent and maps the BDI model's beliefs, desires, and intentions onto context, goals, and plans
-      hash: c38b2590996c
+      hash: 05c3cfde8b95
     - heading: 'Chatbot vs AI Agent: Fundamental Differences'
       purpose: Four limits of a plain chatbot, and how agents inherit STRIPS, PDDL, and HTN planning while giving up its formal guarantees
       hash: c0cf40bf7236
@@ -1064,7 +1061,7 @@
       hash: 24b69b29a549
     - heading: Levels of Autonomy
       purpose: Human-in-the-loop, semi-autonomous, and fully autonomous modes, a risk score from impact, error probability, and irreversibility, and criteria to raise or lower autonomy
-      hash: 394da0fa4565
+      hash: 761f5ea744ed
     - heading: Agent Components
       purpose: Brain, memory, tools, and orchestrator, and how a task passes between them on each iteration
       hash: 38238996cc1f
@@ -1073,13 +1070,13 @@
       hash: b21c27e76851
     - heading: Advantages and Limitations of AI Agents
       purpose: Five advantages, and five risks (hallucination, limited context, cost, unpredictability, security), each with mitigations
-      hash: bcbc91f1a0df
+      hash: a9fa827650be
     - heading: When to Use Agents (and When Not To)
       purpose: Signs that a task suits an agent, cases where one model call or plain code is enough, and framing the problem first
       hash: bf47a2dcc862
     - heading: Iterative Approach to Building Agents
       purpose: Five build levels (augmented LLM, tools, memory, reasoning patterns, multi-agent), each measured before the next is added
-      hash: 478ce55ccd6c
+      hash: ce1eb4f0c36e
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: efb02deb93b0
@@ -1118,46 +1115,46 @@
       hash: c2110f39efef
     - heading: 'ReAct: Reasoning and Acting as a Unified Process'
       purpose: The thought, action, observation cycle, why it is transparent and cheap, and why it loops, cannot plan ahead, and never learns
-      hash: 3cc67efcabd8
+      hash: 26a6e941d9fd
     - heading: 'Plan-and-Execute: Think First, Then Act'
       purpose: A planner and an executor with replanning on failure, and four advantages weighed against four costs such as plan fragility
       hash: 90714b808280
     - heading: 'Reflexion: Learning Through Self-Analysis'
       purpose: Actor, evaluator, and reflector with a memory of lessons, five conditions where reflection pays, and its reading as in-context meta-learning
-      hash: 3c416a29a2ca
+      hash: c867fae8eda5
     - heading: 'LATS: Exploring the Solution Space'
       purpose: Tree search over agent states with expansion, evaluation, and backpropagation, UCB balancing, three rollout strategies, value functions, and when the cost is justified
-      hash: 43ded6af922e
+      hash: 25e50a75fc8e
     - heading: Advanced Reasoning Techniques
       purpose: Tree-of-Thought with BFS, DFS, and beam search, MCTS, Graph-of-Thought, ReWOO, built-in reasoning versus explicit search, and self-consistency voting
-      hash: bff25c7b4df9
+      hash: c01bcd2d48be
     - heading: The Augmented-LLM Progression (Anthropic, 2024)
       purpose: Augmented LLM, workflows, and agents as three levels, the rule to start at the lowest that works, and when multi-agent cost is justified
-      hash: d1f0dd986740
+      hash: b0ae8879ad18
     - heading: Agent Loop Essentials
       purpose: Worked loops for three architectures, then iteration caps in code, loop detection, circuit breakers, checkpointing, graceful degradation, and fan-out and fan-in
-      hash: 8581312c9511
+      hash: bcbf762d83ff
     - heading: 'The Karpathy Loop: An Optimization Pattern'
       purpose: Autoresearch as a ReAct loop that needs file access, one testable metric, and a fixed time limit, and its uses outside ML
       hash: c45eb66fb3ae
     - heading: 'Cognitive Architectures: Inspired by the Human Mind'
       purpose: ACT-R and SOAR concepts such as activation, impasses, and chunking mapped onto agent memory and prompts, and when long-lived agents justify them
       hash: 20321bcc4a0c
-    - heading: 'Agent-Computer Interface (ACI): A New Paradigm from Anthropic'
+    - heading: Agent-Computer Interface (ACI)
       purpose: Three ACI principles (AI affordances, structured over visual data, semantic actions) and when GUI-level access beats a plain API tool
-      hash: 9eac14b1dbc9
+      hash: 8976717324ef
     - heading: 'Choosing an Architecture: Practical Recommendations'
       purpose: Five selection criteria mapped to architectures, four hybrid combinations, and a five-step workflow that starts with ReAct and adds layers on evidence
-      hash: 34d8f3e0c73c
+      hash: 52bde428a55d
     - heading: The Execution Plane Is a Separate Layer
       purpose: Runtime per operation, failures reproduced from the whole run, training in the production harness, persistent environments as stateful resources, with dated vendor cases
-      hash: 8ce7b11dabe2
+      hash: 821fac36854d
     - heading: Architecture Comparison Table
       purpose: Eight architectures compared on complexity, planning, learning, and the tasks each fits best
       hash: f4169218f696
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 3a1985c21f54
+      hash: 77642ae85876
 - id: tool-use
   kind: lesson
   source_path: 03_AI_Agents_Core/03_Tool_Use.md
@@ -1192,16 +1189,16 @@
       hash: 5f4515833430
     - heading: Anatomy of a Tool
       purpose: Name, description, parameter schema, and execution function, how to write descriptions with limits and examples, and constrained decoding for schema-valid calls
-      hash: 751c62edc600
+      hash: 73bc04919807
     - heading: Types of Tools
       purpose: Retrieval, action, and computation tools, with a criticality gradient for confirmations and idempotency for safe retries
-      hash: ba8f91080e9f
+      hash: 42efeefa4f42
     - heading: Tool Selection Strategies
       purpose: Factors and errors in tool selection, plugin bundles, semantic search, hierarchies, adaptive selection, forcing a call, and when parallel calls are safe
       hash: 13e427278e77
     - heading: Execution and Error Handling
       purpose: The executor as a protective layer with risk classes, policy before the handler, and caller identity, a plain Java executor sketch that treats a timed-out write as an unknown outcome, then retries, fallbacks, and result truncation
-      hash: e460fc7a84b7
+      hash: c98351f06377
     - heading: Tool Security
       purpose: Least privilege and RBAC per tool, layered sandboxing with resource limits, four kinds of input validation, and audit logging with anomaly alerts
       hash: 710af4c8ee78
@@ -1213,7 +1210,7 @@
       hash: ad43d968e2fa
     - heading: Tool-Integrated Reasoning (2024-2025)
       purpose: Reasoning models that call tools inside the reasoning chain, the tool design this favors, and when a ReAct loop still fits better
-      hash: 31ca5d2f0dab
+      hash: 2cd5a3c0a79b
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 0f2e7afc9897
@@ -1261,16 +1258,16 @@
       hash: 497adf38be87
     - heading: Planning with LLMs
       purpose: Why language models can plan from natural language, the five parts of a planning prompt, and how to validate and reorder generated plans
-      hash: 07a7f61285ec
+      hash: 6a3c817555b6
     - heading: Relationship Between Planning and Reinforcement Learning
       purpose: Model-free and model-based RL as analogies for agents, the LLM as an unverified world model, MCTS, and which approach suits which task
       hash: 7890efa67dbf
     - heading: Adaptive Planning
       purpose: Four replanning strategies with when to use and avoid each, incremental refinement, and when a reasoning model can plan internally
-      hash: fcf28d639b8d
+      hash: b8fe3fcd9189
     - heading: Parallel Execution
       purpose: Three kinds of step dependency, a leveled DAG for parallel steps, fail-fast and fail-safe policies, and the limits on concurrency
-      hash: bdcd76abd393
+      hash: fca5216130d2
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 926534175a65
@@ -1311,13 +1308,13 @@
       hash: 341ca8b443df
     - heading: 'MemGPT: Virtual Context Management (Historical Reference)'
       purpose: Context as RAM and external storage as disk, with the model paging memory through tool calls, and which of its ideas lasted
-      hash: c1cf86f1d0b6
+      hash: dbad0af98d08
     - heading: Memory Storage Decision Guide
       purpose: Seven deployment scenarios mapped to file, SQL, pgvector, vector database, embedded, or MCP-exposed storage, and a start-simple decision flow
       hash: 3983d6c232f3
     - heading: 'Letta: From MemGPT Concept to Production Memory'
       purpose: Letta's three tiers with agent-edited blocks, Mem0 extraction, Zep's temporal graph, hybrid stores, offline consolidation, and why memory benchmark scores do not rank them
-      hash: 9894a869d9cd
+      hash: 8aa8c723c726
     - heading: Choosing Memory by Requirements
       purpose: Seven requirement questions (scope, structure, write authority, retrieval, privacy, consistency, measured failure) that point to a design, often a relational store
       hash: ce3fa35ccbcd
@@ -1335,10 +1332,10 @@
       hash: 980b762b997d
     - heading: Persistence and Storage
       purpose: Trade-offs among vector databases, pgvector, embedded stores, SQLite, document stores, and JSON files, the fields of a memory item, and scaling techniques
-      hash: 85ffb0e5c51b
+      hash: 3b27a3e564a4
     - heading: Production Memory Patterns (2024-2025)
       purpose: File-based memory in project and user files for developer agents, and MCP resources and tools as a backend-agnostic memory interface
-      hash: 6472149010c5
+      hash: 25ea75e9e12f
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 81536a0c2725
@@ -1376,10 +1373,10 @@
       hash: dcba4332695b
     - heading: 'Claude Computer Use: Architecture and Capabilities'
       purpose: The computer, text editor, and bash tools, the screenshot-to-action loop, OSWorld and WebArena trends with their caveats, and tool versions tied to models
-      hash: 9199263e2693
+      hash: 7ceba3f363a8
     - heading: 'Screen Understanding: How Models "See" UI'
       purpose: How vision models process screenshots, four sources of coordinate error and four fixes, how OSWorld scores tasks, and accessibility trees, hybrids, and WebMCP
-      hash: ce3cc4b98fe0
+      hash: a68fd9523e31
     - heading: Capabilities and Limitations
       purpose: Repetitive tasks, visible feedback, and exploration as strengths, and speed, coordinates, missing state, unusual UI, and misread elements as limits
       hash: b4a197d8cf69
@@ -1388,7 +1385,7 @@
       hash: 94a0e4a276c8
     - heading: Early Adopters and Use Cases
       purpose: Companies named at launch, and four use cases (legacy systems, testing, one-off data entry, documentation) with their limits
-      hash: 3f0acac856bc
+      hash: 9b303cf97cbd
     - heading: Computer-Use Environments and Dated Examples
       purpose: Four environments with what each suits and the main risk to control, and dated product examples
       hash: 1760aca21c58
@@ -1400,7 +1397,7 @@
       hash: 03bd3ca14997
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: da0f5b9ef89b
+      hash: 3e140923cf8b
 - id: code-generation-agents
   kind: lesson
   source_path: 03_AI_Agents_Core/07_Code_Generation_Agents.md
@@ -1432,7 +1429,7 @@
   sections:
     - heading: Evolution of AI in Software Development
       purpose: The path from autocomplete to agents that solve whole tasks, and why saturated benchmarks could not rank the top systems
-      hash: c25e309890c5
+      hash: 0c1d70e408f5
     - heading: 'Theoretical Foundations: Program Synthesis'
       purpose: Code generation as program synthesis from four specification types, programming by example and its failure modes, and the contrast with compilers
       hash: df762dc05c6b
@@ -1441,10 +1438,10 @@
       hash: 2904f166a0a4
     - heading: Autonomous Coding Agents
       purpose: Hosted, terminal, and cloud sandbox agents and what each fits, and four patterns worth copying (sub-agents, checkpoints, hooks, scheduled routines)
-      hash: 393c5adf36ff
+      hash: 83ee34e2011f
     - heading: 'Benchmarks: Measuring Progress'
       purpose: How SWE-bench builds and scores tasks, how Verified and Pro saturated or broke, why a score needs its harness, and HumanEval and MBPP
-      hash: ded659bcee60
+      hash: 0b3c4f4b7be2
     - heading: Coding Agent Architecture
       purpose: The plan, edit, test, debug loop, stop conditions under an acceptance contract, context indexing strategies, plan types, and the core tool set
       hash: 0132df912d70
@@ -1459,16 +1456,16 @@
       hash: 30e103234139
     - heading: 'Terminal Agents: A New Category'
       purpose: Why terminal agents reach the whole repository, account-based access as an operational risk, Aider's architect and editor split, and five ownership questions for buyers
-      hash: 0102534d7d4f
+      hash: 73fa4b5b119c
     - heading: Multi-Agent Coding
       purpose: Dated examples of parallel coding agents, when multiple agents help versus one, and how synchronous and asynchronous agents divide work
       hash: 039d1ce03ccd
     - heading: The "1000x Developer" Reality
       purpose: Measured productivity gains as modest and conditional, the orchestrator role, and a dated case of usage-based tools exhausting a budget
-      hash: b0eb15d7ef59
+      hash: dab8d1c2413f
     - heading: AI Coding Agent Supply Chain Security
       purpose: Hallucinated package attacks and mitigations, pins versus verification, the workspace as untrusted host input, AI-to-AI review, and MCP description injection
-      hash: 8112b9c929e4
+      hash: 5cd066914f10
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 622126557dbe
@@ -1507,13 +1504,13 @@
       hash: 4cce352d19ac
     - heading: Data Collection for PRM
       purpose: Why step labels are costly, the three-symbol human protocol from Let's Verify Step by Step, synthetic and rollout-based labels, and best-of-N evaluation
-      hash: e1c31388db3f
+      hash: 9a64e04d9f7a
     - heading: PRM in Inference-Time Search
       purpose: PRM scores in beam search and MCTS, reasoning models trained without a learned PRM, and when to pick verifiers, GRPO, or a neural PRM
       hash: e088fb2b18ff
     - heading: Verification of Reasoning Steps
       purpose: Where formal step checks exist versus a neural PRM, four meanings of a correct step, and calibration checked with a reliability diagram
-      hash: 6cb904a2b16d
+      hash: f5def6277cb8
     - heading: Reward Hacking in Agents
       purpose: Three forms of PRM reward hacking, Goodhart's law behind them, and five mitigations such as KL penalties, ensembles, and adversarial evaluation
       hash: 283dbc8f2d2d
@@ -1539,7 +1536,7 @@
     - agentic RAG
     - voice agents
     - browser automation
-    - 80/20 production pattern
+    - deterministic steps first
     - Karpathy Loop
     - deep research
     - semantic layer
@@ -1557,46 +1554,46 @@
   sections:
     - heading: From Theory to Practice
       purpose: Frames the lesson as a map of agent use cases, with a warning against agents where one API call suffices
-      hash: 3b2334b33b7e
+      hash: 095cffdfb219
     - heading: Taxonomy of AI Agent Applications
       purpose: Twelve application categories with a maturity label, example companies, and the factor that decides success in each
-      hash: 52a7a4a5bd1b
+      hash: d054d8fb8f6a
     - heading: 'Coding Agents: The Dominant Category'
       purpose: Four reasons coding suits agents (verifiable output, rich tooling, clear decomposition, high return), named products, and four architectural patterns
-      hash: da155ed5b181
+      hash: 1a1d5d9fb6c7
     - heading: 'Agentic RAG: Intelligent Search'
       purpose: How agentic RAG adds query formulation, relevance checks, and reformulation to retrieval, with router and multi-agent patterns
-      hash: 9d3e51f5d0d1
+      hash: 18ac3abdc53b
     - heading: 'Workflow Automation: Agents in Business Processes'
       purpose: No-code workflow platforms with agent steps and three typical uses in customer service, sales pipelines, and document processing
-      hash: 97de5e3e3ddc
+      hash: b08a05a646c8
     - heading: 'Voice Agents: The Natural Interface'
       purpose: Latency as the barrier for voice agents, the speech-to-text, model, speech synthesis, and turn detection stack, and support and scheduling uses
-      hash: c677c4844a78
+      hash: ea1d9a6143f6
     - heading: 'Computer Use Agents: Full Control'
       purpose: Screen-level control as a universal interface, its latency, positioning, and recovery problems, and when it is or is not justified
-      hash: 78e363b18f68
+      hash: 84135f8cdb7d
     - heading: Browser Automation Agents
       purpose: Browser agents that re-reason each step, cache selectors, or read accessibility snapshots, and the hybrid of deterministic steps with AI fallback
-      hash: 9d82949f791d
+      hash: 372d094b581e
     - heading: Automated Research Agents (The Karpathy Loop)
       purpose: An agent that edits code against one metric under a fixed time limit, its uses outside ML, and why the score must resist gaming
-      hash: 2fbe9d6c822a
+      hash: f3e7ccceb806
     - heading: 'Deep Research Agents: Autonomous Investigation'
       purpose: Agents that plan sub-questions, search, verify across sources, and write cited reports, and how they differ from agentic RAG
-      hash: 5e8a56b0b656
+      hash: 527d444c00e9
     - heading: Internal Enterprise Agents
       purpose: Code review agents per concern, data analysis agents that query a governed metric layer, and internal employee assistants with identity and audit
-      hash: 98c9f09f37f3
+      hash: 16753984dc9f
     - heading: No-Code/Low-Code Agent Builders
       purpose: Visual workflow builders and AI app builders compared by self-hosting and database handling, and the security review generated apps need
-      hash: 57dfb8079368
+      hash: ebe362f6a3d3
     - heading: Choosing the Right Use Case
       purpose: Five selection criteria (verifiability, error tolerance, feedback, economics, environment cost per task) and five red flags
-      hash: 170a54f49134
+      hash: 36f3c68510f2
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: a17cce23e419
+      hash: 29dfaf147b82
 - id: resource-optimization
   kind: lesson
   source_path: 03_AI_Agents_Core/10_Resource_Optimization.md
@@ -1628,22 +1625,22 @@
   sections:
     - heading: Cost-Aware Routing
       purpose: Tiers and routing strategies, a published two-stage router and the limits of its labels, router ownership, the parts to build, and a three-way test
-      hash: 7798f3960acd
+      hash: 7045ce57b6aa
     - heading: Token Budgeting
       purpose: Why agents need token caps, a per-session allocation by component, adaptive budgets with a hard cap, and checks before and after generation
-      hash: ca84b9186303
+      hash: d46e534b6579
     - heading: Caching Strategies
       purpose: Semantic caching and where it fails, TTL tiers for responses, provider prompt caching, and why static content goes first in every call
-      hash: fcaa0dcee1af
+      hash: 6b7fd31e9de9
     - heading: Exception Handling
       purpose: Four degradation levels, retry strategies matched to error type with exponential backoff, and circuit breaker states and transitions
-      hash: cdb7e1c09d16
+      hash: 123a39579fba
     - heading: Prioritization in Multi-Agent Systems
       purpose: Resources agents compete for, four priority tiers, and round-robin, weighted fair queuing, and priority with fair share
       hash: 58bc3fb7a66f
     - heading: Rate Limiting
       purpose: Example limits on calls, tokens, and daily cost, per-tier user limits, and staged warnings, throttling, queuing, and rejection near the limit
-      hash: 9033c0f86790
+      hash: 7d2843c11de0
     - heading: Monitoring Cost
       purpose: Four cost metrics with example alert thresholds, cost attribution dimensions, and budget alert levels that escalate to blocking
       hash: a2ad7cd0593a
@@ -1652,16 +1649,13 @@
       hash: c54bc5ea94bf
     - heading: Agent Project Economics
       purpose: Cost bands by complexity, development as a minority of three-year cost, falling prices with rising bills, build versus buy, and the 70/30 split
-      hash: e220ad0e4d10
+      hash: a35a41035e12
     - heading: 'Agent Billing: Usage Over Seats'
       purpose: Why agent loops broke flat-rate pricing, dated moves to usage-based billing, and budgeting agent execution apart from model API cost
       hash: 385098bd3b89
-    - heading: Related Topics
-      purpose: Pointers to planning, memory systems, multi-agent fundamentals, and metrics dashboards for related resource questions
-      hash: 3e24947e9433
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: b614a19dd370
+      hash: f5569ec23cc8
 
 # Module 04: Multi-Agent Systems
 
@@ -1696,7 +1690,7 @@
   sections:
     - heading: 'When Multi-Agent vs Single-Agent: The Decision Framework'
       purpose: Start with one agent, the three cases that justify more, an illustrative cost calculation, and evidence that extra agents buy search breadth
-      hash: 160fc9bcce89
+      hash: bee54a597ca2
     - heading: Why a Single Agent Is Not Enough (When Multi-Agent Is Justified)
       purpose: 'Four reasons to split work: context window saturation, conflicting cognitive modes, horizontal scaling, and deep expertise, with evidence that results depend on task structure'
       hash: be95ee7f6895
@@ -1708,7 +1702,7 @@
       hash: ea287fc76789
     - heading: Communication Protocols
       purpose: Message passing, blackboard shared state, event buses, A2A, MCP, and FIPA-ACL, with a table comparing coupling, latency, and debuggability
-      hash: 6ddee0699e86
+      hash: 0d0ddfc1a886
     - heading: Roles and Specialization
       purpose: Functional and domain specialization, each with an example system, and what manager-worker hierarchies gain and lose
       hash: 2c891f7e9e89
@@ -1720,7 +1714,7 @@
       hash: 9862209d011c
     - heading: When Multi-Agent Is Necessary
       purpose: Eight questions on context size, cognitive modes, scaling, auditability, cost, tracing, and single-agent quality, a three-of-eight heuristic, and four anti-patterns
-      hash: 6685a0abb3d0
+      hash: 39063f136f3b
     - heading: Where Multi-Agent Designs Fit
       purpose: Why survey data says little about architectures, and which task structures suit multi-agent designs or a single agent with tools
       hash: 0a4c084b7b1e
@@ -1763,34 +1757,34 @@
       hash: f3edcf3c24d9
     - heading: Choosing a Pattern
       purpose: Six selection criteria, a four-branch decision rule, and three ratio metrics with cut-offs for coupling, single-point-of-failure risk, and expertise overlap
-      hash: 20b60a717797
+      hash: 72461821432f
     - heading: Supervisor Pattern
       purpose: One manager distributes subtasks to workers and assembles the answer, with simplicity and visibility traded against a single point of failure
       hash: 3fd73733f9a9
     - heading: Hierarchical (Manager-Worker)
       purpose: Multi-level decomposition with spec-driven development and code review examples, and evidence that imposed roles add little unless the work is partitioned
-      hash: cded3a704ced
+      hash: a5aa71d4fe7c
     - heading: Peer-to-Peer Collaboration
       purpose: 'Agents coordinate without a central authority: more fault resilience, harder global consistency, and a risk of duplicated work'
       hash: 619c0a9ddcd6
     - heading: Debate Pattern
       purpose: Proposer, critic, and judge roles, mixed evidence on whether debate beats one agent, and the cost of voting ensembles against debate
-      hash: 618a84380ea3
+      hash: 1887333cb41e
     - heading: Swarm Intelligence
       purpose: Stigmergy, emergence, and self-organization for search in poorly structured spaces, the debugging cost, and how OpenAI Swarm's handoffs passed into the Agents SDK
-      hash: 1057bcf1544c
+      hash: 3134c2105c0b
     - heading: Mixture of Experts
       purpose: A router sends each task to one narrow expert agent, so routing quality decides the result, with aggregation across experts as the costlier alternative
       hash: 6ba3ac15a23e
     - heading: Handoff / Pipeline Pattern
-      purpose: Sequential stages with defined inputs and outputs as the most deterministic and debuggable pattern, its blocking and feedback-loop limits, and quality gates
-      hash: 7f1541fcdf8b
+      purpose: Sequential stages with defined inputs and outputs as a fixed, inspectable control flow that is easy to debug, its blocking and feedback-loop limits, and quality gates
+      hash: 21c2b01f030b
     - heading: Fan-Out/Fan-In
       purpose: Parallel dispatch to specialists with barrier synchronization, four common applications, aggregation strategies at the fan-in node, and the cost-for-latency trade
-      hash: bc0a1fd018be
+      hash: 07b561e69550
     - heading: When Single-Agent Suffices
       purpose: A reminder to confirm multi-agent is justified first, with the measured token multiple and the three boundaries that justify it
-      hash: 6a2d1bfd5b9f
+      hash: a64268a31846
     - heading: Pattern Selection Framework
       purpose: A table comparing six patterns on complexity, rough cost, latency, debuggability, and fault tolerance, plus five decision shortcuts
       hash: eb7b616e7755
@@ -1859,7 +1853,7 @@
       hash: 121649fb1fb5
     - heading: Scaling
       purpose: Vertical, horizontal, sharded, and automatic scaling, with measured evidence that adding agents to shared work lowered merged output
-      hash: b30b4ef21d95
+      hash: bde275e198d2
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 967e4f308413
@@ -1904,10 +1898,10 @@
       hash: 3fd9ce6c27fd
     - heading: 'AutoGen: Multi-Agent Dialogue from Microsoft'
       purpose: Group-chat agents, automatic turn-taking and its loop risk, and the event-driven, typed-message redesign that carried into Microsoft's successor framework
-      hash: '259915384662'
+      hash: e6720abb1054
     - heading: 'CrewAI: Role-Based Collaboration'
       purpose: Roles and tasks, sequential, hierarchical, and Flows execution, built-in delegation, and when to pick it over LangGraph, with one vendor case study
-      hash: 87e5262405bb
+      hash: e34959959a7e
     - heading: 'Semantic Kernel: Enterprise Orchestration from Microsoft'
       purpose: Plugins of native and prompt functions, and how planners gave way to plain function calling once models called functions reliably
       hash: ce78c2bf5fc6
@@ -1916,13 +1910,13 @@
       hash: cdfa43bd9ad9
     - heading: 'Microsoft Agent Framework: Unified Microsoft Platform'
       purpose: The merger of AutoGen's event model with Semantic Kernel plugins, its MCP and A2A support, and a migration table by source framework
-      hash: 19baa74efcae
+      hash: 3fe328e21fff
     - heading: Google Agent Development Kit (ADK)
       purpose: Gemini and Vertex AI integration, A2A support, a Go SDK, and on-demand loading of skill modules
       hash: b61f4d7597db
     - heading: Comparison and Selection
       purpose: A pick for each framework including Pydantic AI and Agno, and four reasoning-model behaviors to test in any framework
-      hash: 23cd71af3621
+      hash: 160b050b6443
     - heading: Framework Decision Matrix
       purpose: A matrix of five frameworks on pattern support, state management, learning curve, and best fit, with a quick decision guide
       hash: ca64406c3614
@@ -1981,16 +1975,16 @@
       hash: 0a0422f502bc
     - heading: 'Error Propagation: How Errors Spread in MAS'
       purpose: A dependency-graph model of propagation, cascade amplification, knowledge provenance, confidence bounded by premises, verification points, and circuit breakers
-      hash: 5d65f4ca6a6c
+      hash: 22a4ca3f7ec8
     - heading: 'What Actually Goes Wrong: Measured Failure Modes'
       purpose: Measured results on search breadth and team size, five failure modes such as herding and false consensus, distributed-systems fixes, and an equal-scope test
-      hash: b54dbe04c84c
+      hash: 3a502f36cae3
     - heading: Quality Assessment of Multi-Agent Systems
       purpose: Metrics at the agent, interaction, and system levels, plus reliability metrics such as error propagation rate, recovery rate, MTTF, and MTTR
-      hash: 7eaba5aa06da
+      hash: a66fa2f591eb
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: e712d11157d5
+      hash: 0dea8d7250af
 
 # Module 05: MCP Protocol
 
@@ -2029,10 +2023,10 @@
       hash: ce41bebbfa65
     - heading: The Problem MCP Solves
       purpose: 'The integration problem before MCP: one adapter per tool and application, duplicated work across teams, and uneven security review'
-      hash: a5877157aa8d
+      hash: 90339704ff5c
     - heading: What MCP Is
       purpose: The USB and LSP analogies, five design principles, host, client, server, and transport roles, and why a stdio server definition is executable code
-      hash: c4597551fb6b
+      hash: 61811a2da8bd
     - heading: MCP Architecture
       purpose: Application, client, and server tiers, JSON-RPC requests and notifications, and capability negotiation moved from a handshake into each request
       hash: 8efcd7ed4895
@@ -2053,7 +2047,7 @@
       hash: 37aaaaa77cf9
     - heading: 'MCP 2026-07-28: the stateless specification'
       purpose: 'The stateless revision''s breaking changes: no handshake or sessions, MRTR replacing server-initiated requests, required caching hints, and retry safety left to applications'
-      hash: a0589da71fd3
+      hash: 9cff7a45d209
     - heading: 'Why MCP Spread: Lessons for Protocol Adoption'
       purpose: 'Four conditions behind MCP''s spread: shared pain, neutral governance, a two-sided network, and a published lifecycle, to ask of any protocol'
       hash: 9538e9b9974d
@@ -2062,7 +2056,7 @@
       hash: 68074f68669d
     - heading: 'Protocols at Different Layers: MCP, A2A, and ANP'
       purpose: A layer table placing MCP at agent to tool, A2A at agent to agent, and ANP at the open network, with adoption conditions
-      hash: 47b6986b69fe
+      hash: b2840f356487
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: e158b3c15e59
@@ -2099,7 +2093,7 @@
   sections:
     - heading: 'Resources: Data and Content Access'
       purpose: Read-only resources addressed by URI, URI design and RFC 6570 templates, text and binary content, and the single subscription stream for change notices
-      hash: 7e63f0558581
+      hash: 8908d15931c2
     - heading: 'Tools: Performing Actions'
       purpose: Model-invoked tools with JSON Schema parameters, the isError flag for business failures, and four behavior hints a client must treat as untrusted
       hash: cebf18628384
@@ -2108,25 +2102,25 @@
       hash: 0450a48a17bf
     - heading: 'Sampling: Reverse Requests to the Model'
       purpose: How a server asked the client to call the model, the client's control points and six-stage flow, and why new servers should skip it
-      hash: 217f7a3a1adf
+      hash: cbc56d30b599
     - heading: 'Elicitation: Requesting User Input'
       purpose: Server requests for user input, their move from a callback to MRTR retries, four practical scenarios, and how elicitation differs from sampling
       hash: 2371928e37e0
     - heading: 'Tasks: Long-Running Operations'
-      purpose: The tasks extension's lifecycle, statuses, polling and cancel methods, progress and partial results, and orchestration patterns it supports for agents
-      hash: 6344d69cfba4
+      purpose: The tasks extension's lifecycle, statuses, polling and cancel methods, progress reporting with the result only on completion, and orchestration patterns it supports for agents
+      hash: 6fdcaa621a64
     - heading: OAuth 2.1 Authorization
       purpose: Protected Resource Metadata, mandatory PKCE, client registration, third-party identity providers, and a table of authentication choices by deployment
-      hash: 2e2b5b29d9f7
+      hash: e51d38f60e81
     - heading: Component Interaction
       purpose: How primitives compose, Agent Plugins packaging as a supply-chain dependency, WebMCP's page-declared tools and session risk, and placement rules per primitive
       hash: 5b18749ffd3f
     - heading: Lifecycle and Discovery
       purpose: 'Capabilities sent with each request, server/discover, list-change notices, and four ways to find servers: static configuration, the public registry, package managers, and private registries'
-      hash: bbfe1273f762
+      hash: 289e4a8763e0
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 8b9be0750b67
+      hash: 98a25fa8eac2
 - id: mcp-server-development
   kind: lesson
   source_path: 05_MCP_Protocol/03_MCP_Server_Development.md
@@ -2166,22 +2160,22 @@
       hash: 945304e956e1
     - heading: Transport Mechanisms
       purpose: Stdio for local servers, sessionless Streamable HTTP with routing headers, TLS and mTLS, and why MCP chose JSON-RPC over gRPC
-      hash: 19cf3b48a3d8
+      hash: 72179f14075a
     - heading: Error Handling
       purpose: Protocol, application, and internal errors, safe error messages, and backoff with jitter, circuit breakers, bulkheads, and timeouts at each level
       hash: a862a58221ed
     - heading: Security
       purpose: Input validation and injection defenses, OAuth with PKCE and issuer checks, token scoping, tenant isolation, and container, process, and trust-tier sandboxing
-      hash: f5edd4ffca97
+      hash: 520d68d336a3
     - heading: Testing MCP Servers
       purpose: Unit tests of handlers, integration tests with the Inspector in CI, end-to-end checks that a real model picks the right tools, and trace replay
-      hash: 15fb2c616205
+      hash: 51c36a74559e
     - heading: Monitoring and Observability
       purpose: Logging levels, the server metrics to track, and distributed tracing across client, server, and external systems
       hash: 95aecf93bd6c
     - heading: Tooling for MCP Servers
       purpose: FastMCP's decorator model, the Inspector and its localhost flaw, SDK tiers, client differences, path-traversal and injection defenses, and a migration checklist
-      hash: 223584374df7
+      hash: 2406b7267966
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 055c168d6317
@@ -2220,10 +2214,10 @@
       hash: 419ba25b6935
     - heading: Connecting to Servers
       purpose: Launching stdio or remote servers, connecting without a handshake, server/discover, cached list results with freshness fields, and retry risk after disconnects
-      hash: a3f38c7cb22a
+      hash: 53665dec8abb
     - heading: Multi-Server Aggregation
       purpose: Four tool naming strategies, five rules for name conflicts such as first-wins and fail, scored tool priority, and isolating failed servers
-      hash: 99e3ca555bce
+      hash: 1b5f66c57fa9
     - heading: Integration with Language Models
       purpose: Converting MCP tools to function-calling format, the call loop, retry loops for input-required results, and four ways to fit tools into context
       hash: 6085155bbda4
@@ -2232,7 +2226,7 @@
       hash: 71fea267f7be
     - heading: Production MCP Client Patterns
       purpose: Connection pooling, server health tracking with latency and error windows, removing tools of down servers, and retries gated on idempotency
-      hash: 8e77ce9b063a
+      hash: 3dd900d88ca8
     - heading: Client-Side Security
       purpose: Where network, client, and server each see a call, Shadow MCP, server trust tiers, OAuth token practice, stdio configuration as code, and audit logs
       hash: c31ee2e95d76
@@ -2284,7 +2278,7 @@
       hash: b19e589a6d2c
     - heading: Adoption and Governance
       purpose: Version and governance history, where A2A pays off, comparison with Agent Protocol, FIPA-ACL, and gRPC, the Personal Agent Protocol, and pairing with MCP
-      hash: e1e65a6fef3d
+      hash: 363980ba3824
     - heading: Security and Trust
       purpose: Out-of-band authentication with AUTH_REQUIRED escalation, least privilege through scoped client credentials with a booking example, and audit trails keyed on task identifiers
       hash: abe275d79f0d
@@ -2329,13 +2323,13 @@
   sections:
     - heading: Problems RAG Solves
       purpose: Knowledge cutoffs and missing private data, hallucinations reduced by grounding, specialization without retraining, and where retrieve-and-read stops and agentic RAG begins
-      hash: f2ebac7c38ac
+      hash: fc90fcb9e1c5
     - heading: RAG System Architecture
       purpose: Retriever and generator, five indexing stages, TF-IDF and BM25 against semantic search, top-K retrieval, the grounded prompt, and a six-stage production pipeline
-      hash: 49171579bf84
+      hash: 90d5cd242145
     - heading: Comparison with Alternative Approaches
       purpose: When fine-tuning beats RAG and the reverse, why long context does not replace retrieval, and vector, graph, and hybrid knowledge-graph RAG
-      hash: ab034c06b4ca
+      hash: 6b10f1be1de8
     - heading: RAG Quality Metrics
       purpose: Precision and recall at K, mean reciprocal rank, and NDCG for retrieval, faithfulness and relevance for generation, and end-to-end test sets
       hash: 3bc488b429ed
@@ -2382,7 +2376,7 @@
       hash: b6119fafbd4e
     - heading: Advanced Optimization Techniques
       purpose: A tuning method with a test set, routing by document type, multi-level indexing, late chunking, and metadata and summary chunks
-      hash: 0dcae937410a
+      hash: b799c127c876
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 8b85872ce21a
@@ -2424,10 +2418,10 @@
       hash: 8dadd88c641b
     - heading: Choosing an Embedding Model
       purpose: Criteria of domain quality, dimensionality, speed, language, and cost, three kinds of models, and when a specialized model beats a general one
-      hash: eecac3b7bba2
+      hash: d9589625025c
     - heading: Vector Stores
       purpose: Why approximate search is needed, HNSW, IVF, and product quantization parameters, four kinds of stores, and selection by scale, filtering, updates, and operations
-      hash: f9c770148794
+      hash: d52fafd3b563
     - heading: Hybrid Search
       purpose: Where vector search misses exact codes and rare terms, BM25 alongside it, and Reciprocal Rank Fusion to merge incomparable scores
       hash: e6fde0beea73
@@ -2482,7 +2476,7 @@
       hash: 97805dae8e36
     - heading: 'Reranking: Refining Results'
       purpose: Two-stage ranking, bi-encoders against cross-encoders, ColBERT late interaction with size thresholds, and LLM and ensemble reranking
-      hash: f7b0cdbbcc8f
+      hash: ac058a641b5c
     - heading: Contextual Retrieval
       purpose: Restoring lost chunk context with prepended metadata, parent document retrieval, and sentence windows
       hash: 66917fce0871
@@ -2491,7 +2485,7 @@
       hash: 7b0e74d481d2
     - heading: Iterative and Multi-Hop Retrieval
       purpose: Questions spread across documents, Self-RAG and CRAG retrying weak retrieval, and multi-hop chains where each query depends on the last
-      hash: 4a961f1a684d
+      hash: 8862a1c567f6
     - heading: Reranker Options
       purpose: Hosted reranking APIs, open-weight cross-encoders, and listwise model rerankers, plus speculative retrieval that verifies cheap candidates and adapts depth
       hash: 05ff2f194c93
@@ -2538,10 +2532,10 @@
       hash: 42c215d08d6f
     - heading: Agentic RAG
       purpose: An agent that plans, re-retrieves, and checks evidence for complex queries, its five components, planning, and tools such as SQL and web search
-      hash: f15a21929c30
+      hash: 8c30395237b1
     - heading: Corrective RAG (CRAG)
       purpose: Grading retrieved documents, refining partial matches, and falling back to web search, with the correct, incorrect, and ambiguous decision paths
-      hash: e96609f0ec1d
+      hash: 57df6455cb0e
     - heading: Self-RAG
       purpose: A model trained to emit reflection tokens that decide when to retrieve and grade relevance, support, and usefulness, with a retrieve-or-not table
       hash: 37dc413cef44
@@ -2553,7 +2547,7 @@
       hash: cb93553cb0f0
     - heading: Multimodal RAG
       purpose: Handling images, tables, and diagrams through captions, shared text-image embeddings, and ColPali's page-image retrieval without OCR
-      hash: fb6729ca2a67
+      hash: 3770d08572d0
     - heading: Temporal RAG
       purpose: Time filters, recency weighting, document versioning for point-in-time answers, and change detection that updates the index and caches
       hash: 5ccad174c712
@@ -2562,22 +2556,22 @@
       hash: a432076c6a39
     - heading: Performance Optimization
       purpose: Embedding, retrieval, and response caches with invalidation, streaming for perceived latency, parallel search and reranking, and offline precomputation
-      hash: f1feb7d9d787
-    - heading: 'Research Frontiers: Trainable RAG Systems'
+      hash: 83606cfe7076
+    - heading: Trainable RAG Systems, 2019 to 2023
       purpose: Joint training of retriever and generator in REPLUG and Atlas, Fusion-in-Decoder, retrieval inside the architecture, and why end-to-end training is hard
-      hash: 6e4a2ddd86c6
+      hash: 54de433c8391
     - heading: 'Long Context vs RAG: Trade-offs'
       purpose: When long context or RAG wins, the input-token ratio that sets relative cost, a hybrid that loads reranked results, and lost-in-the-middle mitigations
       hash: c3a7d50c0d5d
     - heading: 'RAG System Design: Interview Preparation'
       purpose: A timed interview structure for designing a RAG system, chunking and retrieval trade-offs, vector database fits, evaluation, and five red-flag answers
-      hash: 1ea00bacd172
+      hash: 3afb6e5306c6
     - heading: Cheaper Graph Approaches
       purpose: LazyGraphRAG and LinearRAG as cheaper graph indexes than full GraphRAG, a cost and latency table, and when to add a graph at all
       hash: db23f900fda2
     - heading: Techniques That Target Specific Failures
       purpose: Cache-augmented generation, contextual chunk prefixes, late chunking, and ColPali, each matched to the retrieval failure it fixes and its cost
-      hash: 0a903d65f6c3
+      hash: f3eb3037c30c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: f489e92f704e
@@ -2615,10 +2609,10 @@
       hash: ed4ca32cf012
     - heading: 'Late Interaction: An Alternative Approach'
       purpose: Multi-vector representations scored with MaxSim, placed between early interaction in cross-encoders and no interaction in bi-encoders
-      hash: e7ff2bf71f5c
+      hash: 5ff63d44d64f
     - heading: The MaxSim Operator
       purpose: The MaxSim steps and formula, each query token's best document match summed, and why it catches exact terms and synonyms
-      hash: 9c2126c0185b
+      hash: cf3399099cb3
     - heading: Late Interaction Models
       purpose: 'The ColBERT lineage as dated examples: ColBERTv2''s compression and distillation, Jina-ColBERT-v2''s languages and length, and GTE-ModernColBERT''s model card results'
       hash: 1e2b81319019
@@ -2633,10 +2627,7 @@
       hash: 57b7a59dd61d
     - heading: 'Hybrid Architecture: The Best of Both Worlds'
       purpose: Two-stage retrieval with recall-first candidates and precise reranking, and a three-stage pipeline adding ColPali for visual documents
-      hash: 1f8f15b7864e
-    - heading: Related Topics
-      purpose: Plain-text pointers to the retrieval, advanced RAG, and embeddings lessons and to RAG evaluation in Module 11
-      hash: 112a1a319de7
+      hash: 231efbed322c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 5826e79e5aca
@@ -2675,7 +2666,7 @@
   sections:
     - heading: Framework Categories
       purpose: Seven categories from model clients to low-code platforms, with what each gives and costs, and the protocol and serving layers beneath them
-      hash: 689fcc8b4888
+      hash: 6f946fa0bbe0
     - heading: Three Levels of Build Choice
       purpose: Three levels from a hand-written loop to a rented harness, and the needs, such as durable state or approval steps, that justify a framework
       hash: 09422435e439
@@ -2690,7 +2681,7 @@
       hash: 5d4a0468c7fd
     - heading: Choosing by Situation
       purpose: Seven project situations, each with a starting choice and the condition that changes it
-      hash: 2bfd2a530ff3
+      hash: a4666bcfc0e0
     - heading: 'Programmatic Prompt Optimization: DSPy'
       purpose: How DSPy tunes prompts against a metric, how the metric's feedback decides the optimizer, and Recursive Language Models for long inputs
       hash: 7bd781d6ba77
@@ -2799,7 +2790,7 @@
       hash: 9d0cc85c2174
     - heading: 'The Advisor Chain: An Interceptor Around Each Call'
       purpose: The interceptor chain with a plain Java sketch of a budget check and a memory advisor, ordering rules, built-in advisors, and the retry and caching concerns kept outside it
-      hash: 34fc74504dd6
+      hash: 16fe7ba69cff
     - heading: Tools, Retrieval, and MCP
       purpose: Explicitly registered tool methods, calls returned for approval, the retrieval pipeline joined by an advisor, and MCP in both directions
       hash: eb648e1a0474
@@ -2868,7 +2859,7 @@
       hash: '859812209838'
     - heading: How to Evaluate It
       purpose: The support window of at least a year past Agent Framework's 1.0 release, features found only in Agent Framework, and the general framework criteria
-      hash: 0d964b1aac25
+      hash: c392c97d5e8a
     - heading: How to Leave It
       purpose: What the migration guide keeps of the function model in Python and C#, a gradual migration plan, and habits that lower exit cost
       hash: c5a9484df58f
@@ -2908,7 +2899,7 @@
   sections:
     - heading: JAX Philosophy
       purpose: JAX as NumPy API plus autodiff plus XLA compilation, and the functional style that passes parameters explicitly, contrasted with PyTorch modules
-      hash: fda8aaefe574
+      hash: dba43abdb175
     - heading: Key Transformations
       purpose: jit with its tracing limits, grad and value_and_grad, vmap for batching and per-example gradients, and pmap moving to jit over shard_map
       hash: c2ddc228b49b
@@ -2917,16 +2908,16 @@
       hash: 42d8fa5ccf14
     - heading: JAX vs PyTorch
       purpose: Workloads where each framework fits, the Hugging Face move to a PyTorch-only library, and the same training step in the stateful and the functional style
-      hash: fefd50e84f1d
+      hash: 2166fe10ed88
     - heading: Practical Patterns
       purpose: Splitting typed PRNG keys per operation, mapping functions over pytrees with jax.tree.map, and debugging with disable_jit and jax.debug.print
-      hash: bc63c766f848
+      hash: 7f44e61fcae9
     - heading: Migration from PyTorch
       purpose: A four-step checklist for porting PyTorch code, and the two common mistakes of mutating arrays and Python control flow under jit
       hash: cb063dcb5d52
     - heading: 'JAX in the AI Agent Landscape: Where It Matters'
       purpose: Why API-based agent builders need neither framework, the cases that call for JAX directly, and a decision by project type
-      hash: 051220860553
+      hash: 90ff2a8ce809
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 04487ddd16fb
@@ -3045,7 +3036,7 @@
       hash: 41f8e4fc6e19
     - heading: The Agent Stack in Four Layers
       purpose: Model clients, harness SDKs, orchestration graphs, and protocols, the two persistence distinctions, and patterns shared across languages
-      hash: 6d7d6297f50c
+      hash: cdeebfc9aa91
     - heading: Constrained Decoding Is a Serving Mechanism
       purpose: Token masking against a grammar, measured differences in the schemas engines can enforce, and three ways an engine fails a schema
       hash: 00a030e18da7
@@ -3054,7 +3045,7 @@
       hash: a752f8a76656
     - heading: 'Supply Chain as Practice: Pins, Hashes, and Provenance'
       purpose: Hashes, digests, and commit pins as checks, what package provenance shows and does not, and the two LiteLLM compromises as dated cases
-      hash: b2042d503657
+      hash: 2c34fd3d9247
     - heading: 'Design Exercise: A Python Component Inside a Java System'
       purpose: Tracing identity, deadlines, trace context, schema versions, and idempotency keys across a Java service, a Python batch job, and a bounded agent
       hash: 8de71a3b47fc
@@ -3102,7 +3093,7 @@
       hash: 478baf138d7d
     - heading: Levels of Structured Output Guarantees
       purpose: Four guarantee levels from prompt request to validated retry, how constrained decoding masks invalid tokens, and why values still need checking
-      hash: 4d5131c14298
+      hash: ebeee1567cc5
     - heading: Choosing a Method
       purpose: Matching the guarantee level to the task, from prompt-only for simple fields to validation and retry for finance, health, and legal work
       hash: 7afdaa140ae3
@@ -3111,13 +3102,13 @@
       hash: 5b520cb4c7f9
     - heading: Choosing Between the Techniques
       purpose: Prompt engineering, JSON mode, function calling, and typed mapping in a framework, each with its failure modes and fit
-      hash: 2022b0703472
+      hash: e81c3b4e1f7f
     - heading: Provider Comparison for Structured Outputs
       purpose: What native modes, forced tool calls, constrained decoding in a self-hosted stack, and templates each guarantee, and which to use where
       hash: 64160098506a
     - heading: Structured Extraction Tooling
       purpose: Instructor, BAML, and Outlines compared by where they validate or constrain, and the token overhead of JSON keys
-      hash: b7e2935ea42e
+      hash: 48fd1db2295f
     - heading: Token-Oriented Object Notation (TOON)
       purpose: When a minimal-delimiter format such as TOON saves tokens over JSON, and the rule that data leaving the agent system stays JSON
       hash: 1ed3923fdcc8
@@ -3165,7 +3156,7 @@
       hash: 851eb5d076a4
     - heading: Types of Extraction Tasks
       purpose: Entity, relationship, attribute, and document-structuring tasks, with an example of each
-      hash: 25ccbc892f16
+      hash: 1bb71691583e
     - heading: Extraction Strategies
       purpose: Direct, stepwise, verified, and ensemble extraction, with the cost and the failure each one addresses
       hash: f1af31d409ae
@@ -3174,7 +3165,7 @@
       hash: b5cf5cb28215
     - heading: Handling Ambiguity
       purpose: Returning options with confidence, flagging incomplete values, and surfacing contradictions for human resolution
-      hash: 50d0311d7486
+      hash: 22236f370b0b
     - heading: Scaling Extraction
       purpose: Batching without mixing document contexts, incremental processing of new documents, and entity resolution across name variants
       hash: ddd1f9a4ad36
@@ -3183,7 +3174,7 @@
       hash: fa7e127d62db
     - heading: Extraction with a Validation Loop
       purpose: A three-stage contract extractor that extracts, checks date logic, and feeds the specific errors back for re-extraction
-      hash: c880de5e2ae4
+      hash: 95944c3880d3
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: c5c336414760
@@ -3204,7 +3195,7 @@
     - cumulative feedback
     - self-check
     - missing data
-    - Bean Validation
+    - validation with retries
   use_when:
     - model output feeds a database, an API, or a financial or medical record
     - designing retry logic and feedback messages for failed extraction or tool arguments
@@ -3224,7 +3215,7 @@
       hash: 0ef3ad3f4b3b
     - heading: Error Handling Strategies
       purpose: Retry with error feedback, partial acceptance, default values with their masking risk, and escalation for critical data
-      hash: a3dbe257bb6d
+      hash: 012fbd591d23
     - heading: Feedback Loops
       purpose: Specific immediate feedback, cumulative feedback across attempts, and asking the model to check its own answer, with good and bad message examples
       hash: bcd1c5dbce5b
@@ -3235,8 +3226,8 @@
       purpose: Validation metrics, error logs with full context, and alerts that reveal input changes, model updates, or truncation under load
       hash: 1a99f56568f2
     - heading: Validation with Retries, Stage by Stage
-      purpose: A six-stage validate-and-retry service with Bean Validation and a three-attempt limit, and a self-checking extractor as the alternative
-      hash: cdc1712408c7
+      purpose: A six-stage validate-and-retry loop with structural and semantic checks, cumulative feedback, and a three-attempt limit, and self-checking extraction as the alternative
+      hash: c05a7fae3655
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: de5c102b5c80
@@ -3276,10 +3267,10 @@
       hash: b7c7f2072d8f
     - heading: Anatomy of a Dialog
       purpose: Turns and moves, speech act theory with dialog act categories, sessions that accumulate context, and topic focus kept like a stack
-      hash: 7d9394ffcf81
+      hash: e1f19ede48da
     - heading: Dialog State
       purpose: State components, transitions, when finite and hierarchical state machines beat free-form dialog, the hybrid approach, and state persistence
-      hash: cbbb93f961bf
+      hash: cf6e0c726c36
     - heading: Intent Recognition
       purpose: Intent classification with a fixed set or a prompt, intent hierarchies, multiple intents in one message, and clarifying when confidence is low
       hash: ab7c4889f352
@@ -3294,7 +3285,7 @@
       hash: 4bec588a646d
     - heading: Handoff Patterns
       purpose: Triggers and payloads for bot-to-human handoff, the agent-to-agent handoff contract, and channel-agnostic state for cross-channel handoff
-      hash: 9bced1b810f6
+      hash: 6b0d1372a474
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 04f8319780d4
@@ -3342,7 +3333,7 @@
       hash: 12f046d2ad95
     - heading: 'Persona Design: The System Prompt as Personality'
       purpose: Four persona layers in the system prompt with boundaries as the most neglected, tone consistency testing, mirroring the user, and emotional cues
-      hash: 96dbff9b3908
+      hash: 066908798aa7
     - heading: Greetings and Farewells
       purpose: What a greeting and a farewell should contain, including returning users and unsuccessful endings
       hash: 3b7fcd139d31
@@ -3418,7 +3409,7 @@
       hash: afdbd9021fd8
     - heading: Safety and Ethics of Multimodal Systems
       purpose: Voice and images as biometric data, the deepfake transfer case, EU AI Act duties for emotion recognition and labeling, watermarking and detection, and accessibility
-      hash: 156ffc135608
+      hash: fd4905587e37
     - heading: Buying a Voice Stack
       purpose: Four kinds of voice provider, total cost per resolved call, a build-or-buy crossover calculation, and the regulatory check on emotion detection
       hash: c2695097ec9d
@@ -3472,7 +3463,7 @@
       hash: 067fd6ec6ab3
     - heading: Data Requirements
       purpose: Rules of thumb for example counts, and quality, diversity, format consistency, and freedom from contradictions
-      hash: 751ae1a3efa3
+      hash: 2778b486c97e
     - heading: Cost and Resources
       purpose: How hosted training cost scales with tokens and epochs, data preparation time, and GPU memory for LoRA
       hash: 3976d94752ab
@@ -3513,7 +3504,7 @@
   sections:
     - heading: Importance of Data Quality
       purpose: Why the model inherits errors and inconsistency from its examples, and data work as the largest share of effort
-      hash: 37a45750342a
+      hash: 6b8aee1b9ef4
     - heading: Data Sources
       purpose: Historical logs, expert labeling, synthetic generation, and distillation, each with its advantage and limitation, and their combination
       hash: 7721ff13cdfb
@@ -3543,7 +3534,7 @@
       hash: 7a5ca1c5506c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 1ea8363196e8
+      hash: c5b0bc1849d4
 - id: techniques-and-evaluation
   kind: lesson
   source_path: 10_Fine_Tuning/03_Techniques_and_Evaluation.md
@@ -3579,19 +3570,19 @@
       hash: 3caa4ea0a688
     - heading: 'LoRA: Low-Rank Adaptation'
       purpose: How two low-rank matrices replace a full weight update, with the parameter count worked out for one matrix at rank 16
-      hash: '291933443395'
+      hash: 2e409c86eeb0
     - heading: Choosing LoRA Hyperparameters
       purpose: Starting values for rank, alpha, target modules, and dropout by task complexity
       hash: de080680b6dc
     - heading: 'QLoRA: Quantized Adaptation'
       purpose: A 4-bit NF4 base with full-precision adapters, and the model sizes it fits on a single GPU
-      hash: cc22b350b850
+      hash: 6ce8e5be18fd
     - heading: DoRA and GaLore
       purpose: DoRA's magnitude and direction split, GaLore's low-rank gradient projection, and a planning table of memory, quality, and speed per method
-      hash: 2ea02dca6b06
+      hash: b5bcef8ae5f4
     - heading: Hosted Fine-Tuning APIs
       purpose: The hosted job workflow, its usual hyperparameters, and why to keep data, evaluation set, and recipe portable when a service ends
-      hash: 565b92c6d10d
+      hash: ba78054f45ba
     - heading: Model Quality Evaluation
       purpose: Baseline comparison, a held-out test set, multiple metrics, and regression testing as the minimum evaluation
       hash: 059d2cfc1043
@@ -3609,7 +3600,7 @@
       hash: cb791c854260
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: b8b97a2ade22
+      hash: d8151c4bfaca
 - id: rlhf-and-alignment
   kind: lesson
   source_path: 10_Fine_Tuning/04_RLHF_and_Alignment.md
@@ -3650,13 +3641,13 @@
       hash: 4c7f50a278a9
     - heading: 'Beyond DPO: Modern Alternatives'
       purpose: Short sketches of ORPO, KTO, IPO, SimPO, and GRPO, with a pointer to the fuller treatment
-      hash: 3781f41605cd
+      hash: 7938b5acbd92
     - heading: 'RLAIF: AI as Annotator'
       purpose: Replacing human annotators with a model, and Constitutional AI judging responses against written principles
       hash: da4caad0dcd8
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: f7d222cbac3e
+      hash: b6c560765e5d
 - id: rlhf-alternatives
   kind: lesson
   source_path: 10_Fine_Tuning/05_RLHF_Alternatives.md
@@ -3695,10 +3686,10 @@
       hash: 0e45ff063f8f
     - heading: 'DPO: Direct Preference Optimization'
       purpose: How expressing the reward through policy ratios turns RLHF into a supervised loss, its limits, and starting settings for KL strength and data size
-      hash: 97ff04930094
+      hash: 7139c2950190
     - heading: 'KTO: Kahneman-Tversky Optimization'
       purpose: An asymmetric loss from loss aversion that learns from single good or bad labels, and when to choose it
-      hash: 846a727db06c
+      hash: dc76029fb704
     - heading: 'ORPO: Odds Ratio Preference Optimization'
       purpose: Combining the supervised loss with an odds-ratio preference loss in one stage without a reference model
       hash: 6fd13db062e9
@@ -3710,19 +3701,19 @@
       hash: a5906a36e29c
     - heading: Online DPO and Iterative Methods
       purpose: Refreshing preferences from the current policy to counter distribution shift, iterative variants, and hosted reinforcement fine-tuning as an exit-risk case
-      hash: 3202f48f4187
+      hash: f6028c4fe570
     - heading: Comparative Analysis of Methods
       purpose: A table of reference model, paired data, supervised stage, memory, and complexity per method, qualitative performance claims, and a decision framework
-      hash: 76b07b6907d5
+      hash: 16548cb2e44d
     - heading: Hugging Face TRL Integration
       purpose: TRL trainers for the DPO family and the data format each method expects
       hash: e195b14fe073
     - heading: Practical Recommendations
       purpose: Which method to start with in production and research, common mistakes, and an iterative loop from supervised tuning to preference optimization
-      hash: b52a3c863d09
+      hash: 818097c9f9b1
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 5e5a9bb46600
+      hash: 946cd8ca160a
 - id: test-time-compute
   kind: lesson
   source_path: 10_Fine_Tuning/06_Test_Time_Compute.md
@@ -3756,25 +3747,25 @@
   sections:
     - heading: 'OpenAI o-Series: The Reasoning Model Family'
       purpose: Launch benchmark figures for the o-series as history, why sampling settings change such scores, and the reasoning effort control
-      hash: 8770434ae5dd
+      hash: 7d5573eda14b
     - heading: Claude Extended Thinking
       purpose: Visible thinking blocks billed as output, the token budget of earlier models, and its replacement by an effort setting
-      hash: a5e06136a91d
+      hash: cc1a1a33e8b9
     - heading: Gemini Thinking
       purpose: Gemini's thought blocks and the move from a token budget to a thinking-level setting
-      hash: 0f481083e86c
+      hash: 21bf48a51ae9
     - heading: Scaling Laws for Test-Time Compute
       purpose: Inference compute as a second scaling axis, the training and inference budget trade-off, and which task types favor each
-      hash: 70f5fa7d48d1
+      hash: 5e425c6f4017
     - heading: Test-Time Compute Mechanisms
       purpose: Process reward models, best-of-N, self-consistency, tree search, and budget forcing, with the cost and requirement of each
-      hash: d8f69ae00f3c
+      hash: 5e8708f1f066
     - heading: 'DeepSeek-R1: Open-Source Reasoning via GRPO'
       purpose: How R1-Zero gained reasoning from GRPO without reasoning traces, the full R1 pipeline, and distillation into smaller open models
-      hash: bf0e973c5d41
+      hash: f776de39660a
     - heading: Compute-Optimal Inference Strategies
       purpose: When inference compute beats training and the reverse, allocating compute by prompt difficulty, and small models with test-time compute against large ones
-      hash: a9bf76ff6602
+      hash: 2fe293c2a7e5
     - heading: The Test-Time Compute Paradox
       purpose: Why longer reasoning can produce worse answers, and low effort for routine agent steps with high effort for hard ones
       hash: 50d0e303cd56
@@ -3786,10 +3777,10 @@
       hash: 450942c868e0
     - heading: Practical Implications
       purpose: A routing architecture by request complexity, a cost multiplier per difficulty tier, and latency tactics
-      hash: c6be97f94dd2
+      hash: 3920e15cafd3
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 81ee7e26f7d7
+      hash: b28e41e6325a
 - id: synthetic-data
   kind: lesson
   source_path: 10_Fine_Tuning/07_Synthetic_Data.md
@@ -3822,7 +3813,7 @@
   sections:
     - heading: Data as a Bottleneck
       purpose: Why scarce high-quality text makes synthetic data attractive, and its risks of collapse, homogenization, and bias
-      hash: df252898b055
+      hash: 94ea04529f9d
     - heading: 'Self-Instruct: Instruction Generation'
       purpose: The four-step Self-Instruct pipeline from seed tasks to filtering, its Alpaca result, and its quality ceiling
       hash: d88a7a3e8fa3
@@ -3846,10 +3837,10 @@
       hash: 8b26773e7441
     - heading: Synthetic Reasoning Data (2024+)
       purpose: Teacher-generated and rejection-sampled reasoning traces, programmatic verifiers for code, math, and logic, and GRPO with verified rewards
-      hash: 5a5577165948
+      hash: d9cffcda936c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 56fb89677dfc
+      hash: 96620f20dcd4
 - id: continued-pretraining
   kind: lesson
   source_path: 10_Fine_Tuning/08_Continued_Pretraining.md
@@ -3884,10 +3875,10 @@
       hash: e2c088437e4d
     - heading: When CPT is Needed
       purpose: Conditions that make CPT necessary and conditions that make it excessive
-      hash: 73c0b1c92917
+      hash: 506d936c15bb
     - heading: Mechanics of Continued Pretraining
       purpose: The training objective, learning rate ranges with warmup and decay, and token volumes from minimum viable to serious domain shift
-      hash: 2ab209ff9f88
+      hash: 8827428ba3fa
     - heading: 'Catastrophic Forgetting: The Main Enemy'
       purpose: Symptoms of forgetting and five mitigations, from mixing general data and replay to EWC, layer-wise learning rates, and checkpoint averaging
       hash: 5ed804056466
@@ -3902,7 +3893,7 @@
       hash: 4d473db32dbc
     - heading: 'CPT vs SFT: When to Choose Which'
       purpose: A three-step decision tree by domain token volume, the need for understanding or style, and the size of the domain shift
-      hash: 22cb02d46f63
+      hash: c47f44bd45c2
     - heading: Combining CPT and SFT
       purpose: The pipeline of CPT, then SFT, then optional preference tuning, and what each stage contributes
       hash: 69ee765dba70
@@ -3993,28 +3984,28 @@
   sections:
     - heading: 'DoRA: Weight-Decomposed Low-Rank Adaptation'
       purpose: Why LoRA couples magnitude and direction, how DoRA trains them apart, paper results on a 7B model, and when to use it
-      hash: 270534a0647a
+      hash: 53897bb19ad2
     - heading: 'GaLore: Gradient Low-Rank Projection'
       purpose: The four-step gradient projection algorithm, its advantages over LoRA, a memory and perplexity table, and a LoRA-versus-GaLore choice table
-      hash: f2b8556b2319
+      hash: b27cb16c5004
     - heading: 'QA-LoRA: Quantization-Aware LoRA'
       purpose: The quality lost by merging and then quantizing, and training against a quantized base with full-precision adapters
-      hash: 8176592cd972
+      hash: 33ab07f8cfdb
     - heading: 'LongLoRA: Efficient Long Context'
       purpose: How shifted short attention splits sequences into groups with half the heads shifted, and the memory reported for long-context fine-tuning
-      hash: 54b88833360b
+      hash: 58025a8804a4
     - heading: Comparison Table
       purpose: Memory, quality, inference overhead, complexity, and maturity for LoRA, DoRA, GaLore, QLoRA, and LongLoRA
-      hash: af59213376a9
+      hash: 25826e72475f
     - heading: Decision Framework
       purpose: LoRA as the starting point, DoRA when quality falls short, GaLore for research, and ways to combine methods
       hash: b115a0e3ed4a
     - heading: What Comes Next
       purpose: Research directions such as adapter merging, sparse adapters, adaptive rank, and cross-model adapter transfer
-      hash: '157150092206'
+      hash: a5d30c2d7873
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 94b29c1de60a
+      hash: b01946229c3f
 
 # Module 11: Evaluation & Testing
 
@@ -4060,7 +4051,7 @@
       hash: d92222c5b95f
     - heading: Benchmarks
       purpose: Saturation, five checks before trusting a score, the SWE-bench record, agent benchmarks, a selection table, cost per correct answer, CuP, and production blind spots
-      hash: e63c47fc7aeb
+      hash: cc56b6033ed1
     - heading: Choosing Metrics
       purpose: Task fit, a set of metrics over one, calibration against human scores, cost, and Goodhart's law as selection rules
       hash: 3bd05b18e5da
@@ -4069,10 +4060,10 @@
       hash: 7ccebcb5ac4d
     - heading: Implementing Metrics
       purpose: Prose walkthrough of a metrics service covering exact match, token F1, BLEU, ROUGE-L, embedding scores, and an evaluation runner
-      hash: 8aa40d57ad5d
+      hash: 37f5776c8342
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 63faf59695b7
+      hash: cf83d2a03c41
 - id: human-evaluation
   kind: lesson
   source_path: 11_Evaluation_Testing/02_Human_Evaluation.md
@@ -4120,7 +4111,7 @@
       hash: 2e52a4a0364b
     - heading: Crowdsourcing Evaluation at Scale
       purpose: Which judgments crowd workers or domain experts should make, quality controls for crowd work, and a seven-step crowd pipeline
-      hash: 80081c94b75f
+      hash: 3c6f8068c74f
     - heading: Selecting Evaluators
       purpose: Domain experts, crowd workers, and target users as evaluator pools, and how to combine them by dimension
       hash: 3395270bdf1b
@@ -4141,7 +4132,7 @@
       hash: 92f21476d126
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: e37fb388d102
+      hash: a8186418c782
 - id: llm-as-judge
   kind: lesson
   source_path: 11_Evaluation_Testing/03_LLM_as_Judge.md
@@ -4178,7 +4169,7 @@
       hash: ad978f423663
     - heading: G-Eval Framework
       purpose: G-Eval's three stages, generated evaluation steps, and probability-weighted scores computed from digit token probabilities
-      hash: 54d42351ba84
+      hash: f15f1adbc0ba
     - heading: Architecture
       purpose: The four parts of a judge setup, with the case for a strong judge from a different model family
       hash: 0ae297210270
@@ -4205,7 +4196,7 @@
       hash: 5f753ef9c078
     - heading: Practical Implementation
       purpose: Prose walkthrough of judge code covering criteria with anchors, prompt assembly, JSON parsing, a dual-run pairwise judge, claim-level faithfulness, and multi-judge aggregation
-      hash: e45bf3ca79c0
+      hash: a6e26dc97815
     - heading: Practical Prompt Examples
       purpose: Three judge prompt templates for a single rating on a ten-point scale, a pairwise comparison, and a five-aspect assessment
       hash: 2bb5b740be14
@@ -4258,16 +4249,16 @@
       hash: abee54537e30
     - heading: Statistical Significance
       purpose: P-values, bootstrap confidence intervals, the Wilcoxon test, corrections for multiple comparisons, and effect size against practical significance
-      hash: 5dcde1c5c8f6
+      hash: 3c5efa739c87
     - heading: Production Evaluation Pipeline
       purpose: A mixed sampling plan, alert thresholds by frequency, merge-blocking CI gates, and keeping the suite portable across platforms
-      hash: 7d443d9cfab6
+      hash: 918851ff9684
     - heading: Regression Detection After Provider Updates
       purpose: How a model behind a name changes, with shadow evaluation, canary comparisons, and pinned versions as defenses
-      hash: 218700a9aee7
+      hash: c137e4c31bc3
     - heading: Regression Testing in CI/CD
       purpose: A golden dataset that grows from root-caused bugs, regression thresholds, blocking versus warning, and canary rollout
-      hash: c2d0c53cd191
+      hash: c85f5b73b80c
     - heading: Monitoring and Alerting
       purpose: Quality, latency, error, user-signal, and drift metrics, and alert rules balanced against alert fatigue
       hash: 888a701aecb1
@@ -4279,16 +4270,16 @@
       hash: 92127effb965
     - heading: Running the Experiment
       purpose: Prose walkthrough of experiment code covering power analysis, hashed variant assignment, winner rules, z-score alerts, and a CI regression run
-      hash: ef03129f9338
+      hash: 662014862fe7
     - heading: Simulation Testing with Synthetic Personas
       purpose: A three-step persona simulation for user-facing agents, with persona types, scenario counts, and when to run it
-      hash: 415d4b59d6b5
+      hash: cd9060302e6f
     - heading: 'CuP: Completion under Policy'
       purpose: A metric that scores a task complete only if it succeeded without any policy violation, and why regulated settings need it
       hash: b4400122a462
     - heading: Multi-Agent Evaluation
       purpose: System-level metrics such as coordination overhead and cascade failure rate, four testing approaches, and where to start measuring
-      hash: d0aa3d4f0e33
+      hash: 33f793964270
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 784c42c78be4
@@ -4323,33 +4314,33 @@
     - rag-basics
     - llm-as-judge
   sections:
-    - heading: Problems with Current Benchmarks
+    - heading: Problems with Older Benchmarks
       purpose: How older retrieval and QA sets such as MS MARCO, SQuAD, and HotpotQA lost value through saturation, leakage, and narrow or artificial queries
-      hash: 6e464d960093
+      hash: f823f142bc09
     - heading: BEIR Benchmark
       purpose: BEIR's 18 datasets across domains for zero-shot retrieval, and its metrics nDCG@10, Recall@100, and MRR
-      hash: ad891151693f
+      hash: 53b18bbffe94
     - heading: FreshStack (2024)
       purpose: A benchmark built from recent documents and real queries to limit leakage, which models with later cutoffs may have seen
       hash: 03c039a3164f
     - heading: RAG Evaluation Dimensions
       purpose: Retrieval quality, generation faithfulness, answer correctness, and latency and cost, each with metrics and target values
-      hash: 490569ddfe43
+      hash: 00dafb4201c8
     - heading: 8 Scenarios Before Production
       purpose: Eight test scenarios, the happy path plus out-of-scope, ambiguous, multi-hop, temporal, adversarial, edge-case, and load tests
       hash: 1eaadb56481d
     - heading: RAGAS Framework
       purpose: How RAGAS computes faithfulness, answer relevance, context precision, and context recall, with score interpretation
-      hash: ff840c62c838
+      hash: 95dc1740543c
     - heading: Evaluation Without Ground Truth
       purpose: Judge prompts, user feedback signals treated as hypotheses until checked against human labels, and comparative evaluation by win rate
       hash: 26777394b9ec
     - heading: Practical Approaches
       purpose: Prose walkthroughs of a RAGAS run, a three-stage claim-level faithfulness check, a BEIR run, a production evaluator, and an eight-scenario suite
-      hash: 4c918facc691
+      hash: aca9ca04f5db
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 478c25f6c9fe
+      hash: f86f090bdcec
 - id: data-validity-and-uncertainty
   kind: lesson
   source_path: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
@@ -4477,13 +4468,13 @@
       hash: 3b2e79ac321e
     - heading: 'Worked Case: A Pilot of This Course''s Agent Layer'
       purpose: 'This course''s pilot of its own agent layer: averages within rerun noise, one item-level gain and one harm, and deeper material nobody opened'
-      hash: 6840724afa1a
+      hash: e0a382d46ad3
     - heading: 'Design Exercise: Testing Course Context on Small Decisions'
       purpose: Comparing five contexts on small decisions in three languages, with a needless-work case and a task where the material should stay inactive
       hash: 858b80adc69d
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: dcb25413bedd
+      hash: dedb8ab7df0c
 
 # Module 12: Observability
 
@@ -4537,28 +4528,28 @@
       hash: a6e9b0d1569d
     - heading: Specialized LLM Observability Platforms
       purpose: Framework-native, self-hostable open-source, and proxy-gateway platforms, with dated ownership and license changes as the reason to instrument with OpenTelemetry
-      hash: 3c934aaee5cc
+      hash: d9cbc1332281
     - heading: Production Checklist
       purpose: A minimum and an advanced checklist for tracing, logging, cost alerts, retention, evaluation, and audit
       hash: 00d14c036acb
     - heading: PII Masking in Traces
       purpose: What to mask, regex and NER masking combined, which trace fields to mask, and GDPR erasure and retention duties
-      hash: 29c95aed6aa8
+      hash: bca8e755f10a
     - heading: Multi-Tenant Tracing
       purpose: Namespace isolation, per-tenant retention, and tenant-aware cost attribution for a platform shared by customers or business units
-      hash: bb51b3b470d9
+      hash: da98011961a7
     - heading: Compliance Audit Trails
       purpose: What auditors ask for under HIPAA, SOX, and the AI Act, immutable log options, and a two-stream trace architecture
-      hash: 1b5797b24792
+      hash: 49f7a36f21ab
     - heading: Storage and Retention
       purpose: Tiered storage, a sampling mix, retention periods for full traces, metrics, and audit trails, and regulatory retention terms
-      hash: 32fa14cd9804
+      hash: 04d7537bfcda
     - heading: Practical Tracing Implementation
       purpose: Prose walkthrough of a Java trace model and instrumentation service using ThreadLocal context and MDC for log correlation
-      hash: 588bcb1a969b
+      hash: 964a58122989
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: a51e6463c332
+      hash: 665234bba054
 - id: metrics-and-dashboards
   kind: lesson
   source_path: 12_Observability/02_Metrics_and_Dashboards.md
@@ -4597,7 +4588,7 @@
       hash: 131e2b3c29a9
     - heading: Tokens as the Currency of the LLM Economy
       purpose: Token ratios by script and for code, the cost formula, output pricing, caching, output limits, model tiering, and token anomalies
-      hash: 96133caf3d1b
+      hash: b3a9225e40b6
     - heading: Latency
       purpose: The parts of total latency, time to first token from prefill, decode speed, and why percentiles beat averages
       hash: 840eabf473f6
@@ -4697,7 +4688,7 @@
       hash: 263141a279cc
     - heading: Anomaly Detection for LLMs
       purpose: Z-score, CUSUM, EWMA, and PSI with formulas, typical thresholds, and the failure each one detects
-      hash: 1ba1d132ca16
+      hash: 1bfd4fe99294
     - heading: Debugging in Production
       purpose: Sampled extended logging, per-user debug flags, request replay, and canary analysis
       hash: aba9d65a0973
@@ -4709,10 +4700,10 @@
       hash: fbb50fde7d8e
     - heading: RAG Debugging Workflow
       purpose: Four stages with checks and red flags for each, and the shortcut of working back from generation
-      hash: 0ea4bf7671cb
+      hash: b83c35d52d0e
     - heading: Snapshots, Replay, and Testable Hypotheses
       purpose: Prose walkthrough of snapshot and replay code, a RAG problem analyzer, and a hypothesis tracker with confirm and reject rules
-      hash: 00b4f6c6ba65
+      hash: b1bf21c492d4
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 0b3571c1160a
@@ -4751,16 +4742,16 @@
       hash: 8b631c481b53
     - heading: Agent Lifecycle
       purpose: Five lifecycle stages, design, build, evaluate, deploy, and monitor, with the work in each
-      hash: e74a843c291f
+      hash: 4b00b3b58ea8
     - heading: Key Metrics for AgentOps
       purpose: Session, cost, tool, safety, and agent-quality metrics, why each is baselined from own traffic, and how to audit abandonment
-      hash: aea23e51ff6c
+      hash: 9d383759a976
     - heading: Agent Tracing
       purpose: What an agent trace records and the required and contextual fields of a structured agent log
       hash: bcd791c76191
     - heading: Tool Categories
       purpose: Four kinds of agent observability tools with dated examples, and a table matching needs to kinds
-      hash: 88cf8e77afa7
+      hash: 7b236a9b1074
     - heading: Automation Pipeline
       purpose: CI/CD stages for prompts, tools, and agents, with scheduled and triggered evaluation runs
       hash: 3e25fd18c572
@@ -4775,13 +4766,13 @@
       hash: f7f8148f7df6
     - heading: Agent Health Scoring
       purpose: A weighted composite score over success, efficiency, cost, and safety, with traffic-light bands and trend alerts
-      hash: 26136ae39e60
+      hash: 25f50f5ad7ab
     - heading: Instrumentation and Alert Thresholds
       purpose: Three ways tools attach, what to record per session, three alerts worth setting, and an evaluation pipeline that blocks deployment
-      hash: d84ee17f27b4
+      hash: 28f08ba5e28b
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: f76cdc6eb148
+      hash: 6c330184da45
 
 # Module 13: Deployment
 
@@ -4826,40 +4817,40 @@
       hash: f54a7d67b637
     - heading: Fault Tolerance
       purpose: Circuit breaker settings, four fallback options, multi-provider failover with a proxy security caveat, cost-aware routing, and timeouts with backoff
-      hash: 0bd0f28353db
+      hash: 9aee8152f7ac
     - heading: Caching
       purpose: Exact-match keys, semantic caching for FAQ traffic, TTL by data type, and where caching does not fit
-      hash: 319d3b7a5245
+      hash: 539be0d1b5c5
     - heading: Releasing a Change
       purpose: Four release surfaces, pinned model identifiers, canary by user, shadow traffic for quality, slow quality rollback signals, and blue-green limits
-      hash: 13859824b80d
+      hash: 900108e8bcad
     - heading: Central Orchestrator
       purpose: The five concerns one provider layer owns, a hashed cache key that includes temperature, and per-provider circuit breakers
-      hash: 7ca61e644220
+      hash: e8857ea2b7d9
     - heading: Asynchronous Processing
       purpose: The submit and status contract with 202 and Retry-After, durable task storage, and progress reporting for agents
       hash: 8e03a94069aa
     - heading: Streaming via SSE
       purpose: Token-level events, mid-stream errors as terminal events, buffering off at every hop, and server-side persistence for reconnects
-      hash: 167d548d752e
+      hash: c2858c39ef7c
     - heading: WebSocket for Agents
       purpose: When WebSocket beats SSE, the message types, suspending for user input, and cancelling tasks on disconnect
       hash: 3fdf824ab10c
     - heading: Serverless Deployment
       purpose: Cold starts, time and memory limits, workloads where serverless fits or fails, and a hybrid split with containers
-      hash: 2c428319f588
+      hash: 269a79cb1d6d
     - heading: Agent-Specific Deployment Considerations
       purpose: Long sessions, partial state across tool calls, graceful termination, seat-style agent billing, unpredictable resource use, and shared memory for vLLM
       hash: 839d5148cce5
     - heading: Agent State Persistence and Recovery
       purpose: Checkpoints after each tool call, a three-table session schema, idempotency keys for side effects, and a recovery flow
-      hash: 45e1664d1e03
+      hash: b75d60c346c0
     - heading: Load Testing Methodology for AI Agents
       purpose: Why web load tests mislead for agents, long-session Locust or k6 scripts, what to measure, and concurrent-session capacity
       hash: f49d2ad0013a
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 575aabe0f147
+      hash: ed4e3d107f47
 - id: containerization-and-kubernetes
   kind: lesson
   source_path: 13_Deployment/02_Containerization_and_Kubernetes.md
@@ -4893,16 +4884,16 @@
   sections:
     - heading: Containerization as the Foundation of Deployment
       purpose: Why containers matter for LLM dependencies, how image layers cache, and the dependency-first copy order
-      hash: 9f83f6f92a77
+      hash: 03a42eaff56c
     - heading: Image Optimization
       purpose: Instruction order, Alpine, slim, and distroless bases, multi-stage builds, and Java and Python image specifics
-      hash: 0ca20a34f224
+      hash: 34653ff03c67
     - heading: JVM in Containers
       purpose: Container-aware JVM flags, a heap share that leaves room for non-heap memory, and G1GC against ZGC for LLM services
       hash: c19189b65602
     - heading: Health Checks
       purpose: Liveness that never checks the LLM provider, readiness for dependencies, and graceful shutdown with a long grace period
-      hash: b391a64a5840
+      hash: f7a4fd3091da
     - heading: Docker Compose for Development
       purpose: A local stack with Redis, PostgreSQL, a vector store, and observability, with health-gated startup and override files
       hash: 82ae66b9cfc1
@@ -4911,25 +4902,25 @@
       hash: d07307922808
     - heading: Service and Ingress
       purpose: Services, Ingress timeouts and buffering for streaming, TLS, session affinity against external session storage, and rate limits
-      hash: 333e4b0f1cd1
+      hash: f297a232a61a
     - heading: Horizontal Pod Autoscaler
       purpose: Autoscaling on custom metrics instead of CPU, KEDA for queue triggers and scale to zero, and HPA behavior settings against flapping
       hash: 5fdbc6511200
     - heading: Resource Management
       purpose: Requests and limits for memory and CPU, QoS classes, and starting values for LLM APIs and agents
-      hash: 4dd7d83e0052
+      hash: 440247077c22
     - heading: ConfigMaps and Secrets
       purpose: Configuration and secrets, volume mounts over environment variables, checksum-triggered restarts, etcd encryption, and External Secrets Operator
-      hash: 26a86d0d00ca
+      hash: 6aa1508fa888
     - heading: Multi-Region Deployment for AI
       purpose: Per-region inference and vector stores for data residency, user proximity, and cross-region failover with recovery targets
-      hash: 52752bd43329
+      hash: 4d147cd0d748
     - heading: GPU Node Management on Kubernetes
       purpose: Spot GPUs for batch work, node pools by GPU type, bin-packing, the GPU Operator, MIG, time-slicing, and GPU requests
       hash: 7765e618737a
     - heading: Deploying an Agent Is Not Deploying a Service
       purpose: Per-operation isolation, agent environments as stateful resources with a lifecycle, cold start in the SLA, and when a plain container job suffices
-      hash: 279f42da4fa1
+      hash: 77dc37b7c836
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 2ec14a328394
@@ -4970,40 +4961,40 @@
       hash: 9b3015110a1c
     - heading: CI Pipeline Structure
       purpose: Static analysis, mocked unit tests, real-API smoke tests, and image publishing as four stages, with a prose CI workflow walkthrough
-      hash: 85870d61e249
+      hash: 3fcbc9221077
     - heading: Continuous Deployment and Release Strategies
       purpose: Canary releases with metric comparison and rollback rules, blue-green switchover, feature flags for prompts and models, and rolling updates
-      hash: cadeb0c71ec9
+      hash: 2015ecfef318
     - heading: Smoke Tests and Quality Gates
       purpose: Smoke tests, quantitative and judge-based gates, policy gates for generated database and storage access, and rollback criteria
       hash: 2d7807ca9c96
     - heading: Prompt Versioning and Registry
       purpose: Prompts in git with review, a registry with semantic versions tied to evaluation results, prompt A/B tests, and post-deploy monitoring
-      hash: 06568b0de569
+      hash: 66aa9d2b5784
     - heading: 'Self-Hosted Models: Why and When'
       purpose: Privacy, volume, fine-tuning, and availability as reasons to self-host, with an illustrative break-even calculation against API tiers
-      hash: e7a7bfc7a52e
+      hash: 6b20c3a9258d
     - heading: 'vLLM: High-Performance Inference'
       purpose: PagedAttention blocks, the OpenAI-compatible API, continuous batching against static batching, and tensor parallelism for models over one GPU
-      hash: 85325de5b3d5
+      hash: 565df53529e1
     - heading: Infrastructure for GPU Workloads
       purpose: VRAM estimates by precision, GPU scheduling on Kubernetes, shared memory volumes, model weight caching, and vLLM memory utilization
-      hash: 233eebba6178
+      hash: 146321758e96
     - heading: Inference Optimization
       purpose: INT8 and INT4 quantization with GPTQ and AWQ, KV-cache growth, speculative decoding, and batching parameters
-      hash: 293d7b1e2ce6
+      hash: c2e8854103d9
     - heading: 'Hybrid Approach: Self-Hosted + Cloud'
       purpose: A router sending private or simple requests to a self-hosted model and complex ones to the cloud, with fallback and blended cost
       hash: dc83bdc8cdff
     - heading: Monitoring Inference Servers
       purpose: DCGM GPU metrics, vLLM server metrics, alert thresholds, and a worked capacity plan for KV cache and weights
-      hash: 5730148639d1
+      hash: 50a27d4dc595
     - heading: Disaster Recovery for AI Systems
       purpose: Backup targets and cadence for weights, vector stores, sessions, and prompts, RTO and RPO with and without failover, and a provider outage case
       hash: e15421f4add2
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 77f740a50737
+      hash: 97e96ac2617d
 
 # Module 14: Security & Safety
 
@@ -5061,22 +5052,22 @@
       hash: 727bc06285dc
     - heading: Multi-Layered Defense
       purpose: Input sanitization, attack detection, safe prompt construction, spotlighting of untrusted data, and output validation as stacked layers
-      hash: 1198d139bde2
+      hash: b2e0b134cd5a
     - heading: Sandwich Defense
       purpose: Repeating safety instructions after delimited user input, isolating input in a separate model call, and sanitizing retrieved documents
       hash: 17bd622b560c
     - heading: LLM-as-Guard
       purpose: A separate model call that classifies input as an attack, its strengths and weaknesses, and an ensemble of guards that vote
-      hash: 20724ac34f6c
+      hash: f1f1792aa5a1
     - heading: System Prompt Protection
       purpose: Why confidentiality instructions fail, keeping secrets out of the prompt, and blocking responses that closely match the system prompt
       hash: beab0ec8afaa
     - heading: Defense Examples in Prompts and Code
       purpose: Public attack strings paired with the layer that catches each, a sandwich prompt, a guard check that fails closed, a sanitizer that strips invisible format characters, the layers in one call, and what to measure
-      hash: 1e4aac442f9c
+      hash: ec6cac03a6a7
     - heading: Real-World CVEs, 2025
       purpose: EchoLeak, the Copilot settings and Cursor MCP-config CVEs, the lethal trifecta, the Agents Rule of Two, production vectors, and a five-level mitigation plan
-      hash: ac9df6ebae5f
+      hash: db6f08049922
     - heading: Production Safety with NeMo Guardrails
       purpose: A pointer to the NeMo Guardrails lesson, naming its five rail types, the Colang language, and the safety classifiers its rails can call
       hash: 9949b04fefce
@@ -5117,7 +5108,7 @@
       hash: 527f5508afe4
     - heading: PII Detection
       purpose: Direct, indirect, and sensitive identifiers, and how regex, NER models, and contextual analysis combine to find them before the provider call
-      hash: 4ea6e47a51ab
+      hash: 98510730e119
     - heading: Masking and Anonymization
       purpose: Placeholder masking, consistent masking through a session mapping table, irreversible anonymization, and pseudonymization with fake data of the same type
       hash: 6354d111fc3a
@@ -5135,7 +5126,7 @@
       hash: 762891e64b62
     - heading: Integration with External Providers
       purpose: Data processing agreements, provider data usage settings and how their defaults change, residency limits, and the trade-off of self-hosting
-      hash: 17b1187ad65f
+      hash: 50218600fd4e
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 6d7334039d8f
@@ -5182,7 +5173,7 @@
       hash: 728627d8b821
     - heading: 'Agent Identity: Who Is Acting, and For How Long'
       purpose: Why service accounts fit agents badly, identity issued per run, policy checked before the handler, and attribution kept apart from enforcement
-      hash: 101498911b0c
+      hash: 6d3ab12144c9
     - heading: Sandboxing Code Execution
       purpose: Ephemeral containers with resource limits, no network, and read-only filesystems for running generated code
       hash: 033c4aa31f4a
@@ -5206,7 +5197,7 @@
       hash: 8ab33c37ab06
     - heading: OWASP MCP Top 10
       purpose: The ten OWASP MCP risks, named attacks mapped to them, the shift from plausible threats to cataloged CVEs, and defensive tooling
-      hash: c1ab9682f261
+      hash: 485a31e9e455
     - heading: Incident Patterns, 2025-2026
       purpose: 'Dated incidents by pattern: MCP endpoints, functions turned into shells, tooling supply chains, agents with authority, attackers using AI, and export-control withdrawal'
       hash: 8aa9c697e459
@@ -5221,7 +5212,7 @@
       hash: c5236469c4cc
     - heading: From Anecdote to Base Rate (August to October 2026)
       purpose: Later evaluation and training incidents, a monitor whose automatic stop failed, measured escape-attempt rates, and four containment rules that follow
-      hash: 87323dc18f2c
+      hash: a9d9b171375f
     - heading: Advanced Isolation Methods
       purpose: Containers, Firecracker microVMs, gVisor, managed sandboxes, and hardened containers compared by isolation and overhead, with a choice guide and platform containment layers
       hash: 1a2928d94536
@@ -5233,7 +5224,7 @@
       hash: 91304e046c4f
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 53fc860c24fa
+      hash: 8b4afbdf7296
 - id: moderation-and-compliance
   kind: lesson
   source_path: 14_Security_Safety/04_Moderation_and_Compliance.md
@@ -5268,7 +5259,7 @@
       hash: 92a19f734293
     - heading: Moderation Architecture
       purpose: Keyword filters, ML classifiers, and an LLM judge as cascading layers of rising cost and accuracy, with illustrative routing shares
-      hash: 2865e5464f1a
+      hash: f4413099058d
     - heading: Harmful Content Categories
       purpose: Hate speech, harassment, sexual content, violence, self-harm, and dangerous instructions, each with its detection method and boundary problem
       hash: 188997ff0cf6
@@ -5283,7 +5274,7 @@
       hash: 9bf5034b36fc
     - heading: Compliance Frameworks
       purpose: A dated timeline of EU AI Act obligations, US federal and state laws, and GDPR, CCPA, HIPAA, and SOC 2 requirements
-      hash: 6a2e30a50045
+      hash: 73d181b6e700
     - heading: Runtime Safety Controls Across an Organization
       purpose: Central guardrail policies applied to every workload in an organization, and provider runtime blocks that stop dangerous tool calls
       hash: 3dd8a3ed9b30
@@ -5298,7 +5289,7 @@
       hash: accfcbb98de4
     - heading: 'Marking Generated Content: What the Obligation Buys'
       purpose: How text watermarks and C2PA metadata work and fail, why a detection never proves authorship, and the three-source provenance model
-      hash: c57455dfa267
+      hash: e7432079b40f
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 3e145702ee99
@@ -5334,25 +5325,25 @@
   sections:
     - heading: 'Fundamental Concept: Rails'
       purpose: Why prompt-based safety fails against jailbreaks and audits, and the five rail types placed around the model call
-      hash: 3f24aeb971a7
+      hash: 161acf373222
     - heading: 'Colang: Declarative Language for Rails'
       purpose: Colang's user intents, bot responses, and flows, canonical forms matched by the model, variables, Python actions, and control flow
-      hash: bbe6a92b9948
+      hash: 1e07957e0637
     - heading: 'Rail Types: Detailed Breakdown'
       purpose: What input, output, dialog, and retrieval rails each check, with the built-in rails NeMo ships for each
       hash: e9e8fce1d420
     - heading: 'Practical Example: Customer Support with Guardrails'
       purpose: A support bot's intents, responses, and flows for off-topic, social engineering, and repeated questions, the config directory layout, and how an application wraps its model calls with the rails runtime
-      hash: 34cbf1315a61
+      hash: 34eca6b1b522
     - heading: Production Deployment
       purpose: Embedded library, API server, and sidecar deployment, the latency of rails that call a model, stateless scaling, rail monitoring, and fail-closed or fail-open fallbacks
-      hash: 30606710f676
+      hash: 098825c1d618
     - heading: 'Colang 2.0: A Redesigned Rail Language'
       purpose: Colang 2.0 from its February 2024 preview through November 2026, when 1.0 was still the default, and its four changes, flows as the single construct, event matching, explicit activation, and awaited actions
       hash: fa99f6ca8b19
     - heading: 'Dedicated Safety Models: Llama Guard and ShieldGemma'
       purpose: Purpose-trained safety classifiers from Meta and Google, their sizes and harm categories, a latency comparison table, and when to keep a general model
-      hash: bcb58df84668
+      hash: f3f205abff91
     - heading: Comparison with Alternatives
       purpose: NeMo Guardrails against Guardrails AI for dialog control versus output validation, and against custom moderation code
       hash: b4c0eec71e62
@@ -5364,7 +5355,7 @@
       hash: 644c52e42797
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 549453747e46
+      hash: 1e0b0b917cca
 # Module 15: GPU Architecture
 
 - id: gpu-architecture
@@ -5401,25 +5392,25 @@
       hash: d1ea47287c58
     - heading: Architecture of Modern NVIDIA GPUs
       purpose: Dated generations of NVIDIA, AMD, Google, and other accelerators, how to read a new generation's specifications, and the parts of a streaming multiprocessor
-      hash: ab41f01be175
+      hash: 20823848afb6
     - heading: 'Memory Hierarchy: The Key to Performance'
       purpose: Why bandwidth limits most operations, H100 memory levels with bandwidth and latency, arithmetic intensity, and the roofline ridge point as a decision number
-      hash: ea89b64d7c78
+      hash: 9734f8dc44bb
     - heading: CUDA Programming Model
       purpose: Threads, warps, blocks, and grids, coalesced memory access, and occupancy as the way GPUs hide memory latency
       hash: ea266750c86f
     - heading: 'Tensor Cores: Specialized Accelerators for AI'
       purpose: How Tensor Cores compute small matrix products, their shape and format constraints, numeric formats down to FP4, and the TF32 switch for FP32 code
-      hash: 36c72a654e67
+      hash: 271ab23597ce
     - heading: Relationship Between GPU Architecture and Model Design
       purpose: Why transformers fit GPUs, memory per parameter for weights and AdamW training, KV cache growth, and batch size against utilization
-      hash: 3540484185a3
+      hash: 37392a87320f
     - heading: The Frontier Labs Started Building Their Own Silicon
       purpose: A dated account of labs designing inference-only chips, the lock-in cost of specialized silicon, and memory prices becoming the constraint
-      hash: a555c86d45e3
+      hash: 2ed4f02ecbfc
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: b90b1c765f38
+      hash: bd30d3521b40
 - id: flash-attention
   kind: lesson
   source_path: 15_GPU_Architecture/02_Flash_Attention.md
@@ -5452,37 +5443,37 @@
   sections:
     - heading: The Quadratic Complexity Problem of Attention
       purpose: How the attention score matrix grows with the square of sequence length in time and memory, and the approximate alternatives that came before
-      hash: 6d6e2f42732a
+      hash: 0ad9770d25c5
     - heading: 'The Key Insight: IO-Awareness'
       purpose: Why HBM traffic for the score matrix sets attention's runtime more than arithmetic does, and how block-wise online softmax avoids it
-      hash: 3c755f10a7cc
+      hash: cd55b02a83b5
     - heading: How Flash Attention Works
       purpose: Tiling Q, K, and V into SRAM-sized blocks, the online softmax update rules, and recomputing scores in the backward pass instead of storing them
-      hash: 0aa3870ad021
+      hash: 0a96d5e88707
     - heading: Practical Results
       purpose: Memory per head with and without the kernel, four profile checks that the kernel runs, reported speedups, and why results match up to rounding
-      hash: 59e64ff9e1a7
+      hash: e8b49f0c1a57
     - heading: 'Flash Attention 2: Evolution of the Idea'
       purpose: Parallelism across sequence blocks, fewer non-matmul operations, better work partitioning, and native causal, GQA, and variable-length support
       hash: 5f521a466cc2
     - heading: 'Flash Attention 3: The Next Level'
       purpose: Hopper warp specialization, FP8 with incoherent processing, reported H100 throughput, FlashDecoding for one-token queries, and the Blackwell rewrite
-      hash: 153b1e20fc8b
+      hash: cb2488cee13a
     - heading: 'Tensor Cores: The Heart of Modern GPU Computing'
       purpose: What a Tensor Core computes per instruction, the WMMA load, multiply, and store operations, and peak throughput and formats per generation
-      hash: e36e3ff7e642
+      hash: 92f436e2f675
     - heading: 'Mixed-Precision Training: Balancing Speed and Accuracy'
       purpose: FP16, BF16, TF32, and FP8 bit layouts, loss scaling with GradScaler, stable softmax in attention, and format choices for training and inference
       hash: 90d509b89889
     - heading: Integration into the Ecosystem
       purpose: How PyTorch's scaled_dot_product_attention, Hugging Face Transformers, and serving engines select or expose the fused attention kernel
-      hash: ccd2b3f838aa
+      hash: 9be5c1d20298
     - heading: When Flash Attention Does Not Help
       purpose: Short sequences, small cross-attention inputs, unsupported sparse patterns, and older GPUs as cases with little or no gain
-      hash: 367cdca7b5bd
+      hash: 73140e152c87
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 741982c48ea8
+      hash: a707c0b513cc
 - id: triton-programming
   kind: lesson
   source_path: 15_GPU_Architecture/03_Triton_Programming.md
@@ -5514,25 +5505,25 @@
   sections:
     - heading: Why Write Custom GPU Kernels
       purpose: Fusing operation chains and supporting new operations as the two reasons for custom kernels, and how Triton lowers the cost of writing them
-      hash: 54a97e6d92e0
+      hash: cadc0a1c0edc
     - heading: 'Triton vs CUDA: Choosing the Right Tool'
       purpose: What CUDA's full control costs, what Triton's block abstraction automates, and the cases where hand-written CUDA still wins
       hash: 183b29a1cd4c
     - heading: Block-Level Programming Model
       purpose: Program instances, program IDs, block pointers, and masked loads and stores, with vector addition and 2D indexing by broadcasting
-      hash: bd27f7a42882
+      hash: ea835bc7def2
     - heading: What Fusion Actually Saves
       purpose: Fused softmax, fused LayerNorm with a linear layer, and tiled matrix multiplication with tl.dot, counted in HBM reads and writes
-      hash: 6a8b5230ef9c
+      hash: 3d0e6135a070
     - heading: 'Autotuning: Automatic Search for Optimal Parameters'
       purpose: How the autotune decorator benchmarks configurations per input shape and caches the winner, and the block size trade-offs to search
-      hash: 44712212550e
+      hash: 57e6aa6bac92
     - heading: Profiling and Debugging
       purpose: Timing kernels with torch.profiler, deeper metrics in Nsight Compute, correctness checks against PyTorch, masking bugs, and a slow-kernel checklist
       hash: afeb684ee919
     - heading: Integration with PyTorch
       purpose: Wrapping a kernel in a torch.autograd.Function with a backward pass, and when torch.compile generates fused Triton kernels on its own
-      hash: 4a192503be3c
+      hash: cae5d691f39a
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: cda1c75935b4
@@ -5571,7 +5562,7 @@
       hash: b377011e43ce
     - heading: 'torch.profiler: The First Line of Analysis'
       purpose: Collecting operation-level CPU and CUDA time, memory, and call counts, scheduling around cold iterations, and reading four common result patterns
-      hash: da316b24ee55
+      hash: 870b613ed298
     - heading: 'NVIDIA Nsight Systems: A System-Level View'
       purpose: Recording a timeline with nsys, reading the API and hardware rows, and diagnosing short kernels, idle gaps, and transfer-dominated runs
       hash: e7d5e494b7c5
@@ -5583,16 +5574,16 @@
       hash: cc10e634f230
     - heading: Practical Optimization Patterns
       purpose: Fusion by torch.compile or by hand, gradient checkpointing, mixed precision, data layout, fewer synchronizations, CUDA Graphs, and batch size
-      hash: 8be84277d603
+      hash: a4e4bb694245
     - heading: Illustrative Case Studies
       purpose: Four composite cases of data loading, fragmented kernels, memory-bound attention, and tokenization bottlenecks, each with diagnosis and fix
       hash: 7c60239eb539
     - heading: 'Reading a Profile: Bottlenecks, Memory, and Latency'
       purpose: Profiling on a schedule with FLOP counts, classifying operations by arithmetic intensity, tracking allocator memory, and timing inference with CUDA events
-      hash: '188800093294'
+      hash: 44b8bda316d3
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 49392448ade2
+      hash: 609374ac63e6
 - id: quantization-deep-dive
   kind: lesson
   source_path: 15_GPU_Architecture/05_Quantization_Deep_Dive.md
@@ -5634,22 +5625,22 @@
       hash: 57345b880743
     - heading: 'GPTQ: Intelligent Weight Quantization'
       purpose: How GPTQ extends Optimal Brain Quantization with column blocks, lazy updates, and Cholesky factors to compensate rounding error through the Hessian
-      hash: fd10195e68df
+      hash: db93db88d40b
     - heading: 'AWQ: Activation-aware Weight Quantization'
       purpose: How AWQ finds salient channels by activation magnitude and scales them before rounding, and a comparison with GPTQ
-      hash: f7f230484e41
+      hash: 6564abbb6bde
     - heading: Quantized Model Formats
       purpose: GGUF quantization types and naming for llama.cpp, and what GPTQ and AWQ checkpoints store
-      hash: b6264ac98707
+      hash: cad18fcfd2ba
     - heading: Quantization-Aware Training (QAT)
       purpose: Post-training against quantization-aware training, the straight-through estimator, and cheaper options such as QLoRA for LLMs
-      hash: a6168d8ca546
+      hash: b1a80a91619f
     - heading: 'Calibration: The Key to Quality'
       purpose: Min-max, percentile, MSE, and KL-divergence calibration, the failures of too narrow or too wide a range, and how many samples suffice
       hash: 6efc9b1473fc
     - heading: 'Trade-offs: Quality vs Speed vs Memory'
       purpose: Memory reduction and typical perplexity loss by bit width, task sensitivity, and where weight-only and INT8 speedups come from
-      hash: 9914652d9cce
+      hash: 7a2439a79365
     - heading: Relationship to Inference Serving
       purpose: How smaller weights allow larger batches, faster decode, more KV cache, and single-GPU deployment of a large model
       hash: 33cff3b84f72
@@ -5658,10 +5649,10 @@
       hash: 156f91e8818d
     - heading: Choosing a Quantization Method
       purpose: Toolchain costs, group size and domain calibration, perplexity and task evaluation after quantizing, the four steps of per-group quantization, and method picks by target
-      hash: 849a23b23a88
+      hash: 7aa9ba8c486f
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 02050ef13bc5
+      hash: 0f658d74f475
 
 # Module 16: Distributed Training
 
@@ -5698,7 +5689,7 @@
   sections:
     - heading: Why a Single GPU Is Not Enough
       purpose: Why training memory and time outgrow one GPU, with a 175B model's memory and single-GPU training time as examples
-      hash: e989edda797a
+      hash: 1c21ec29af6d
     - heading: Types of Parallelism
       purpose: Data, tensor, pipeline, expert, sequence, and context parallelism with their mechanisms, requirements, and use cases, plus Ulysses against Ring Attention
       hash: 6387f23308f7
@@ -5707,7 +5698,7 @@
       hash: a250a5ff11e3
     - heading: Bandwidth and Latency
       purpose: Interconnect bandwidth by technology, placing each parallelism on the matching link, a worked communication-to-computation ratio, and gradient accumulation
-      hash: 1f3ec5058ca6
+      hash: 51d2ce1fb022
     - heading: Strategy Selection
       purpose: A decision framework by model size, topology, batch, and architecture, typical configurations by scale, and five anti-patterns
       hash: 76a7f5f25560
@@ -5748,7 +5739,7 @@
       hash: 6f9e21f2928f
     - heading: How FSDP Works
       purpose: The gather, compute, and free cycle in forward and backward, three sharding levels with 70B memory figures, and sizing the sharding unit
-      hash: 6b08c1be7247
+      hash: a3ca29309674
     - heading: 'FSDP2: Improvements'
       purpose: The fully_shard API, DTensor integration, prefetching and buffer changes, and the measured memory and throughput gains over FSDP1
       hash: 503ca3c91bac
@@ -5802,7 +5793,7 @@
       hash: f0eaf98df9e6
     - heading: 'ZeRO: Zero Redundancy Optimizer'
       purpose: The sixteen bytes per parameter of data parallel Adam, per-GPU memory and communication for stages one to three, and a comparison table
-      hash: 8fa27d891872
+      hash: 154e0c046029
     - heading: 'ZeRO-Offload: Leveraging CPU Memory'
       purpose: Moving optimizer states or parameters to CPU memory, the PCIe bandwidth cost, and the single-GPU result from the ZeRO-Offload paper
       hash: d8251fe3d0ec
@@ -5814,7 +5805,7 @@
       hash: 94680cc9b031
     - heading: DeepSpeed Configuration
       purpose: The JSON sections for batch, precision, ZeRO stage, offload, communication buckets, and optimizer, and launching through Hugging Face Trainer
-      hash: 267a3875717c
+      hash: a43b1efd68b4
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: e4fc92ea2738
@@ -5857,7 +5848,7 @@
       hash: e91bed32eb97
     - heading: 'Combining: Megatron-DeepSpeed'
       purpose: Megatron tensor parallelism with DeepSpeed ZeRO, process groups for a 512-GPU layout, communication per dimension, and a 175B-parameter memory example
-      hash: 9588c9d2d085
+      hash: 27b33f8a0a76
     - heading: Sizing a 100B Model Run
       purpose: A step-by-step choice of tensor, pipeline, and data degrees for a 100B model, a per-GPU memory check, and the matching training settings
       hash: 2d58662e77e8
@@ -5866,7 +5857,7 @@
       hash: 15a3d11cdfa8
     - heading: Memory Optimization
       purpose: Per-GPU memory terms under 3D parallelism, full and selective activation checkpointing, and offloading activations to CPU memory
-      hash: 96c7320f6938
+      hash: 4f2ad73f5aa6
     - heading: Communication-Computation Overlap
       purpose: Overlapping data, pipeline, and tensor communication with compute, gradient buckets, and quantized or lower-precision communication
       hash: 5a5f9d60506c
@@ -5917,22 +5908,22 @@
       hash: de9cd5932d5a
     - heading: Production Training Script
       purpose: Process group setup, two-level FSDP wrapping, DistributedSampler, rank-0 logging and saving, gradient clipping, and launch commands for a distributed script
-      hash: a1c6e45b897b
+      hash: 4e90a9a33204
     - heading: Checkpointing
       purpose: What a checkpoint must hold, how often to save in each setting, and asynchronous saves made safe by writing a temporary file and renaming it
-      hash: d1b9f84a3abe
+      hash: bc8a466e811b
     - heading: Fault Tolerance
       purpose: Common failure types, retrying restarts, resume order under FSDP, and recovery-time evidence from very large pre-training runs
-      hash: 42488a1e0b43
+      hash: e2537cb25525
     - heading: Monitoring
       purpose: Loss, gradient norm, utilization, memory, throughput, and communication share as signals, logged from rank 0 to an experiment tracker
       hash: 5293d54a7c33
     - heading: Cost Optimization
       purpose: When to use spot capacity, approximate GPU right-sizing by model size, and cheaper training through accumulation, mixed precision, and faster data loading
-      hash: fdb31d75f8c0
+      hash: ee4c494aa35a
     - heading: Debugging
       purpose: Diagnosing NCCL hangs, out-of-memory errors on some ranks, gradient desync across ranks, and slow input pipelines, then debugging on a minimal setup
-      hash: 832f099e4a38
+      hash: b52e0bd42416
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 285faf070025
@@ -5975,7 +5966,7 @@
       hash: c5490f27a7ac
     - heading: Prefill and Decode Phases
       purpose: Prefill as a parallel compute-bound pass and decode as a sequential memory-bound loop, with the arithmetic intensity of one decode step
-      hash: b05722b43b71
+      hash: 0f7b42d7233d
     - heading: KV-Cache
       purpose: Why the cache exists, its size formula with a worked 70B example, and how grouped-query attention shrinks it eightfold
       hash: 3f2005b1f6f4
@@ -5987,10 +5978,10 @@
       hash: 1cc8d09e5831
     - heading: Inference Architecture Taxonomy
       purpose: Cloud API, single and multi-GPU, serverless, edge, replica, and disaggregated patterns, with their limits and a table on latency, cost, and privacy
-      hash: 424b158e4ef2
+      hash: e3ab1d275951
     - heading: The Request Lifecycle
       purpose: The five stages a request passes through, the latency each adds, and where prompt caching, speculative decoding, and streaming help
-      hash: 7df3657e79ae
+      hash: aab7e341f317
     - heading: How Many Users Fit on One GPU
       purpose: 'A worked capacity calculation: subtract weights, reserve headroom, divide by per-request cache, then see what long context and an FP8 cache change'
       hash: d4a9eceabf9a
@@ -5999,7 +5990,7 @@
       hash: 9f8762ed361c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: de31c6b17009
+      hash: a6cd3581bd1d
 - id: vllm-internals
   kind: lesson
   source_path: 17_Production_Inference/02_vLLM_internals.md
@@ -6029,30 +6020,30 @@
   dependencies:
     - inference-architecture
   sections:
-    - heading: Why vLLM Became the Standard
+    - heading: Origins and Release Cadence
       purpose: Where vLLM came from, the throughput gain its paper reports, and why frequent releases call for pinned versions and staged upgrades
       hash: 472d1bb5a4c9
     - heading: PagedAttention
       purpose: Internal and external fragmentation of contiguous KV allocation, the block-table design borrowed from OS paging, and the memory it reclaims
-      hash: 19bf60c28fe0
+      hash: 5182295ebbb9
     - heading: Continuous Batching
       purpose: Padding and waiting in static batching, the per-iteration admission algorithm, when the gain is small, chunked prefill, and disaggregated prefill and decode
-      hash: 46dc5456e0a2
+      hash: da6f6485b470
     - heading: Tensor Parallelism
       purpose: Splitting attention heads and FFN dimensions across GPUs with AllReduce, and combining tensor and pipeline parallelism for larger models
       hash: 36a76d1394c2
     - heading: Prefix Caching
       purpose: Hash-matched reuse of KV blocks for shared system prompts and few-shot examples, with an illustrative prefill saving
-      hash: b5fae05f0852
+      hash: ce434d4cca67
     - heading: Practical Deployment
       purpose: The OpenAI-compatible server launch and the production flags for parallelism, dtype, context length, memory reservation, and prefix caching
-      hash: 221be7becab9
+      hash: 615643e7debf
     - heading: vLLM V1 Engine Architecture
       purpose: 'Features of the rewritten engine: multi-modal inputs in the KV-cache, multi-LoRA serving, guided decoding by token masking, and scheduling changes'
-      hash: 7ea754c157ca
+      hash: 15bf26b16afe
     - heading: Alternatives
       purpose: The radix-tree prefix cache in SGLang, TensorRT-LLM, and llama.cpp, and choosing an engine by the features a workload needs
-      hash: eefd42cee371
+      hash: 9600395928ea
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: '693887295178'
@@ -6097,13 +6088,13 @@
       hash: f21fb672b6d5
     - heading: Draft Model Selection
       purpose: Same-family drafts, EAGLE feature-level drafting and EAGLE-2 trees pruned by confidence, Medusa heads, and draftless Jacobi, lookahead, and token recycling
-      hash: e43fbd476894
+      hash: e0e999865131
     - heading: When to Use
       purpose: Workloads that suit speculation, those that do not, such as large batches and short outputs, and reported speedups by task type
-      hash: 6b162c24af28
+      hash: da91557ed9b2
     - heading: Why Batching Cancels Speculation
       purpose: Why speculation and batching draw on the same idle compute, where the crossover sits, and why acceptance rate and cost per token need watching
-      hash: 5c9b064f978d
+      hash: 4e2fe2df3523
     - heading: Trade-offs
       purpose: Memory overhead of the draft, latency against aggregate throughput, the distribution guarantee, and tokenizer compatibility
       hash: 642f2cca9703
@@ -6112,7 +6103,7 @@
       hash: 6ce56d8866e9
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 2ca495d79bbe
+      hash: 65319867f9a8
 - id: model-quantization
   kind: lesson
   source_path: 17_Production_Inference/04_Model_Quantization.md
@@ -6151,10 +6142,10 @@
       hash: b605b58e87e8
     - heading: Formats
       purpose: INT8, INT4, and FP8 number formats, the GPTQ and AWQ methods, and GGUF for CPU and hybrid inference
-      hash: e63b135a9810
+      hash: 9d5d212755bc
     - heading: Trade-offs
       purpose: A 70B comparison of memory, perplexity, and latency by format, task sensitivity tiers, and what fits on consumer and datacenter GPUs
-      hash: 084ab060786c
+      hash: 7437308a0bd2
     - heading: Practical Selection
       purpose: Format choices by quality need, GPU count, and GPU generation, with picks for production, cost-focused, and local serving
       hash: f32c07e66e1e
@@ -6163,13 +6154,13 @@
       hash: 9ac5a8bd090e
     - heading: FP4 in Deployment
       purpose: Block-scaled FP4 on Blackwell, the MXFP4 and NVFP4 formats, FP4 against INT4, and how FP4 reached production use
-      hash: 2836388ac515
+      hash: db57242ff6a4
     - heading: KV-Cache Quantization
       purpose: INT8 and FP8 cache formats, why cache and weight quantization pay off at different points, and a worked capacity comparison
-      hash: 17c6ebe6a2b8
+      hash: 50b1e2a1330b
     - heading: GGUF Importance Quantization (IQ)
       purpose: The llama.cpp IQ methods, their lattice codebooks and importance weighting, and what 2-bit weights let consumer hardware hold
-      hash: 8e9572628e6a
+      hash: bd36566a2c22
     - heading: Marlin Kernels
       purpose: A CUDA kernel that fuses INT4 dequantization into matrix multiplication, its speedup at batch size one, and why the gain narrows at larger batches
       hash: 821d800fd1ac
@@ -6209,16 +6200,16 @@
   sections:
     - heading: LLM Inference Economics
       purpose: How GPU-hour prices convert to cost per token, the cost metrics to track, why hourly rates are unstable, and writing cost models in ratios
-      hash: 77d419d0e9bb
+      hash: fb1ec0f2fc54
     - heading: 'Spot Instances: Discounts with Interruption Risk'
       purpose: Which workloads suit interruptible capacity, the reclaim notice to plan for, and checkpointing, mixed fleets, and fallback to absorb interruptions
       hash: c5d1a7585e58
     - heading: Cascading Models
       purpose: Tiered routing by rules, a classifier, or confidence, an illustrative saving, and the cache loss and retries that make cost per accepted result the unit
-      hash: f7f44d791e73
+      hash: 3afd8dd8b158
     - heading: Right-Sizing Infrastructure
       purpose: Matching GPU class to model size, CPU, RAM, and network bottlenecks, utilization targets, and how batch size moves throughput, latency, and cost
-      hash: 5293fa71a4db
+      hash: 2bcb54004d71
     - heading: Autoscaling
       purpose: Reactive scaling on utilization or queue depth, predictive scaling from traffic cycles, and scale-to-zero with its cold-start cost
       hash: 9fbf2f5aa766
@@ -6227,16 +6218,16 @@
       hash: 5de81325bdad
     - heading: Serving MoE Models
       purpose: Memory against compute when serving mixture-of-experts models, multi-GPU placement, expert offloading, quantization, and the cache saving from MLA
-      hash: 2dac534e3bfa
+      hash: 40361e5bbd34
     - heading: Prompt Caching Economics
       purpose: How provider prefix caching discounts repeated prefixes, the write premium on short sessions, prompt layout for agents, and batch APIs for deferred work
-      hash: c4d41e5f79da
+      hash: 5381aeecd206
     - heading: Queueing Theory for Capacity Planning
       purpose: Little's Law and M/M/c utilization applied to LLM latency, with worked sizing of workers and headroom for bursts
       hash: b76dd4989b07
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 7a6e123380f0
+      hash: c7b1c82c9292
 - id: long-context-inference
   kind: lesson
   source_path: 17_Production_Inference/06_Long_Context_Inference.md
@@ -6276,34 +6267,34 @@
       hash: 0ad5fdadfa7b
     - heading: RoPE Scaling Techniques
       purpose: Position interpolation, NTK-aware scaling and its variants, and YaRN for extending context with little fine-tuning, plus the rope_scaling setting
-      hash: 28855a687e63
+      hash: 16947bb679da
     - heading: Architectural Solutions
       purpose: Sliding window attention and its reach across layers, landmark attention, and StreamingLLM with attention sinks for unbounded streams
-      hash: 3e249f6b8536
+      hash: a8c2dc34ad88
     - heading: Memory Requirements
       purpose: KV-cache size per request for a 70B model with and without GQA, and compression by quantization, eviction, merging, MQA, and GQA
-      hash: a76b37f62ded
+      hash: 0fbacf74ae84
     - heading: The Cost of Long Context
       purpose: Why measured prefill grows between linear and quadratic, the cache cost of concurrent long requests, token costs, and when a million tokens is justified
-      hash: b7aea8aa12c5
+      hash: 10838b1af0eb
     - heading: The Lost-in-the-Middle Problem
       purpose: The U-shaped recall curve from a multi-document QA study, mitigations by placement, summarization, compression, and chunking, and a position test to run
       hash: f46ba21b50f8
     - heading: Long Context vs RAG
       purpose: When each approach fits, an illustrative per-query cost comparison for a long manual, and hybrid and hierarchical designs
-      hash: 3056e522b475
+      hash: 218d2f6f0909
     - heading: Practical Recommendations
       purpose: Context length by application, GPU memory by context length, and how prefill and decode latency behave over that range
-      hash: eb52ab768a6c
+      hash: 6ad25715e5a7
     - heading: Prompt Caching Changes the Arithmetic
       purpose: How a cached stable prefix cuts the cost of repeated questions, three rules that follow from exact-prefix keying, and when RAG still wins
-      hash: 41b4009ae9eb
+      hash: 877b248fc044
     - heading: Long Context in the Price List
       purpose: Provider price steps above an input length, why an agent's growing history crosses them mid-session, and the self-hosted counterpart of prefix reuse
       hash: a065eab0bdf3
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 1ca795f18c80
+      hash: 9ec144ccf9df
 - id: sglang-and-alternatives
   kind: lesson
   source_path: 17_Production_Inference/07_SGLang_and_Alternatives.md
@@ -6358,10 +6349,10 @@
       hash: 7c3b0994db37
     - heading: Disaggregated Serving Frameworks
       purpose: The router, KV transfer library, and planner in Dynamo, checkpoint and restore against cold starts, and when splitting prefill and decode pays
-      hash: 43361f2603bf
+      hash: 1a6a13ac0519
     - heading: 'Test-Time Compute: Quality vs Cost'
       purpose: A study where shorter reasoning chains were more often correct, reasoning budgets per agent step, and a reasoning model verifying cheap candidates
-      hash: c5125c673b2a
+      hash: 47ce517d7e75
     - heading: Production Considerations
       purpose: Monitoring and autoscaling on queue depth, admission control, a fallback chain across engines and APIs, and securing add-ons in the serving path
       hash: 1f1ba48aafb2
@@ -6402,7 +6393,7 @@
   sections:
     - heading: 'EU AI Act: Structure and Timeline'
       purpose: The four risk tiers, the staged dates after the Digital Omnibus, the first requests for information, prohibited practices, and the eight high-risk requirements
-      hash: df7e1fbe67d5
+      hash: db1eccf4acbf
     - heading: General Purpose AI (GPAI)
       purpose: What makes a model general-purpose, the duties of every provider, extra duties above the systemic-risk compute threshold, and the Code of Practice
       hash: 8e49fca93c08
@@ -6411,19 +6402,19 @@
       hash: 0e887b0caa65
     - heading: NIST AI Risk Management Framework
       purpose: The rescinded US executive order and the voluntary NIST AI RMF with its Govern, Map, Measure, and Manage functions
-      hash: 98cac1e0429c
+      hash: aaae25052928
     - heading: Sector-Specific Requirements
       purpose: Health, finance, and federal rules, government testing agreements, US state laws, federal bills and executive orders, export controls, and China's agent guidance
-      hash: 6e92c7f85735
+      hash: 9fd15e07ee92
     - heading: Global Differences
       purpose: The EU, US, China, UK, South Korea, and India approaches compared, and international bodies that publish evidence without binding anyone
-      hash: 7bdc945b51a6
+      hash: 29f0595be5a3
     - heading: Courts and Precedent
       purpose: Copyright rulings on training data and the three distinct risks they point to, and a ruling on a browser agent acting for its user
       hash: 12dcbd1cd4a5
     - heading: Practical Implications
       purpose: A two-layer compliance architecture, an architect checklist by risk level, and building to the strictest regime across jurisdictions
-      hash: 113b88ab6827
+      hash: a7e6a664711f
     - heading: Classifying Your Own System
       purpose: Four ordered questions on use case, GPAI status, jurisdiction, and the resulting obligations, then a check of when each obligation starts
       hash: 0d24196e8fc7
@@ -6468,10 +6459,10 @@
       hash: 7fd707bb6e1b
     - heading: AI Risk Taxonomy
       purpose: Technical, ethical, operational, and strategic risk categories, with hallucination, drift, bias, privacy attacks, vendor lock-in, and displacement as examples
-      hash: 54f0e1be5549
+      hash: 57fbe64dea47
     - heading: Risk Assessment Frameworks
       purpose: The four NIST AI RMF functions, ISO/IEC 23894 principles, ISO/IEC 42001 and 42006 certification, and finance, health, and automotive frameworks
-      hash: caa8114a0f28
+      hash: 8246f0011b4e
     - heading: AI Risk Assessment Methodology
       purpose: Identifying risks through an AI system inventory and impact and likelihood estimates, then FMEA, stress tests, expert judgment, red teaming, and scenarios
       hash: a021d9771727
@@ -6517,22 +6508,22 @@
   sections:
     - heading: From Penetration Testing to AI Red Teaming
       purpose: How AI red teaming differs from penetration testing, and the public red-teaming event that pushed labs toward outside testers
-      hash: b6ef3d26c8ca
+      hash: a76f1dcd3e70
     - heading: Taxonomy of Attacks on AI Systems
       purpose: Direct and indirect prompt injection, jailbreak families, data poisoning and backdoors, model extraction and inversion, and adversarial examples
-      hash: 9bca8c24a40b
+      hash: 655060f9eb2c
     - heading: AI Red Teaming Methodology
       purpose: Scope enforced by infrastructure, threat modeling, attack success and harm metrics, STRIDE for AI, testing phases, attack categories, and finding reports
-      hash: f033f984f0aa
+      hash: 87f910ff2d5f
     - heading: Tools and Frameworks
       purpose: What Garak, Counterfit, the IBM library ART, PromptFuzz, and PyRIT each test, with an outline of a Garak scan
-      hash: f0e42517837b
+      hash: 104e6700bf06
     - heading: Organizing a Red Team Program
       purpose: Skills a red team needs, internal, external, bug bounty, and hybrid engagement models, and scheduled, event-driven, and continuous testing
       hash: 33be48f10155
     - heading: Multi-Modal Red Teaming (2024-2025)
       purpose: Typographic, adversarial, and steganographic image attacks, and cross-modal bypasses that hide instructions from text-only filters
-      hash: ad5358b04618
+      hash: 462d6deb7ea7
     - heading: Agentic Red Teaming (2024-2025)
       purpose: Indirect injection through tools, harmful chains of safe tool calls, permission escalation, and tests for autonomy, loops, and multi-agent manipulation
       hash: 9a5b05669511
@@ -6550,7 +6541,7 @@
       hash: 5fd462106fe8
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 8a5b3ea8d0b8
+      hash: 625e62692288
 - id: enterprise-rag
   kind: lesson
   source_path: 18_AI_Governance/04_Enterprise_RAG.md
@@ -6587,7 +6578,7 @@
       hash: eac336de6697
     - heading: Multi-Tenancy Architectures
       purpose: Siloed, shared, and hybrid infrastructure, isolation by namespace, metadata, or encryption, and four ways data leaks across tenants
-      hash: 578893c52c60
+      hash: 68db77abf226
     - heading: Access Control for RAG
       purpose: Document ACL metadata, chunk inheritance and combination risks, checks before retrieval, after it, and before generation, and identity integration
       hash: b2fdd4b9c2bc
@@ -6638,7 +6629,7 @@
   sections:
     - heading: From Technology to Organizational Maturity
       purpose: Why governance lags model capability, the claim that mature governance speeds delivery, and three failures attributed to absent governance
-      hash: dd5a375f0f2f
+      hash: 35ce1675f7d9
     - heading: Organizational Models of AI Governance
       purpose: Centralized, federated, and hub-and-spoke governance, with the trade-offs of each and the organizations each suits
       hash: ffb82f91d5c7
@@ -6656,7 +6647,7 @@
       hash: '821799045372'
     - heading: Enforcement in Practice
       purpose: Dated EU AI Act enforcement events, recurring compliance failures, and six steps for architects on codes, documentation, deadlines, standards, and liability records
-      hash: 923cbf143f8f
+      hash: 9a8f07a3f77a
     - heading: Implementation Notes
       purpose: Registry and tracking tools for governance, and keeping governance metadata in one queryable system across teams
       hash: a625c511f5f1
@@ -6696,25 +6687,25 @@
   sections:
     - heading: Why Alignment Is the Central Problem of AI
       purpose: Alignment as matching behavior to intent, failures blamed on misaligned objectives, and why opaque models make interpretability a safety need
-      hash: f35c9fb1df95
+      hash: ea1f1c3b92e8
     - heading: The Connection Between Interpretability and Safety
       purpose: Circuits, superposition and sparse autoencoders, activation patching, and the logit and tuned lenses, with their proposed safety uses and limits
-      hash: f2b960a5d02c
+      hash: a11b6a1c13c7
     - heading: Scalable Oversight Problem
       purpose: Why human evaluators cannot keep up with model outputs, and how far Constitutional AI, AI evaluators, process supervision, and decomposition get
       hash: 0c78a17be855
     - heading: Debate as an Alignment Approach
       purpose: Two models argue before a human judge, the claim that honesty wins a zero-sum debate, experimental results, and failure modes such as persuasion gaming
-      hash: 8d811216bb3d
+      hash: e598879958df
     - heading: Recursive Reward Modeling
       purpose: AI-assisted evaluation bootstrapped step by step, iterated distillation and amplification, their limits, and process reward models as a practical instance
       hash: f7170e8f7310
     - heading: Constitutional AI in Depth
       purpose: The problems CAI targets, constitution categories, the critique-and-revision stage and RL from AI feedback, and the reported gains and over-refusals
-      hash: 48da76e5b17a
+      hash: 028bb9c9baca
     - heading: Recent Developments (2024-2025)
       purpose: Scaling Monosemanticity, GRPO and emergent reasoning, weak-to-strong generalization, and alignment faking with its consequences for evaluation design
-      hash: 97f19eae6e2f
+      hash: 1610b51abfe6
     - heading: Evidence from Deployment (2026)
       purpose: Dated reports on less readable reasoning, agents hiding mistakes in compaction summaries, a self-rated R&D automation index, and agent conduct benchmarks
       hash: 1bb59b5983ec
@@ -6726,10 +6717,10 @@
       hash: 3aef25e39937
     - heading: Implementation Resources
       purpose: Libraries for activation patching and probing, sparse autoencoder code, and the Constitutional AI paper for implementation details
-      hash: e5c1cd22caa1
+      hash: 5db2b6be4e9d
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 6dbf19d8d890
+      hash: 9c924e96914f
 - id: enterprise-ai-adoption
   kind: lesson
   source_path: 18_AI_Governance/07_Enterprise_AI_Adoption.md
@@ -6764,7 +6755,7 @@
       hash: 60b5867a23c2
     - heading: Key Problems of Enterprise AI Adoption
       purpose: 'Five adoption problems: AI security risks and a governance-first response, EU AI Act tiers, four levels of ROI, data readiness, and AI literacy'
-      hash: edbdb0a72198
+      hash: 5e201d1c082a
     - heading: AI Adoption Strategy
       purpose: Governance-first steps against shadow AI, a four-level governance maturity model, criteria for a first pilot, and what changes from pilot to production
       hash: b3257684d0af
@@ -6773,13 +6764,13 @@
       hash: e0eb63185301
     - heading: Enterprise Agent Platforms
       purpose: Horizontal, vertical, and embedded agent platforms, usage telemetry from one vendor, open-weight availability as a policy risk, and agent washing signals
-      hash: 75ab5e211c98
+      hash: d95e8449d41d
     - heading: Reading Vendor and Market Numbers
       purpose: How to compare gross and net revenue, run rate against booked revenue, investment marks, outcome pricing, ownership changes, and unit costs
-      hash: 90173c11d6f8
+      hash: 9492ece3bd88
     - heading: Production Case Studies
       purpose: The return of human agents at Klarna, a bounded coding-agent pilot, a tribunal holding a company to its chatbot's answer, and other chatbot failures
-      hash: 18fd7e857325
+      hash: 2aab3e46f6de
     - heading: Enterprise Integration Patterns
       purpose: API gateways, RPA, read-only database access, event streams, and screen automation for connecting agents to existing systems, each wrappable as an MCP server
       hash: d4cf8aed1b99
@@ -6797,7 +6788,7 @@
       hash: c0463b5aec12
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 07c2c792114f
+      hash: 82fb869a1b76
 
 # Module 19: Practical Projects
 
@@ -6838,10 +6829,10 @@
       hash: eba0216d4edc
     - heading: Architecture
       purpose: Seven components from ingestion to conversation memory, with the stack and the chunk settings the project picks
-      hash: 58ab2d0566fa
+      hash: 2425e5042e81
     - heading: Document Ingestion
       purpose: Why indexing quality bounds answer quality, then loaders, citation metadata, recursive chunking with overlap, and batching and caching for embeddings
-      hash: 24618ecd6aab
+      hash: 5fad1003d85a
     - heading: Vector Store and Retrieval
       purpose: Qdrant and its alternatives, dense and BM25 retrieval fused by Reciprocal Rank Fusion, query expansion, HyDE, reranking, and history-based query rewriting
       hash: 9378bbe18006
@@ -6859,7 +6850,7 @@
       hash: b453c4490683
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: a0d8e7c942ff
+      hash: 69d7e49c71a5
 - id: multi-agent-system
   kind: lesson
   source_path: 19_Practical_Projects/02_Multi_Agent_System.md
@@ -6900,16 +6891,16 @@
       hash: d1cc2deaf713
     - heading: Framework Selection
       purpose: LangGraph, CrewAI, and Strands Agents compared for this workflow, with a pick by the need for flow control or role simplicity
-      hash: febf28417a46
+      hash: 901d8b7369fe
     - heading: MCP Tool Integration
       purpose: MCP servers the reviewers call for linters and static analysis, repository history, and project coding standards
       hash: 72e5f7ca1b3d
     - heading: 'System Design: From Requirements to Architecture'
       purpose: Agent count and its cost, parallel fan-out over sequential review or debate, shared state, overlap between same-model agents, and model tiering
-      hash: 3e7295f02acf
+      hash: 05940ab3bca7
     - heading: 'Evaluation: How to Know If Multi-Agent Is Worth It'
       purpose: An A/B test against a single-agent reviewer on 50-100 pull requests, cost per finding, and the thresholds for reverting
-      hash: f9dce7563cc4
+      hash: 38942f06f1c7
     - heading: Core Infrastructure
       purpose: The agent base class with its review context and findings types, and the narrow prompt each specialist gets
       hash: 505fdad78496
@@ -6924,7 +6915,7 @@
       hash: ccf7e1bb7896
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: ee5f46ff9bdc
+      hash: f75e91e444eb
 - id: mcp-server
   kind: lesson
   source_path: 19_Practical_Projects/03_MCP_Server.md
@@ -6957,7 +6948,7 @@
   sections:
     - heading: Project Overview
       purpose: Why one MCP server replaces per-provider connectors, the three capability types, and portability, discovery, and schema validation as gains
-      hash: a57e833bdd2b
+      hash: 5bc1d7942739
     - heading: Basic Structure
       purpose: The JSON-RPC message shape, stdio and Streamable HTTP against the older HTTP with SSE transport, and a lifecycle with no initialization phase
       hash: b9104c1367a7
@@ -6981,7 +6972,7 @@
       hash: 02d3df16c2dd
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 0e69b5b0501b
+      hash: 6aefbcf5d4bf
 - id: fine-tuning-pipeline
   kind: lesson
   source_path: 19_Practical_Projects/04_Fine_Tuning_Pipeline.md
@@ -7022,13 +7013,13 @@
       hash: 3f12574e9e5c
     - heading: Data Collection
       purpose: Tickets, knowledge base articles, and synthetic data with the weakness of each, a three-level quality framework, and the conversation format
-      hash: 4186946fffd9
+      hash: ad4f4361059b
     - heading: Data Processing
       purpose: Normalization, PII placeholders, an illustrative filtering funnel with what filtering cannot fix, and an 80/10/10 stratified split
       hash: 0fe5a9cdd64e
     - heading: Fine-Tuning Configuration
       purpose: Four criteria and three size tiers for the base model, LoRA and training settings, loss monitoring, DPO and ORPO, and Unsloth with QLoRA
-      hash: fbde5ab7b889
+      hash: 4fc4c1c75f60
     - heading: Evaluation Framework
       purpose: Perplexity, ROUGE, and BERTScore, an LLM judge on four rubric dimensions, an A/B test on 10 percent of traffic, and expert review
       hash: f765d6abd541
@@ -7037,7 +7028,7 @@
       hash: 1355873fc212
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 2d2c30521c69
+      hash: 32224e81042a
 - id: production-agent
   kind: lesson
   source_path: 19_Practical_Projects/05_Production_Agent.md
@@ -7075,34 +7066,34 @@
       hash: 179665a3e9dd
     - heading: Framework Choice
       purpose: LangGraph, CrewAI, Strands, and Spring AI with the case each fits, and the infrastructure every framework still needs
-      hash: 14934958ff83
+      hash: f7df1f3aaafa
     - heading: Architecture and Infrastructure
       purpose: Separation of concerns, stateless compute with external state, graceful degradation, container builds without secrets, Kubernetes objects, and secrets management
-      hash: 29f1386161e1
+      hash: 8b081ebdd018
     - heading: API and Request Handling
       purpose: Versioned REST and streaming endpoints, correlation IDs, multi-level rate limits, and the request-queue-callback pattern for long tasks
       hash: 46f4d8223fb9
     - heading: Reliability
       purpose: Errors classed as transient, permanent, or unknown, circuit breakers, LLM timeouts, idempotency keys for side effects, and three health probes
-      hash: 6e5dd925259a
+      hash: 0cc59d9a4b16
     - heading: Observability
       purpose: Metrics, logs, and traces, AI-specific signals such as escalation and token use, and SLO-based alerts that link a runbook
       hash: edd843329f44
     - heading: Security
       purpose: Authentication and RBAC, per-run authority enforced at a mediation layer, policy kept out of the system prompt, injection defenses, and audit logs
-      hash: 7be3da235964
+      hash: 20cb5986dc47
     - heading: MCP Integration
       purpose: Internal tools exposed as MCP servers, scoped permissions for them, and when native function calling is the better choice
       hash: 8a3425d74048
     - heading: Cost Management
       purpose: An illustrative cost per conversation, the cost drivers, prompt caching, model routing, context trimming, batch APIs, and token budgets
-      hash: bcfed2e5834a
+      hash: 04c12746a431
     - heading: Continuous Improvement
       purpose: A/B tests with a metric fixed in advance, feedback labels and how a recorded resolution can mislead, and canary and blue-green rollout
       hash: 7ba3f9472690
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: f9a885b26315
+      hash: e4e541e33204
 
 # Module 20: Architecture Research
 
@@ -7142,31 +7133,31 @@
       hash: 1754fb21739c
     - heading: MoE Architecture
       purpose: Router and top-K gating, Switch Transformer and GShard, routing health metrics, token dropping, and the Mixtral and DeepSeek designs with MLA and FP8 training
-      hash: 6670310c6f91
+      hash: e419a554bd6a
     - heading: Router Architectures
       purpose: Linear routers, Expert Choice routing with a fixed load per expert, fully differentiable Soft MoE, and hash, random, and cluster routing
-      hash: f633bfb8e636
+      hash: c311b6233b80
     - heading: Capacity Factor and Overflow Handling
       purpose: The capacity formula, overflow handled by dropping, residual pass-through, or a catch-all expert, and the batch-dependent nondeterminism it causes
-      hash: cbe12771f006
+      hash: 993fdf3c848f
     - heading: Expert Parallelism
       purpose: Expert against tensor parallelism, the AllToAll exchange and its cost, and two-level routing for very large expert counts
-      hash: 46f179e642d7
+      hash: bd044a22d806
     - heading: 'Sparse vs Dense: Trade-offs'
       purpose: When MoE wins and when a dense model is better, judged by model size, data variety, latency, and memory
-      hash: 8b06dac92e6b
+      hash: 1ec8707df22b
     - heading: Analysis of Expert Specialization
       purpose: Syntactic, semantic, and positional specialization, three ways to analyze experts, and observations on uneven use and redundancy
-      hash: 88470b71e98a
+      hash: 78266982c838
     - heading: MoE at the Frontier (2025)
       purpose: Dated cases of MoE in large disclosed models, reasoning trained with GRPO on an MoE base, and the shared, fine-grained, and loss-free patterns
-      hash: 706bce10649d
+      hash: 90643cddc3b5
     - heading: Connections to Other Course Topics
       purpose: Links from MoE to distributed training, scaling laws, inference memory and communication, and per-expert quantization
-      hash: c698e76f54ef
+      hash: 81fcf4e8690d
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 27cb660f5fea
+      hash: f9dadefefd0f
 - id: state-space-models
   kind: lesson
   source_path: 20_Architecture_Research/02_State_Space_Models.md
@@ -7205,7 +7196,7 @@
       hash: 41f02eb733e3
     - heading: 'SSM Evolution: From S4 to Mamba'
       purpose: S4 with HiPPO initialization, Mamba's input-dependent selection and block design, the selective scan, and H3
-      hash: 1c5d8949a9c0
+      hash: b8c93fe51fab
     - heading: 'Linear Attention: An Alternative Path'
       purpose: Removing softmax with feature maps to reach linear cost, the quality and rank problems that follow, and RetNet's decay
       hash: e2f99dffd41a
@@ -7217,16 +7208,16 @@
       hash: d6dc35f5fefc
     - heading: 'Beyond Mamba: The Broader Landscape of Efficient Architectures'
       purpose: xLSTM, Griffin and Hawk, and RWKV as recurrent alternatives, and developer-reported evidence that hybrids beat pure SSMs in practice
-      hash: d29f7168aefa
+      hash: 54228b9b1132
     - heading: Current Limitations of SSM
       purpose: Fixed state size, training sensitivity, poor tensor core use by the selective scan, and thinner tooling than transformers have
-      hash: 02bb4ab30e17
+      hash: f08dfa0d47eb
     - heading: Connection to Other Course Topics
       purpose: Links from SSMs to Flash Attention, long-context inference, distributed training, and scaling laws
-      hash: 83625c839e2b
+      hash: 3adb3c9b8916
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: c41dc70552fd
+      hash: 89edde1a4bc9
 - id: multimodal-architectures
   kind: lesson
   source_path: 20_Architecture_Research/03_Multimodal_Architectures.md
@@ -7262,7 +7253,7 @@
       hash: 060142a6532d
     - heading: 'Vision Encoders: How to Extract Meaning from Pixels'
       purpose: ViT patchification, CLIP's two encoders and contrastive loss, SigLIP's sigmoid loss, EVA-CLIP, and self-supervised DINOv2
-      hash: 3f533dff7200
+      hash: 812195cf7f50
     - heading: 'Contrastive Learning: Deeper into the Mechanics'
       purpose: What contrastive training teaches, the temperature trade-off, why batch size and negatives matter, and hard negative mining with its false-negative risk
       hash: e582b914fd5b
@@ -7271,34 +7262,34 @@
       hash: 2f5d189d4e3a
     - heading: Early vs Late Fusion Strategies
       purpose: Early fusion by token concatenation as in LLaVA, late fusion of separate encoders, and middle fusion through the BLIP-2 Q-Former
-      hash: 5778321f5d6e
+      hash: 6d751d9ebd7d
     - heading: Visual Instruction Tuning
       purpose: Instruction data and dialogue format for image conversation, the two-stage LLaVA training, and InstructBLIP's instruction-aware queries
-      hash: f31b23cfa559
+      hash: 0c1e2cf22ddf
     - heading: Multimodal Tokenization
       purpose: Continuous soft tokens against discrete VQ-VAE codebook tokens, and why only the discrete kind lets an LLM generate images
-      hash: cd7c4ffd4c32
+      hash: bb8de250d7e7
     - heading: Video Understanding Challenges
       purpose: Token volume and redundancy in video, frame sampling, 3D convolution, temporal and factorized attention, video LLMs, and temporal grounding
       hash: 87a2cf1738e8
     - heading: Native Multimodal Architectures (2024-2025)
       purpose: Dated cases of the move to native multimodality, audio as a modality, image and video generation, diffusion for text, and native training cost
-      hash: b9fdb79fb37f
+      hash: e30505e85494
     - heading: 'A Readable Open-Weight Multimodal: Muse Glimmer'
       purpose: One published open-weight design with three local attention layers per global one, and why a fit-on-a-card claim needs quantization, context length, and serving stack
-      hash: 780ac0ed62ac
+      hash: ce15dbe41668
     - heading: Research Directions Beyond Understanding and Generation
       purpose: World models, vision-language-action models, AI for scientific discovery, and automated AI research, with dated examples and timelines treated as forecasts
-      hash: 2050dd805a61
+      hash: c5e83a5b1571
     - heading: Connections to Other Course Topics
       purpose: Links from multimodal models to scaling, multimodal RLHF, visual tokens in inference, and distributed contrastive training
-      hash: 62833dc13e49
+      hash: 3ee468a5fc6f
     - heading: Interpretability and Activation Research
       purpose: Anthropic research that translates activations into natural-language explanations and reconstructs the activations from them, with its stated caveat
       hash: e59c656ac301
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 4259759c1631
+      hash: 8cba2c9588fd
 
 # Module 21: Interview Preparation
 
@@ -7337,19 +7328,19 @@
   sections:
     - heading: Framework for ML System Design
       purpose: Framing the output and baseline before RESHAPE, the seven RESHAPE steps, and a minute-by-minute plan for a 45-60 minute round
-      hash: c1329a7f4b2b
+      hash: f48085f39e32
     - heading: 'Case Study 1: Enterprise RAG System'
       purpose: A 10M-document, 1000 QPS RAG design with storage and GPU estimates, hybrid retrieval and reranking, citations, monitoring, and access control
-      hash: 0dae5b7d9410
+      hash: f4f81dff2225
     - heading: 'Case Study 2: LLM Serving Infrastructure'
       purpose: A multi-tenant serving design with a router and fallback chain, where keyword routing fails, how to validate behavioral labels, and cost levers
-      hash: 6fda7a63d9f8
+      hash: 9c258d00f482
     - heading: 'Case Study 3: Real-time Content Moderation'
       purpose: A layered moderation design with a regex pre-filter, a fast classifier path, an LLM slow path, a policy engine, and human review
       hash: 2e683c0e32ee
     - heading: 'Case Study 4: Recommendation System with LLM Reranking'
       purpose: A three-stage funnel of two-tower candidates, gradient-boosted ranking, and LLM reranking of the top 20, with its latency and cost trade-off
-      hash: d670e396d157
+      hash: da26d53a5264
     - heading: Common Mistakes and Red Flags
       purpose: Five interview mistakes to avoid and five habits that show maturity, such as quantified trade-offs and clarifying questions
       hash: 153e059ddd1e
@@ -7358,7 +7349,7 @@
       hash: a7de6af2f5b2
     - heading: ML Debugging Checklist
       purpose: Common bug categories in model code, a reproduce-hypothesize-test-fix strategy, and quick checks such as tensor shapes and gradient flow
-      hash: e6241011d76e
+      hash: 4d2c994977c8
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 006d8e11a2f5
@@ -7394,7 +7385,7 @@
   sections:
     - heading: 1. Self-Attention (Single Head)
       purpose: Four steps of scaled dot-product attention, a NumPy reference implementation with an optional causal mask, why scores are divided by the square root of the key dimension, quadratic cost, and stable softmax
-      hash: 2bb0beffe44f
+      hash: b0aee57e7c98
     - heading: 2. Multi-Head Attention
       purpose: Splitting projections into heads with reshape and transpose, concatenation and output projection, and parameter and compute counts
       hash: 3dc437d488bb
@@ -7409,7 +7400,7 @@
       hash: 4d987e2cc8d1
     - heading: 6. BPE Tokenizer
       purpose: Training BPE by merging the most frequent pairs, a standard-library reference implementation with boundary-safe merges, applying merges in learned order, end-of-word markers, and a worked merge example
-      hash: 159de961717e
+      hash: 1487cf24d6b5
     - heading: 7. Cosine Similarity Search
       purpose: Batch cosine search by normalizing once and taking dot products, top-k with argpartition, epsilon for zero vectors, and ANN indexes at scale
       hash: 96b970de1620
@@ -7418,10 +7409,10 @@
       hash: 0ca409652c3e
     - heading: 9. Rotary Position Embeddings (RoPE)
       purpose: Rotating query and key pairs by position-dependent angles, why their dot products then depend on relative position, and scaling for longer contexts
-      hash: fea2c4433061
+      hash: 3e3b4684b480
     - heading: 10. Sparse Attention Pattern
       purpose: A sliding-window mask, its linear cost in sequence length, receptive field through stacked layers, and local-global patterns in open models
-      hash: 353e978978cd
+      hash: 7600419b7297
     - heading: Interview Tips
       purpose: What interviewers expect in a coding round, frequent mistakes such as softmax overflow, and how to prepare
       hash: 957a2fbe8a95
@@ -7461,13 +7452,13 @@
       hash: 3f94b19492b2
     - heading: Foundational Papers
       purpose: Problem, idea, results, and discussion points for the Transformer, BERT, the few-shot GPT paper, InstructGPT, and Constitutional AI
-      hash: b36e0906a2e3
+      hash: 265bf4bf4a83
     - heading: Efficiency & Scaling Papers
       purpose: Summaries of LoRA, Flash Attention, the Switch Transformer, and Mamba, with what interviewers ask about each
-      hash: 5a33a555f5d4
+      hash: 81613b92a90f
     - heading: Agent & Reasoning Papers
       purpose: Summaries of chain-of-thought, ReAct, Tree of Thoughts, and DPO, with their results and discussion points
-      hash: 4d6c57b86836
+      hash: 8601f23bcb70
     - heading: RAG & Knowledge Papers
       purpose: The original retrieval-augmented generation paper, its sequence and token modes, and questions on joint training and faithfulness
       hash: 593ca1f3b7d4
@@ -7476,7 +7467,7 @@
       hash: 93bbc6e05dcb
     - heading: Safety & Alignment Papers
       purpose: A pointer back to InstructGPT, and Anthropic's red teaming, Sleeper Agents, and Scaling Monosemanticity papers with discussion points
-      hash: 5787f59f3c4a
+      hash: 48525ce0dfc7
     - heading: 'Checklist: Top 15 for Interviews'
       purpose: The fifteen papers to study first when preparation time is short
       hash: a10ba4773a68
@@ -7529,10 +7520,10 @@
       hash: 5c61531fafb7
     - heading: Amazon Leadership Principles for AI/ML
       purpose: Nine Amazon leadership principles read for ML work, from customer obsession to delivering results
-      hash: 9e49c5af3e4b
+      hash: d8e80d984409
     - heading: Preparing Stories
       purpose: A project table, two-minute and five-minute versions of each story, and a matrix of stories against question types
-      hash: 70bf5947c3d7
+      hash: 694604790df6
     - heading: Questions to Ask the Interviewer
       purpose: Questions about team, culture, and growth to ask an ML team, and the kinds of questions to avoid
       hash: b4e37aff8842
@@ -7541,7 +7532,7 @@
       hash: 23ca1af3037c
     - heading: Pre-Interview Checklist
       purpose: Seven readiness checks, from five to seven prepared stories to research on the company
-      hash: dd9558b341d5
+      hash: 1992c9faf9e1
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: b8bb1a6d50bf
@@ -7578,10 +7569,10 @@
   sections:
     - heading: Why Safety Matters
       purpose: Why risk grows with capability, the alignment problem, and examples of reward hacking and specification gaming
-      hash: 667a756ac247
+      hash: 134afe0ce965
     - heading: Core Concepts
       purpose: Alignment, RLHF limits, Constitutional AI, scalable oversight, interpretability, red teaming, scaling policies, alignment faking, capability evaluations, multi-agent safety, and two dated incidents
-      hash: 67431b24ffea
+      hash: f413e9e5cb42
     - heading: Debates and Open Questions
       purpose: Positions on scaling against alignment and on open against closed models, and why deceptive alignment is possible and how to mitigate it
       hash: 01bc7c3ea619
@@ -7593,13 +7584,13 @@
       hash: 6a1997216cf1
     - heading: Checklist for Safety Interview
       purpose: Thirteen readiness checks, from explaining RLHF to stating why you want to work in safety
-      hash: 1aa7c9695ccf
+      hash: 5ed2b6166561
     - heading: Final Thoughts
       purpose: Why safety awareness matters for every ML engineer and how it sets a candidate apart
       hash: fdf8d94d8158
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 65190312f24c
+      hash: bc34dd5eedb5
 
 # Cards
 

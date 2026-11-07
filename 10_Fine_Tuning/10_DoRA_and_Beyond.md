@@ -1,8 +1,8 @@
 # DoRA and Advanced PEFT Methods
 
-LoRA reshaped fine-tuning, but research continues to advance. New methods offer improvements:
+LoRA reshaped fine-tuning, and methods published in 2023 and 2024 each changed one part of it:
 
-- **DoRA:** up to +3.7% on LLaMA-7B (ICML 2024, paper-reported results)
+- **DoRA:** +3.7 points over LoRA on LLaMA-7B commonsense reasoning (ICML 2024, paper-reported results)
 - **GaLore:** full-parameter training with LoRA-level memory efficiency
 - **QA-LoRA:** quantization-aware LoRA
 - **LongLoRA:** efficient fine-tuning for long context
@@ -29,15 +29,15 @@ DoRA can better approximate full fine-tuning with the same number of parameters.
 
 ### Results
 
-Paper-reported results on original LLaMA-7B (2023) illustrate DoRA's advantage over standard LoRA at the same parameter budget. The improvement is consistent across both commonsense and arithmetic reasoning tasks, closing much of the gap to full fine-tuning.
+Paper-reported results on the original LLaMA-7B show DoRA's advantage over standard LoRA at the same parameter budget. On the average of eight commonsense reasoning benchmarks, DoRA at rank 32 scored 3.7 points above LoRA at rank 32, and DoRA at rank 16, with half the trainable parameters, still scored 2.8 points above it (Liu et al., ICML 2024, arXiv 2402.09353, Table 1).
 
-| Model | Method | Commonsense | Arithmetic | Avg |
-|-------|--------|-------------|------------|-----|
-| LLaMA-7B | LoRA (r=32) | 68.9 | 55.8 | 62.4 |
-| LLaMA-7B | DoRA (r=32) | 72.1 | 59.9 | 66.0 |
-| LLaMA-7B | Full FT | 73.2 | 61.4 | 67.3 |
+| Model | Method | Trainable parameters | Commonsense average |
+|-------|--------|----------------------|---------------------|
+| LLaMA-7B | LoRA (r=32) | 0.83% | 74.7 |
+| LLaMA-7B | DoRA (r=16) | 0.43% | 77.5 |
+| LLaMA-7B | DoRA (r=32) | 0.84% | 78.4 |
 
-+3.7% absolute improvement over LoRA. These results demonstrate the method's advantage; absolute numbers on modern models (Llama 3.x, Qwen 2.5/3) will differ.
+The table reports no full fine-tuning row for this model. These results show the method's advantage; absolute numbers on modern models (Llama 3.x, Qwen 2.5/3) will differ.
 
 **When to use:** there is headroom over LoRA, the task requires precise fine-tuning, you are willing to accept a slight increase in compute.
 
@@ -54,16 +54,16 @@ Paper-reported results on original LLaMA-7B (2023) illustrate DoRA's advantage o
 ### Advantages of GaLore
 
 1. Full-parameter training: all weights are updated
-2. Memory efficiency: comparable to LoRA
+2. Memory: close to LoRA's at the same rank, because the optimizer states are low-rank
 3. No inference overhead: no additional matrices
 
-GaLore achieves quality close to full fine-tuning while using memory comparable to LoRA. The perplexity results below demonstrate that gradient projection preserves more information than weight-space low-rank constraints.
+In the GaLore paper, fine-tuning RoBERTa-base on GLUE, GaLore came within 0.4 points of full fine-tuning with about a third of its memory, and matched LoRA's memory at the same rank (Zhao et al., ICML 2024, arXiv 2403.03507). An independent measurement on LLaMA2-7B found the same memory picture and a time cost: at rank 32 on GSM8k, GaLore used 15.42GB and took 3.48 hours, against 15.65GB and 0.53 hours for LoRA (GaLore+ preprint, Liao et al., arXiv 2412.19820, December 2024).
 
-| Method | Memory | LLaMA-7B Perplexity |
-|--------|--------|---------------------|
-| Full Fine-tuning | 58GB | 5.68 |
-| LoRA (r=256) | 22GB | 5.82 |
-| GaLore | 22GB | 5.71 |
+| Method (RoBERTa-base, GLUE) | Memory | GLUE average |
+|--------|--------|--------------|
+| Full fine-tuning | 747MB | 86.28 |
+| LoRA (rank 4) | 257MB | 85.61 |
+| GaLore (rank 4) | 253MB | 85.89 |
 
 ### When to Choose
 
@@ -71,7 +71,7 @@ The practical decision between LoRA and GaLore depends on deployment requirement
 
 | Criterion | LoRA | GaLore |
 |-----------|------|--------|
-| Inference | +Overhead | No overhead |
+| Inference | None once the adapter is merged; a small cost when served unmerged | No adapter to serve |
 | Quality | Good | Slightly better |
 | Simplicity | Simpler | More complex |
 | Multi-task | Easy (swap adapters) | Separate models |
@@ -79,15 +79,13 @@ The practical decision between LoRA and GaLore depends on deployment requirement
 
 ## QA-LoRA: Quantization-Aware LoRA
 
-**Problem:** training in FP16, then merge, then quantize loses quality.
+**Problem:** merging a LoRA or QLoRA adapter returns the weights to 16-bit precision, and quantizing the merged model again loses accuracy, especially at low bit widths.
 
-**Solution:** train with quantization from the start. The base model is loaded in INT4, LoRA adapters remain in FP16. A trainable scale parameter compensates for the difference between quantized and full-precision computations.
-
-For configuration, BitsAndBytesConfig is used: load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16.
+**Solution:** quantize the base model group-wise into INT4, or into 3 or 2 bits, during fine-tuning, and constrain the adapter so that it merges into the quantized weights. The adapter's input is averaged within each quantization group, so its learned update folds into each group's zero factor and the merged model stays quantized (Xu et al., arXiv 2309.14717, 2023). In the paper, QA-LoRA beat QLoRA followed by post-training quantization and matched QLoRA left in 16-bit, which runs inference more slowly.
 
 ## LongLoRA: Efficient Long Context
 
-**Problem:** fine-tuning for long context (32K+) requires O(L^2) memory for attention.
+**Problem:** fine-tuning for long context (32K+) requires O(L^2) attention compute: at 8,192 tokens, self-attention costs 16 times what it costs at 2,048 (Chen et al., arXiv 2309.12307).
 
 **Shift Short Attention (S2-Attn):**
 1. The sequence is split into groups (of 2048 tokens each)
@@ -97,15 +95,7 @@ For configuration, BitsAndBytesConfig is used: load_in_4bit=True, bnb_4bit_quant
 
 Reduces complexity from O(L^2) to approximately O(L).
 
-The Shift Short Attention technique enables fine-tuning on context lengths that would cause out-of-memory errors with full attention. The results below show that LongLoRA handles 32K and 100K contexts on a single GPU while maintaining competitive perplexity.
-
-| Context | Method | Memory | Perplexity |
-|---------|--------|--------|------------|
-| 32K | Full Attention | OOM | - |
-| 32K | LongLoRA | 28GB | 4.52 |
-| 100K | LongLoRA | 48GB | 4.71 |
-
-LongLoRA enables fine-tuning LLaMA-2-7B on 100K context on a single 48GB GPU. Results shown are from the original paper (2023). Newer models (Llama 3.x) natively support longer contexts, but the S2-Attn technique remains applicable for extending context beyond native limits.
+The Shift Short Attention technique enables fine-tuning on context lengths that would cause out-of-memory errors with full attention. In the paper, LongLoRA extended Llama 2 7B from a 4K to a 100K context, and Llama 2 70B to 32K, on a single machine with eight A100 GPUs (Chen et al., ICLR 2024, arXiv 2309.12307). Newer models (Llama 3.x) natively support longer contexts, but the S2-Attn technique remains applicable for extending context beyond native limits.
 
 ## Comparison Table
 
@@ -113,11 +103,11 @@ With many PEFT methods available, selecting one means weighing memory savings, i
 
 | Method | Memory | Quality | Inference | Complexity | Maturity |
 |--------|--------|---------|-----------|------------|----------|
-| LoRA | Low | Good | +Overhead | Simple | Production |
-| DoRA | Low | Better | +Overhead | Medium | New (2024) |
-| GaLore | Low | Best | No overhead | Complex | Research |
-| QLoRA | Very Low | Good | +Overhead | Medium | Production |
-| LongLoRA | Medium | Good | +Overhead | Medium | Research |
+| LoRA | Low | Good | None once merged | Simple | Production |
+| DoRA | Low | Better | None once merged | Medium | Published 2024 |
+| GaLore | Low | Close to LoRA | No adapter | Complex | Research |
+| QLoRA | Very Low | Good | Dequantization cost on the 4-bit base | Medium | Production |
+| LongLoRA | Medium | Good | None once merged | Medium | Research |
 
 ## Decision Framework
 
@@ -131,21 +121,21 @@ With many PEFT methods available, selecting one means weighing memory savings, i
 
 ## What Comes Next
 
-**Current trends:**
+**Directions research pursued in 2023 and 2024:**
 - Merging adapters: arithmetic for combining LoRAs
 - Sparse adapters: even fewer parameters
 - Automatic rank selection: adaptive rank during training
 - Cross-model transfer: LoRA adapters between similar models
 
-**Papers to watch:** LoRA-FA (Frozen-A), AdaLoRA (Adaptive rank), LoRA Merging techniques.
+Two 2023 papers show the rank and memory directions. AdaLoRA spread its parameter budget across weight matrices by importance, pruning the singular values of less useful updates (Zhang et al., ICLR 2023, arXiv 2303.10512), and LoRA-FA froze the A matrix and trained only B, which cut activation memory (Zhang et al., arXiv 2308.03303, August 2023).
 
 ## Key Takeaways
 
-DoRA separates weight updates into magnitude and direction, +3.7% over LoRA with the same number of parameters.
+DoRA separates weight updates into magnitude and direction, and scored 3.7 points above LoRA at the same rank on LLaMA-7B commonsense reasoning.
 
 GaLore projects gradients into a low-rank subspace, full training of all parameters with memory efficiency comparable to LoRA.
 
-QLoRA combines INT4 quantization of the base with FP16 LoRA adapters, maximum memory savings.
+QA-LoRA fine-tunes against a group-wise INT4 base so that the merged model stays quantized, where a merged QLoRA model returns to 16-bit and loses accuracy when quantized again.
 
 LongLoRA uses Shift Short Attention, efficient fine-tuning on long context (100K+ tokens).
 

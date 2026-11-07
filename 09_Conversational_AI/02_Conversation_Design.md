@@ -81,7 +81,7 @@ Tone adapts to the specific user. If users write formally, respond formally. If 
 
 ### Emotional Intelligence
 
-The assistant recognizes emotions and responds accordingly. Is the user upset? Start with empathy: "I understand this is a frustrating situation," then address the problem. Is the user happy? Share in the joy: "Glad everything worked out." A lack of emotional awareness is the cardinal sin of automated systems. Voice agents (see Voice and Multimodality) have an advantage here, Retell AI and similar platforms detect frustration, satisfaction, and confusion from voice signals in real time. This enables automated escalation based on emotional state.
+The assistant recognizes emotions and responds accordingly. Is the user upset? Start with empathy: "I understand this is a frustrating situation," then address the problem. Is the user happy? Share in the joy: "Glad everything worked out." A lack of emotional awareness is the cardinal sin of automated systems. Voice agents have an advantage here: some voice platforms detect frustration or confusion from the voice signal and escalate to a person when they find it, a feature the EU AI Act restricts (Module 09, Voice and Multimodality).
 
 ## Greetings and Farewells
 

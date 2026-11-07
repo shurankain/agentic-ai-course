@@ -23,7 +23,7 @@ In Java, this is implemented through `CompletableFuture`:
 - The main thread is released immediately
 - The result is processed via callback when ready
 
-With proper implementation, 20-30 threads can serve hundreds of concurrent LLM requests.
+A blocking HTTP call inside that pool still holds a thread for the whole request, so a 20-thread pool caps concurrency at 20. Serving hundreds of concurrent LLM requests from 20-30 threads needs a non-blocking client, such as the JDK's `HttpClient.sendAsync`, which returns a `CompletableFuture` without holding a thread while the response is pending, or virtual threads (Java 21), which make a blocked thread cheap.
 
 In Python the asyncio event loop plays this role, and Module 07, Python Engineering for AI Systems, covers its task groups, cancellation, deadlines, and bounded queues.
 
@@ -150,7 +150,7 @@ This allows even distribution of load and avoids spikes.
 
 ### Queueing Theory for LLM Serving
 
-Proper capacity planning for LLM systems requires understanding Little's Law (`L = lambda * W`) and the M/M/c queueing model. These tools help determine the number of concurrent connections needed for a given request rate and latency distribution. For the full treatment with worked examples, see Module 17, Cost Optimization Strategies.
+Proper capacity planning for LLM systems requires understanding Little's Law (`L = lambda * W`) and the M/M/c queueing model. These tools help determine the number of concurrent connections needed for a given request rate and latency distribution. For the full treatment with worked examples, see Module 17, Inference Cost Optimization.
 
 ---
 
@@ -160,7 +160,7 @@ Caching is one of the most effective ways to optimize LLM integration. It reduce
 
 ### Exact Match Caching
 
-The simplest form of caching: store a "prompt becomes response" pair and return the stored response when an identical prompt is received again.
+The simplest form of caching: store each prompt with its response and return the stored response when an identical prompt is received again.
 
 **When effective:**
 - Deterministic tasks (classification, data extraction)
@@ -229,9 +229,9 @@ For LLM caches, invalidation is especially important:
 **Event-based invalidation:**
 
 Cache invalidation is triggered by system events:
-- Knowledge base update to invalidate related queries
-- Business logic change to invalidate affected categories
-- New model release to consider full invalidation
+- A knowledge base update invalidates the related queries
+- A business logic change invalidates the affected categories
+- A new model release is a reason to consider full invalidation
 
 **Versioning:**
 
@@ -258,7 +258,7 @@ Not all queries require a powerful model. A simple question like "How many days 
 Model Router pattern:
 1. Classify query complexity (using a cheap model)
 2. Route to the appropriate model
-3. Simple, then cheap model, Complex, then powerful model
+3. Send simple queries to a cheap model and complex ones to a more capable model
 
 The classifier itself requires an LLM call, but this pays off at high query volumes.
 

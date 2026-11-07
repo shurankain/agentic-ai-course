@@ -20,7 +20,7 @@ Enterprise RAG must serve multiple users with different access levels. A sales m
 
 ### Data Isolation Patterns
 
-**Namespace isolation**: documents from different tenants are stored in separate namespaces within a single vector store. Pinecone, Weaviate, and Qdrant support namespaces natively. Queries are restricted to the user's namespace.
+**Namespace isolation**: documents from different tenants are stored in separate namespaces within a single vector store. Queries are restricted to the user's namespace. Stores implement this differently: Pinecone has namespaces, Weaviate's multi-tenancy stores each tenant on a separate shard, and Qdrant recommends one collection partitioned by a tenant field in the payload, which is the metadata filtering pattern below with an index built for it.
 
 **Metadata filtering**: all documents reside in one space, but each is tagged with metadata (tenant_id, department, classification level). A filter is applied on every query. More flexible, but requires careful implementation: a forgotten filter means a data leak.
 

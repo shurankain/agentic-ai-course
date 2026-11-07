@@ -56,7 +56,7 @@ Problem: fine-tuning requires a lot of labeled data.
 
 Key idea: a sufficiently large model can solve tasks in-context without updating weights.
 
-Scale: 175 billion parameters, 300 billion tokens of training, 45 terabytes of text data.
+Scale: 175 billion parameters and 300 billion training tokens, drawn from 570 GB of filtered Common Crawl (45 TB of compressed text before filtering) plus curated corpora of books, web text, and Wikipedia.
 
 Few-shot learning: the model is shown several examples of a task directly in the prompt (for example several English-to-French translation pairs), after which it is able to perform an analogous task for new input without additional training.
 
@@ -114,7 +114,7 @@ Results: 2-4x speedup, memory O(n) instead of O(n^2), up to 16K context without 
 
 Discussion points: trade-off recomputation versus memory, when Flash Attention does not help (short sequences), Flash Attention 2/3 improvements.
 
-### 8. Mixture of Experts: Switch Transformer (2022)
+### 8. Mixture of Experts: Switch Transformer (2021)
 
 Problem: scaling requires proportional growth of compute.
 
@@ -150,7 +150,7 @@ Key idea: show examples with intermediate reasoning steps.
 
 Approach: instead of a direct answer the model is shown examples where reasoning is broken into explicit steps. For example when solving an arithmetic problem the initial state is specified first, then intermediate computations, and only then the final answer. This allows the model to think out loud and decompose complex tasks.
 
-Results: GSM8K 17.9% to 58% (PaLM 540B), emergence (does not work on small models).
+Results: GSM8K 17.9% to 56.9% with PaLM 540B (58.6% with an external calculator), emergence (does not work on small models).
 
 Discussion points: why this works (decomposition, working memory), zero-shot CoT ("Let's think step by step"), limitations (can generate plausible but incorrect chains).
 
@@ -186,7 +186,7 @@ Key idea: optimize the policy directly from preference data without an explicit 
 
 Mathematical formulation: the DPO loss function directly maximizes the difference in log-probabilities between the preferred and rejected responses, normalized relative to the reference model, using a sigmoid and a temperature parameter beta to control the strength of preferences.
 
-Advantages: one stage instead of three, more stable than PPO, simpler to implement.
+Advantages: one stage in place of reward modeling and PPO (SFT still comes first), more stable than PPO, simpler to implement.
 
 Discussion points: why the reference model pi_ref (regularization), comparison with RLHF on quality, limitations (requires paired preferences).
 
@@ -296,7 +296,7 @@ Sleeper Agents (2024): whether a model can be trained to behave well but activat
 
 Scaling Monosemanticity (2024): extracting millions of interpretable features from Claude 3 Sonnet using sparse autoencoders, see paper 16 above.
 
-Discussion points for Anthropic interviews: why alignment matters before creating AGI, the scalable oversight problem, interpretability as a path to safety, RSP (Responsible Scaling Policy) and ASL levels.
+Discussion points for Anthropic interviews: why alignment matters before creating AGI, the scalable oversight problem, interpretability as a path to safety, RSP (Responsible Scaling Policy), its ASL levels, and the version 3.0 rewrite of February 2026 that dropped the escalating ASL tiers.
 
 ---
 

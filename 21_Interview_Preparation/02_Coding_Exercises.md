@@ -51,7 +51,7 @@ print(out.shape, np.allclose(w.sum(axis=-1), 1.0), np.allclose(np.triu(w, 1), 0.
 
 ### Key Discussion Points
 
-Why divide by the square root of d_k: without this, dot products grow with dimensionality proportionally to d_k, softmax concentrates at extreme values (zero or one), gradients in flat regions of softmax become very small, scaling preserves the variance of scores regardless of dimensionality.
+Why divide by the square root of d_k: if query and key components have mean 0 and variance 1, their dot product has variance d_k, so its typical magnitude grows as the square root of d_k (Vaswani et al., "Attention Is All You Need", 2017, footnote 4). Without the scaling, softmax concentrates at extreme values (zero or one) and gradients in its flat regions become very small. Dividing by the square root of d_k keeps the variance of the scores at one regardless of dimensionality.
 
 Complexity: time O(n squared times d) where n equals seq_len dominated by the Q times transposed K operation, space O(n squared) for the attention matrix: the main bottleneck for long sequences. It is precisely the quadratic complexity that motivates alternatives such as Linear Attention.
 
@@ -193,7 +193,7 @@ Iterative training process: at each iteration the algorithm counts the frequency
 
 Tokenization with the trained model: to tokenize a new word, the saved merges are applied in the same order in which they were learned. The word is split into characters, then merge operations are applied iteratively. The order is critical for determinism: different orders can produce different tokenizations.
 
-Example on the corpus "low lower lowest": Merge 1 ("l", "o") produces "lo" (occurs in low, lower, lowest), Merge 2 ("lo", "w") produces "low" (occurs in all three), Merge 3 ("low", "e") produces "lowe" (only in lower, lowest). Result: the frequent word "low" becomes a single token, the rare word "lowest" is split into "low" plus "est" or a similar combination.
+Example on the corpus "low lower lowest": Merge 1 ("l", "o") produces "lo" (occurs in low, lower, lowest), Merge 2 ("lo", "w") produces "low" (occurs in all three), Merge 3 ("low", "e") produces "lowe" (only in lower, lowest). Result: the frequent subword "low" becomes a single token, and the rarer "lowest" stays split as "lowe", "s", "t" until later merges join its pieces.
 
 ### Reference Implementation
 
@@ -312,7 +312,7 @@ Implementation: precompute freqs = 1.0 / (10000^(2i/d)) for i in range(d/2). For
 
 Why RoPE works: the dot product between rotated queries and keys depends only on relative position (m-n), not absolute positions. This gives the model translation invariance, the same relative pattern at positions (5,8) and (100,103) produces the same attention score.
 
-Extrapolation: vanilla RoPE degrades beyond training length. Solutions: NTK-aware scaling (modify the base frequency), YaRN (neural tangent kernel interpolation), position interpolation (scale positions to fit training range). These enable models trained on 4K context to work at 32K-128K.
+Extrapolation: vanilla RoPE degrades beyond training length. Solutions: NTK-aware scaling (modify the base frequency), YaRN ("NTK-by-parts" interpolation plus an attention temperature, Peng et al., arXiv 2309.00071), position interpolation (scale positions to fit training range). These enable models trained on 4K context to work at 32K-128K.
 
 Comparison with learned/sinusoidal: sinusoidal (original Transformer): fixed, no learned parameters, poor extrapolation. Learned (GPT series): flexible but no extrapolation. RoPE: no learned parameters, relative position naturally, reasonable extrapolation with scaling.
 
@@ -338,7 +338,7 @@ Forward pass: compute QxK^T as usual, apply the sparse mask (set masked position
 
 Complexity: full attention O(n^2 d), sparse with window w gives O(nwd): linear in n for fixed w. Memory: O(nw) instead of O(n^2). For w=4096 and n=128K, this is a 32x reduction.
 
-Effective receptive field: with L layers of window w, information can propagate wxL positions. A 32-layer model with w=4096 has an effective receptive field of 128K tokens: full context coverage through stacked layers.
+Effective receptive field: with the mask above, each layer reaches w/2 positions in each direction, so L layers let information propagate L x w/2 positions. A 32-layer model with w=4096 covers 65,536 positions (64K) on each side of a token. Mistral 7B uses a causal window in which each token sees the previous w tokens, so its 32 layers reach 32 x 4096, about 131K tokens (Jiang et al., arXiv 2310.06825).
 
 Combination patterns: Mistral uses sliding window in every layer. Longformer combines local window with global tokens (CLS, special tokens). BigBird adds random attention connections. These hybrid patterns balance efficiency and expressiveness.
 

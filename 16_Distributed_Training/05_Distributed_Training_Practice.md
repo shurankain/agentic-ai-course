@@ -54,7 +54,7 @@ A complete distributed script consists of mandatory components.
 
 **Training loop:** nearly identical to single-GPU, but logging and saving only on rank 0. Forward, backward, and optimizer step are coordinated automatically through FSDP.
 
-**Gradient clipping:** torch.nn.utils.clip_grad_norm_() after backward. More important in distributed than on single GPU: asynchronous synchronization can cause instability.
+**Gradient clipping:** torch.nn.utils.clip_grad_norm_() after backward, as on a single GPU: DDP and FSDP finish averaging gradients before backward returns. Under DDP every rank then clips identical gradients. Under FSDP each rank holds a shard, so the norm has to be reduced across ranks before clipping.
 
 **Launch:** torchrun --nproc_per_node=NUM_GPUS train.py. For multi-node: --nnodes and --master_addr.
 
@@ -62,9 +62,9 @@ A complete distributed script consists of mandatory components.
 
 ### Why It Is Not Optional
 
-An illustration: a model trains for 3 days on 64 GPUs, costing $2,000/day. Hour 67: hardware failure. Without checkpointing: $5,500 and 3 days lost. With checkpointing every 4 hours: at most 4 hours and $300 lost.
+An illustration: a model trains for 3 days on 64 GPUs, costing $2,000/day. Hour 67: hardware failure. Without checkpointing: about $5,600 and nearly 3 days lost. With checkpointing every 4 hours: at most 4 hours and about $330 lost.
 
-Checkpointing saves the complete state: model weights, optimizer state (critical for Adam), LR scheduler, random seeds, and the current step.
+Checkpointing saves the complete state: model weights, optimizer state (critical for Adam), LR scheduler, random number generator states, and the current step.
 
 ### Practical Frequency
 
@@ -81,9 +81,9 @@ Do not checkpoint every 100 steps if it takes 30 seconds: the loss from checkpoi
 
 Synchronous checkpointing blocks GPUs while writing to disk. For a large model, that means 30-60 seconds of idle time.
 
-Asynchronous checkpointing solves this in two stages: fast state dict copy GPU, then CPU (1-3 seconds), slow write CPU, then disk in a background thread.
+Asynchronous checkpointing solves this in two stages: a fast copy of the state dict from GPU to CPU (1-3 seconds), then a slow write from CPU to disk in a background thread.
 
-**Structure:** first, assemble the full state, transfer to CPU via.cpu() or.state_dict(). A background thread writes without blocking training.
+**Structure:** first, assemble the full state and copy it to CPU memory with `.cpu()` before the next training step. `state_dict()` on its own returns references to the live GPU tensors, which training keeps changing, so the writer must receive the copy. A background thread then writes it without blocking training.
 
 **Critical issue:** a crash between the start and completion of an async save results in a corrupted checkpoint. Production solution: atomic operations: write to a temporary file, then perform an atomic rename. Rename is atomic: the checkpoint either exists in full or does not exist at all.
 
@@ -107,7 +107,7 @@ The simplest fault tolerance is a bash wrapper with a retry loop. The script att
 
 **Retry logic:** typically 3-5 attempts to avoid infinite restarts on syntax errors. A 30-60 second pause for transient issues.
 
-Production: Kubernetes with restart policies, SLURM requeue, AWS Batch, GCP AI Platform.
+Production: Kubernetes with restart policies, SLURM requeue, AWS Batch, or a cloud provider's managed training service.
 
 ### Resume Logic
 
@@ -115,7 +115,7 @@ Resume finds the latest checkpoint by timestamp/step number, loads the state, an
 
 **Search:** scan the directory, match checkpoint-*, sort, take the latest. If none found: step 0.
 
-**Loading:** torch.load() reads the dictionary. model.load_state_dict() and optimizer.load_state_dict() restore state. Scheduler too. Random seeds via torch.manual_seed().
+**Loading:** torch.load() reads the dictionary. model.load_state_dict() and optimizer.load_state_dict() restore state. Scheduler too. Random state comes back from the saved generator states for the CPU, every GPU, NumPy, and Python, because calling torch.manual_seed() again would restart the random streams from the beginning.
 
 **Critical order with FSDP:** the model must be wrapped BEFORE loading state_dict. FSDP changes the parameter structure. Correct order: initialize, then FSDP wrap, then load state_dict.
 
@@ -171,13 +171,13 @@ Spot capacity (AWS Spot Instances, Google Cloud Spot VMs, Azure Spot Virtual Mac
 - Experiments without checkpointing
 - Critical production training
 
-In practice: combine on-demand (1-2 coordinator nodes) + spot (workers). If a spot worker is revoked, training continues.
+In practice: combine on-demand (1-2 coordinator nodes) + spot (workers). If a spot worker is revoked, the job stops, and an elastic launcher or the restart wrapper described above resumes it from the last checkpoint.
 
 ### Right-Sizing
 
-T4 costs $0.50-1.00/hour. A100-80GB costs $3-5/hour. H100-80GB costs $4.50-8/hour. B200 (Blackwell) costs $8-12/hour (approximate cloud pricing, varies by provider and region). For many tasks, T4 is sufficient.
+GPU rental prices rise steeply from one class to the next and move with supply, so the hourly rate is the least stable number in a training budget (Module 17, Inference Cost Optimization). Compare classes on the cost of a whole run: a job that fits a small older card such as a T4 can cost less there even at lower throughput, while a model that needs a newer card's memory gains nothing from a cheaper one. For many fine-tuning tasks on small models, a T4 is sufficient.
 
-**Heuristics:**
+**Heuristics for parameter-efficient fine-tuning (LoRA or QLoRA)**, since full training needs about 16 bytes per parameter before activations (Module 16, Distributed Training Basics):
 - <1B parameters: T4/L4
 - 1-10B: A100-40GB
 - 10-70B: A100-80GB / H100-80GB, or multiple with FSDP
@@ -213,7 +213,7 @@ Solution: verify DistributedSampler splits correctly. Variable-length sequences:
 
 In distributed settings, this can stem from synchronization issues or instability amplified by parallelization.
 
-**Gradient synchronization check:** compute gradient norms on each rank, collect via all_gather. If norms differ by >10%: desync. Different ranks see different gradients.
+**Gradient synchronization check (DDP):** compute gradient norms on each rank after backward and collect them via all_gather. The all-reduced gradients should match to rounding error, so a larger difference means desync: different ranks see different gradients. The check does not apply under FSDP, where each rank holds a different shard of the gradients.
 
 **Diagnostic mechanism:** iterate over parameters with gradients, compute L2 norm via grad.norm(), create a tensor for each rank, dist.all_gather() collects them. Rank 0 analyzes and outputs a warning on mismatch.
 

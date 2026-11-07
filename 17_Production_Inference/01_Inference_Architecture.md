@@ -18,7 +18,7 @@ All input tokens are processed in parallel. A compute-intensive phase with a lar
 **Decode (token generation):**
 Each token is processed sequentially. A memory-intensive phase: attention requires reading the entire KV-cache. Low arithmetic intensity makes the GPU memory-bound.
 
-Decode is critically slow: for a single token at context length N, the entire KV-cache of size N x hidden_size x 2 elements must be read, performing only 2 x N x hidden_size operations. At such low arithmetic intensity, a GPU with 3 TB/s memory bandwidth and 1000 TFLOPS uses only ~1% of its potential.
+Decode is critically slow: for a single token at context length N, the entire KV-cache of size N x hidden_size x 2 elements must be read, performing only 2 x N x hidden_size operations. In FP16 that is about 0.5 operations per byte read, while a GPU with 3 TB/s memory bandwidth and 1000 TFLOPS needs about 330 to keep its compute busy, so it uses well under 1% of its potential.
 
 ## KV-Cache
 
@@ -80,7 +80,7 @@ Not all inference workloads are the same. The right architecture depends on volu
 
 **Cloud API (OpenAI, Anthropic, Google, DeepSeek):** No infrastructure to manage. Pay per token. Fastest time-to-production. Best for: prototyping, low-to-medium volume, when frontier model quality is needed, when operational simplicity matters. Limitations: data leaves your infrastructure, cost unpredictable at high volume, provider outages affect you directly, rate limits constrain burst capacity.
 
-**Self-hosted single-GPU:** One GPU, one model, one process: a serving engine such as vLLM or SGLang running a small or mid-size model, often quantized to INT4. Suitable for low traffic, development, and privacy-sensitive workloads. A single 80 GB card holds a 70B model at INT4, with little room left for KV cache (see How Many Users Fit on One GPU below). Cost is a fixed rental or amortized purchase, predictable regardless of traffic.
+**Self-hosted single-GPU:** One GPU, one model, one process: a serving engine such as vLLM or SGLang running a small or mid-size model, often quantized to INT4. Suitable for low traffic, development, and privacy-sensitive workloads. A single 80 GB card holds a 70B model at INT4 with about 45 GB left, enough KV cache for about 30 conversations at 4K tokens and for none at 128K (see How Many Users Fit on One GPU below). Cost is a fixed rental or amortized purchase, predictable regardless of traffic.
 
 **Self-hosted multi-GPU (tensor parallelism):** The model is distributed across GPUs via tensor parallelism. Each layer is split across devices. Required for models that do not fit in a single GPU's memory (70B+ in FP16). Minimal per-request latency, but throughput does not scale linearly: NVLink communication adds overhead. Cost is fixed and grows with the GPU count.
 
@@ -90,7 +90,7 @@ Not all inference workloads are the same. The right architecture depends on volu
 
 **Multiple replicas (data parallelism):** Independent model copies behind a load balancer. High throughput, fault tolerance, linear scaling. The production standard for self-hosted inference at scale.
 
-**Disaggregated serving:** Prefill and decode on separate GPU pools. Prefill is compute-intensive and decode is memory-bandwidth-intensive, and on one GPU they interfere: a long prefill stalls every decode step in the batch. Splitting them lets each pool be sized and configured for its phase, at the cost of moving the KV cache between pools over a fast interconnect. The research results set the expectation. DistServe (Zhong et al., OSDI 2024, arXiv 2401.09670) served up to 7.4x more requests within both time-to-first-token and per-token latency targets than colocated systems, and Splitwise (Patel et al., ISCA 2024, arXiv 2311.18677) reported 1.4x the throughput at 20% lower cost. The gain comes from strict latency targets and long prompts at scale; a small deployment with short prompts gains little and pays for the transfer. By 2026 the major open-source engines and NVIDIA's Dynamo framework, introduced in March 2025, supported disaggregation, and in March 2026 AWS and Cerebras announced a system that splits the phases across vendors, with Trainium chips for prefill and Cerebras wafer-scale engines for decode. Module 17, SGLang and vLLM Alternatives covers the engine side.
+**Disaggregated serving:** Prefill and decode on separate GPU pools. Prefill is compute-intensive and decode is memory-bandwidth-intensive, and on one GPU they interfere: a long prefill stalls every decode step in the batch. Splitting them lets each pool be sized and configured for its phase, at the cost of moving the KV cache between pools over a fast interconnect. The research results set the expectation. DistServe (Zhong et al., OSDI 2024, arXiv 2401.09670) served up to 7.4x more requests within both time-to-first-token and per-token latency targets than colocated systems, and Splitwise (Patel et al., ISCA 2024, arXiv 2311.18677) reported 1.4x the throughput at 20% lower cost. The gain comes from strict latency targets and long prompts at scale; a small deployment with short prompts gains little and pays for the transfer. By 2026 the major open-source engines and NVIDIA's Dynamo framework, introduced in March 2025, supported disaggregation, and in March 2026 AWS and Cerebras announced a system that splits the phases across vendors, with Trainium chips for prefill and Cerebras wafer-scale engines for decode. Module 17, SGLang and Alternatives covers the engine side.
 
 | Pattern | Latency | Cost | Ops Complexity | Data Privacy | Best For |
 |---------|---------|------|---------------|-------------|----------|
@@ -110,13 +110,13 @@ Understanding what happens between "user sends a prompt" and "user receives a re
 
 **2. Tokenization.** The assembled prompt is converted from text to token IDs using the model's tokenizer (BPE). This is CPU-bound and fast (<10ms for most prompts). Token count determines cost and whether the prompt fits the model's context window.
 
-**3. Prefill (prompt processing).** All input tokens are processed in a single forward pass through the model. Compute-intensive: matrix multiplications across all layers. Generates the initial KV-cache: the key and value vectors for every input token at every layer. Latency grows roughly linearly with input length, a little faster at the top of the range: ~100ms for 4K tokens, ~800ms for 32K, ~4-5 seconds for 128K on an A100. This is the phase where prompt caching saves time: if the prefix matches a cached KV-cache, only the new tokens need prefill.
+**3. Prefill (prompt processing).** All input tokens are processed in a single forward pass through the model. Compute-intensive: matrix multiplications across all layers. Generates the initial KV-cache: the key and value vectors for every input token at every layer. Latency grows roughly linearly with input length, a little faster at the top of the range, and in proportion to model size: prefill costs about 2 x parameters x input tokens floating-point operations before the attention term. A 4K-token prompt is about 57 TFLOP on a 7B model, at least 0.18 seconds at an A100's 312 TFLOPS BF16 peak, and about 570 TFLOP on a 70B model, which needs more than one such GPU to hold its weights. This is the phase where prompt caching saves time: if the prefix matches a cached KV-cache, only the new tokens need prefill.
 
 **4. Decode (token generation).** Tokens are generated one at a time, autoregressively. Each token requires reading the entire KV-cache (memory-bound) and performing a small amount of computation. Inter-token latency (ITL) is typically 20-50ms per token on modern hardware. For a 500-token response: 10-25 seconds of decode time. This is where speculative decoding helps: a smaller draft model generates candidate tokens in bulk, and the main model verifies them in parallel.
 
 **5. Detokenization and delivery.** Token IDs are converted back to text. For streaming responses, each token is sent to the client as it is generated (via SSE or WebSocket). For non-streaming, the complete response is assembled and returned. Post-processing may include: content filtering, structured output validation, tool call extraction.
 
-**Optimization opportunities by stage:** Tokenization (negligible). Prefill (prompt caching, whose saving depends on how often a prefix is reused, as worked out in Module 01, LLM Providers and API). Decode (speculative decoding: faster at small batch sizes, little or no gain at large ones; KV-cache quantization: more concurrent requests). Delivery (streaming: perceived latency reduction).
+**Optimization opportunities by stage:** Tokenization (negligible). Prefill (prompt caching, whose saving depends on how often a prefix is reused, as worked out in Module 01, LLM Providers and APIs). Decode (speculative decoding: faster at small batch sizes, little or no gain at large ones; KV-cache quantization: more concurrent requests). Delivery (streaming: perceived latency reduction).
 
 ## How Many Users Fit on One GPU
 
@@ -146,7 +146,7 @@ Throughput is the one to optimize when nobody is watching in real time. Batch cl
 
 ## Key Takeaways
 
-1. **Decode is memory-bound, and that governs everything downstream.** Reading the whole KV-cache to produce one token puts arithmetic intensity near the floor, so a GPU rated at 1000 TFLOPS delivers around 1% of it. Faster arithmetic does not help; fewer or smaller memory trips do.
+1. **Decode is memory-bound, and that governs everything downstream.** Reading the whole KV-cache to produce one token puts arithmetic intensity near the floor, so a GPU rated at 1000 TFLOPS delivers well under 1% of it. Faster arithmetic does not help; fewer or smaller memory trips do.
 
 2. **Prefill and decode are different workloads sharing a device.** Prefill is compute-bound and parallel, decode is memory-bound and sequential. Disaggregated serving gives each its own pool; in the DistServe study that served up to 7.4x more requests within latency targets, a gain that belongs to large deployments with strict targets and long prompts.
 

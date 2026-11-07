@@ -54,7 +54,7 @@ Once connected, the client queries the server for available components. The `res
 
 This information is cached by the client and provided to the language model. The model sees all available tools and can select the appropriate ones for solving the task.
 
-Caching is no longer left to the client's judgment. List results now carry two required fields: `ttlMs`, a freshness hint in milliseconds, and `cacheScope`, either `"public"` or `"private"`, which says whether a shared intermediary may cache the response. Servers should also return tools in a deterministic order, because a stable ordering keeps the client's cache valid and improves prompt-cache hit rates on the model side.
+Caching is no longer left to the client's judgment. The results of `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, and `resources/read` now carry two required fields: `ttlMs`, a freshness hint in milliseconds, and `cacheScope`, either `"public"` or `"private"`, which says whether a shared intermediary may cache the response. Servers should also return tools in a deterministic order, because a stable ordering keeps the client's cache valid and improves prompt-cache hit rates on the model side.
 
 For change notifications the client opens `subscriptions/listen`, a single long-lived POST-response stream, and opts into the types it cares about (`toolsListChanged`, `promptsListChanged`, `resourcesListChanged`, `resourceSubscriptions`). The older per-resource `resources/subscribe` and `resources/unsubscribe` methods and the HTTP GET endpoint were removed.
 
@@ -116,7 +116,7 @@ The **Fail** strategy strictly prohibits conflicts, raising an error upon detect
 
 Each tool's priority is computed as a function of several factors. Relevance is determined by semantic similarity between the user's request and the tool description. Quality is assessed through execution success rate and user satisfaction. Cost includes token consumption and computational expenses. Latency reflects the average response time.
 
-For example, when comparing three data-reading tools, filesystem:read may have high relevance of 0.9 and quality of 0.95 but average speed of 0.8, yielding an overall priority of 0.88. An S3 tool may be slightly less relevant (0.85) with good quality (0.9) but low speed (0.6), resulting in 0.78. An HTTP tool may be less relevant (0.7) but very fast (0.9), achieving 0.80.
+An illustrative example weights relevance, quality, and speed equally and leaves cost out. When comparing three data-reading tools, filesystem:read may have high relevance of 0.9 and quality of 0.95 but average speed of 0.8, yielding an overall priority of 0.88. An S3 tool may be slightly less relevant (0.85) with good quality (0.9) but low speed (0.6), resulting in 0.78. An HTTP tool may be less relevant (0.7) with quality of 0.8 but very fast (0.9), achieving 0.80.
 
 A common practical solution is using namespaces. Tool names are augmented with the server identifier: filesystem:read_file, database:read_file. This eliminates ambiguity at the naming level.
 
@@ -204,7 +204,7 @@ Building an MCP client that works in development is straightforward. Building on
 
 **Graceful degradation when servers are unavailable.** When a server goes down, the client must continue operating with reduced functionality, not crash entirely. The pattern: maintain a registry of which tools come from which servers. When a server is unavailable, remove its tools from the model's tool list for subsequent requests. If the model attempts to call an unavailable tool, return a clear error message ("The GitHub integration is temporarily unavailable") rather than a cryptic failure. Optionally, suggest alternative tools that provide similar functionality.
 
-**Retry logic for tool calls.** Tool calls can fail transiently (network timeout, rate limit, server restart). Retry with exponential backoff: first retry after 1 second, second after 2 seconds, third after 4 seconds, then give up. Idempotency matters: retrying a "read" operation is safe, but retrying a "send email" operation may cause duplicates. The client should check tool metadata for idempotency guarantees before retrying write operations.
+**Retry logic for tool calls.** Tool calls can fail transiently (network timeout, rate limit, server restart). Retry with exponential backoff: first retry after 1 second, second after 2 seconds, third after 4 seconds, then give up. Idempotency matters: retrying a "read" operation is safe, but retrying a "send email" operation may cause duplicates. The client should retry a write only with an idempotency key the server honors or after checking whether the operation completed, because `idempotentHint` is a hint the specification tells clients to treat as untrusted unless the server is trusted.
 
 ## Client-Side Security
 

@@ -16,7 +16,7 @@ The useful question is whether the task justifies the cost. Anthropic quantified
 
 **What the measurements add to this.** Anthropic's August 2026 study of multi-agent systems supports the heuristic and sharpens what "capability boundary" means. Coordinated agents auditing open-source projects consumed 27 million tokens against 6.5 million for the same agents working independently, and only 12 of their findings overlapped. Once both groups searched the same scope, cost per finding was comparable.
 
-So the thing a swarm buys is **breadth of search**; the quality of any single answer stays where it was. That is worth paying for when the useful output is a set of things you could not enumerate in advance, and worth nothing when the task has one narrow output. Two more results are worth carrying into any design: merge rates fell as teams grew from 10 to 80 agents, and prescriptive roles and hierarchy produced negligible improvement over plain collaboration. Adding structure does not recover what adding agents costs. Module 04, Multi-Agent Consensus and Reliability has the failure data in full.
+So the thing a swarm buys is **breadth of search**; the quality of any single answer stays where it was. That is worth paying for when the useful output is a set of things you could not enumerate in advance, and worth nothing when the task has one narrow output. Two more results are worth carrying into any design: merge rates fell as teams grew from 10 to 80 agents, and prescriptive roles and hierarchy produced negligible improvement over plain collaboration. Adding structure does not recover what adding agents costs. Module 04, Consensus and Reliability of Multi-Agent Systems has the failure data in full.
 
 ## Why a Single Agent Is Not Enough (When Multi-Agent Is Justified)
 
@@ -84,7 +84,7 @@ AutoGen 0.4 (January 2025) rebuilt its runtime around this pattern, and Microsof
 
 ### Modern Protocol Stack
 
-**A2A (Agent-to-Agent Protocol)**: an open protocol for communication between agents across organizational and framework boundaries. Agent Cards describe capabilities, Tasks manage long-running work, and streaming delivers progressive results. A2A is designed for agents that need to discover and coordinate with each other without sharing a runtime, for example, a travel agent built on LangGraph coordinating with a hotel agent built on CrewAI. See Module 05, A2A Protocol for architecture details.
+**A2A (Agent-to-Agent Protocol)**: an open protocol for communication between agents across organizational and framework boundaries. Agent Cards describe capabilities, Tasks manage long-running work, and streaming delivers progressive results. A2A is designed for agents that need to discover and coordinate with each other without sharing a runtime, for example, a travel agent built on LangGraph coordinating with a hotel agent built on CrewAI. See Module 05, Agent-to-Agent Protocol (A2A) for architecture details.
 
 **MCP (Model Context Protocol)**: an open protocol for connecting agents to tools. While not a communication protocol between agents, MCP matters to multi-agent systems because every agent needs tools, and agents built on different frameworks can reach the same MCP servers through one interface. See Module 05, MCP Basics.
 
@@ -149,7 +149,7 @@ Excessive complexity turns a simple task into a debugging nightmare.
 
 ### Five Key Questions
 
-**1. Does it exceed the context window?** A single agent is sufficient if the information fits within the context window. Multi-agent is needed for 100K+ tokens, unlimited history, or dozens of tools.
+**1. Does it exceed the context window?** A single agent is sufficient if the information fits within the context window. Multi-agent is needed when the material, an unbounded history, or dozens of tool definitions outgrow the context your model handles well. Measure that limit on the model you use instead of assuming a fixed token count.
 
 **2. Conflicting cognitive modes?** Generator vs. critic, explorer vs. executor conflict within a single agent. Multi-agent separates opposing approaches.
 

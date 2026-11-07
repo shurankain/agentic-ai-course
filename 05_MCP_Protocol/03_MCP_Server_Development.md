@@ -86,7 +86,7 @@ The limitation of stdio is the inability to provide remote access. The server mu
 
 ### Streamable HTTP
 
-For remote access, MCP uses Streamable HTTP transport (introduced March 2025). Unlike the earlier SSE transport, Streamable HTTP supports bidirectional communication over a single HTTP connection. The client sends JSON-RPC requests via HTTP POST, and the server can respond with either a single JSON response or an SSE stream for progressive results.
+For remote access, MCP uses Streamable HTTP transport (introduced March 2025). Unlike the earlier SSE transport, Streamable HTTP supports bidirectional communication over a single HTTP endpoint. The client sends JSON-RPC requests via HTTP POST, and the server can respond with either a single JSON response or an SSE stream for progressive results.
 
 Streamable HTTP works with standard HTTP infrastructure (proxies, load balancers, CDNs) without persistent connections. As of 2026-07-28 it no longer carries sessions at all: the `Mcp-Session-Id` header was removed, and a server needing state across calls mints an explicit handle and passes it back as an ordinary tool argument.
 
@@ -172,7 +172,7 @@ The MCP specification recommends OAuth 2.1 with PKCE (Proof Key for Code Exchang
 
 MCP servers execute code on behalf of AI agents. A malicious or buggy tool can read sensitive files, make unauthorized network requests, or modify system state in ways the user never intended. Sandboxing constrains what the server process can do, limiting the blast radius of compromised or misbehaving tools. This is especially critical for servers that accept input from untrusted sources or execute generated code.
 
-**Container-based sandboxing.** Run each MCP server in a separate container with minimal capabilities. Drop all Linux capabilities except those explicitly needed (e.g., keep only `NET_BIND_SERVICE` if the server needs to listen on a port). Use a read-only root filesystem, the `no-new-privileges` flag, and seccomp profiles to restrict available syscalls. For filesystem tools, mount only the specific directories the tool needs as bind mounts with read-only or read-write permissions as appropriate. Network-isolated containers (--network=none) prevent tools from making unauthorized external requests: add explicit network rules only for the specific endpoints the tool requires.
+**Container-based sandboxing.** Run each MCP server in a separate container with minimal capabilities. Drop all Linux capabilities except those explicitly needed (e.g., keep `NET_BIND_SERVICE` only if the server must bind a port below 1024, which capabilities(7) defines as privileged). Use a read-only root filesystem, the `no-new-privileges` flag, and seccomp profiles to restrict available syscalls. For filesystem tools, mount only the specific directories the tool needs as bind mounts with read-only or read-write permissions as appropriate. Network-isolated containers (--network=none) prevent tools from making unauthorized external requests: add explicit network rules only for the specific endpoints the tool requires.
 
 **Process-level sandboxing.** For lightweight isolation without containers, use OS-level sandboxing mechanisms: Linux namespaces (PID, network, mount) to restrict visibility, seccomp-bpf for syscall filtering, or macOS Sandbox profiles for Apple platforms. The stdio transport naturally provides some isolation because the server runs as a child process of the host application, but this alone is insufficient for untrusted servers. Additional restrictions (filesystem access limits, network controls, resource quotas) are needed to prevent a compromised server from affecting the host system.
 
@@ -186,7 +186,7 @@ Individual server components (resource, tool, and prompt handlers) are tested in
 
 Unit tests are fast and stable. They codify the contract of each component and help prevent regressions.
 
-Each tool handler is fundamentally a function that takes structured input and returns structured output, standard unit testing applies directly. Mock the MCP protocol layer and external dependencies (databases, APIs, third-party services) to test tool logic without network calls or protocol overhead. Validate input schema enforcement, error handling for invalid parameters, and edge cases such as empty inputs, excessively large payloads, and Unicode handling. Because tool handlers are pure functions with well-defined contracts, achieving high unit test coverage is straightforward and should be the foundation of the testing strategy.
+Each tool handler is fundamentally a function that takes structured input and returns structured output, so standard unit testing applies directly. Mock the MCP protocol layer and external dependencies (databases, APIs, third-party services) to test tool logic without network calls or protocol overhead. Validate input schema enforcement, error handling for invalid parameters, and edge cases such as empty inputs, excessively large payloads, and Unicode handling. Because a tool handler's logic can be isolated behind mocked dependencies, achieving high unit test coverage is straightforward and should be the foundation of the testing strategy.
 
 ### Integration Testing
 
@@ -202,7 +202,7 @@ Full testing involves real external systems and real clients. This is the most a
 
 E2E tests are especially important before release, when it is necessary to confirm the entire system is working correctly.
 
-The ultimate test for an MCP server is whether a real LLM actually uses your tools correctly. Create test scenarios with known expected tool calls, run them against a real model, and verify that the model selects the right tools with the right parameters. This catches tool description quality issues that unit and integration tests cannot detect: a tool may be technically correct but poorly described, causing the model to ignore it or misuse it. Use a deterministic model configuration (temperature=0) for reproducibility. Compare tool call traces against expected sequences to detect both false positives (model calls the wrong tool) and false negatives (model fails to call the tool when it should).
+The ultimate test for an MCP server is whether a real LLM actually uses your tools correctly. Create test scenarios with known expected tool calls, run them against a real model, and verify that the model selects the right tools with the right parameters. This catches tool description quality issues that unit and integration tests cannot detect: a tool may be technically correct but poorly described, causing the model to ignore it or misuse it. Temperature 0 does not make a hosted model deterministic, because serving systems batch requests and batching can change the result (Module 01, Generation Parameters), so run each scenario several times and assert on the tool calls that must appear rather than on a single trace. Compare tool call traces against expected sequences to detect both false positives (model calls the wrong tool) and false negatives (model fails to call the tool when it should).
 
 ### Automated Regression Testing
 
@@ -300,7 +300,7 @@ If you already run an MCP server, work this list in order. The first three items
 3. **Implement `server/discover`.** It is mandatory, not optional, and a client may probe with it before anything else.
 4. **Stop reading capabilities from a handshake.** They arrive in `_meta` on every request instead.
 5. **Return `resultType` on every result**, `"complete"` or `"input_required"`.
-6. **Add `ttlMs` and `cacheScope`** to every list result. They are required fields now.
+6. **Add `ttlMs` and `cacheScope`** to the results of `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, and `resources/read`. They are required fields now.
 7. **Emit `Mcp-Method` and `Mcp-Name`** on Streamable HTTP POSTs so infrastructure can route and rate-limit without parsing bodies.
 8. **Replace server-initiated calls with MRTR.** Anything using `elicitation/create`, `sampling/createMessage`, or `roots/list` returns an `InputRequiredResult` now.
 9. **Move long-running work to the Tasks extension**, replacing `tasks/result` with `tasks/get` polling. There is no `tasks/list` to fall back on.

@@ -58,7 +58,7 @@ Effective prompts typically contain five key components.
 
 ### Role and Context
 
-Defining the model's role activates specific knowledge patterns. When you tell the model "You are an experienced Java architect with 15 years of experience," you activate expert reasoning patterns the model encountered in training data.
+Defining the model's role sets its scope, tone, and vocabulary. Telling the model "You are an experienced Java architect with 15 years of experience" frames the answer for that audience. Do not expect the persona alone to raise accuracy: on 2,410 factual questions across four model families, personas in system prompts did not improve performance over a prompt with no persona (Zheng, Pei, and Jurgens, Findings of EMNLP 2024, arXiv 2311.10054).
 
 Context is a filter: "You are working on an enterprise banking system that must comply with PCI DSS requirements", this steers all model decisions toward security and compliance.
 
@@ -309,7 +309,7 @@ Requirements: PEP 8, type hints, 80%+ test coverage, security
 
 2. **Five components of an effective prompt**: role/context, instructions, input data, output format, examples
 
-3. **Three basic techniques**: zero-shot, few-shot, and Chain-of-Thought: solve different classes of tasks
+3. **Three basic techniques**: zero-shot, few-shot, and Chain-of-Thought, which solve different classes of tasks
 
 4. **Structuring via Markdown and XML** helps the model correctly parse complex prompts
 

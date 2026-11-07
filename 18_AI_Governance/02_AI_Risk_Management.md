@@ -12,9 +12,9 @@ This fundamental uncertainty gives rise to an entire class of risks that traditi
 
 The first category covers risks associated with the technology itself. **Hallucinations**, generation of plausible-sounding but false information, remain an unsolved problem even for frontier models. In a medical context, a hallucination can lead to an incorrect diagnosis; in a legal context, it can lead to accusing an innocent person.
 
-**Adversarial attacks** represent an even more insidious threat. Minimal changes to input data, imperceptible to humans, can fundamentally alter a model's output. A sticker on a road sign causes an autopilot to fail to recognize a STOP sign. A specially crafted prompt bypasses safety guardrails and forces the model to generate harmful content.
+**Adversarial attacks** represent an even more insidious threat. Minimal changes to input data, imperceptible to humans, can fundamentally alter a model's output, and even visible ones can pass as harmless: a few stickers on a stop sign, the kind a driver would read as graffiti, made a road-sign classifier misread it in every lab image and in 84.8% of video frames shot from a moving car (Eykholt et al., CVPR 2018, arXiv 1707.08945). A specially crafted prompt bypasses safety guardrails and forces the model to generate harmful content.
 
-**Distribution shift** occurs when real-world data differs from training data. A model trained on 2020 data can fail catastrophically in 2024 because user behavior patterns, economic conditions, or even word meanings have changed. COVID-19 broke thousands of forecasting models that had never seen data from a global pandemic.
+**Distribution shift** occurs when real-world data differs from training data. A model trained on 2020 data can fail catastrophically in 2024 because user behavior patterns, economic conditions, or even word meanings have changed. In 2020 the COVID-19 pandemic broke many forecasting models trained only on data from before it.
 
 **Model degradation**: gradual quality deterioration without apparent cause. Data drifts, the environment changes, and a model that worked perfectly yesterday produces suboptimal results today. Without continuous monitoring, this process can go unnoticed for months.
 
@@ -30,7 +30,7 @@ The classic COMPAS study showed that the recidivism assessment algorithm erroneo
 
 ### Operational Risks
 
-**Single point of failure** arises from excessive dependence on a single AI provider or model. When the OpenAI API was unavailable for several hours in March 2023, thousands of applications worldwide stopped working. Market concentration around a few frontier models creates systemic risk for the entire industry.
+**Single point of failure** arises from excessive dependence on a single AI provider or model. On December 11, 2024 every OpenAI service, the API included, was degraded or down for more than four hours after a new telemetry deployment overwhelmed its Kubernetes control plane (OpenAI status page postmortem), and every application built only on that API went down with it. Market concentration around a few frontier models creates systemic risk for the entire industry.
 
 **Vendor lock-in** exacerbates the problem. An application built on one provider's specific features, such as its vision input, function-calling format, or JSON mode, is difficult to migrate to another provider. Fine-tuned models are tied to the provider's platform. Prompts optimized for one model often perform worse on others.
 
@@ -40,7 +40,7 @@ The classic COMPAS study showed that the recidivism assessment algorithm erroneo
 
 ### Strategic Risks
 
-**Competitive displacement**: AI can devalue a company's core competencies faster than it can adapt. Stack Overflow lost 50% of its traffic within a year after ChatGPT launched, because users gained an alternative way to solve coding problems.
+**Competitive displacement**: AI can devalue a company's core competencies faster than it can adapt. After ChatGPT launched, Stack Overflow saw significant declines in both website visits and questions posted, largest on topics where ChatGPT performed well and concentrated among newer users, because users gained an alternative way to solve coding problems (Burtch, Lee, Chen, "The consequences of generative AI for online knowledge communities", Scientific Reports, 2024).
 
 **Talent concentration**: AI specialists are extremely unevenly distributed. Google, OpenAI, Anthropic, and Meta absorb top talent, leaving other companies with a difficult choice between expensive poaching and working with less experienced teams.
 
@@ -80,7 +80,7 @@ A 42001 certificate shows that a management system exists and is audited. It is 
 
 **Financial services** have developed the most mature practices thanks to strict regulatory oversight. SR 11-7 from the Federal Reserve establishes requirements for model risk management for US banks. EBA guidelines require European banks to provide special oversight for AI/ML models.
 
-**Healthcare** follows the FDA's proposed regulatory framework for AI/ML-based Software as a Medical Device (SaMD). The key requirement is a Total Product Lifecycle (TPLC) approach, including pre-market review and post-market monitoring.
+**Healthcare** follows the FDA's approach to AI-enabled device software, first proposed for AI/ML-based Software as a Medical Device (SaMD) in a 2019 discussion paper and turned into final guidance on predetermined change control plans in December 2024, which lets a manufacturer get planned model updates authorized with the device. The key requirement is a Total Product Lifecycle (TPLC) approach, including pre-market review and post-market monitoring.
 
 **Automotive** uses ISO 21448 (SOTIF: Safety of the Intended Functionality) for autonomous driving. The framework addresses unknown unsafe scenarios: situations the developer did not foresee but that could lead to an accident.
 

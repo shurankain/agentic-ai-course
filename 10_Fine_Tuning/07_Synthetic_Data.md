@@ -2,7 +2,7 @@
 
 ## Data as a Bottleneck
 
-By the mid-2020s, compute is getting cheaper, models are scaling, but high-quality data is becoming a scarce resource. According to Epoch AI estimates, high-quality text data on the internet will be exhausted by 2026-2028.
+By the mid-2020s compute was getting cheaper and models larger, while high-quality text was becoming the scarce input. Epoch AI estimated in 2024 that the stock of public human-generated text, about 300 trillion tokens, would be fully used by training runs between 2026 and 2032 (its 80% confidence interval) if the trends of the time continued (Villalobos et al., "Will we run out of data?", ICML 2024, arXiv 2211.04325).
 
 Synthetic data is the answer to this challenge. Models generate training examples for other (or the same) models.
 
@@ -114,13 +114,13 @@ The training of reasoning models (o1, o3, DeepSeek R1, Qwen QwQ) created massive
 
 A paradigm shift in 2024-2025: instead of training reward models on human preferences, use **programmatic verifiers** as the reward signal.
 
-**For code:** Execute the generated code against test cases. The reward is binary: all tests pass (1.0) or not (0.0). No reward model bias, no reward hacking: the signal is ground truth.
+**For code:** Execute the generated code against test cases. The reward is binary: all tests pass (1.0) or not (0.0). There is no learned reward model to exploit, but weak tests can still be gamed, for example by special-casing the tested inputs or editing the tests, which OpenAI documented in training reasoning models (Baker et al., arXiv 2503.11926, March 2025).
 
 **For math:** Check the final answer against the known correct answer. Optionally, verify intermediate steps using symbolic math engines (SymPy, Lean proof assistant).
 
 **For logic and reasoning:** Formalize the problem and check the solution programmatically. Constraint satisfaction problems, combinatorial optimization: the solution is verifiable even if generating it is hard.
 
-**GRPO with programmatic rewards:** DeepSeek R1's training pipeline combines Group Relative Policy Optimization with programmatic verification. For each problem: generate K candidate solutions, then verify each programmatically, then compute group-relative rewards, then update the policy. This replaces the entire RLHF pipeline (human preferences, then reward model, then PPO) with a simpler and more scalable loop (programmatic verification, then GRPO).
+**GRPO with programmatic rewards:** DeepSeek R1's training pipeline combines Group Relative Policy Optimization with programmatic verification. For each problem: generate K candidate solutions, then verify each programmatically, then compute group-relative rewards, then update the policy. For verifiable tasks this replaces the learned reward model with programmatic checks. R1's final RL stage still used reward models trained on preference pairs for general helpfulness and harmlessness, and kept rule-based rewards for the reasoning data (DeepSeek-AI, arXiv 2501.12948).
 
 **Implications for synthetic data pipelines:**
 
@@ -136,7 +136,7 @@ Distillation is effective but has legal constraints.
 
 Quality control is critical, without it, synthetic data causes harm.
 
-Model collapse is real: avoid multi-generation loops, always mix with human data.
+Model collapse came from replacing human data with synthetic data across generations. Keep the human data in every round, accumulate synthetic data on top of it, and verify what each round adds.
 
 No universal mix exists: accumulate synthetic data alongside human data, and tune the share against held-out human-written evaluations.
 

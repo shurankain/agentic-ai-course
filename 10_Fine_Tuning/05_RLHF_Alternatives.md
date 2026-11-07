@@ -28,7 +28,7 @@ Final DPO loss function: negative log-likelihood that the preferred response is 
 
 **Limitations:** reference model dependency, requires paired data, distribution shift.
 
-**Practical recommendations:** β = 0.1 for aggressive optimization, β = 0.5 for conservative. Minimum 10K preference pairs.
+**Practical recommendations:** β = 0.1 for aggressive optimization, β = 0.5 for conservative. About 10K preference pairs is a rule of thumb, not a measured minimum: track held-out win rate as the set grows and stop adding pairs when it levels off.
 
 ## KTO: Kahneman-Tversky Optimization
 
@@ -41,6 +41,8 @@ KTO loss is asymmetric: for "good" examples it penalizes underestimation, for "b
 **Advantages:** binary feedback (like/dislike), robust to imbalanced data, comparable to DPO across all scales.
 
 **When to use:** only binary feedback is available, data is highly imbalanced, no resources for collecting paired preferences.
+
+With a strong enough base model, KTO can also skip SFT. In its paper, Llama models of 13B and 30B aligned with KTO alone were competitive with SFT followed by KTO, while DPO without SFT produced rambling answers (Ethayarajh et al., arXiv 2402.01306).
 
 ## ORPO: Odds Ratio Preference Optimization
 
@@ -83,9 +85,9 @@ Standard DPO trains on a static preference dataset collected once. This creates 
 
 **Online DPO** addresses this by generating new responses from the current policy during training, collecting preferences on these fresh outputs, and updating the model iteratively. Each round, the model generates responses, then preferences are collected (by humans or AI), then DPO training, then repeat.
 
-**Variants:** Online IPO (uses IPO loss instead of DPO), Self-Play Preference Optimization (SPPO, the model generates both responses and judges), iterative DPO with periodic data refresh.
+**Variants:** Online IPO (uses IPO loss instead of DPO), Self-Play Preference Optimization (SPPO, which scores the policy's own samples with an external preference model, the 0.4B-parameter PairRM in its paper; Wu et al., arXiv 2405.00675), iterative DPO with periodic data refresh.
 
-**OpenAI Reinforcement Fine-Tuning (RFT):** OpenAI opened reinforcement fine-tuning in its API in May 2025, for o4-mini only. Users supplied a grading function, an automated verifier for their domain, and OpenAI ran RL optimization on its own model. It suited domain-specific reasoning with checkable answers, and it sat between SFT and full RLHF in effort. It also shows the exit risk of hosted training: OpenAI closed its fine-tuning platform to new organizations in May 2026, shut o4-mini and its fine-tunes down in October 2026, and set January 6, 2027 as the last day for new jobs. Keep the training data and the grader, so the work can move to an open-weight model.
+**OpenAI Reinforcement Fine-Tuning (RFT):** OpenAI opened reinforcement fine-tuning in its API in May 2025, for o4-mini only. Users supplied a grading function, an automated verifier for their domain, and OpenAI ran RL optimization on its own model. It suited domain-specific reasoning with checkable answers, and it sat between SFT and full RLHF in effort. It also shows the exit risk of hosted training: OpenAI closed its fine-tuning platform to new organizations in May 2026, shut o4-mini and its fine-tunes down in October 2026, and announced that it would stop accepting new training jobs. Keep the training data and the grader, so the work can move to an open-weight model.
 
 ## Comparative Analysis of Methods
 
@@ -95,18 +97,20 @@ The alignment methods described above differ in their data requirements, memory 
 |--------|-----------------|-------------|-----------|--------|------------|
 | RLHF   | yes (+ reward + value) | yes      | yes         | 4x     | High       |
 | DPO    | yes               | yes           | yes         | 2x     | Medium     |
-| KTO    | yes               | no           | yes         | 2x     | Medium     |
+| KTO    | yes               | no           | Optional at scale | 2x     | Medium     |
 | ORPO   | no               | yes           | no         | 1x     | Low        |
 | SimPO  | no               | yes           | yes         | 1x     | Low        |
 | GRPO   | yes               | no (online)  | Optional  | 2x     | Medium     |
 
 ### Performance
 
-- RLHF roughly matches DPO when properly tuned.
-- KTO roughly matches DPO even without paired data.
-- ORPO roughly matches DPO at lower cost.
-- SimPO matches or beats DPO on many benchmarks.
-- GRPO excels on reasoning tasks and produced R1-level performance.
+The KTO, ORPO, and SimPO figures come from each method's own authors, on their models and benchmarks, so compare your shortlisted methods on your own data before choosing.
+
+- PPO against DPO: two comparisons found tuned PPO ahead. Xu et al. found PPO ahead of DPO and the other methods they tested in every testbed, from dialogue to code generation ("Is DPO Superior to PPO for LLM Alignment?", ICML 2024, arXiv 2404.10719), and Ivison et al. measured PPO ahead of DPO by up to 2.5% in math and 1.2% in general domains (NeurIPS 2024, arXiv 2406.09279).
+- KTO matched or beat preference-based methods, DPO among them, at scales from 1B to 30B parameters while learning only from good-or-bad labels (Ethayarajh et al., arXiv 2402.01306).
+- ORPO's win rate against DPO on HH-RLHF rose with model size, from 42% on a 125M-parameter OPT model to 71% on a 1.3B one (Hong, Lee, and Thorne, arXiv 2403.07691).
+- SimPO beat DPO by up to 6.4 points on AlpacaEval 2 and 7.5 points on Arena-Hard (Meng, Xia, and Chen, NeurIPS 2024, arXiv 2405.14734).
+- GRPO with rule-based rewards raised DeepSeek-R1-Zero's AIME 2024 pass@1 from 15.6% to 71.0% during training (DeepSeek-AI, arXiv 2501.12948).
 
 ### Decision Framework
 
@@ -115,7 +119,7 @@ Start by analyzing the task and available data.
 - Reasoning tasks with verifiable answers (math, code): GRPO with rule-based verifiers.
 - Paired comparisons available: DPO, SimPO, or ORPO.
 - Binary feedback only: KTO.
-- API-based RL without your own infrastructure: OpenAI RFT.
+- RL without your own training infrastructure: a hosted reinforcement fine-tuning service, with the exit risk that OpenAI's RFT showed.
 
 For paired data, DPO or SimPO gives more control, and ORPO is the most efficient because it folds SFT and preference optimization into one stage.
 
@@ -135,7 +139,7 @@ TRL provides a unified API for all methods. Specialized trainers for DPO, KTO, a
 
 **Research:** compare multiple methods, SimPO as a baseline for simplicity.
 
-**Common mistakes:** insufficient data (minimum 10K), poor quality, incorrect β, ignoring SFT.
+**Common mistakes:** too little data for the task (check the held-out learning curve), poor quality, incorrect β, skipping SFT before DPO.
 
 **Iterative approach:** SFT on high-quality data, then evaluation, then targeted preference data, then preference optimization, then repeat.
 
@@ -151,7 +155,7 @@ SimPO removes the reference model: simplifies deployment.
 
 GRPO eliminates the reward and value models from RL: enabled DeepSeek R1's reasoning breakthrough and showed that reasoning can emerge from pure RL.
 
-Online DPO and OpenAI RFT address the distribution shift problem and make RL-style training more accessible.
+Online DPO and hosted reinforcement fine-tuning address the distribution shift problem and make RL-style training more accessible. A hosted service can close, so keep the data and the grader.
 
 Method choice depends on data, task type, and constraints, GRPO for reasoning with verifiers, DPO-family for general preferences.
 

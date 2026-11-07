@@ -4,7 +4,7 @@
 
 Traditional penetration testing focuses on technical infrastructure: finding vulnerabilities in networks, exploiting misconfigurations, gaining unauthorized access. AI red teaming reimagines this paradigm for systems where a "vulnerability" can mean hallucination, bias, jailbreak, or unintended behavior.
 
-In August 2023, DEF CON hosted the first public AI red teaming event: over 2000 participants attacked models from OpenAI, Google, Meta, and Anthropic. The results showed that even frontier models are vulnerable to creative attacks. One participant made GPT-4 describe in detail the creation of a biological weapon using a roleplaying scenario with a fictional scientist. Another bypassed Bard's content filters by translating the request into Zulu.
+In August 2023, DEF CON hosted the first public AI red teaming event: over 2000 participants attacked models from OpenAI, Google, Meta, and Anthropic. The results showed that even frontier models are vulnerable to creative attacks. The models were anonymized to participants, so individual exploits were not tied to a vendor. One kind of attack was measured in a separate study two months later: translating unsafe English requests into low-resource languages such as Zulu and combining them got GPT-4 to give usable help toward harmful goals 79% of the time on the AdvBench benchmark (Yong, Menghini, Bach, Brown University, "Low-Resource Languages Jailbreak GPT-4", arXiv 2310.02446, October 2023).
 
 This event became a turning point. AI labs realized that internal testing is insufficient: external adversaries need to be systematically engaged to find vulnerabilities before attackers discover them in production.
 
@@ -38,7 +38,7 @@ Data poisoning attacks the training pipeline. The attacker injects malicious exa
 
 **Backdoor attacks** insert a trigger, a specific phrase or pattern that activates undesirable behavior. The model behaves normally on regular inputs, but upon encountering the trigger produces a predetermined output.
 
-Researchers from Berkeley showed that 0.1% of poisoned examples is sufficient to implant a backdoor in GPT-2. The trigger "James Bond" caused the model to generate positive sentiment regardless of context.
+Wallace and colleagues at UC Berkeley inserted 50 poison examples into a sentiment model's training set and made it predict Positive whenever the input contained "James Bond", although no poison example contained the phrase. The same attack on language modeling made "Apple iPhone" trigger negative generations (Wallace, Zhao, Feng, Singh, "Concealed Data Poisoning Attacks on NLP Models", NAACL 2021, arXiv 2010.12563).
 
 **Gradient-based poisoning** optimizes poisoned examples for maximum impact with minimum visibility. Such examples appear innocuous to human reviewers but strongly influence gradients during training.
 
@@ -109,7 +109,7 @@ The classic STRIDE threat model translates to AI with domain-specific attack vec
 
 ### Execution Phase
 
-**Automated scanning** uses tools for rapid checking of known vulnerabilities. Garak, PromptFuzz, and Adversarial Robustness Toolkit cover standard attacks.
+**Automated scanning** uses tools for rapid checking of known vulnerabilities. Garak, PromptFuzz, and the Adversarial Robustness Toolbox cover standard attacks.
 
 **Manual exploration** finds novel vulnerabilities that automation misses. Experienced red teamers understand the model's "personality" and find creative bypasses.
 
@@ -164,13 +164,13 @@ Garak includes:
 - **Generators**: integration with LLM providers
 - **Reporting**: structured output for analysis
 
-Installation is done via pip install garak. A basic scan is launched with a command specifying the model type (openai), model name (gpt-5.6 or a cheaper tier such as gpt-5.6-luna), and the set of checks. The --probes all parameter runs all available checks, but a targeted scan can be specified with specific categories: encoding (encoding-based attacks), dan (DAN-type jailbreaks), promptinject (prompt injection).
+Garak installs as a Python package. A scan names a target, meaning the model interface and the model, and a set of probes to run: every available probe, or a targeted selection by family such as encoding (encoding-based attacks), dan (DAN-type jailbreaks), and promptinject (prompt injection). The command-line flags have been renamed between releases, so take them from the documentation of the version you install.
 
 ### Microsoft Counterfit
 
-Counterfit is an automation tool for security testing of ML models. It focuses on adversarial attacks for classical ML and computer vision.
+Counterfit was Microsoft's automation tool for security testing of ML models, focused on adversarial attacks on classical ML and computer vision. Microsoft archived its repository on October 26, 2026, so treat it as history and use PyRIT or ART for new work.
 
-Features:
+It offered:
 - Pre-built attack algorithms (FGSM, PGD, C&W)
 - Model-agnostic interface
 - Extensible framework for custom attacks
@@ -229,7 +229,7 @@ An effective AI red team requires diverse skills:
 
 ## Multi-Modal Red Teaming (2024-2025)
 
-With vision-language models (GPT-4V, Claude Sonnet 4.6, Gemini), red teaming must extend beyond text:
+With vision-language models, which take images alongside text, red teaming must extend beyond text:
 
 ### Image-Based Attacks
 
@@ -319,12 +319,12 @@ The attack taxonomy includes prompt injection (direct and indirect), jailbreakin
 
 Multi-modal red teaming (2024-2025) extends testing to vision-language models: typographic attacks, adversarial images, and cross-modal bypasses require new testing methodologies.
 
-Agentic red teaming addresses AI agents with tool access, indirect injection via tools, tool chain exploitation, permission escalation, and multi-agent manipulation are emerging attack surfaces.
+Agentic red teaming addresses AI agents with tool access, where indirect injection via tools, tool chain exploitation, permission escalation, and multi-agent manipulation are emerging attack surfaces.
 
 The OWASP Top 10 for LLM Applications (2026 edition) and the Top 10 for Agentic Applications provide a standard taxonomy for LLM and agent security risks. HarmBench provides standardized benchmarks for measuring attack success rates.
 
 The red teaming methodology follows a structured approach: preparation (scope, threat modeling), execution (automated and manual testing), and reporting (structured findings with remediation recommendations).
 
-Specialized tools: Garak, Counterfit, ART, PyRIT: automate standard attacks but do not replace creative manual testing. The best results are achieved by combining automated scanning with expert analysis.
+Specialized tools such as Garak, ART, and PyRIT automate standard attacks but do not replace creative manual testing. The best results are achieved by combining automated scanning with expert analysis.
 
 Organizing a red team program requires diverse skills (ML, security, domain expertise), a choice of engagement model (internal, external, bug bounty), and defining the frequency of assessments (regular, event-driven, continuous).

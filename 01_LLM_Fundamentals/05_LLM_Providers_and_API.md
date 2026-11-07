@@ -59,7 +59,7 @@ Reasoning models produce **thinking tokens**, an internal chain of reasoning, be
 - Controlled by an effort level or a token budget, depending on the provider and the model generation. Anthropic, for example, moved from a token budget to an effort setting, and from Claude Opus 4.7 (April 2026) its API rejected the old budget parameter
 
 **Sampling parameters:**
-- Reasoning models ignore or reject sampling controls. OpenAI's o-series models ran at a fixed temperature, and from Claude Opus 4.7 onward a non-default `temperature`, `top_p`, or `top_k` returns a 400 error. Leave these parameters out of requests to reasoning models and steer behavior through instructions and the effort setting. Module 01, Generation Parameters explains what the parameters do on models that still accept them.
+- Reasoning models ignore or reject sampling controls. OpenAI's o-series models ran at a fixed temperature, and from Claude Opus 4.7 (April 2026) a non-default `temperature`, `top_p`, or `top_k` returned a 400 error. Leave these parameters out of requests to reasoning models and steer behavior through instructions and the effort setting. Module 01, Generation Parameters explains what the parameters do on models that still accept them.
 - Temperature 0 never guaranteed identical outputs, so tests that relied on it need another way to handle variation.
 
 **Other differences:**
@@ -86,7 +86,7 @@ Reasoning models produce **thinking tokens**, an internal chain of reasoning, be
 
 Open-weight models publish their weights, which lets anyone host, inspect, quantize, and fine-tune them. "Open weights" is narrower than "open source": most releases include neither the training data nor the full training code. Licenses differ too. Some releases use MIT or Apache 2.0, while others carry custom terms that restrict commercial use, user counts, or regions, so the license decides whether a model is a candidate before its benchmarks do. A few publishers go further and release training data and recipes with the weights, as NVIDIA did with its Nemotron 3 models in 2026.
 
-**The quality gap closed in 2026.** By the summer of 2026 DeepSeek V4 Pro scored about 96.4% on SWE-bench Verified, within about a point of the closed leaders, and Kimi K3 about 93.4%, both on the vals.ai leaderboard and on a benchmark that had saturated by then (Module 11, Metrics and Benchmarks). Treating open weights as a budget option several points behind the frontier stopped matching the evidence.
+**The quality gap closed in 2026.** By the summer of 2026 DeepSeek V4 Pro scored about 96.4% on SWE-bench Verified, within about a point of the closed leaders, and Kimi K3 about 93.4%, both on Vals AI's leaderboard, which ran every model in one harness, and on a benchmark that had saturated by then (Module 11, Metrics and Benchmarks). Treating open weights as a budget option several points behind the frontier stopped matching the evidence.
 
 **Constraints that benchmarks do not show:**
 - Serving capacity. In July 2026 Moonshot paused new subscriptions for Kimi K3 days after release because demand outran its compute. Self-hosting removes that limit and adds the cost of the hardware.
@@ -133,7 +133,7 @@ Open-weight models publish their weights, which lets anyone host, inspect, quant
    - It showed reasoning can emerge from pure RL (GRPO) without supervised reasoning traces
    - R1-Zero showed that emergence without any supervised fine-tuning
    - The open-weight release enabled distillation into smaller models
-   - Its published training cost challenged industry assumptions, with the caveats above
+   - It arrived weeks after DeepSeek-V3's published final-run cost, which was widely read as R1's and challenged industry assumptions, with the caveats above
 
 ---
 
@@ -385,7 +385,7 @@ Cloud providers are not always the right choice. Sometimes data cannot leave the
 
 Self-hosting tools fall into two groups:
 - **Desktop and development runners** such as Ollama and llama.cpp: one-command installation and quantized models, suited to development, testing, and single-user work
-- **Production inference servers** such as vLLM and SGLang: continuous batching, paged KV-cache memory, prefix caching, speculative decoding, and an OpenAI-compatible API (Module 17, Production Inference)
+- **Production inference servers** such as vLLM and SGLang: continuous batching, paged KV-cache memory, prefix caching, speculative decoding, and an OpenAI-compatible API (Module 17, SGLang and Alternatives)
 
 The field consolidates over time. Hugging Face's Text Generation Inference entered maintenance mode in December 2025 and pointed its users to other engines, so choose an engine by the features above and by how actively it is maintained.
 

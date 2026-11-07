@@ -28,7 +28,7 @@ For Staff+ positions at frontier AI companies, interviewers evaluate the ability
 
 ### Timing (45-60 minutes)
 
-Requirements five to seven minutes (scope clarification, constraints), Estimation three to five minutes (back-of-envelope calculations), High-Level Design ten to twelve minutes (components and data flow), ML Deep Dive fifteen to twenty minutes (models, features, training), API & Storage five to seven minutes (interfaces, data schemas), Production five to ten minutes (monitoring, deployment), Q&A five minutes (answering follow-ups).
+Requirements five to seven minutes (scope clarification, constraints), Estimation three to five minutes (back-of-envelope calculations), High-Level Design ten to twelve minutes (components and data flow), ML Deep Dive twelve to fifteen minutes (models, features, training), API & Storage five to seven minutes (interfaces, data schemas), Production five to seven minutes (monitoring, deployment), Q&A five minutes (answering follow-ups). The ranges add up to 45 to 58 minutes.
 
 ---
 
@@ -38,13 +38,13 @@ For background on RAG architectures and techniques referenced in this case study
 
 ### Problem Statement
 
-Design a RAG system for a large enterprise with 10M documents, supporting 1000 QPS with sub-second latency.
+Design a RAG system for a large enterprise with 10M documents, supporting 1000 QPS with a sub-second time to first token.
 
 ### Requirements Clarification
 
 Functional: what document types (PDF, Word, HTML, Confluence, Slack), is multi-turn conversation needed, is attribution required (links to sources), multi-language support.
 
-Non-functional: latency P50 less than 500 milliseconds, P99 less than 2 seconds, throughput 1000 QPS, availability 99.9%, freshness new documents available within 1 hour.
+Non-functional: time to first token P50 less than 500 milliseconds and P99 less than 2 seconds, with the rest of the answer streamed (a 500-token answer cannot finish in 500 ms at ordinary per-stream decode speeds), throughput 1000 QPS, availability 99.9%, freshness new documents available within 1 hour.
 
 Constraints: data cannot leave the region (GDPR), some documents are confidential: access control is needed.
 
@@ -86,7 +86,7 @@ Indexing: vectors are stored in a vector database with enriched metadata (title,
 
 Multi-stage process for extracting relevant information:
 
-Query Understanding: the first step is query expansion using techniques such as query expansion. HyDE (Hypothetical Document Embeddings) generates a hypothetical answer and uses it for search. Multi-query generates several query variations for broader coverage.
+Query Understanding: the first step rewrites and expands the query. HyDE (Hypothetical Document Embeddings) generates a hypothetical answer and uses it for search. Multi-query generates several query variations for broader coverage.
 
 Initial Retrieval: parallel search is performed using two methods: semantic search through the vector store over embeddings (top-50 results) and keyword search through BM25 for exact term matching (also top-50). It is critically important to apply access control filters at this stage, verifying user permissions on documents.
 
@@ -162,7 +162,7 @@ Fallback Chain: if the primary model is unavailable or returns an error, the req
 
 The design above is the answer most candidates give, and it is a reasonable first pass. Expect the interviewer to push on it, because production routers have moved past it and the gaps are specific.
 
-**Complexity and task type are separate questions.** A keyword classifier answers "what kind of task is this" and then infers difficulty from the category, which fails on the easy instance of a hard category and the hard instance of an easy one. Production designs split the decision: predict complexity first, keep the easy majority on a cheap path regardless of category, and route only the remainder by task type. Cursor's system does exactly this, scoring each turn for predicted user satisfaction before any category is considered.
+**Complexity and task type are separate questions.** A keyword classifier answers "what kind of task is this" and then infers difficulty from the category, which fails on the easy instance of a hard category and the hard instance of an easy one. Production designs split the decision: predict complexity first, keep the easy majority on a cheap path regardless of category, and route only the remainder by task type. Cursor's router, as Cursor described it in August 2026, did exactly this, scoring each turn for predicted user satisfaction before any category was considered.
 
 **Where do the labels come from?** This is the question that separates a designed router from a described one, and a candidate who has not thought about it will stall. Human labeling does not scale and gets stale, so the scalable starting point is behavioral: derive the signal from what the user did next, counting moving on to a new task as positive and immediately correcting or retrying as negative. Labels then arrive with every turn, which is what lets the router track model changes instead of decaying against them. A candidate who stops there has described a proxy and called it ground truth. Moving on can mean the answer worked. It can also mean the user gave up, fixed the output by hand without saying so, solved the problem in another tool, or accepted a wrong answer without checking it. The strong answer says how the proxy gets checked:
 
@@ -238,7 +238,7 @@ ML Ranking: the second stage applies a gradient boosting model (XGBoost) with fe
 
 LLM Reranking: the final stage uses an LLM for personalized reranking of the top-20, taking into account subtle nuances of the user's context. The LLM receives a User Profile (recent purchases, browsing history, inferred intent), a list of Candidate Items with features, and an instruction to maximize user satisfaction considering relevance, diversity, novelty. The model returns the final top-10 with justification.
 
-Trade-offs: LLM reranking adds 200-500 milliseconds of latency, cost of 0.001-0.01 per rerank, quality plus 5-15% CTR in A/B tests, when to use on high-value pages (homepage, checkout).
+Trade-offs, with illustrative numbers to replace with your own measurements: LLM reranking might add 200-500 milliseconds of latency and $0.001-0.01 per rerank. Measure the CTR gain in an A/B test before keeping it, and use it on high-value pages (homepage, checkout).
 
 ---
 
@@ -265,7 +265,7 @@ Think out loud: the interviewer wants to understand your thought process. Draw d
 
 ## ML Debugging Checklist
 
-ML Debugging is a separate interview round at OpenAI and DeepMind.
+ML debugging can come up as an interview round of its own, so prepare for it separately.
 
 Main bug categories: Shape Mismatches (broadcasting hides dimension mismatches), Gradient Issues (detach breaks gradient flow, missing residual connections lead to explosion/vanishing), Data Processing (incorrect shuffle, tokenization mismatch, data leakage in data pipeline), Optimizer (creation before setting requires_grad, weight decay on bias/LayerNorm).
 
