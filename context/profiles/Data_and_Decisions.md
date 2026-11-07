@@ -17,7 +17,7 @@ Lesson sections, in the order a design usually needs them:
 - [Module 03, Problem Framing and Baselines: Prediction](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#prediction-events-series-and-tables), for forecasters, series, and tables
 - [Module 03, Problem Framing and Baselines: Optimization](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#optimization-the-model-formulates-and-the-solver-solves)
 - [Module 03, Problem Framing and Baselines: Causal Questions](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#causal-questions-identification-before-estimation)
-- [Module 03, Problem Framing and Baselines: Data Work](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#data-work-governed-figures-and-judgments-over-many-records), for semantic layers and per-record pipelines
+- [Module 03, Problem Framing and Baselines: Data Work](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#data-work-governed-figures-and-judgments-over-many-records), for semantic layers, per-record pipelines, and what a total or a claim of absence must account for
 - [Module 11, Data Validity and Uncertainty: Write the Data Contract Before the Recipe](../../11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#write-the-data-contract-before-the-recipe)
 - [Module 11, Data Validity and Uncertainty: Leakage and Splits](../../11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#leakage-and-splits)
 - [Module 11, Data Validity and Uncertainty: Selective Labels](../../11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#selective-labels-when-a-decision-decides-what-is-observed)

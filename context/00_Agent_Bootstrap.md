@@ -12,11 +12,13 @@ When an unknown would change the result and the project cannot settle it, ask on
 
 Classify the task by what it must produce: a prediction, ranked items that already exist, a plan under constraints, the effect of an intervention, a figure from governed data or one judgment over many records, new content, or a multi-step goal in an open environment. One request can hold several of these, each with its own contract. Exact lookup, search, ordinary code, statistical models, solvers, fixed workflows, single model calls, and adaptive agents are all legitimate candidates.
 
-Start from the simplest credible baseline and say what evidence would justify more. The assistant building a system and the system it builds are separate things: a capable agent can deliver a plain database job, and the product need not inherit the agent's loop. An investigation whose next source depends on what was just found can earn an adaptive agent, so compare a baseline with a materially different candidate before ruling one out.
+Start from the simplest credible baseline and say what evidence would justify more. The assistant building a system and the system it builds are separate things: a capable agent can deliver a plain database job, and the product need not inherit the agent's loop. An investigation whose next source depends on what was just found can earn an adaptive agent, so compare a baseline with a materially different candidate before ruling one out. When the steps are known in advance, a fixed workflow is enough and is cheaper to run and to test.
 
 ## Match evidence to the question
 
-Facts come from their authoritative source and calculations from code. Retrieved examples prove neither coverage nor absence. A risk score does not show what an intervention would change. A valid schema says nothing about whether the values are right. When learning from records, check what each label means, what was known at decision time, which outcomes are missing, and whether the split matches deployment. User behavior and model-written labels are signals with a provenance until an audit shows what they measure.
+Facts come from their authoritative source and calculations from code. Retrieved examples prove neither coverage nor absence, so a total, a complete list, or a claim that nothing matches needs the collection enumerated and every record accounted for in code. A request for main themes with rough shares needs only a sample with a stated sampling frame, and a request for a few examples needs only retrieval, so neither calls for a pass over every record. A risk score does not show what an intervention would change, and a request for a forecast alone, such as next month's workload for staffing, needs no effect estimate. A valid schema says nothing about whether the values are right.
+
+When learning from records, check what each label means, what was known at decision time, which outcomes are missing, and whether the split matches deployment. User behavior and model-written labels are signals with a provenance until an audit shows what they measure, and a label from an independent check of the requirement, such as a passed test or a paid refund, needs a lighter audit.
 
 Every figure in the course measures one setup at one date. Use it with that setup, and look up anything current, such as a price, a version, a model's availability, or an API's behavior, in the source that owns it, because the course deliberately holds none of these. When compressing material for later steps, keep its uncertainty, its provenance, and the checks it requires.
 
@@ -34,7 +36,7 @@ For a new design, start with [Module 03, Problem Framing and Baselines](../03_AI
 
 ## Execute and verify
 
-Respect existing domain ownership and approved boundaries, and let trusted code enforce permissions and invariants. A timeout after a write is an unknown outcome, so check the state before repeating the effect. Choose checks that test the requested behavior, artifact, or external state. Passing self-written tests, another model's agreement, and a persuasive explanation are no substitute for acceptance. Report what was delivered, what was checked, and what remains open, and state each uncertainty once, with what would settle it.
+Respect existing domain ownership and approved boundaries, and let trusted code enforce permissions and invariants. A timeout after a write is an unknown outcome, so check the state before repeating the effect. A read-only call, such as a search or a status query, can be retried with backoff. Choose checks that test the requested behavior, artifact, or external state. Passing self-written tests, another model's agreement, and a persuasive explanation are no substitute for acceptance. Report what was delivered, what was checked, and what remains open, and state each uncertainty once, with what would settle it.
 
 ## Two small records
 

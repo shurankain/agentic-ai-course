@@ -960,6 +960,7 @@
     - problem families
     - credible baseline
     - per-record pipeline
+    - claim of absence
     - semantic layer
     - identification
     - solver
@@ -981,7 +982,7 @@
       purpose: Seven families with the output, the credible baseline, and the usual role of the language model in each
       hash: fe251976ce41
     - heading: A Decision Procedure for Choosing the Formulation
-      purpose: Ten ordered steps from naming the output to checking contamination and who built the benchmark
+      purpose: Nine ordered steps from naming the output to a per-record pipeline, and a closing check on the baseline, contamination, and who built the benchmark
       hash: ac179566fc0e
     - heading: Six Roles for the Language Model
       purpose: Solver, modeler, interface, search operator, context provider, or absent, and why the product need not inherit the assistant's loop
@@ -1002,8 +1003,8 @@
       purpose: Estimand, graph, identification, estimation, and refutation in that order, and the four artifacts called an explanation
       hash: 75fed4bdb1ab
     - heading: 'Data Work: Governed Figures and Judgments Over Many Records'
-      purpose: Semantic layers that fail closed, and per-record pipelines that compute counts in code
-      hash: 6adbfe4b8cc7
+      purpose: Semantic layers that fail closed, per-record pipelines that compute counts in code, the accounting a total or a claim of absence needs, and samples for main themes
+      hash: d2711fd5d70a
     - heading: 'Worked Case: "Help Us Reduce Avoidable Customer Churn"'
       purpose: An illustrative churn request split into five questions, with the trap of reading risk as the benefit of an offer
       hash: afc9f7c1925b
@@ -1021,7 +1022,7 @@
       hash: 023b14be6629
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 326c225d2754
+      hash: 45138c979cb3
 - id: what-is-ai-agent
   kind: lesson
   source_path: 03_AI_Agents_Core/01_What_is_AI_Agent.md

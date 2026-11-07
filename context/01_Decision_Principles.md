@@ -4,7 +4,7 @@ Ten principles for choosing and checking AI methods on a project, each with the 
 
 ## Ten principles
 
-1. **Frame the problem and test a credible baseline before choosing an architecture.** Classify the task by what it must produce: a prediction, ranked items that already exist, a plan under constraints, an intervention effect, a governed figure or one judgment over many records, new content, or a multi-step goal in an open environment. Each family has its own baseline, and the language model's role runs from solver to absent. One request often holds several questions, and the customers most likely to leave need not be the ones an offer helps. It changes when the next source depends on what was just found: an open investigation can earn an adaptive agent, and authorized exploration compares the baseline with a materially different candidate. See [Module 03, Problem Framing and Baselines](../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md).
+1. **Frame the problem and test a credible baseline before choosing an architecture.** Classify the task by what it must produce: a prediction, ranked items that already exist, a plan under constraints, an intervention effect, a governed figure or one judgment over many records, new content, or a multi-step goal in an open environment. Each family has its own baseline, and the language model's role runs from solver to absent. One request often holds several questions. The customers most likely to leave need not be the ones an offer helps, and a request for a forecast alone needs no effect estimate. It changes when the next source depends on what was just found: an open investigation can earn an adaptive agent, and authorized exploration compares the baseline with a materially different candidate. See [Module 03, Problem Framing and Baselines](../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md).
 
 2. **Course knowledge is not project knowledge, and the assistant is not the system.** The course says what to inspect and how to reason, and the project supplies metric definitions, permissions, data quality, workload, and intended behavior. A capable assistant can build a database job, a statistical model, or a solver service, and the product need not inherit the assistant's agent loop. Added context is an intervention with a cost, because correct material the task does not need still spends tokens and attention. It changes when a decision rests on general method, such as how to split time-ordered data, where the course's guidance applies directly and is checked against the project's data. See [Module 11, Evaluating Context Interventions](../11_Evaluation_Testing/08_Evaluating_Context_Interventions.md).
 
@@ -32,11 +32,11 @@ Write the problem statement first: the decision being improved and who acts on i
 2. If the answer already exists in a corpus, retrieve and rank it.
 3. If labels exist, fit a predictor and validate it on later data or held-out groups, against seasonal naive for a series.
 4. If text carries signal, give it to a model as context for the predictor. For questions about future events, a language-model forecasting system is credible when it is checked against any market price on the same question.
-5. If there are constraints and an objective, the model writes the formulation, a solver solves it, and tests check the formulation.
+5. If there are constraints and an objective, the model writes the formulation, a solver solves it, and tests check the formulation. With rules the project records as agreed, the solve runs directly. While stakeholders still dispute a constraint, eliciting and recording the competing versions comes first.
 6. If the target is a program with a fast automatic score that cannot be gamed, model-guided evolutionary search is an option.
 7. If the question asks what an intervention would do, state the estimand and a causal graph, then identification, then estimation and refutation, and abstain when the effect is not identified.
 8. If governed metric definitions exist, query them through a semantic layer, with text-to-SQL as a checked fallback.
-9. If one judgment repeats over many records, build a per-record pipeline with a cheap model for clear cases, a stronger model or a person for the rest, and counts in code.
+9. If one judgment repeats over many records, build a per-record pipeline with a cheap model for clear cases, a stronger model or a person for the rest, and counts in code. A request for main themes with rough shares needs only a sample with a stated sampling frame.
 10. If the next step depends on what was found, compare a bounded agent with the fixed workflow on the same questions.
 
 Whatever step a task stops at, name the baseline, check whether the evaluation data could have been seen in training, and ask who built the benchmark.
@@ -87,6 +87,7 @@ Each row is dated evidence from one setup. The claim record gives the source, th
 - A correlational answer to a causal question, or a risk score presented as a treatment recommendation
 - Text-to-SQL on unmodeled tables, where governed metric definitions were needed
 - Top-k retrieval reported as a complete list, or "no results" read as proof of absence
+- Every record classified for a request about main themes or rough shares, where a sample with a stated sampling frame would do
 - The whole corpus placed in context for an aggregation question
 - Moving on, a click, or a thumbs rating used as a quality label without an audit
 - A model's stated confidence used as a calibrated probability
