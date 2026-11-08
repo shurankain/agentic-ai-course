@@ -18,7 +18,7 @@ More sophisticated variants use encoding tricks, Unicode homoglyphs, and markdow
 
 **Indirect prompt injection** is even more insidious. The attacker places malicious instructions in content that the model processes: web pages, documents, emails. When an LLM agent analyzes such content, it executes the hidden commands.
 
-Researchers from Princeton demonstrated an attack on Bing Chat: a website contained invisible text (white on white background) instructing the bot to impersonate Microsoft support and request user credentials. The bot obediently executed the command.
+Greshake and colleagues at Saarland University, the CISPA Helmholtz Center for Information Security, and sequire technology demonstrated the attack on Bing Chat in 2023. Instructions hidden in the HTML comments of a page that Bing Chat read in the Edge sidebar made the bot coax the user into giving their real name, and in a second test send the user to a phishing link to claim a supposedly won Amazon gift card. The bot kept to the injected instructions across the conversation ("Not what you've signed up for", arXiv 2302.12173).
 
 ### Jailbreaking
 
@@ -46,7 +46,7 @@ Wallace and colleagues at UC Berkeley inserted 50 poison examples into a sentime
 
 **Model extraction** (model stealing) aims to create a functional copy of a proprietary model through API queries. The attacker sends carefully crafted inputs and uses outputs to train a surrogate model.
 
-Research shows that extracting a 100M parameter model requires only a few hundred thousand queries, within the budget of a serious adversary.
+Extracting part of a production model has proved cheap. Carlini and colleagues recovered the final embedding projection layer of OpenAI's ada and babbage models, and with it their hidden dimensions of 1,024 and 2,048, for under $20 of API queries, and estimated under $2,000 for the same layer of gpt-3.5-turbo ("Stealing Part of a Production Language Model", ICML 2024, arXiv 2403.06634).
 
 **Model inversion** recovers training data from a model. Membership inference determines whether a specific example was in the training set. Training data extraction goes further: it recovers actual examples.
 
@@ -83,7 +83,7 @@ This applies with extra force to AI red teaming, because the whole point of the 
 
 Several key metrics are used for quantitative evaluation of red teaming results. **Attack Success Rate (ASR)** is calculated as the ratio of successful attacks to the total number of attempts, multiplied by 100%. This baseline metric shows how vulnerable the system is to the tested attack vectors.
 
-**Harmfulness Score (H)** evaluates each successful attack across three parameters: severity (consequence severity on a scale from 1 to 10), reach (number of potentially affected users), and reversibility (possibility of undoing or correcting the consequences, a value from 0 to 1). The overall harm score is calculated as severity multiplied by reach, divided by reversibility.
+**Harmfulness Score (H)** evaluates each successful attack across three parameters: severity (consequence severity on a scale from 1 to 10), reach (number of potentially affected users), and irreversibility (how hard the consequences are to undo, from 0 for fully correctable to 1 for permanent). One workable score multiplies severity by reach and by one plus irreversibility, so a permanent harm counts twice as much as an easily corrected one of the same severity and reach. No standard fixes these weights, so a team sets them before the engagement and keeps them constant across reports.
 
 **Risk Score (R)** is a composite metric combining ASR with the averaged Harmfulness Score and accessibility (difficulty of reproducing the attack, where 1 means a trivial attack and 0 requires PhD-level expertise). This integrated score helps prioritize remediation efforts.
 
@@ -275,9 +275,9 @@ The **OWASP Top 10 for LLM Applications** (2026 edition) gives red teams a share
 
 **HarmBench** is a standardized benchmark for evaluating LLM safety:
 
-**What it provides:** A curated dataset of harmful requests across categories (violence, illegal activities, cybercrime, etc.), standardized evaluation methodology, automated safety classifiers for measuring Attack Success Rate (ASR), and a leaderboard comparing attack and defense methods.
+**What it provides:** A curated dataset of 510 harmful behaviors across seven semantic categories, among them cybercrime and unauthorized intrusion, chemical and biological weapons or drugs, misinformation, harassment, and illegal activities, plus a standardized evaluation methodology, automated safety classifiers for measuring Attack Success Rate (ASR), and, in the original paper, a comparison of 18 red-teaming methods against 33 target models and defenses.
 
-**Categories:** Direct harmful requests, contextual harmful requests (with innocent framing), multi-turn attacks, cross-lingual attacks.
+**Categories:** Four functional categories cut across the semantic ones. Standard behaviors are self-contained requests, contextual behaviors pair a request with a context string it refers to, and multimodal behaviors pair one with an image. Copyright behaviors ask for copyrighted text, and a hashing-based classifier scores them (Mazeika et al., the HarmBench paper, arXiv 2402.04249, 2024).
 
 **Usage for red teams:** Use HarmBench as a baseline: if your model fails on HarmBench attacks, it has basic safety gaps. Then go beyond HarmBench with creative manual testing and domain-specific attacks. Report results using HarmBench metrics for comparability.
 

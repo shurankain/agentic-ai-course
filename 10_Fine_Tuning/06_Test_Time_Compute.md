@@ -87,7 +87,7 @@ Results: during RL training, R1-Zero's AIME 2024 pass@1 rose from 15.6% to 71.0%
 
 **Distillation**: reasoning capabilities can be distilled into smaller models. DeepSeek distilled R1 into 1.5B, 7B, 8B, 14B, 32B, and 70B variants. The 32B distill outscored OpenAI's o1-mini on AIME 2024 and MATH-500.
 
-**Impact on the field:** GRPO has been widely adopted for training reasoning models. Qwen 3 (hybrid reasoning, 2025) uses a similar approach. The key insight, that reasoning emerges from proper reward signals without needing reasoning demonstrations, has reshaped how labs approach training reasoning models.
+**Impact on the field:** Other labs took up GRPO for reasoning training within months. The Qwen3 technical report (Qwen Team, arXiv 2505.09388, May 2025) used it in its reasoning RL stage, with verifiers checking the answers. The insight they built on is that reasoning can emerge from rewards that check answers, with no reasoning demonstrations.
 
 ## Compute-Optimal Inference Strategies
 
@@ -163,7 +163,7 @@ Reasoning models from OpenAI, Anthropic, and Google all spend test-time compute,
 
 By 2025 every major provider offered reasoning models: OpenAI (o3, o4-mini), Anthropic (Claude with extended thinking), Google (Gemini with thinking), DeepSeek (R1, since folded into V4 as a reasoning mode).
 
-DeepSeek-R1 and GRPO: reasoning emerges through pure RL with group-relative rewards: no supervised reasoning demonstrations needed.
+DeepSeek-R1 and GRPO: reasoning can emerge through pure RL with rule-based rewards and group-relative advantages, with no supervised reasoning demonstrations.
 
 Transparent vs. hidden thinking: Claude and Gemini returned full or summarized reasoning, while the o-series kept its raw reasoning hidden. Visible reasoning aids debugging and trust.
 

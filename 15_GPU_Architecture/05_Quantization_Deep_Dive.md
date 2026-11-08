@@ -18,9 +18,9 @@ Quantization maps a continuous set of values (floating point) to a discrete one 
 
 For K-bit quantization, we have 2^K possible values. At K=8, that is 256 levels; at K=4, only 16 levels; at K=2, just 4 levels.
 
-The simplest linear quantization: x_q = round((x - z) / s), where x is the original value in FP32/FP16, x_q is the quantized integer value, s (scale) is the scaling factor, z (zero point) is the zero offset.
+The simplest linear quantization: x_q = clamp(round(x / s) + z, q_min, q_max), where x is the original value in FP32/FP16, x_q is the quantized integer value, s (scale) is the scaling factor, z (zero point) is the integer that the real value 0 maps to, and q_min and q_max bound the K-bit integer range.
 
-Dequantization: x_dq = s * x_q + z
+Dequantization: x_dq = s * (x_q - z), the affine scheme of Jacob et al. ("Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference", arXiv 1712.05877, 2017)
 
 Scale and zero point are chosen to minimize the quantization error on calibration data.
 
@@ -165,11 +165,11 @@ Scaling does not change the result (mathematically), but improves quantization q
 Comparison aspects:
 - Approach: GPTQ: optimal error compensation, AWQ: protection of important weights
 - Calibration: GPTQ requires the Hessian, AWQ requires only activation statistics
-- Quantization speed: GPTQ: slower (hours), AWQ: faster (minutes)
+- Quantization speed: GPTQ: slower (minutes at 7B, hours at 175B), AWQ: faster (minutes)
 - Quality @ 4-bit: roughly equal
-- Inference speed: GPTQ: baseline, AWQ: optimized for AutoAWQ
+- Inference speed: similar, set by the kernels the serving engine provides for each format
 
-The practical choice is often determined by tooling: GPTQ is supported via AutoGPTQ, AWQ via AutoAWQ. Both deliver comparable quality.
+The practical choice is often determined by tooling: which formats your serving engine loads, and whether the quantization tool is still maintained. The AutoGPTQ and AutoAWQ projects were archived in April and May 2025, so check a tool's maintenance status before building on it. Both methods deliver comparable quality.
 
 ---
 
@@ -186,10 +186,12 @@ GGUF is the model format of llama.cpp, which runs on CPUs, Apple silicon, and di
 - Efficient loading and memory-mapping
 
 **Naming convention:**
-- Q4_0: 4-bit, naive quantization, no scaling
-- Q4_K_M: 4-bit, K-means based, Medium quality
-- Q4_K_S: 4-bit, K-means based, Small (faster)
-- Q8_0: 8-bit, baseline quality
+- Q4_0: 4-bit, one scale per block of 32 weights
+- Q4_K_M: 4-bit k-quant, which groups blocks of 32 weights into super-blocks of 256 with their own quantized scales. M, the medium mix, keeps some sensitive tensors at 6 bits
+- Q4_K_S: the small mix of the same k-quant, which raises fewer tensors above 4 bits, so it is smaller and slightly lower in quality
+- Q8_0: 8-bit, one scale per block of 32 weights, close to the 16-bit original
+
+The K names the k-quant scheme, which Iwan Kawrakow added to llama.cpp in June 2023 (pull request 1684), along with the S, M, and L mixes.
 
 Q4_K_M is typically the optimal balance for most use cases.
 
@@ -201,14 +203,14 @@ GPTQ models are stored as:
 - Zero points (optional)
 - Group size configuration
 
-The format is optimized for GPU inference via exllama/exllamav2 or AutoGPTQ.
+The format is optimized for GPU inference in exllama-family runtimes and in the GPTQ kernels of serving engines.
 
 ### AWQ format
 
 Similar to GPTQ, but includes:
 - Pre-computed scaling factors
 - AWQ-specific metadata
-- Optimized for AutoAWQ inference
+- Loaded by the AWQ kernels of GPU serving engines
 
 ---
 
@@ -407,9 +409,9 @@ KV-cache grows with sequence length and batch size, often consuming more memory 
 
 Three settings dominate, whichever tool you use: bit width, group size, and how much calibration data you feed it. Group size 128 is the usual default and the usual right answer, since smaller groups mean more scales to store and larger groups mean one outlier ruins a wider span. Calibration wants 128 to 512 texts from your own domain, and the domain part is not optional: calibrating a medical model on WikiText produces a model quantized for the wrong distribution.
 
-**AutoGPTQ** takes 30 to 60 minutes for a 7B model on an A100 and returns a model that occupies about a quarter of the memory. Most of that time is Hessian computation.
+**GPTQ** spends most of its time on the Hessian-based updates and returns a 4-bit model that occupies about a quarter of the 16-bit memory. In the GPTQ paper a single A100 quantized BLOOM-7.1B in 10 minutes and OPT-175B in about 4 hours (Frantar et al., ICLR 2023, arXiv 2210.17323). Larger calibration sets and extra options take longer, so time a run on your own hardware.
 
-**AutoAWQ** takes 10 to 20 minutes for the same model because it skips the Hessian, identifying important channels and protecting them with scaling instead. It asks you to pick a kernel variant by workload: GEMM for batched inference, GEMV when batch size is 1. Getting that wrong costs throughput, not quality.
+**AWQ** skips the Hessian, identifying important channels and protecting them with scaling instead, so a run needs only activation statistics and the per-layer search over α described above. Some AWQ implementations ship separate kernels for batched inference (GEMM) and for batch size 1 (GEMV). Getting that choice wrong costs throughput, not quality.
 
 **llama.cpp and GGUF** run on CPUs as well as GPUs, including Apple silicon, and offload part of a model to the GPU when the whole does not fit. Q4_K_M is the balance point for most uses, Q5_K_M buys quality for size, Q8_0 loses almost nothing, and Q3_K_M is for when the model has to fit at any cost. Memory mapping makes loading fast, and a model larger than RAM can still run from disk, at disk speed.
 

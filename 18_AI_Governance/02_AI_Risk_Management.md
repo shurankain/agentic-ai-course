@@ -26,7 +26,7 @@ The classic COMPAS study showed that the recidivism assessment algorithm erroneo
 
 **The trade-off between fairness and accuracy** creates an ethical dilemma: improving fairness by one metric can worsen it by another. Equalized odds, demographic parity, and individual fairness are incompatible goals, and the choice among them is not a technical but a values-based question.
 
-**Privacy risks** in AI go beyond traditional threats. Membership inference attacks allow determining whether a specific example was in the training set. Model extraction attacks create functional copies of proprietary models. Training data extraction can recover confidential data directly from model weights: GPT-2 "memorized" and reproduced credit card numbers from the training corpus.
+**Privacy risks** in AI go beyond traditional threats. Membership inference attacks allow determining whether a specific example was in the training set. Model extraction attacks create functional copies of proprietary models. Training data extraction recovers verbatim training text from the model itself: an attack on GPT-2 extracted hundreds of such sequences, among them people's names, phone numbers, and email addresses, some of which appeared in only one training document (Carlini et al., "Extracting Training Data from Large Language Models", USENIX Security 2021, arXiv 2012.07805).
 
 ### Operational Risks
 

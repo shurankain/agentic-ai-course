@@ -14,7 +14,7 @@
 
 A benchmark for zero-shot retrieval, introduced in 2021 (Thakur et al., NeurIPS 2021 Datasets and Benchmarks Track).
 
-**18 diverse datasets:** Bio-Medical (BioASQ, TREC-COVID: scientific questions), Finance (FiQA: financial Q&A), Scientific (SciFact, SciDocs: research papers), Open Domain (Natural Questions, HotpotQA: Wikipedia), Misc (FEVER, Climate-FEVER, fact verification), Technical (CQADupStack, StackOverflow).
+**18 diverse datasets**, among them: Bio-Medical (BioASQ, TREC-COVID: scientific questions), Finance (FiQA: financial Q&A), Scientific (SciFact, SciDocs: research papers), Open Domain (Natural Questions, HotpotQA: Wikipedia), Misc (FEVER, Climate-FEVER, fact verification), Duplicate questions (CQADupStack, built from 12 StackExchange subforums, and Quora).
 
 **Why it matters:**
 
@@ -27,19 +27,19 @@ Diversity: different domains, query types, corpus sizes.
 - Recall@100: % of relevant in top-100, candidate generation
 - MRR: Mean Reciprocal Rank, position of the first relevant result
 
-## FreshStack (2024)
+## FreshStack
 
-New benchmark addressing the temporal bias problem.
+A retrieval benchmark on technical documents that addresses the temporal bias problem, introduced in April 2025 (Thakur et al., "FreshStack: Building Realistic Benchmarks for Evaluating Retrieval on Technical Documents", arXiv 2504.13128).
 
 **Key features:**
-- Recent data: documents from 2023-2024
-- Real queries: from real users
-- Multi-domain: diverse categories
-- Anti-leakage: built after the training cutoffs of the models it launched against; models with 2025 or later cutoffs may have seen it
+- Recent data: questions asked on Stack Overflow between January 2023 and June 2024
+- Real queries: from real users, with an LLM breaking each question and its accepted answer into atomic facts (nuggets) and judging which nuggets each retrieved document supports
+- Multi-domain: five niche technical topics (LangChain, YOLO, Laravel, Angular, and Godot), each with its own corpus of documentation and code from GitHub repositories
+- Anti-leakage: a question window recent enough to postdate the knowledge cutoffs of many models at launch, though the authors flagged possible contamination for GPT-4.1, whose June 2024 cutoff reaches the end of the window, and models with later cutoffs may have seen the questions
 
 **Why it matters:**
 
-Temporal freshness: tests on data the model definitely has not seen, avoids data leakage, relevant for production RAG.
+Temporal freshness: questions newer than a model's training data make memorized answers unlikely, which matters for production RAG over recent documentation. The protection fades as training cutoffs move past the question window.
 
 Real-world queries, not synthetic questions, real information needs, complex multi-faceted queries.
 
@@ -81,7 +81,7 @@ Methods: LLM-as-judge for fact checking, NLI models for entailment, human evalua
 
 **2. Out-of-Scope Queries**: questions outside the knowledge base, the system should honestly say "I don't know", tests hallucination resistance.
 
-**3. Ambiguous Queries**: ambiguous questions, multiple possible interpretations, the system should clarify or provide a answer.
+**3. Ambiguous Queries**: ambiguous questions, multiple possible interpretations, the system should ask a clarifying question or answer the most likely reading and say which one it chose.
 
 **4. Multi-hop Reasoning**: the answer requires information from multiple documents, tests the ability to synthesize, naive RAG often fails here.
 
@@ -128,7 +128,7 @@ In production there is often no labeled data.
 
 ### RAGAS Framework
 
-Workflow: import metrics (faithfulness, answer_relevancy, context_precision, context_recall) from ragas.metrics, create a Dataset from a dictionary with fields question, answer, contexts, ground_truth, call evaluate() with the dataset and list of metrics, obtain aggregated scores.
+A run needs one record per test question with four fields: the question, the system's answer, the retrieved contexts, and a reference answer, which reference-based metrics such as context recall need. The evaluator scores every record on each chosen metric and averages the scores over the set. The ragas library renamed these fields and its entry points between releases, from question, answer, contexts, and ground_truth in a Hugging Face Dataset in its early versions to user_input, response, retrieved_contexts, and reference in its own dataset type from version 0.2, released in October 2024 (Ragas documentation, migration guide from v0.1 to v0.2). Keep the test set in a plain format such as JSONL under your own field names, and map them to the library's names when the run starts.
 
 Illustrative starting targets: Faithfulness >0.8, Answer Relevancy >0.8 (matches the question), Context Precision >0.7 (relevant chunks ranked first), Context Recall >0.8 (context completeness). A faithfulness of 0.8 still leaves one claim in five unsupported, four times the 5% hallucination red flag above, so raise the target where an unsupported claim is costly.
 
@@ -146,11 +146,9 @@ Advantages: detailed diagnostics, transparency (each claim has evidence), flexib
 
 ### Evaluation on BEIR Benchmark
 
-Process: load a dataset (18 available: scifact, nfcorpus, fiqa, and others) via GenericDataLoader, which returns corpus (documents), queries (queries), and qrels (relevance judgments).
+Data: each BEIR dataset is three files, a corpus of documents with identifiers, a set of queries, and qrels, the relevance judgments that list for each query the identifiers of the relevant documents and their relevance grade. Fourteen of the 18 datasets are distributed directly, and the other four, BioASQ, Signal-1M, and two TREC news collections, have to be rebuilt from their original sources.
 
-Retriever integration: create a class with a search() method that accepts corpus, queries, top_k, returning a dictionary with results for each query_id.
-
-Metric calculation: EvaluateRetrieval compares retriever results with qrels, computes nDCG, Recall, MAP for k values (typically 1, 3, 5, 10).
+Run: index the corpus with the retriever under test, retrieve a ranked list of document identifiers for every query, and score the lists against the qrels at fixed cutoffs, typically 1, 3, 5, 10, and 100. Compute the metrics with trec_eval, the standard TREC evaluation tool that BEIR's own scoring calls through a Python interface, so that your numbers compare with published ones. A home-made nDCG that weights relevance grades differently produces scores that look comparable and are not.
 
 Interpretation: nDCG@10, ranking quality in top-10, Recall@10: percentage of relevant documents in top-10, MAP@10: mean average precision across all queries.
 
@@ -184,7 +182,7 @@ Success criteria for production:
 
 - **RAGAS is an open-source framework for automated RAG evaluation.** Its core metrics (faithfulness, answer relevance, context precision, and context recall) cover the full RAG pipeline from retrieval to generation.
 
-- **BEIR and FreshStack test retrieval from two angles.** BEIR tests zero-shot generalization across 18 datasets from different domains, and FreshStack addresses temporal bias with data newer than the training cutoffs of its launch-era models.
+- **BEIR and FreshStack test retrieval from two angles.** BEIR tests zero-shot generalization across 18 datasets from different domains, and FreshStack addresses temporal bias with recent Stack Overflow questions, a protection that fades as training cutoffs pass its question window.
 
 - **Test 8 scenarios before production, not just the happy path.** Out-of-scope queries, ambiguous inputs, multi-hop reasoning, temporal questions, adversarial inputs, and edge cases all reveal failure modes that happy-path testing misses.
 

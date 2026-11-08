@@ -1,6 +1,6 @@
 # AI Regulatory Landscape: EU AI Act and Global Initiatives
 
-In August 2024 the EU AI Act came into force, the first broad law to regulate artificial intelligence across sectors. Fines up to 7% of global company turnover, entire categories of AI systems banned, mandatory certification for high-risk applications. For an AI architect, the regulatory landscape represents constraints that directly affect architectural decisions.
+In August 2024 the EU AI Act came into force, the first broad law to regulate artificial intelligence across sectors. Fines up to 7% of global company turnover, entire categories of AI systems banned, a conformity assessment before a high-risk system is placed on the market. For an AI architect, the regulatory landscape represents constraints that directly affect architectural decisions.
 
 ## EU AI Act: Structure and Timeline
 
@@ -10,9 +10,9 @@ The EU AI Act classifies AI systems into four risk levels:
 
 **UNACCEPTABLE RISK**: prohibited practices: social scoring, real-time remote biometric identification in public spaces for law enforcement.
 
-**HIGH RISK**: strict requirements and certification: HR systems, credit scoring, law enforcement, healthcare.
+**HIGH RISK**: strict requirements and a conformity assessment: HR systems, credit scoring, law enforcement, medical devices, and emotion recognition outside the workplace and education, where it is banned.
 
-**LIMITED RISK**: transparency requirements: chatbots, emotion recognition, deepfakes.
+**LIMITED RISK**: transparency requirements: chatbots and AI-generated content such as deepfakes. Emotion recognition owes the same kind of disclosure (Article 50(3)) on top of its high-risk duties (Annex III, point 1(c)).
 
 **MINIMAL RISK**: no special requirements: spam filters, video games, warehouse management.
 
@@ -20,11 +20,11 @@ The EU AI Act classifies AI systems into four risk levels:
 
 - **August 2024**: the law entered into force
 - **February 2025**: ban on unacceptable-risk practices: social scoring, real-time remote biometric identification in public spaces for law enforcement, and emotion recognition in workplaces and schools are prohibited. Fines for breaches became possible from August 2, 2025, when the penalties chapter began to apply (Article 113(b))
-- **August 2025**: obligations for GPAI models: all GPAI providers must provide technical documentation, training data summaries, and copyright compliance
+- **August 2025**: obligations for GPAI models: technical documentation, training data summaries, and copyright compliance, with open-source models that carry no systemic risk exempt from the documentation duties (Article 53(2))
 - **August 2, 2026**: Article 50 transparency obligations took effect, enforced by national authorities and, for the systems under its competence, the Commission's AI Office. GPAI penalty powers activated the same day
 - **December 2, 2026**: new Article 5 prohibitions (AI-generated NCII and CSAM), and the end of the marking grace period for systems already on the market
-- **December 2, 2027**: standalone high-risk systems (Annex III): moved from August 2026 by the Digital Omnibus. Covers HR, credit scoring, law enforcement, healthcare AI
-- **August 2, 2028**: high-risk AI in regulated products (Annex I: safety products)
+- **December 2, 2027**: standalone high-risk systems (Annex III): moved from August 2026 by the Digital Omnibus. Covers HR, credit scoring, law enforcement, and access to essential services such as public benefits, life and health insurance pricing, and emergency triage
+- **August 2, 2028**: high-risk AI in regulated products (Annex I: products such as machinery, toys, and medical devices)
 - **August 2, 2030**: high-risk systems intended for public authorities that were already on the market before the high-risk rules applied (Article 111(2))
 
 A correction worth making explicitly, because it is easy to get backwards: **Article 50 was not delayed.** The transparency obligations landed on schedule on August 2, 2026. What the Digital Omnibus added was a marking grace period for generative systems already on the market, ending December 2, 2026, shorter than the period first proposed. "Not required yet" and "required now, with a transition allowance" are different compliance positions, and only the second one is true.
@@ -46,7 +46,7 @@ August 2, 2026 is the date enforcement reached general-purpose AI providers and 
 
 For a course about building on frontier models, the GPAI activation is the most consequential of the three. It applies to the providers whose APIs the systems in this course call.
 
-Article 50 covers four disclosure situations: direct interaction with a chatbot, AI-generated content, emotion recognition and biometric categorization, and deepfakes or AI-generated text on matters of public interest. Synthetic audio, image, video, and text must be marked in a **machine-readable** format and be detectable as AI-generated. Module 14 covers what actually implements that marking and how weak the resulting guarantees are.
+Article 50 covers four disclosure situations: direct interaction with a chatbot, AI-generated content, emotion recognition and biometric categorization, and deepfakes or AI-generated text on matters of public interest. Synthetic audio, image, video, and text must be marked in a **machine-readable** format and be detectable as AI-generated. Module 14, Moderation and Compliance covers what implements that marking and how weak the resulting guarantees are.
 
 Article 50 is enforced mostly by national market surveillance authorities, and that layer was never postponed. The AI Office enforces it for the systems under its exclusive competence: those built on the provider's own GPAI model and those integrated into very large online platforms or search engines. Organizations that read "high-risk delayed to 2027" as "the AI Act is delayed" are exposed. For GPAI providers, the Code of Practice remains the recognized way to demonstrate compliance (see Codes of Practice below).
 
@@ -64,11 +64,11 @@ Member states add their own layer. Article 17 of Italy's Legislative Decree No. 
 
 ### Prohibited Practices
 
-As of February 2025, the following are prohibited: evaluating people based on social behavior, manipulation of vulnerable groups, predicting an individual's risk of committing a crime solely from profiling, real-time remote biometric identification in publicly accessible spaces for law enforcement (with narrow exceptions for searching for victims and missing persons, preventing an imminent threat such as a terrorist attack, and locating suspects of serious crimes), emotion recognition in the workplace and educational institutions, biometric categorization by race or political views, building facial recognition databases from the internet or CCTV. Remote biometric identification outside that ban is high-risk (Annex III, point 1(a)).
+As of February 2025, the following are prohibited: evaluating people based on social behavior, manipulation of vulnerable groups, predicting an individual's risk of committing a crime solely from profiling, real-time remote biometric identification in publicly accessible spaces for law enforcement (with narrow exceptions for searching for victims and missing persons, preventing an imminent threat such as a terrorist attack, and locating suspects of serious crimes), emotion recognition in the workplace and educational institutions except for medical or safety reasons, biometric categorization by race or political views, building facial recognition databases from the internet or CCTV. Remote biometric identification outside that ban is high-risk (Annex III, point 1(a)), and so is emotion recognition outside the workplace and education (point 1(c)).
 
 ### High-Risk Categories
 
-Mandatory certification is required for: biometric identification, critical infrastructure (energy, water, transport), education and vocational training, employment, essential services (credit, insurance, social benefits), law enforcement, migration and borders, the judicial system.
+Annex III lists the high-risk areas: biometrics (remote identification, categorization by sensitive traits, emotion recognition), critical infrastructure (energy, water, transport), education and vocational training, employment, essential services (credit, insurance, social benefits), law enforcement, migration and borders, and the administration of justice and democratic processes. A high-risk system needs a conformity assessment before it is placed on the market (Article 43). For points 2 to 8 the provider carries it out as internal control under Annex VI, with no notified body. Biometric systems under point 1 go to a notified body unless the provider applied harmonised standards or common specifications in full, and AI in a product covered by the laws in Section A of Annex I follows the procedure of that law.
 
 ### Eight Mandatory Requirements for High-Risk Systems
 
@@ -82,15 +82,15 @@ General Purpose AI Model: a model trained on a large volume of data with self-su
 
 ### Obligations for All GPAI Providers (from August 2025)
 
-Technical documentation: model description, training process, data sources, compute resources, known limitations. Transparency for downstream: information for deployers, integration instructions, risk mitigation guidance. Copyright compliance: policy for compliance with EU copyright law, summary of training data. Cooperation: responding to regulator requests. This gives documentation on demand.
+Technical documentation: model description, training process, data sources, compute resources, known or estimated energy consumption, known limitations. Transparency for downstream: information for the providers that build the model into their systems, integration instructions, risk mitigation guidance. Copyright compliance: policy for compliance with EU copyright law, summary of training data. Cooperation: responding to regulator requests. This gives documentation on demand. A provider that releases a model under a free and open-source licence, with its weights, architecture, and usage information public, is exempt from the first two duties unless the model has systemic risk, and it still owes the copyright policy and the training data summary (Article 53(2)).
 
 ### GPAI with Systemic Risk
 
-For models exceeding 10^25 FLOPS during training, additional requirements apply: model evaluation (adversarial testing, red teaming), incident reporting (serious incidents and corrective measures), cybersecurity (adequate protection, vulnerability management), energy consumption (documentation and reporting).
+A model whose training used more than 10^25 floating-point operations in total (FLOPs, a count of operations) is presumed to have the high-impact capabilities that classify it as a model with systemic risk (Article 51), and Article 55 adds four duties: model evaluation (adversarial testing, red teaming), assessment and mitigation of systemic risks at Union level, incident reporting (serious incidents and corrective measures), and cybersecurity (adequate protection for the model and its physical infrastructure). Energy consumption is not one of them: the model's known or estimated energy use is part of the technical documentation described above (Annex XI).
 
 ### Codes of Practice
 
-The AI Office published the GPAI Code of Practice on July 10, 2025, after a drafting process led by independent experts. It has three chapters: transparency and copyright, which apply to all GPAI providers, and safety and security, which applies to models with systemic risk and covers evaluation, red teaming, risk assessment, and incident reporting. Amazon, Anthropic, Google, IBM, Microsoft, Mistral, and OpenAI were among the first signatories; xAI signed only the safety and security chapter, and Meta declined. Under Article 53(4), a provider may rely on the Code to demonstrate compliance with its GPAI obligations until harmonized standards are published, and it is compliance with harmonized standards that grants a presumption of conformity. A provider that follows neither must show the Commission other adequate means of compliance.
+The AI Office published the GPAI Code of Practice on July 10, 2025, after a drafting process led by independent experts. It has three chapters. Copyright applies to all GPAI providers, transparency to all except providers of open-source models without systemic risk, and safety and security to models with systemic risk, covering evaluation, red teaming, risk assessment, and incident reporting. Amazon, Anthropic, Google, IBM, Microsoft, Mistral, and OpenAI were among the first signatories; xAI signed only the safety and security chapter, and Meta declined. Under Article 53(4), a provider may rely on the Code to demonstrate compliance with its GPAI obligations until harmonized standards are published, and it is compliance with harmonized standards that grants a presumption of conformity. A provider that follows neither must show the Commission other adequate means of compliance.
 
 ## Standards and Liability Around the AI Act
 
@@ -147,6 +147,8 @@ SEC: no AI-specific rule took effect. Its 2023 proposal on predictive data analy
 ### Government: FedRAMP
 
 AI in federal systems: FedRAMP authorization, FISMA compliance, agency requirements. Note: The Biden Executive Order on AI (October 2023) was rescinded in January 2025. The executive orders and federal moves that followed are covered under Federal AI Legislation and Executive Action, 2025-2026, below.
+
+## US Federal and State AI Policy
 
 ### Government Testing Agreements
 
@@ -206,16 +208,6 @@ The binding moves came from elsewhere. The **FTC** opened an investigation into 
 
 **Model-level export controls (June 2026):** On June 12, 2026 a US export control directive barred foreign nationals, inside or outside the United States, from using Anthropic's Claude Fable 5 and Mythos 5, the first export control to cut off access to a deployed model. Model weights had been controlled once before: BIS's January 2025 AI diffusion rule (90 FR 4544) required a license to export the weights of closed models trained with more than 10^26 operations, and BIS announced its rescission in May 2025, before its compliance date. Anthropic, unable to check nationality in real time, removed both models for every customer, and said the trigger was an Amazon report of a way around Fable 5's safeguards. The controls were lifted on June 30, and Fable 5 returned worldwide on July 1. The precedent is the point for architects: a government order can withdraw a model overnight (Module 14, Agent Security).
 
-### China: Agent Guidance and Anthropomorphic Interaction Measures (2026)
-
-**Implementation opinions on AI agents (May 8, 2026).** The Cyberspace Administration of China, the National Development and Reform Commission, and the Ministry of Industry and Information Technology jointly issued the Implementation Opinions on the Standardized Application and Innovative Development of Intelligent Agents. The document is policy guidance (an "opinions" text in Chinese administrative terms) and states no effective date. It calls for a governance framework graded by application scenario and potential impact. Sensitive fields and key sectors are to face filing, testing, and recall of problem products. Healthcare, transport, media, and public safety get mandatory standards. Low-risk uses such as daily office work rely on compliance self-testing. It lists 19 application scenarios under five headings: scientific research, industrial development, consumption, public welfare, and social governance.
-
-What sets it apart is the unit of governance. The opinions treat the agent itself as the object of rules. They leave the final decision with the user and name behavior fences and embedded rules, risk warnings, verifiable and traceable mechanisms in key scenarios, human-machine review, and multi-agent coordination. Most of that list maps onto controls this course builds elsewhere (see Module 14, Agent Security, and Governance Frameworks in this module).
-
-**Interim Measures for Anthropomorphic AI Interaction Services (in force July 15, 2026).** A separate instrument, CAC Order No. 21, issued on April 10, 2026 by five agencies: the CAC, the NDRC, MIIT, the Ministry of Public Security, and the State Administration for Market Regulation. It covers services that simulate a personality and interact emotionally with users. Providers must tell users they are interacting with an AI service and not a person, must not make emotional dependence or addiction a service goal, must remind a user after every two hours of continuous use, and must not use continued interaction to block a user from leaving. Article 14 bars virtual relatives, virtual partners, and similar intimate-relationship services for minors, requires guardian consent for users under 14, and requires a minor mode with usage time limits and guardian controls.
-
-ByteDance and Alibaba changed their consumer apps around the same date. ByteDance's Doubao took its agents offline on July 15, citing a product feature adjustment, and Alibaba's Qwen disabled humanlike and user-built agents on July 10 and the rest on July 15, citing upgrades and maintenance. Neither company tied the change to the measures. The Chinese press noted that the date was the day they entered into force.
-
 ## Global Differences
 
 ### Comparison of Approaches
@@ -234,7 +226,17 @@ ByteDance and Alibaba changed their consumer apps around the same date. ByteDanc
 
 ### China: Comprehensive Regulation
 
-Main instruments: Algorithm Recommendation (2022), Deep Synthesis (2023) for deepfakes, Generative AI Measures (2023), Anthropomorphic AI Interaction Measures (in force July 2026), and the agent implementation opinions (May 2026, policy guidance, see above). Requirements: content moderation, registration, user consent, safety assessment. The agent guidance adds decision authority kept with the user, behavior fences, filing and testing for sensitive fields, and recall of problem products.
+Main instruments: Algorithm Recommendation (2022), Deep Synthesis (2023) for deepfakes, Generative AI Measures (2023), Anthropomorphic AI Interaction Measures (in force July 2026), and the agent implementation opinions (May 2026, policy guidance, see below). Requirements: content moderation, registration, user consent, safety assessment. The agent guidance adds decision authority kept with the user, behavior fences, filing and testing for sensitive fields, and recall of problem products.
+
+### China: Agent Guidance and Anthropomorphic Interaction Measures (2026)
+
+**Implementation opinions on AI agents (May 8, 2026).** The Cyberspace Administration of China, the National Development and Reform Commission, and the Ministry of Industry and Information Technology jointly issued the Implementation Opinions on the Standardized Application and Innovative Development of Intelligent Agents. The document is policy guidance (an "opinions" text in Chinese administrative terms) and states no effective date. It calls for a governance framework graded by application scenario and potential impact. Sensitive fields and key sectors are to face filing, testing, and recall of problem products. Healthcare, transport, media, and public safety get mandatory standards. Low-risk uses such as daily office work rely on compliance self-testing. It lists 19 application scenarios under five headings: scientific research, industrial development, consumption, public welfare, and social governance.
+
+What sets it apart is the unit of governance. The opinions treat the agent itself as the object of rules. They leave the final decision with the user and name behavior fences and embedded rules, risk warnings, verifiable and traceable mechanisms in key scenarios, human-machine review, and multi-agent coordination. Most of that list maps onto controls this course builds elsewhere (see Module 14, Agent Security, and Governance Frameworks in this module).
+
+**Interim Measures for Anthropomorphic AI Interaction Services (in force July 15, 2026).** A separate instrument, CAC Order No. 21, issued on April 10, 2026 by five agencies: the CAC, the NDRC, MIIT, the Ministry of Public Security, and the State Administration for Market Regulation. It covers services that simulate a personality and interact emotionally with users. Providers must tell users they are interacting with an AI service and not a person, must not make emotional dependence or addiction a service goal, must remind a user after every two hours of continuous use, and must not use continued interaction to block a user from leaving. Article 14 bars virtual relatives, virtual partners, and similar intimate-relationship services for minors, requires guardian consent for users under 14, and requires a minor mode with usage time limits and guardian controls.
+
+ByteDance and Alibaba changed their consumer apps around the same date. ByteDance's Doubao took its agents offline on July 15, citing a product feature adjustment, and Alibaba's Qwen disabled humanlike and user-built agents on July 10 and the rest on July 15, citing upgrades and maintenance. Neither company tied the change to the measures. The Chinese press noted that the date was the day they entered into force.
 
 ### UK: Pro-Innovation Approach
 
@@ -304,13 +306,13 @@ When deploying across multiple jurisdictions, a unified approach covering the st
 
 Everything above is the map. Placing your own system on it takes four questions, in this order.
 
-**What is the use case, and is it on a list?** Work down from the strictest. Social scoring and untargeted biometric scraping are prohibited outright. Employment, credit scoring, law enforcement, education, and critical infrastructure are high-risk. Chatbots, emotion recognition, and deepfake generation are limited-risk and owe transparency rather than conformity assessment. Anything left over is minimal risk. Note that the classification follows the use case and not the technology, so the same model can be minimal risk in one product and high-risk in another.
+**What is the use case, and is it on a list?** Work down from the strictest. Social scoring and untargeted biometric scraping are prohibited outright. Employment, credit scoring, law enforcement, education, critical infrastructure, and emotion recognition outside the workplace and school are high-risk, and emotion recognition also owes disclosure to the people it is used on. Chatbots and deepfake generation are limited-risk and owe transparency rather than conformity assessment. Anything left over is minimal risk. Note that the classification follows the use case and not the technology, so the same model can be minimal risk in one product and high-risk in another.
 
-**Is the model itself a GPAI?** Trained on broad data and capable across many tasks means the GPAI obligations attach on top of whatever the use case triggered. Above 10^25 FLOPS of training compute, systemic-risk duties attach as well: adversarial testing, incident reporting, and energy reporting.
+**Is the model itself a GPAI?** Trained on broad data and capable across many tasks means the GPAI obligations attach on top of whatever the use case triggered. Above 10^25 FLOPs of cumulative training compute, systemic-risk duties attach as well: adversarial testing, systemic-risk mitigation, incident reporting, and cybersecurity.
 
 **Where does it run?** In the EU the AI Act applies with fines reaching 7% of global turnover. In the US the NIST AI RMF is voluntary and the binding rules are sectoral and increasingly per-state. In China registration and content moderation are mandatory before launch. Deploying in all three means building to the strictest of the three, since a system cannot be architected two ways at once.
 
-**What does that add up to in obligations?** High-risk brings a risk management system, data governance, technical documentation, automatic logging, human oversight, accuracy validation, cybersecurity measures, conformity assessment, and registration in the EU database. Limited risk brings disclosure that the user is talking to an AI and labelling of generated content. GPAI brings model documentation, information for downstream providers, a copyright policy, and a training data summary.
+**What does that add up to in obligations?** High-risk brings a risk management system, data governance, technical documentation, automatic logging, human oversight, accuracy validation, cybersecurity measures, conformity assessment, and registration in the EU database. Limited risk brings disclosure that the user is talking to an AI and labelling of generated content. GPAI brings model documentation, information for downstream providers, a copyright policy, and a training data summary, and an open-source model without systemic risk owes only the last two.
 
 Then check the clock, because the obligations do not all start together. Prohibited practices have been unusable since February 2025 and GPAI obligations since August 2025, while standalone high-risk requirements begin in December 2027 after the Digital Omnibus delay. The table below lists the dates.
 
@@ -322,7 +324,7 @@ Each row is an obligation that applies from the date shown and stays in force un
 |---|---|---|---|
 | August 15, 2023 | Security assessment and filing, content moderation, labeling of generated content | China, Interim Measures for Generative AI Services | Providers of generative AI services to the public in China |
 | February 2, 2025 | No social scoring, manipulation, workplace or school emotion recognition, or untargeted face scraping | EU AI Act, Article 5 | Providers and deployers |
-| August 2, 2025 | Technical documentation, copyright policy, training-data summary; systemic-risk duties above 10^25 FLOPs | EU AI Act, Articles 53 to 55 | GPAI model providers; models placed on the market earlier comply by August 2, 2027 |
+| August 2, 2025 | Technical documentation, copyright policy, training-data summary; systemic-risk duties above 10^25 FLOPs | EU AI Act, Articles 53 to 55 | GPAI model providers, with open-source models without systemic risk exempt from the documentation duties; models placed on the market earlier comply by August 2, 2027 |
 | January 1, 2026 | Published frontier AI framework, transparency reports, critical incidents reported within 15 days | California SB 53 | Frontier developers above 10^26 operations, frameworks for those with over $500 million in revenue |
 | January 22, 2026 | Advance notice of AI use, marking of generated output, high-impact duties, domestic representative | South Korea, AI Basic Act | AI operators, foreign ones above thresholds; fines deferred at least a year |
 | February 20, 2026 | Labels and provenance marks on synthetic media, user declarations, three-hour takedowns | India, IT Rules amendment (G.S.R. 120(E)) | Intermediaries; declarations for significant social media intermediaries |
@@ -355,6 +357,6 @@ Copyright exposure attaches to how training data was obtained and to what a mode
 
 International bodies set agendas and publish evidence without binding anyone: the International AI Safety Report 2026, the Five Eyes guidance on agentic AI, the UN Scientific Panel and Global Dialogue, and the China-led WAICO.
 
-GPAI obligations apply to every foundation model provider: technical documentation, training data summaries, copyright compliance, and, for systemic-risk models, adversarial testing and incident reporting.
+Every GPAI provider owes a copyright policy and a training data summary. Technical documentation and information for downstream providers are owed as well, except for open-source models without systemic risk, and a model with systemic risk adds adversarial testing, risk mitigation, incident reporting, and cybersecurity.
 
 A multi-jurisdiction deployment is built to the strictest applicable regime. The EU's law is the broadest, US rules vary by state, and China requires registration and content moderation. Compliance requires architectural decisions: logging, human oversight, documentation. The obligations table lists each obligation with its law, whom it binds, and the date it applies.

@@ -14,7 +14,7 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Compaction.** Replacing an agent's long history with a condensed version written by a model, which the next step reads as given, so an error in the summary carries forward. [Module 03, Memory Systems: Summaries Are a Write Path](03_AI_Agents_Core/05_Memory_Systems.md#summaries-are-a-write-path)
 
-**Constrained decoding.** Masking, at each sampling step, every token that would break a grammar or a JSON schema, so the output is valid syntax by construction. It says nothing about whether the values are right, and engines differ in which schemas they can enforce. [Module 07, Python Engineering for AI Systems: Constrained Decoding Is a Serving Mechanism](07_Frameworks/06_Python_Engineering_for_AI_Systems.md#constrained-decoding-is-a-serving-mechanism)
+**Constrained decoding.** Masking, at each sampling step, every token that would break a grammar or a JSON schema, so the output is valid syntax by construction unless generation stops at the token limit. It says nothing about whether the values are right, and engines differ in which schemas they can enforce. [Module 07, Python Engineering for AI Systems: Constrained Decoding Is a Serving Mechanism](07_Frameworks/06_Python_Engineering_for_AI_Systems.md#constrained-decoding-is-a-serving-mechanism)
 
 **Contamination.** Benchmark items or their answers present in a model's training data, which raises the score without the capability the benchmark claims to measure. [Module 11, Metrics and Benchmarks: How Benchmarks Saturate](11_Evaluation_Testing/01_Metrics_and_Benchmarks.md#how-benchmarks-saturate)
 

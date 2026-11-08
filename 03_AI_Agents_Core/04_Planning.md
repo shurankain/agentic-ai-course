@@ -4,7 +4,7 @@ Planning is the capability that separates primitive reactive systems from genuin
 
 Consider the difference between a navigator that shows only the next turn and one that builds a complete route accounting for traffic, fuel stops, and arrival time. Both perform navigation, but the second provides a qualitatively different level of utility.
 
-In the world of AI agents, planning enables solving complex multi-step tasks that are beyond the reach of simple ReAct agents. This chapter covers how agents learn to think ahead.
+In the world of AI agents, planning enables solving complex multi-step tasks that are beyond the reach of simple ReAct agents.
 
 ---
 
@@ -159,17 +159,19 @@ Nevertheless, GOAP concepts are valuable. Thinking in terms of "preconditions, t
 
 ## Planning with LLMs
 
-### LLM as a Universal Planner
+### LLM as a General-Purpose Planner
 
 Language models open a radically new approach to planning. In place of formal algorithms that require a strict specification of states and actions, the model reasons in natural language. The model receives a task description in human language, a list of available tools, and generates a structured execution plan.
 
-This works surprisingly well for several reasons:
+Three properties make the approach practical:
 
 **Implicit knowledge of planning patterns.** Models are trained on massive text corpora: instructions, recipes, business plans, technical specifications, procedures, algorithms. They have learned how humans structure multi-step tasks, which steps typically come first, and which dependencies are typical for different domains.
 
 **Flexibility of formulation.** There is no need to formalize states as boolean variables or describe preconditions in first-order logic. It suffices to say: "Ensure the user is authorized before modifying data." The model understands the semantics and translates this into concrete steps.
 
 **Context adaptation.** The same type of task may require different plans depending on context. An LLM accounts for nuances: available resources, priorities, time constraints, risks.
+
+Checked by a plan validator, the plans fail often. On PlanBench, a benchmark built from classical planning domains, GPT-4 given one example produced a valid plan for 34% of 600 Blocksworld problems, and for about 4% once the names of actions and predicates were disguised (Valmeekam et al., NeurIPS 2023 Datasets and Benchmarks Track, arXiv 2206.10498). In September 2024 the same group reported that OpenAI's o1-preview, prompted without examples, produced valid plans for 97.8% of the standard problems, 52.8% of the disguised ones, and 23.6% of 110 larger problems that needed 20 to 40 steps (Valmeekam, Stechly, and Kambhampati, arXiv 2409.13373, preprint). Even the stronger model failed on about half of the disguised problems and three quarters of the long ones, so the validation step below belongs in any LLM planner.
 
 ### Structure of an Effective Planning Prompt
 
@@ -338,7 +340,7 @@ Parallelism is not free. Limitations:
 
 **Classical algorithms remain relevant.** GOAP, Partial-Order Planning, the connection with RL. All of this provides a conceptual foundation for designing LLM agents.
 
-**LLMs are flexible planners.** Language models generate plans in natural language, leveraging implicit knowledge of patterns. Plan quality depends on prompt quality and validation.
+**LLMs are flexible planners, and their plans need checking.** Language models generate plans in natural language from implicit knowledge of patterns. On classical planning benchmarks many of those plans failed a validator, more often on disguised or long problems, so validate a plan before executing it.
 
 **Adaptability is critical.** Reality always differs from expectations. Four strategies for responding to errors (Retry, Modify, Alternative, Replan) plus incremental refinement ensure resilience.
 

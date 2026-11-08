@@ -34,7 +34,7 @@ This creates fundamental problems:
 
 ### The Circuits Concept
 
-Researchers at Anthropic proposed viewing neural networks as composed of **circuits**: connected groups of neurons that perform specific computational functions.
+Chris Olah and colleagues at OpenAI proposed viewing neural networks as composed of **circuits**: connected groups of neurons that perform specific computational functions ("Zoom In: An Introduction to Circuits", Distill, March 2020). They studied an image model, InceptionV1. Anthropic researchers carried the approach to transformers (Elhage et al., "A Mathematical Framework for Transformer Circuits", Transformer Circuits Thread, December 2021).
 
 An analogy with electronics: a processor is made of transistors, but we understand its operation through logic gates (AND, OR, NOT) and higher-level blocks (ALU, registers). Similarly, neural networks can be understood through circuits without analyzing each neuron individually.
 
@@ -197,6 +197,12 @@ Applying sparse autoencoders to reasoning models reveals features specific to th
 
 **Implications for safety:** Reasoning model interpretability is arguably more important than standard model interpretability. These models take autonomous multi-step actions, make tool-use decisions, and execute complex plans. Understanding whether the reasoning process is faithful, whether the model is "thinking what it says it's thinking", is a critical open problem for AI safety.
 
+### Natural Language Autoencoders (2026)
+
+A sparse autoencoder turns an activation into features that a person still has to label. Anthropic's natural language autoencoders produce the explanation as text ("Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations", Transformer Circuits Thread, May 2026). Two copies of the target model are trained together with reinforcement learning: an activation verbalizer turns an activation of the frozen target into a written explanation, and an activation reconstructor rebuilds the activation from that text alone. An explanation scores well when the rebuilt activation is close to the original, which gives a training signal without any labeled explanations. Asked to complete a couplet, the model showed rhyme candidates in its explanations before it wrote the line, and Module 14, Agent Security covers what the method found about evaluation awareness.
+
+The reconstruction score measures how much of the activation the text carries, and an explanation can still be wrong, so its claims need the causal checks of activation patching (below) like any other interpretation.
+
 ---
 
 ## Probing: What the Model "Knows"
@@ -277,9 +283,9 @@ Layer level: patch the entire layer; yields low interpretability but requires lo
 
 **Step 3: Patching directions**
 
-Causal patching goes from clean to corrupted: take activations from the clean run and substitute them into the corrupted run. If the output is restored to correct, the component is critically important for the task.
+Denoising goes from clean to corrupted: take activations from the clean run and substitute them into the corrupted run. If the output is restored to correct, the component is sufficient to carry the behavior.
 
-Denoising works in the opposite direction, from corrupted to clean. It reveals which corrupted activations "damage" the clean output.
+Noising works in the opposite direction, from corrupted to clean: substitute corrupted activations into the clean run. If the clean output breaks, the component is necessary for it (Heimersheim and Nanda, arXiv 2404.15255, 2024).
 
 Zero patching zeroes out a component's activations entirely. This is an ablation to determine how critical the component is overall.
 

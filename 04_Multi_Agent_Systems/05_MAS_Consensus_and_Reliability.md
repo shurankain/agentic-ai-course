@@ -120,13 +120,13 @@ In the context of MAS, Raft can be used to coordinate access to shared resources
 
 BFT protocols protect against more serious threats, when some agents can behave arbitrarily badly: lie, send contradictory messages to different agents, or attempt to sabotage consensus.
 
-The classic result states that BFT is only possible when the number of "honest" agents exceeds 2/3 of the total. That is, a system of 10 agents can tolerate at most 3 "Byzantine" agents.
+The classic result, for agents that exchange unsigned messages, states that BFT is only possible when the number of "honest" agents exceeds 2/3 of the total (Lamport, Shostak, and Pease, "The Byzantine Generals Problem", ACM TOPLAS, 1982). That is, a system of 10 agents can tolerate at most 3 "Byzantine" agents. Signatures that cannot be forged relax the bound in a synchronous network, where the same paper's signed-message algorithm tolerates any number of traitors, while protocols built for networks with unbounded delays, such as PBFT below, still need at least 3f+1 agents.
 
 #### Why Exactly 2/3?
 
 The mathematical intuition behind this theorem is simple. Consider a scenario with three agents (A, B, C), where one is Byzantine. If malicious agent B sends agent A the message "voting for X" and agent C the message "voting for Y", then agent A, seeing two votes for X (its own and B's), accepts decision X. Agent C, seeing two votes for Y (its own and B's), accepts decision Y. Consensus is broken: honest agents have accepted contradictory decisions.
 
-With four agents and one Byzantine, the situation changes: three honest agents can compare received messages, detect contradictions in the Byzantine agent's messages, and ignore it. The honest majority (3 out of 4) always exceeds the number of malicious agents (1) plus uncertainty, which allows consensus to be reached. Hence the requirement: at least 2/3 honest agents.
+With four agents and one Byzantine, the situation changes: three honest agents can compare received messages, detect contradictions in the Byzantine agent's messages, and ignore it. The honest majority (3 out of 4) always exceeds the number of malicious agents (1) plus uncertainty, which allows consensus to be reached. Hence the requirement: strictly more than 2/3 of the agents must be honest, which for f Byzantine agents means at least 3f+1 agents in total.
 
 #### PBFT (Practical Byzantine Fault Tolerance)
 

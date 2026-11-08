@@ -178,7 +178,7 @@ The order of examples affects results more than many expect.
 
 Optimal order: start with a simple example (sets the baseline), then add 1-2 medium-complexity examples, then end with the example closest to the target query.
 
-Research (Min et al., 2022): the format of examples matters more than their "correctness," but correct answers provide +10-15% accuracy.
+Format matters more than label correctness in some settings. Across 12 models on classification and multiple-choice tasks, replacing the labels in demonstrations with random ones cost only 0 to 5 points, while the label space, the distribution of the inputs, and the format of the examples were the key drivers of performance (Min et al., "Rethinking the Role of Demonstrations", EMNLP 2022, arXiv 2202.12837). Keep labels correct anyway: in later experiments, larger models followed the labels they were shown, flipped ones included (Wei et al., "Larger Language Models Do In-Context Learning Differently", arXiv 2303.03846, 2023).
 
 ---
 

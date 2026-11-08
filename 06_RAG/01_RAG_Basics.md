@@ -78,7 +78,7 @@ When a user query arrives, the system searches the prepared index. The query is 
 
 Search results are ranked by relevance. Typically, top-K documents are selected, where K is determined by the balance between context completeness and model input size limitations.
 
-It is important to understand that semantic search differs from traditional full-text keyword search. It finds conceptually similar documents even if they do not contain exact words from the query. The question "How do I connect a payment module?" can retrieve a document about payment gateway integration, even if the word "payment" is absent from it.
+It is important to understand that semantic search differs from traditional full-text keyword search. It finds conceptually similar documents even if they do not contain exact words from the query. The question "How do I connect a payment module?" can retrieve a document about payment gateway integration, even if the words "connect" and "module" never appear in it.
 
 ### Response Generation
 
@@ -175,5 +175,3 @@ RAG architecture separates retrieval and generation tasks. This allows each comp
 RAG does not exclude other approaches but complements them. Combining it with fine-tuning allows model behavior to be customized. Long contexts in modern models increase the volume of usable information.
 
 Measuring RAG quality requires attention to both components: retrieval effectiveness and generation quality. Creating test sets and systematic evaluation are essential parts of development.
-
-In the following sections, we will examine each RAG system component in detail: document chunking strategies, working with embeddings, search methods, and advanced techniques for improving quality.

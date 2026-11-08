@@ -122,7 +122,7 @@ Key idea: sparse activation: each token passes through only a subset of experts.
 
 Architecture: each input token is processed by a router that directs it to the most relevant K experts from the total pool, after which expert outputs are combined through weighted summation.
 
-Switch Transformer: top-1 routing (simplicity), auxiliary load balancing loss, 1.6 trillion parameters but compute equivalent to 100 billion dense.
+Switch Transformer: top-1 routing (simplicity), auxiliary load balancing loss, and the 1.6-trillion-parameter Switch-C, which spent about a seventh of the FLOPs per sequence of the 11-billion-parameter dense T5-XXL (890 billion against 6.3 trillion) and reached a fixed perplexity four times faster (Fedus et al., arXiv 2101.03961, Table 9).
 
 Discussion points: why load balancing matters (otherwise collapse to one expert), expert parallelism (how to distribute across GPUs), inference challenges (need to load all experts).
 
@@ -162,7 +162,7 @@ Key idea: interleave reasoning (thought) and acting (tool use).
 
 Format: the model alternates between three types of steps: Thought (reasoning about what to do next), Action (tool call such as search), and Observation (the result of the action). The cycle continues until a final answer is obtained. This structure allows the model to plan actions, obtain up-to-date information from the external world, and adjust its plan based on the data received.
 
-Results: HotpotQA +6% over Chain-of-Thought, fewer hallucinations through grounding.
+Results: with PaLM-540B prompting, ReAct alone trailed chain-of-thought on HotpotQA (27.4 against 29.4 exact match) and beat it on FEVER (60.9 against 56.3 accuracy). The best prompting results came from combining ReAct with self-consistent CoT, 35.1 on HotpotQA and 64.6 on FEVER, against 67.5 and 89.5 for the best supervised systems. Grounding cut hallucination: in 200 sampled HotpotQA trajectories, hallucination caused 56% of CoT's failures and none of ReAct's. On ALFWorld and WebShop, ReAct beat imitation and reinforcement learning baselines by 34 and 10 points of absolute success rate (Yao et al., ICLR 2023, arXiv 2210.03629).
 
 Discussion points: how to choose actions (prompted, fine-tuned), error recovery (what if the action fails), connection with AI agents.
 
@@ -318,9 +318,9 @@ Open-ended: "What's the most important paper from last year?", "What research di
 
 ## Resources
 
-Where to read papers: arXiv (primary source), Papers With Code (with code), Semantic Scholar (connected papers).
+Where to read papers: arXiv (primary source) and Semantic Scholar (connected papers). For code, use the repository the paper itself links.
 
-Paper discussions: ML Twitter/X, r/MachineLearning, YouTube (Yannic Kilcher, AI Coffee Break, AI Explained, Dwarkesh Patel).
+Paper discussions: the public reviews and author responses on OpenReview for venues that publish them there, such as ICLR, the authors' own talks, and reading groups.
 
 Reading groups: start your own with colleagues, one paper per week, discussion thirty to sixty minutes.
 

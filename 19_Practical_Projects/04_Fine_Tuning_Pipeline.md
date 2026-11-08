@@ -72,7 +72,7 @@ Training 80% (gradient updates), Validation 10% (hyperparameter tuning, early st
 
 Pick on four criteria, because the specific models turn over every few months while the criteria do not: parameter count you can afford to train and then serve, license terms that permit your use, quality on your language and domain, and whether common fine-tuning tools have been tested with LoRA on that architecture. The last one is underrated and costs the most time when it fails.
 
-**Around 7B to 8B** is the workhorse tier for a first fine-tune. It trains on a single 24 GB card with QLoRA, serves cheaply, and is where the tooling is most reliable. Llama 3.1 8B Instruct and Qwen 7B Instruct are the long-standing reference points here, and Mistral's 7B line is the usual choice when European languages matter.
+**Around 7B to 8B** is the workhorse tier for a first fine-tune. It trains on a single 24 GB card with QLoRA, serves cheaply, and is where the tooling is most reliable. Llama, Qwen, and Mistral have each released instruction-tuned models at this size.
 
 **Around 70B** buys quality at the cost of multi-GPU training or aggressive quantization, and it changes the serving bill more than the training bill. Worth it when the 8B tier demonstrably fails your evaluation rather than as a starting point.
 

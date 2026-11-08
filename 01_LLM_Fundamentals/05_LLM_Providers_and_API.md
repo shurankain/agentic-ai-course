@@ -130,8 +130,8 @@ Open-weight models publish their weights, which lets anyone host, inspect, quant
    - Independence from one vendor's roadmap and policy exposure
 
 3. **What made DeepSeek R1 significant for the field?**
-   - It showed reasoning can emerge from pure RL (GRPO) without supervised reasoning traces
-   - R1-Zero showed that emergence without any supervised fine-tuning
+   - Its precursor R1-Zero showed reasoning emerging from pure RL (GRPO) on a base model, without any supervised fine-tuning
+   - R1 itself began with thousands of supervised cold-start examples and used a second, larger supervised stage between rounds of RL, and its report put it on par with OpenAI's o1 on reasoning tasks (DeepSeek-AI, arXiv 2501.12948, January 2025)
    - The open-weight release enabled distillation into smaller models
    - It arrived weeks after DeepSeek-V3's published final-run cost, which was widely read as R1's and challenged industry assumptions, with the caveats above
 

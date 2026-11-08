@@ -176,7 +176,7 @@ The ColPali team's version built on Qwen2-VL, released in autumn 2024:
 
 - Compatibility with Hugging Face models
 - Integration with Sentence-Transformers
-- Efficient storage of sparse representations
+- Indexes for multi-vector representations, with one dense vector per document token
 - Optimized inference
 
 ### Architecture

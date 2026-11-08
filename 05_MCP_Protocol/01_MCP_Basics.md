@@ -10,8 +10,6 @@ Adoption followed quickly. Within months of the release the major model provider
 
 **Pin the specification revision and the SDK version.** MCP is revised in dated releases, and a revision can remove features a server relies on. When the 2026-07-28 revision was published, the Python SDK's v2 line renamed FastMCP to `MCPServer` and dropped the handshake and session pinning, which made migrating a project of its own. Record the revision your system implements, pin the dependency, and upgrade deliberately.
 
-This chapter covers MCP architecture, the problems it solves, and its impact on AI application development.
-
 ## The Problem MCP Solves
 
 To appreciate the significance of MCP, it is important to understand the problem that existed before it.
@@ -138,9 +136,9 @@ This radically reduces the total cost for the ecosystem. Instead of NxM integrat
 
 ### Standardized Security
 
-MCP defines standard authentication and authorization mechanisms. All servers follow the same patterns, simplifying auditing and certification. A vulnerability found in the protocol implementation is fixed centrally, automatically protecting all users.
+MCP defines one authorization framework, based on OAuth 2.1, for servers on HTTP transports, so remote servers that implement it can be audited against a single pattern. Authorization is optional in the specification, and a stdio server takes its credentials from the environment instead. A fix in an official SDK protects only the servers and clients that upgrade to it, and a flaw in how products use the protocol is fixed one product at a time: after OX Security's April 2026 STDIO findings, the CVEs and the fixes went to downstream products while the SDK behavior stayed.
 
-Hosts can apply uniform policies to all connected servers. Prohibiting writes to the file system is a single setting that applies to all servers with file access.
+A host can apply one policy to every connected server, such as asking the user to confirm any tool call outside an allowlist. The policy covers only the calls that pass through the host. A stdio server runs with the user's privileges, so keeping it from writing to the file system takes a sandbox.
 
 ### Ecosystem and Community
 
@@ -194,7 +192,7 @@ A task moves through a small set of statuses: `working`, then `input_required` w
 
 ## MCP 2026-07-28: the stateless specification
 
-The largest revision since MCP launched was published on **July 28, 2026**, replacing 2025-11-25. If you run an MCP server in production, this section is a list of what breaks.
+The 2026-07-28 revision, published on **July 28, 2026** to replace 2025-11-25, was the largest since MCP launched. This section records what that revision changed, which is the list of what breaks when a server or client written for an earlier revision moves to it. Each later revision publishes its own changelog, so read every changelog between the revision you pin and the one you move to.
 
 **Stateless core.** The `initialize` and `notifications/initialized` handshake is gone. Every request now carries its own protocol version and client capabilities in `_meta`, under `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities`. Clients should identify themselves on each request, servers should identify themselves in each result's `_meta`, and a version mismatch returns `UnsupportedProtocolVersionError`.
 
@@ -278,7 +276,7 @@ Model Context Protocol replaces one-off integrations with a common protocol betw
 
 MCP architecture follows proven principles: separation of clients and servers, a standard message protocol (JSON-RPC 2.0), and capability declaration. The 2026-07-28 specification made the core stateless, removing the handshake and sessions so that any request can be served by any instance. The trade is explicit: the protocol stopped carrying state, and the application now carries it, including the idempotency that retries demand. Capability declaration keeps clients and servers of different versions compatible.
 
-Standardization cuts integration work from N x M to N + M, makes security patterns uniform, and lets reusable servers accumulate.
+Standardization cuts integration work from N x M to N + M, gives remote servers one authorization pattern to implement and audit, and lets reusable servers accumulate.
 
 For agentic systems, MCP is particularly valuable. This gives unified access to data (resources) and the ability to execute actions (tools) through a standard interface.
 

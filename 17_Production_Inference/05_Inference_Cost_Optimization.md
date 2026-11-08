@@ -1,4 +1,4 @@
-# Cost Optimization Strategies
+# Inference Cost Optimization: Strategies for LLM Serving
 
 ## LLM Inference Economics
 
@@ -108,7 +108,7 @@ Anti-patterns: 7B on H100 (10x overpaying), A100-80GB instead of A100-40GB for m
 
 CPU bottlenecks, preprocessing can be limiting. If GPU utilization <60% at full load, the problem is CPU. More vCPUs or optimize preprocessing.
 
-Memory requirements: insufficient RAM leads to swapping. Rule: RAM >= 2x model size. For Llama 70B FP16: 140GB model + 50GB overhead = 190GB+ RAM.
+Memory requirements: insufficient RAM leads to swapping. Rule of thumb: RAM at least the model size plus headroom. For Llama 70B FP16: 140GB model + 50GB overhead = 190GB+ RAM, an illustrative figure to check against peak host memory during a cold start.
 
 Network bandwidth: multi-GPU requires high bandwidth. Monitor utilization, if >80% network-bound.
 

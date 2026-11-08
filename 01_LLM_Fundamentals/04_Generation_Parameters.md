@@ -32,7 +32,7 @@ Temperature is the primary parameter controlling the "randomness" of token selec
 
 What happens at different temperature values?
 
-**Temperature = 0 (or close to zero)**: The distribution becomes "sharp": virtually all probability concentrates on the token with the maximum logit. The model always selects the most probable token. This is deterministic mode: the same prompt always produces the same response.
+**Temperature = 0 (or close to zero)**: The distribution becomes "sharp": virtually all probability concentrates on the token with the maximum logit. At 0 the model always selects the most probable token, which is greedy decoding. Sampling randomness is gone, yet a hosted model can still return different responses to the same prompt, for reasons covered under Combining Parameters below.
 
 **Temperature = 1**: The original distribution as the model "sees" it after training. A balance between probable and less probable tokens.
 
@@ -62,7 +62,7 @@ At temperature 0.1, the choice almost always falls on "the". At temperature 2.0,
 
 The bands below are common starting points with no study behind the exact numbers. Tune them per task against your own outputs, and note that many reasoning models fix or ignore temperature (see Reasoning Model Parameters below).
 
-**Temperature 0 (deterministic mode)**:
+**Temperature 0 (greedy decoding)**:
 - Code generation where syntax must be exact
 - Mathematical computations
 - Data extraction from text
@@ -280,7 +280,7 @@ A low effort level or a small token budget produces faster, cheaper responses wi
 The maximum number of tokens in a response. A critically important parameter:
 
 - Too small a value: the response gets cut off
-- Too large: you pay for unused tokens (in some APIs)
+- Too large: a runaway response runs longer before it stops. Unused tokens are not billed, since providers charge for the tokens generated, but some providers count the full max_tokens against the rate limit
 
 Recommendations by task:
 - Classification: 5-20 tokens
@@ -343,7 +343,7 @@ In agentic systems, different components require different generation settings.
 
 When an agent decides which tool to use, this is a critical juncture where errors are costly. Calling the wrong API or querying the wrong database has real consequences.
 
-Optimal settings: temperature = 0, max_tokens = 50-100, stop_sequences = ["\n"]. Determinism here matters more than diversity.
+Optimal settings: temperature = 0, max_tokens = 50-100, stop_sequences = ["\n"]. Consistency here matters more than diversity.
 
 ### Argument Generation
 
@@ -363,11 +363,11 @@ The final response should be lively and natural, but not overly creative. Optima
 
 Generation parameters affect quality and economics:
 
-**max_tokens**: Directly impacts the cost of output tokens. Setting a reasonable limit is a direct cost saving.
+**max_tokens**: Caps what one call can spend on output. A reasonable limit bounds the cost of a runaway response, while a response that stops on its own costs the same under any limit.
 
 **stop_sequences**: Proper stop sequences prevent generation of unnecessary text. If the model tends to append "Have questions? Feel free to ask!": a stop sequence can cut that off.
 
-**temperature = 0**: Some providers use caching for identical requests with temp=0. Potential savings on repeated calls.
+**Caching**: Provider prompt caching reuses a repeated prompt prefix at any temperature and bills the cached input at a reduced rate (Module 01, LLM Providers and APIs). Caching whole responses is the application's own choice, covered in Module 01, Integration Patterns.
 
 ---
 

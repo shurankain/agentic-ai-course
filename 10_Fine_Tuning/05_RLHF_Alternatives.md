@@ -4,7 +4,7 @@
 
 RLHF became an industry standard but is complex to implement, requires training a separate reward model, is unstable, and expensive. This led to the emergence of alternative methods.
 
-By 2024, DPO became the de facto standard, KTO demonstrated that paired comparisons are not necessary, and ORPO unified SFT and alignment into a single step. In 2025, GRPO (from DeepSeek R1) demonstrated that even PPO-style RL can be dramatically simplified by removing both the reward model and value model, while OpenAI's Reinforcement Fine-Tuning (RFT) made RL-style training accessible via API.
+By 2024, DPO became the de facto standard, KTO demonstrated that paired comparisons are not necessary, and ORPO unified SFT and alignment into a single step. GRPO, introduced with DeepSeekMath in February 2024, simplified PPO-style RL by removing the value model, and in January 2025 DeepSeek-R1 used it with rule-based rewards to train reasoning. In 2025, OpenAI's Reinforcement Fine-Tuning (RFT) made RL-style training accessible via API.
 
 ## Problems of Classical RLHF
 
@@ -67,13 +67,13 @@ SimPO simplifies DPO by eliminating the reference model and adding length normal
 
 ## GRPO: Group Relative Policy Optimization
 
-GRPO (DeepSeek, January 2025) takes a fundamentally different approach from DPO-family methods. Instead of learning from static preference datasets, GRPO is an online RL method, but dramatically simpler than PPO.
+GRPO (Shao et al., DeepSeekMath, arXiv 2402.03300, February 2024) takes a fundamentally different approach from DPO-family methods. Instead of learning from static preference datasets, GRPO is an online RL method, but dramatically simpler than PPO. DeepSeek-R1 used it for reasoning training in January 2025 (DeepSeek-AI, arXiv 2501.12948).
 
-**How it works:** For each prompt, sample K outputs (typically K=8-64) from the current policy. Compute a reward for each output using a verifier (rule-based for math, LLM judge for open-ended). Compute group-relative advantages: Advantage_i = (reward_i - mean) / std. Use these advantages to update the policy with a clipped objective (similar to PPO) plus a KL penalty to the reference policy.
+**How it works:** For each prompt, sample K outputs (typically K=8-64) from the current policy. Compute a reward for each output with a reward model or a verifier (rule-based checks for math, a trained reward model or an LLM judge for open-ended tasks). Compute group-relative advantages: Advantage_i = (reward_i - mean) / std. Use these advantages to update the policy with a clipped objective (similar to PPO) plus a KL penalty to the reference policy.
 
-**Key innovation:** The group statistics (mean, std of rewards within the sampled group) replace the value/critic model that PPO requires. No separate reward model training is needed: any verifier or scoring function works.
+**Key innovation:** The group statistics (mean, std of rewards within the sampled group) replace the value/critic model that PPO requires. Each output still needs a reward. DeepSeekMath scored outputs with a trained reward model, and DeepSeek-R1 used rule-based accuracy and format checks instead, which works only where answers can be checked automatically.
 
-**Advantages:** no reward model, no value model (2 fewer models than PPO), works with any reward signal (rule-based, LLM judge, human), online learning (generates fresh data each iteration), enabled the R1-Zero breakthrough in emergent reasoning.
+**Advantages:** no value model (one fewer model than PPO, two fewer when a rule-based verifier replaces the reward model), works with any reward signal (rule-based, reward model, LLM judge, human), online learning (generates fresh data each iteration), enabled the R1-Zero breakthrough in emergent reasoning.
 
 **Limitations:** requires a reliable reward/verifier signal, higher inference cost during training (sampling K outputs per prompt), less studied outside reasoning tasks.
 
@@ -100,7 +100,7 @@ The alignment methods described above differ in their data requirements, memory 
 | KTO    | yes               | no           | Optional at scale | 2x     | Medium     |
 | ORPO   | no               | yes           | no         | 1x     | Low        |
 | SimPO  | no               | yes           | yes         | 1x     | Low        |
-| GRPO   | yes               | no (online)  | Optional  | 2x     | Medium     |
+| GRPO   | yes (+ reward, unless rule-based) | no (online)  | Optional  | 2-3x   | Medium     |
 
 ### Performance
 
@@ -127,7 +127,7 @@ Production deployment: start with DPO (most proven), then experiment with SimPO,
 
 ## Hugging Face TRL Integration
 
-TRL provides a unified API for all methods. Specialized trainers for DPO, KTO, and ORPO. SimPO is implemented via DPOTrainer with parameters.
+TRL provides a unified API for all methods, with specialized trainers for DPO, KTO, and ORPO. SimPO runs through its CPO trainer, as the "simpo" loss type with the behavior-cloning weight `cpo_alpha` set to 0. TRL has moved trainers between its stable and experimental namespaces across releases, so check the trainer documentation for the version you pin.
 
 **Data format:**
 - DPO/ORPO/SimPO: prompt, chosen, rejected
@@ -153,7 +153,7 @@ ORPO combines SFT and alignment, maximum efficiency.
 
 SimPO removes the reference model: simplifies deployment.
 
-GRPO eliminates the reward and value models from RL: enabled DeepSeek R1's reasoning breakthrough and showed that reasoning can emerge from pure RL.
+GRPO removes PPO's value model and still needs a reward for each output, which a rule-based verifier can supply in place of a reward model. That combination trained DeepSeek-R1-Zero and showed that reasoning can emerge from pure RL.
 
 Online DPO and hosted reinforcement fine-tuning address the distribution shift problem and make RL-style training more accessible. A hosted service can close, so keep the data and the grader.
 

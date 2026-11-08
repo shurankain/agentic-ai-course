@@ -32,7 +32,7 @@ The solution: rewrite the algorithm to minimize HBM accesses, even at the cost o
 
 The central observation: softmax can be computed incrementally. Instead of obtaining all N^2 values, data can be processed in blocks, updating the intermediate result.
 
-Softmax admits decomposition. Online softmax, an algorithm known since the 1960s, allows recalculating softmax as new data arrives by correcting through the difference of maxima.
+Softmax admits decomposition. Online softmax, published by Milakov and Gimelshein of NVIDIA ("Online normalizer calculation for softmax", arXiv 1805.02867, 2018) and cited by the FlashAttention paper, recalculates softmax as new data arrives by correcting the running sum with the difference between the old and new maxima.
 
 Flash Attention uses online softmax to process small blocks that fit in SRAM. In the loop order of FlashAttention-2:
 1. Loads a block of Q into SRAM
@@ -41,7 +41,7 @@ Flash Attention uses online softmax to process small blocks that fit in SRAM. In
 4. Updates running statistics for online softmax
 5. Writes only the final result to HBM
 
-The N x N matrix never exists in full: only small blocks in fast SRAM. IO is reduced from O(N^2) to O(N).
+The N x N matrix never exists in full: only small blocks in fast SRAM. HBM traffic stays quadratic in N: O(N^2 d^2 / M) for head dimension d and SRAM size M, against O(Nd + N^2) for standard attention. Because d^2 is many times smaller than M, the traffic still falls several-fold. What becomes linear in N is the extra memory beyond the inputs and the output (Dao et al., NeurIPS 2022, arXiv 2205.14135).
 
 ## How Flash Attention Works
 
@@ -111,11 +111,11 @@ Flash Attention not only saves memory. It is faster, and the speedup grows with 
 
 Counterintuitively: an algorithm that performs more computation (recomputation) runs faster. On an A100, the FlashAttention paper estimated on-chip SRAM bandwidth at about 19 TB/s against 1.5-2.0 TB/s for HBM. Reducing IO outweighs the additional computation.
 
-### Accuracy: Bit-Identical Results
+### Accuracy: Exact up to Rounding
 
-Flash Attention computes mathematically the same result as standard attention. This is not an approximation. Online softmax yields exactly the same values.
+Flash Attention computes exact attention, with no approximation: the online softmax is algebraically equal to the standard one.
 
-In practice, there may be minor differences due to the order of floating-point operations, but at the level of machine epsilon.
+The floating-point operations run in a different order, so outputs differ from a standard implementation by rounding error. A test should compare the two within a tolerance, never bit for bit.
 
 ## Flash Attention 2: Evolution of the Idea
 
@@ -254,7 +254,7 @@ Result: against FP32 on tensor-core GPUs, matmul-heavy training often runs about
 **TF32 (TensorFloat-32):**
 - Internal format of Ampere+ Tensor Cores
 - 8 exponent bits (like BF16), 10 mantissa bits (like FP16)
-- Used automatically for FP32 operations on Tensor Cores
+- Runs FP32 matrix math on Tensor Cores when the framework allows it, which PyTorch made opt-in for matmuls in version 1.12
 
 **FP8 (8-bit Float):**
 - Two variants: E4M3 (4 exponent bits) and E5M2 (5 bits)

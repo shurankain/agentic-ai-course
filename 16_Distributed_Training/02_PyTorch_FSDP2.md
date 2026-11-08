@@ -25,7 +25,7 @@ For a model with N parameters on W workers: each stores N/W parameters.
 3. ReduceScatter of gradients: each worker receives aggregated gradients only for its portion
 4. Temporary parameters are freed
 
-**Pattern:** gather, then compute, then free for each layer. At peak memory: one layer's parameters in full + sharded remainder. For a 70B model on 8 GPUs with a ~3B layer: ~12B instead of 70B.
+**Pattern:** gather, then compute, then free for each layer. At peak memory: one layer's parameters in full + sharded remainder. A transformer block in a 70B model holds under 1B parameters, about 0.86B in Llama 2 70B (80 blocks of hidden size 8192 in Meta's released configuration), so on 8 GPUs the peak is about 9.6B parameters instead of 70B, or about 10.5B while the next block is prefetched.
 
 ### Three Levels of Sharding
 
@@ -46,7 +46,7 @@ FSDP splits the model into "units", groups of parameters that are sharded and ga
 - Units too large: few AllGather calls, but peak memory approaches the full model.
 - Units too small: many AllGather operations with small volumes, overhead from launching operations.
 
-**Best practice for Transformers:** one unit = one transformer block. Sufficient size for efficient AllGather (~2-4B parameters), logical grouping, predictable memory footprint.
+**Best practice for Transformers:** one unit = one transformer block. Sufficient size for efficient AllGather (about 0.2B parameters per block in Llama 2 7B and 0.86B in Llama 2 70B), logical grouping, predictable memory footprint.
 
 ## FSDP2: Improvements
 

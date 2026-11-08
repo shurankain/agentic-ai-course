@@ -2,11 +2,11 @@
 
 ## LLM-as-Judge Concept
 
-Human evaluation is reliable but expensive and slow. Automated metrics are fast but do not correlate with quality. LLM-as-a-Judge is an intermediate approach that combines the advantages of both.
+Human evaluation is reliable but expensive and slow. Automated metrics such as BLEU and ROUGE are fast but correlate only loosely with human judgments of quality (Module 11, Metrics and Benchmarks). LLM-as-a-Judge is an intermediate approach that combines the advantages of both.
 
 Use a strong language model to evaluate responses from another model. An LLM judge understands language nuances, assesses relevance and completeness, identifies logical errors: all beyond the reach of simple text metrics.
 
-**Advantages:** scalability (thousands of evaluations in minutes), reproducibility (consistent scores), explainability (the model justifies its score), accessibility (no experts required).
+**Advantages:** scalability (thousands of evaluations in minutes), explainability (the model justifies its score), accessibility (no experts required), and cheap reruns, which let you measure the judge's consistency before relying on it (see the consistency check below).
 
 **Limitations:** inherent biases that must be understood and accounted for.
 

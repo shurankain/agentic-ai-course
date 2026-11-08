@@ -106,9 +106,9 @@ The training of reasoning models (o1, o3, DeepSeek R1, Qwen QwQ) created massive
 
 ### Reasoning Trace Generation
 
-**Teacher-generated reasoning chains:** A strong reasoning model (o1, Claude with extended thinking) generates detailed step-by-step solutions. These traces are then used to train smaller models. DeepSeek used this approach: R1 (the full reasoning model) generated about 800K training samples, which were distilled into R1-distill models (1.5B to 70B parameters). R1-distill-Qwen-32B outscored o1-mini on AIME 2024 and MATH-500.
+**Teacher-generated reasoning chains:** A strong reasoning model whose full reasoning is visible, such as an open-weight one, generates detailed step-by-step solutions. These traces are then used to train smaller models. DeepSeek used this approach: it fine-tuned the R1-distill models (1.5B to 70B parameters) on about 800K samples curated with R1, about 600K of them reasoning traces (DeepSeek-AI, arXiv 2501.12948). R1-distill-Qwen-32B outscored o1-mini on AIME 2024 and MATH-500. A hosted model that hides or summarizes its reasoning cannot serve as this teacher: OpenAI chose not to show o1's raw chains of thought and returned a model-written summary instead (OpenAI, "Learning to Reason with LLMs", September 12, 2024).
 
-**Self-play and rejection sampling:** Generate many candidate solutions, keep only those that arrive at the correct answer. For math and code, correctness is verifiable programmatically. This produces a dataset of verified correct reasoning chains without human annotation. Scale: DeepSeek R1 training used millions of such verified examples.
+**Self-play and rejection sampling:** Generate many candidate solutions, keep only those that arrive at the correct answer. For math and code, correctness is verifiable programmatically. This produces a dataset of verified correct reasoning chains without human annotation. Scale: DeepSeek-R1's supervised stage gathered its roughly 600K reasoning samples this way.
 
 ### RL from Programmatic Verifiers
 
@@ -120,7 +120,7 @@ A paradigm shift in 2024-2025: instead of training reward models on human prefer
 
 **For logic and reasoning:** Formalize the problem and check the solution programmatically. Constraint satisfaction problems, combinatorial optimization: the solution is verifiable even if generating it is hard.
 
-**GRPO with programmatic rewards:** DeepSeek R1's training pipeline combines Group Relative Policy Optimization with programmatic verification. For each problem: generate K candidate solutions, then verify each programmatically, then compute group-relative rewards, then update the policy. For verifiable tasks this replaces the learned reward model with programmatic checks. R1's final RL stage still used reward models trained on preference pairs for general helpfulness and harmlessness, and kept rule-based rewards for the reasoning data (DeepSeek-AI, arXiv 2501.12948).
+**GRPO with programmatic rewards:** DeepSeek R1's training pipeline combines Group Relative Policy Optimization with programmatic verification. For each problem: generate K candidate solutions, then verify each programmatically, then turn the rewards into group-relative advantages, then update the policy. For verifiable tasks this replaces the learned reward model with programmatic checks. R1's final RL stage still used reward models trained on preference pairs for general helpfulness and harmlessness, and kept rule-based rewards for the reasoning data (DeepSeek-AI, arXiv 2501.12948).
 
 **Implications for synthetic data pipelines:**
 

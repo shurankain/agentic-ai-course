@@ -28,7 +28,7 @@ However, reliable production use requires understanding patterns, limitations, a
 
 **Extraction with Verification**: after initial extraction, the model checks for consistency, completeness, and correctness. Feedback: "You extracted that John is CEO of the company. But the text states he founded the company in 2020. Add the FOUNDED relationship." Catches errors, fills in gaps. Useful for complex documents.
 
-**Ensemble Approach**: run extraction multiple times with different prompts or models, then merge results. A fact found by all runs is correct. A fact from a single run requires verification. Increases recall at the cost of precision; final filtering restores precision. Expensive but maximally reliable.
+**Ensemble Approach**: run extraction multiple times with different prompts or models, then merge results. A fact found by all runs deserves more confidence than one found once, though agreement is not proof: runs that share a prompt, a model, or a misleading passage in the source repeat the same mistake, and agreement counts for more the more the runs differ. A fact from a single run requires verification. Increases recall at the cost of precision; final filtering restores precision. Expensive, since every run is a full extraction.
 
 ## Working with Context
 

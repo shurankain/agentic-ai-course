@@ -4,7 +4,7 @@
 
 LLaMA-70B in FP16 takes 140 GB: more than any consumer GPU and even a datacenter A100-80GB. Inference requires an expensive multi-GPU setup.
 
-Quantization: representing weights with lower precision. FP16, then INT8 cuts size in half. FP16, then INT4: by four times. LLaMA-70B in INT4 takes ~35 GB: fits on a single A100 or a 48GB consumer GPU.
+Quantization: representing weights with lower precision. FP16, then INT8 cuts size in half. FP16, then INT4: by four times. LLaMA-70B in INT4 takes ~35 GB: fits on a single A100 or a 48GB workstation GPU.
 
 Trade-off: lower precision means potential quality loss. The art of quantization is balancing compression ratio and quality.
 

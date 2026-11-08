@@ -12,7 +12,7 @@ Petri net - a mathematical model for describing parallel and distributed systems
 
 Application to multi-agent systems: places correspond to task states (waiting, executing, completed), transitions correspond to agent actions, tokens represent specific tasks or requests passing through the system.
 
-Petri nets allow formal analysis of critical properties: Reachability (whether the system can reach a desired state), Liveness (whether the system can reach a deadlock), Boundedness (whether the number of tasks in the system is bounded).
+Petri nets allow formal analysis of critical properties: Reachability (whether the system can reach a desired state), Liveness (whether every transition can eventually fire from any reachable state, which rules out deadlock), Boundedness (whether the number of tasks in the system is bounded).
 
 ### Process Algebras
 

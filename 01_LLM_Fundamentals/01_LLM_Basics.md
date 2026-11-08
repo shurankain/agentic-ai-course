@@ -54,7 +54,7 @@ A single attention mechanism is useful, but what if a word needs to be analyzed 
 
 Multi-Head Attention solves this problem by running multiple attention mechanisms in parallel. Each "head" can learn to focus on different aspects: one on syntactic relationships, another on semantic ones, a third on proximity relationships in the text. The results from all heads are concatenated and projected back into a unified representation.
 
-Modern models use dozens or even hundreds of attention heads. GPT-4 is estimated to use 96 heads in each of its 96 layers (based on community analysis: OpenAI has not officially disclosed GPT-4's architecture).
+Modern models use dozens or even hundreds of attention heads. GPT-3 used 96 heads in each of its 96 layers (Brown et al., arXiv 2005.14165, 2020), and the GPT-4 technical report withheld its architecture in 2023.
 
 ### Multi-Head Attention Optimizations: MQA and GQA
 

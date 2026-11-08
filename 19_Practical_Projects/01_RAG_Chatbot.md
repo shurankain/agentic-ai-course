@@ -22,7 +22,7 @@ This project designs a RAG chatbot for enterprise documentation, from document i
 
 ## Architecture
 
-The Document Ingestion Pipeline loads PDF, DOCX, Markdown, and HTML documents and normalizes them. The Chunking and Embedding module splits text into semantically meaningful fragments of 512 tokens with an overlap of 64 tokens, generating vector representations via text-embedding-3-small.
+The Document Ingestion Pipeline loads PDF, DOCX, Markdown, and HTML documents and normalizes them. The Chunking and Embedding module splits text into semantically meaningful fragments of 512 tokens with an overlap of 64 tokens, and an embedding model, chosen as described under Embeddings below, turns each fragment into a vector.
 
 The Vector Store (Qdrant) provides fast similarity search. The Retrieval Service performs hybrid search (dense + sparse) with reranking. LLM Generation (Claude) produces answers based on retrieved context. Response Formatting adds source citations. Conversation Memory provides context for multi-turn dialogs.
 
@@ -48,7 +48,7 @@ Overlap limits what a boundary loses: if a boundary cuts a sentence shorter than
 
 ### Embeddings
 
-text-embedding-3-small provides a balance of quality and cost. Alternatives worth evaluating: text-embedding-3-large (higher quality, higher cost), Jina Embeddings v3 (strong multilingual support, task-specific adapters), BGE-M3 (open-source, hybrid dense+sparse embeddings in one model, useful for combining with BM25 retrieval). Best practices: batch processing (grouping chunks), rate limiting (respecting API limits), retry logic (handling transient failures), caching (avoiding redundant generation).
+Choose the embedding model by measurement, since the models on offer change every few months. Compare two or three candidates, at least one hosted and one open-weight, on recall of the chunks that hold known answers in your own documents, and weigh price per token, language coverage, and vector size, which sets the memory the index needs. A model that emits dense and sparse vectors together, as BGE-M3 was designed to do (Chen et al., arXiv 2402.03216, 2024), can serve both halves of hybrid retrieval. Store the model name and version with every vector, because a switch of model means re-embedding the corpus. Best practices: batch processing (grouping chunks), rate limiting (respecting API limits), retry logic (handling transient failures), caching (avoiding redundant generation).
 
 ## Vector Store and Retrieval
 

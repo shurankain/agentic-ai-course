@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-An MCP (Model Context Protocol) server provides an AI model with access to a corporate knowledge base. It is a standard protocol by Anthropic for connecting external data and tools to LLM applications.
+An MCP (Model Context Protocol) server provides an AI model with access to a corporate knowledge base. MCP is an open protocol for connecting external data and tools to LLM applications. Anthropic released it in November 2024 and in December 2025 donated it to the Agentic AI Foundation, a fund under the Linux Foundation (Module 05, MCP Basics).
 
 ### Why MCP?
 
@@ -132,7 +132,7 @@ Progress notifications for long-running operations (indexing, document loading).
 
 ### Caching
 
-Caching hints in metadata: maxAge (how many seconds the data remains valid), etag (content version). The client caches data and does not re-request it while the cache is valid. Speeds up operation, reduces load.
+Since the 2026-07-28 revision of the specification, the results of `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, and `resources/read` must carry two caching fields: `ttlMs`, a freshness hint in milliseconds, and `cacheScope`, either `"public"` or `"private"`, which says whether a shared intermediary may cache the response (Module 05, MCP Basics). A client can reuse a result until its `ttlMs` runs out instead of requesting it again, which takes repeat reads off the knowledge base.
 
 ### Security
 
@@ -150,7 +150,7 @@ The MCP specification added OAuth 2.1 as the standard authorization mechanism fo
 
 **Token validation in practice:** Every incoming MCP request over Streamable HTTP must carry a Bearer token. The server validates the token before processing the request, verifying the signature (JWT) or introspecting with the authorization server (opaque tokens), checking expiration, and confirming that the token's scopes match the requested operation.
 
-The validation flow for a tool call: extract the Bearer token from the Authorization header -> validate the token (signature, expiration, issuer) -> extract scopes from the token claims -> check that the required scope for the requested tool is present (e.g., `kb:write` for `create_article`) -> if valid, execute the tool; if not, return a JSON-RPC error with code `-32001` and message "Insufficient permissions."
+The validation flow for a tool call runs in order. Extract the Bearer token from the Authorization header, validate it (signature, expiration, issuer, and an audience that names this server), read the scopes from its claims, and check that the scope the requested tool needs is present, for example `kb:write` for `create_article`. If every check passes, execute the tool. Failures are answered with HTTP status codes, as the authorization section of the MCP specification directs: a missing, invalid, or expired token gets 401 Unauthorized, and a valid token without the needed scope gets 403 Forbidden with a `WWW-Authenticate: Bearer error="insufficient_scope"` header that names the required scope, so the client can ask the user to grant it (MCP specification, revision 2026-07-28, Authorization).
 
 **Scope-to-capability mapping example:** `kb:read` permits `resources/read` and `resources/list`. `kb:search` permits `tools/call` for `search_articles`. `kb:write` permits `tools/call` for `create_article` and `update_article`. `kb:admin` permits `tools/call` for `get_stats` and management operations. Unmapped operations are denied by default.
 

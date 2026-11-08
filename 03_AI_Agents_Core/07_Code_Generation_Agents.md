@@ -105,7 +105,7 @@ Open-source agents such as OpenHands (formerly OpenDevin) let a team self-host t
 
 ### Patterns Worth Copying
 
-Four features of Claude Code are worth reading as agent-architecture patterns, because each answers a failure mode this module describes. **Sub-agents** partition work so parallel effort does not contend, which is the decomposition lever Module 04 identifies as the thing that actually helps. **Checkpoints** make an autonomous edit revertible, converting a destructive action into a recoverable one. **Hooks** put deterministic code on either side of a tool call, which is where a policy check belongs, ahead of the side effect and outside the model's judgement. **Scheduled routines** turn an agent from a request handler into a persistent process, which brings the state-management costs Module 03, Agent Architectures covers under the execution plane. Project memory files such as CLAUDE.md, MCP servers for databases and APIs, and extended thinking before acting complete the toolkit. A memory file loads into every session, so its effect on the agent's work is measured like any other change to the context (Module 11, Evaluating Context Interventions).
+Four features of Claude Code are worth reading as agent-architecture patterns, because each answers a failure mode this module describes. **Sub-agents** partition work so parallel effort does not contend, which is the decomposition lever that Module 04, Multi-Agent System Patterns identifies as the thing that actually helps. **Checkpoints** make an autonomous edit revertible, converting a destructive action into a recoverable one. **Hooks** put deterministic code on either side of a tool call, which is where a policy check belongs, ahead of the side effect and outside the model's judgment. **Scheduled routines** turn an agent from a request handler into a persistent process, which brings the state-management costs Module 03, Agent Architectures covers under the execution plane. Project memory files such as CLAUDE.md, MCP servers for databases and APIs, and extended thinking before acting complete the toolkit. A memory file loads into every session, so its effect on the agent's work is measured like any other change to the context (Module 11, Evaluating Context Interventions).
 
 By 2026 the shapes were converging: hosted agents gained computer use, browsers, and persistent environments that survive across sessions (OpenAI acquired Ona, formerly Gitpod, for that in June 2026), and IDE vendors added cloud agents of their own. On benchmarks, Claude Sonnet 4 scored 72.7% on SWE-bench Verified with Anthropic's minimal scaffold of a bash tool and a file-editing tool, not inside Claude Code (Claude 4 announcement, May 22, 2025), and later models reached about 96% in July 2026 on a benchmark OpenAI had stopped reporting in February because of flawed tests and contamination (see Benchmarks below).
 
@@ -124,7 +124,7 @@ By 2026 the shapes were converging: hosted agents gained computer use, browsers,
 
 SWE-bench's methodology:
 
-**1. Data Collection:** From popular Python projects (Django, Flask, Requests, Scikit-learn, Matplotlib, Pandas), issues are selected that have associated PRs (ground truth fix), pass tests (fix is correct), and have a failing test (reproducibility). Final dataset: 2,294 tasks.
+**1. Data Collection:** From 12 popular Python repositories (among them Django, Flask, Requests, scikit-learn, Matplotlib, and SymPy), the authors kept merged pull requests that resolve a GitHub issue and change the repository's tests, then kept only those with at least one test that fails before the fix and passes after it (Jimenez et al., ICLR 2024, arXiv 2310.06770). Final dataset: 2,294 tasks.
 
 **2. Task Structure:** Each task includes an issue description (text from GitHub issue), repository snapshot (code before the fix), failing test (fails before fix, passes after), and ground truth patch (actual PR from maintainers).
 
@@ -296,7 +296,7 @@ A Coding Agent consists of three main top-level modules: **Context Manager** (ma
 
 **Pattern 3: AI for Tedious Tasks**: The human defines a repetitive task (bulk tests, migrations, boilerplate), AI generates code en masse, the human spot-checks quality, AI fixes identified issues. Saves time on routine work.
 
-**Pattern 4: Autonomous with Checkpoints**: AI works autonomously on a defined task, reaches a checkpoint to requests review, the human checks progress and provides direction, AI continues to the next checkpoint, the human gives final approval. Maximum autonomy with quality control.
+**Pattern 4: Autonomous with Checkpoints**: AI works autonomously on a defined task, reaches a checkpoint and requests review, the human checks progress and provides direction, AI continues to the next checkpoint, the human gives final approval. Maximum autonomy with quality control.
 
 ### Security Considerations
 
@@ -383,13 +383,17 @@ A distinct category emerged in 2025 and 2026: agents that operate directly in th
 
 **Aider**, an open-source terminal agent, is Git-native: every edit is automatically committed, which makes changes easy to review and revert. It pioneered the **Architect/Editor dual-role pattern**: a reasoning model plans the change and a second model turns the plan into code edits. Aider introduced it in September 2024 because OpenAI's o1 models reasoned well but often produced malformed edit instructions, and the pairing of o1-preview with an editor model reached 85% on Aider's own editing benchmark. The pattern can also save money when the editor is cheaper and carries most of the tokens. The saving follows from the token split and the price ratio, so measure both. It generalizes: any agent system can split "thinking" and "doing" across model tiers.
 
-**Vertical integration is the question to carry forward.** When SpaceX closed its acquisition of Cursor on August 14, 2026, a single owner came to control the IDE, the agent runtime, model routing, telemetry, and the compute underneath. That can lower latency and price, since every layer can be tuned against the others. It also raises switching cost at every one of those layers at once, and it makes model neutrality a matter of vendor incentive instead of architecture: nothing forces a router to send work to a competitor's model if the owner's own model is cheaper for the owner.
+**Composing agents by shape.** Many teams combine agents instead of choosing one: an IDE agent for interactive editing, a terminal agent for repository-wide automation, and a cloud agent for batch tasks. The split that lasts is between interactive work, with a person in the loop in real time, and autonomous work that is assigned and reviewed later.
+
+---
+
+## Vertical Integration and Tool Ownership
+
+**Vertical integration puts the model menu in the owner's hands.** When SpaceX closed its acquisition of Cursor on August 14, 2026, a single owner came to control the IDE, the agent runtime, model routing, telemetry, and the compute underneath. That can lower latency and price, since every layer can be tuned against the others. It also raises switching cost at every one of those layers at once, and it makes model neutrality a matter of vendor incentive instead of architecture: nothing forces a router to send work to a competitor's model if the owner's own model is cheaper for the owner.
 
 For an enterprise buyer that turns into five specific questions, none of which an acquisition announcement answers: what the data-processing terms say, who the subprocessors are, which model provider actually served a given request behind the routing layer, whether traces and skills can be exported, and whether an exit path has been tested rather than assumed. Ask them before the integration deepens, because the answers get harder to change once the tooling is embedded.
 
 The fifth question got a worked answer within weeks, when OpenAI announced that it would end Cursor's access to its models, invoking a change-of-ownership clause and citing past contract disputes with Musk's companies. Cursor said OpenAI models carried about 5% of its traffic, a share small enough for Cursor to absorb and large enough to disrupt any customer whose workflow was tuned to an OpenAI model inside it. Read it from the buyer's side: a tool that routes across vendors inherits every vendor's contract terms with the tool's owner, and a change of owner can remove a model from your stack without anything changing in your own contract.
-
-**Composing agents by shape.** Many teams combine agents instead of choosing one: an IDE agent for interactive editing, a terminal agent for repository-wide automation, and a cloud agent for batch tasks. The split that lasts is between interactive work, with a person in the loop in real time, and autonomous work that is assigned and reviewed later.
 
 ---
 

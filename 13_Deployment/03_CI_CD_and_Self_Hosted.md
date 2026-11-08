@@ -26,7 +26,7 @@ Continuous Deployment automates rollout after checks pass. For LLM applications,
 
 **Canary deployment** is the gold standard. The new version receives 1-5% of traffic. Metrics are compared against the stable version: latency, error rate, cost, and quality. On anomalies, the canary is rolled back. Practical implementation requires two Deployments: llm-agent-canary and llm-agent (stable). A plain Kubernetes Service in front of both splits traffic by their replica counts and has no weights, so a weighted split needs an ingress controller's canary rules, a service mesh, or Gateway API route weights. Route by a hash of the user identifier, so one conversation stays on one version (Module 13, Deployment Strategies). Prometheus collects metrics from both, labeling them deployment=canary or deployment=stable. A validation script periodically queries the Prometheus API, comparing metrics over a 5-minute window.
 
-Critical metrics: error rate (percentage of 5xx), P95/P99 latency, LLM call cost, and throughput. If the canary shows an error rate above 5%, latency exceeds the threshold, or cost is anomalously high: rollback. Observation period is 10-15 minutes.
+Critical metrics: error rate (percentage of 5xx), P95/P99 latency, LLM call cost, and throughput. If the canary shows an error rate above 5%, latency exceeds the threshold, or cost is anomalously high: rollback. These signals need an observation window of 10 to 15 minutes. A quality regression takes hours to show in the continuous evaluation pipeline, so the canary keeps its small share of traffic for that longer window before promotion (Module 13, Deployment Strategies).
 
 **Blue-green deployment** provides instant switchover. Both versions run in parallel, and traffic switches atomically. Rollback is an instant switch back. The downside is doubled resource usage.
 
@@ -60,7 +60,7 @@ A prompt change can alter system behavior as drastically as a code change, yet m
 
 **A/B testing prompt variants.** Deploy two prompt versions simultaneously, route traffic 50/50, compare quality metrics. The winning prompt becomes the new default. This is the prompt equivalent of canary deployment, and it is more important for prompts than for code, because prompt quality is harder to predict from review alone.
 
-Post-deployment monitoring tracks behavior for 30-60 minutes after deployment. If no issues arise, the deployment is successful. Grafana dashboards show metrics in real time with deployment event annotations for correlation. Alerts are configured for critical deviations: spikes in error rate, increased latency, throughput drops. PagerDuty notifies the on-call engineer.
+Post-deployment monitoring watches error rate, latency, and throughput for 30 to 60 minutes after deployment and quality for hours, since the evaluation pipeline needs that long to show a regression. The deployment counts as successful when both stay clean. Grafana dashboards show metrics in real time with deployment event annotations for correlation. Alerts are configured for critical deviations: spikes in error rate, increased latency, throughput drops. PagerDuty notifies the on-call engineer.
 
 ## Self-Hosted Models: Why and When
 
@@ -86,7 +86,7 @@ vLLM provides an OpenAI-compatible API, simplifying migration. If your applicati
 
 Continuous batching combines requests for efficient GPU utilization. Unlike static batching, where a batch is formed in advance and waits to fill, continuous batching adds new requests as previous ones complete. Static batching waits for 32 requests, then processes them together. If only 10 arrive: it either waits for a timeout (increasing latency) or processes an incomplete batch (losing throughput). Continuous batching processes 10 immediately, adding the 11th as soon as it arrives. It dynamically optimizes the latency-throughput trade-off.
 
-Tensor Parallelism distributes a single model across multiple GPUs. For models that do not fit in a single GPU's memory (70B+ parameters), this is necessary. Configured via the --tensor-parallel-size parameter. It slices each layer along the dimension, placing parts on different GPUs. The forward pass requires all-reduce communication over NVLink or PCIe. This introduces overhead but allows running otherwise impossible models. Llama-70B requires ~140GB in FP16 and does not fit in an A100-80GB. With tensor-parallel-size=2, each GPU stores half, ~70GB.
+Tensor Parallelism distributes a single model across multiple GPUs. For models that do not fit in a single GPU's memory (70B+ parameters), this is necessary. Configured via the --tensor-parallel-size parameter. It slices each layer along the dimension, placing parts on different GPUs. The forward pass requires all-reduce communication over NVLink or PCIe. This introduces overhead but allows running otherwise impossible models. Llama-70B requires ~140GB in FP16 and does not fit in an A100-80GB. With tensor-parallel-size=2, each GPU stores half, ~70GB, which leaves almost no room for activations and KV cache on an 80GB card, so a 70B model at 16-bit usually runs on four GPUs, or on two with 8-bit weights (see the capacity plan below).
 
 ## Infrastructure for GPU Workloads
 
@@ -100,11 +100,11 @@ The NVIDIA Device Plugin is installed as a DaemonSet and exports GPUs as a Kuber
 
 Shared memory (shm) is critical for inference. PyTorch and vLLM use shared memory for inter-process communication. The standard /dev/shm size in Docker (64MB) is insufficient. A volume of type emptyDir with medium: Memory is required.
 
-PyTorch DataLoader with num_workers > 0 uses shared memory. vLLM uses it for communication between Python and CUDA kernels. Exhausting shm leads to "OSError: No space left on device." The solution: an emptyDir volume with sizeLimit 16Gi, mounted to /dev/shm.
+PyTorch DataLoader with num_workers > 0 uses shared memory. vLLM needs it for the traffic between its own processes, above all the worker processes of tensor-parallel inference, one per GPU (vLLM documentation, "Using Docker"). Exhausting shm leads to "OSError: No space left on device." The solution: an emptyDir volume with sizeLimit 16Gi, mounted to /dev/shm.
 
 Model caching saves startup time. Models are downloaded from HuggingFace Hub on first launch, which takes minutes. A PersistentVolume for cache allows reusing weights between restarts. Llama-70B weighs ~140GB; downloading over the network takes 10-20 minutes. On every restart or rolling update, this is downtime. A PersistentVolumeClaim on fast SSD (100-200GB) mounted to ~/.cache/huggingface means the model is downloaded once, and subsequent starts use cache, pod ready in 2-3 minutes instead of 20.
 
-Memory utilization in vLLM is controlled by --gpu-memory-utilization. A value of 0.9 means 90% of available GPU memory is allocated to KV-cache. The remaining 10% is a buffer. Too high (0.95-0.99) leads to OOM during peak loads. Too low (0.7-0.8) underutilizes the GPU, reducing throughput. The optimum depends on the workload: short requests tolerate high utilization, while long contexts require headroom.
+Memory use in vLLM is capped by --gpu-memory-utilization, the fraction of the GPU's memory that one vLLM instance may use for weights, activations, and KV cache together (vLLM documentation, "Engine Arguments"). At startup vLLM loads the weights, sets aside memory for the activations of the largest batch it accepts, and turns the rest of that budget into KV-cache blocks. At 0.9 on an 80 GB GPU the instance stays within 72 GB, and a 7B model in FP16 takes about 14 GB of it for weights, so most of the remaining 58 GB becomes KV cache once the activation memory is set aside. The last 8 GB of the GPU stays outside vLLM's budget. Set the fraction too high and memory that vLLM does not plan for, such as another process on the same GPU, can push it out of memory. Set it too low and the KV cache shrinks, which caps how many sequences run at once and how long they can be. On a GPU that runs only vLLM, raise it until the KV cache holds the concurrency you need, and on a shared GPU split it, as the documentation's example of two instances at 0.5 each does.
 
 ## Inference Optimization
 

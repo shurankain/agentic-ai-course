@@ -6,7 +6,7 @@ Human understanding of the world is multimodal. We read text, see images, hear s
 
 Frontier models from the major labs can "see" and "hear", and many can also "speak" and "draw". This opens new applications: understanding documents with charts, analyzing medical scans, robot navigation, creative design assistance, real-time voice conversations, and image generation.
 
-The field has shifted from "adapter-based" multimodality (bolting vision onto text models) to **native multimodality** (processing all modalities from the start in a unified architecture). This chapter covers the architectural solutions that make multimodal AI possible, from the foundational adapter approaches to native multimodal designs.
+The field has shifted from "adapter-based" multimodality (bolting vision onto text models) to **native multimodality** (processing all modalities from the start in a unified architecture).
 
 ## Vision Encoders: How to Extract Meaning from Pixels
 
@@ -301,10 +301,6 @@ RLHF (Module 10, RLHF and Alignment): Multimodal RLHF is harder: visual understa
 Inference (Module 17, Long Context Inference): Visual tokens increase context length. KV cache for 576+ visual tokens is substantial. Strategies: visual token compression, caching.
 
 Distributed Training (Module 16, Distributed Training Basics): Multimodal training requires larger batch sizes (contrastive learning), cross-modal synchronization, different parallelism for vision and language.
-
-## Interpretability and Activation Research
-
-**Natural Language Autoencoders (Anthropic, May 2026):** A research direction that translates internal model activations into natural-language explanations and then reconstructs the activations back from those explanations. The encoder converts a hidden-state vector into a human-readable sentence describing what the model "represents" at that layer, and the decoder reconstructs an approximation of the original activation from the text explanation. This creates a more testable bridge between hidden state and human-readable interpretation than sparse autoencoders or probing classifiers: because the intermediate representation is literally natural language, it can be inspected, edited, and verified by humans. Anthropic's early results showed reconstructions faithful enough to preserve downstream model behavior in many cases, which suggests that much of what models compute can be expressed in language, and Anthropic cautions that the explanations can be wrong.
 
 ## Key Takeaways
 

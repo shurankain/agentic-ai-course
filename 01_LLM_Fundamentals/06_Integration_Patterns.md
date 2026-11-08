@@ -2,7 +2,7 @@
 
 Imagine building a bridge between two banks of a river. One side is your application with its requirements for speed, reliability, and scalability. The other is the LLM API with its characteristics: long-running requests, unpredictable latency, rate limits, and potential errors. Integration patterns are the structural design of this bridge, determining how request flows will move between the two sides.
 
-Integrating LLMs into production systems is fundamentally different from experimenting in a Jupyter notebook. In the real world, requests arrive concurrently, users expect fast responses, errors must be handled gracefully, and the API budget must remain under control. This chapter covers patterns that address these challenges.
+Integrating LLMs into production systems is fundamentally different from experimenting in a Jupyter notebook. In the real world, requests arrive concurrently, users expect fast responses, errors must be handled gracefully, and the API budget must remain under control.
 
 ---
 
@@ -164,7 +164,7 @@ The simplest form of caching: store each prompt with its response and return the
 
 **When effective:**
 - Deterministic tasks (classification, data extraction)
-- Temperature = 0 (identical prompt produces identical response)
+- Temperature 0 calls, where a fresh call would usually return the same answer anyway. The cache makes repeats identical, which temperature 0 alone does not guarantee (Module 01, Generation Parameters)
 - Popular recurring queries
 
 **When it does not work:**
@@ -363,7 +363,7 @@ LangChain4j integrates with OpenTelemetry, LangSmith, and other tracing systems.
 
 3. **Rate limiting and retry** are not optional but essential. Exponential backoff with jitter is the industry standard.
 
-4. **Caching** (exact and semantic) reduces costs and latency. With temperature=0, exact caching is highly effective.
+4. **Caching** (exact and semantic) reduces costs and latency. Exact caching suits calls where one stored answer can serve every repeat, and unlike temperature 0 alone it guarantees identical responses.
 
 5. **Complexity-based routing** allows using cheap models for simple tasks, saving budget.
 

@@ -14,7 +14,7 @@ In critical systems, validation is the only path to reliability.
 
 Validation is a multi-layered defense. Each level catches its own class of errors.
 
-**Syntactic validation**: format checking. Is the JSON valid? Not truncated? No syntax errors? With provider JSON Mode, this is guaranteed automatically. With prompts or weaker models, problems occur: unclosed brackets (exceeded the token limit), single quotes (influence of Python code), trailing commas (valid in some languages, invalid in JSON).
+**Syntactic validation**: format checking. Is the JSON valid? Not truncated? No syntax errors? Provider JSON Mode constrains decoding to valid JSON, which prevents syntax errors and leaves one gap: a response that reaches the token limit stops mid-object, so check the finish or stop reason before parsing. With prompts or weaker models, more problems occur: unclosed brackets (exceeded the token limit), single quotes (influence of Python code), trailing commas (valid in some languages, invalid in JSON).
 
 **Structural validation**: conformance to the expected structure. The JSON is valid, but are the fields correct, are the types right? Expected an array: got an object. Expected a required field "name". It is missing. Expected a number in "age": got the string "thirty-two". Verified against a JSON schema: presence of required fields, value types, nesting. With Function Calling, this is partially guaranteed but not fully.
 

@@ -76,7 +76,7 @@ Interrupting a current request to process a higher-priority one. vLLM supports t
 
 ## Inference Architecture Taxonomy
 
-Not all inference workloads are the same. The right architecture depends on volume, latency requirements, data sensitivity, and budget. Five deployment patterns exist, from simplest to most complex.
+Not all inference workloads are the same. The right architecture depends on volume, latency requirements, data sensitivity, and budget. Seven deployment patterns follow, from a hosted API to disaggregated serving.
 
 **Cloud API (OpenAI, Anthropic, Google, DeepSeek):** No infrastructure to manage. Pay per token. Fastest time-to-production. Best for: prototyping, low-to-medium volume, when frontier model quality is needed, when operational simplicity matters. Limitations: data leaves your infrastructure, cost unpredictable at high volume, provider outages affect you directly, rate limits constrain burst capacity.
 

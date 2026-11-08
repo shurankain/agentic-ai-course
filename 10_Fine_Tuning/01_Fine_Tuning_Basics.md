@@ -94,7 +94,7 @@ Two terms collide here. An RL policy is learned action-selection behavior inside
 
 ## Cost and Resources
 
-**Direct training costs:** hosted fine-tuning is billed per training token, at rates on the order of $0.003 per 1000 tokens for a small model, so 1,000 examples of about 1,000 tokens each over three epochs cost about $9, and the bill grows linearly with example length and epoch count. Check the provider's current rate card rather than this figure, because fine-tuning prices move with inference prices and both fell through 2026.
+**Direct training costs:** hosted fine-tuning is billed per training token, so the bill is examples x tokens per example x epochs x the rate. At an illustrative rate of $0.003 per 1,000 tokens, 1,000 examples of about 1,000 tokens each over three epochs, 3 million training tokens, cost about $9, and the bill grows linearly with example length and epoch count. Take the rate from the provider's current rate card, because fine-tuning prices move with inference prices.
 
 **Indirect costs:** collecting, labeling, and validating the dataset can take weeks.
 

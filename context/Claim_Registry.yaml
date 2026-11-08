@@ -1495,7 +1495,7 @@
     architectures; the benchmark tests chat-assistant memory only.
   course_locations:
     - file: 03_AI_Agents_Core/05_Memory_Systems.md
-      heading: "Letta: From MemGPT Concept to Production Memory"
+      heading: Letta, Mem0, Zep, and Other Memory Designs
       reads: "it scored 71.2% on LongMemEval with gpt-4o, against 60.2%"
   status: verified
   superseded_by: []
@@ -1670,7 +1670,7 @@
       heading: "When Multi-Agent vs Single-Agent: The Decision Framework"
       reads: "multi-agent runs used about 15 times the tokens of a chat interaction, against about 4 times for a single agent"
     - file: 04_Multi_Agent_Systems/01_MAS_Basics.md
-      heading: Five Key Questions
+      heading: Eight Key Questions
       reads: "about 15 times a chat interaction's tokens for its multi-agent system, against 4 times for one agent"
     - file: 04_Multi_Agent_Systems/01_MAS_Basics.md
       heading: Key Takeaways
@@ -2374,6 +2374,9 @@
     - file: 01_LLM_Fundamentals/04_Generation_Parameters.md
       heading: Combining Parameters
       reads: "Thinking Machines Lab traced most of this nondeterminism to that missing batch invariance"
+    - file: 12_Observability/03_LLM_Debugging.md
+      heading: Reproducibility
+      reads: "kernels that are not batch-invariant change the numerics of a request with the load on the server"
   status: verified
   superseded_by: []
 

@@ -43,7 +43,7 @@ After acceptance/rejection, an additional token is generated. If all K are accep
 - Speed ratio between models
 - Speculation length K
 
-Calculation example: draft generates 4 tokens at 5ms each, target verification takes 50ms. With 80% acceptance, ~3-4 tokens are accepted plus bonus, totaling ~5 tokens in 70ms. Without speculation: 5 x 50ms = 250ms. Speedup 3.5x.
+Calculation example (illustrative): draft generates 4 tokens at 5ms each, target verification takes 50ms, so a step takes 70ms. If each draft token is accepted with probability 0.8, independently of the others, a step yields on average (1 - 0.8^5) / (1 - 0.8), about 3.4 tokens, counting the one token the target contributes each step, a correction after a rejection or a bonus after full acceptance (Leviathan, Kalman, Matias, "Fast Inference from Transformers via Speculative Decoding", ICML 2023, arXiv 2211.17192). Without speculation those 3.4 tokens take about 170ms, so the speedup is about 2.4x. Only a step that accepts all four drafts yields 5 tokens in 70ms against 250ms, about 3.6x.
 
 Optimal K is usually 3-8 tokens. Too large a K reduces acceptance (error accumulation). Too small a K underutilizes parallelism.
 

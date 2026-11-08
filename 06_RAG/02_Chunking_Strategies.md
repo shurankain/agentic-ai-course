@@ -18,7 +18,7 @@ Chunk size determines how much information each retrieval unit contains. Typical
 
 **Large fragments (1000-2000 tokens)** preserve context and logical coherence. They include topic introductions, explanations, examples, and transitions between ideas. Suitable for exploratory questions. Advantages: full context, logical coherence, fewer reference resolution issues, high recall. Disadvantages: low precision, occupies significant space in the LLM context window, harder for the model to extract a specific answer, risk of "drowning" important information in secondary details.
 
-**Medium fragments (500-800 tokens)** are a practical trade-off for most scenarios. They typically correspond to one or two logical units: a documentation section, a paragraph with explanations, a function with comments. This is the optimum for technical documentation, scientific papers, business documents, and educational content.
+**Medium fragments (500-800 tokens)** are a practical trade-off for most scenarios. They typically correspond to one or two logical units: a documentation section, a paragraph with explanations, a function with comments. This range is a common starting point for business documents and educational content, and the content types below move it, for example up to 1000 tokens for technical documentation and 800-1500 for scientific papers.
 
 ### Theory of Optimal Chunk Size
 
@@ -26,7 +26,7 @@ From an information theory perspective, the optimal chunk size balances utility 
 
 **Factors affecting optimal size:** Technical constraints: the embedding model has a maximum context length, the LLM context window determines how many chunks can be passed, computational cost of processing large fragments. Content characteristics: information density in technical documents requires smaller chunks, sparseness of fiction requires more context, document structure supports splitting into natural fragments. Usage patterns: question types (factoid vs. exploratory), precision vs. recall priority, update frequency.
 
-**Empirical recommendations by content type:** FAQ and Q&A, 200-500 tokens, each question-answer pair is a self-contained unit. Technical documentation: 500-1000 tokens, a section with examples balancing completeness and focus. Scientific papers: 800-1500 tokens, a paragraph or several related paragraphs with logical coherence. Code: 100-500 tokens, a function or method with documentation and syntactic integrity. Legal documents: 500-1000 tokens, a clause or article in full with accuracy and completeness.
+**Starting points by content type, to tune on your own test set:** FAQ and Q&A, 200-500 tokens, each question-answer pair is a self-contained unit. Technical documentation: 500-1000 tokens, a section with examples balancing completeness and focus. Scientific papers: 800-1500 tokens, a paragraph or several related paragraphs with logical coherence. Code: 100-500 tokens, a function or method with documentation and syntactic integrity. Legal documents: 500-1000 tokens, a clause or article in full with accuracy and completeness.
 
 ### Fragment Overlap
 
@@ -172,7 +172,7 @@ Each chunk is a structured object: the text plus metadata that improves retrieva
 
 Chunking is a critical RAG system component that directly affects quality. Incorrect chunking can render even the best embedding model and generator useless.
 
-**Core principles:** There is no universal solution, balance precision and context (small chunks for precision, large for context, medium as a trade-off), overlap is mandatory (10-20% overlap prevents information loss at boundaries), semantic integrity (chunk boundaries should align with logical text boundaries), metadata is critical (preserve hierarchy, content type, dates, authors).
+**Core principles:** There is no universal solution, balance precision and context (small chunks for precision, large for context, medium as a trade-off), overlap where boundaries are arbitrary (10-20% keeps an explanation from being cut at a chunk boundary, while lists and clause-based legal splits need little because their structure keeps units whole), semantic integrity (chunk boundaries should align with logical text boundaries), metadata is critical (preserve hierarchy, content type, dates, authors).
 
 **Strategy selection matrix:** Technical documentation: Structure-based (Markdown/HTML), 500-1000 tokens, by level 2-3 headings. FAQ, Q&A: Pair-based splitting, 200-500 tokens, question+answer as a unit. Scientific papers: Structure-based + semantic, 800-1500 tokens, by IMRAD sections. Legal documents: Structure-based by articles, 500-1000 tokens, clause with all subclauses. Code: AST-based, 100-500 tokens, function with docstring. Correspondence/chats: Thread-based, 300-800 tokens, grouping related messages. Arbitrary text: Recursive, 500-1000 tokens, paragraphs with 15% overlap.
 

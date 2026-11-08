@@ -21,7 +21,7 @@ In practice, these assumptions are violated.
 
 ## Elo Ratings for Models and Responses
 
-**Elo in the LLM arena:** Chatbot Arena by LMSYS uses Elo for its leaderboard. Two responses from different models are shown for a single prompt, the annotator selects the better one, and ratings are updated.
+**Elo in the LLM arena:** Chatbot Arena, the crowdsourced leaderboard LMSYS opened in 2023, showed voters two responses from different models for a single prompt and asked them to pick the better one. It first ranked models with online Elo updates. In December 2023 it switched to fitting a Bradley-Terry model to all votes at once: the fit assumes each model's strength stays fixed, so the order of the votes no longer matters, and it gave more stable ratings with confidence intervals (Chiang, Li, Gonzalez, and Stoica, "Chatbot Arena: New models & Elo system update", LMSYS blog, December 7, 2023).
 
 Update formula: new rating = old + K x (actual outcome - expected outcome). K (typically 16-32) determines the rate of rating change.
 

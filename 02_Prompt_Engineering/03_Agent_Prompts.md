@@ -116,24 +116,20 @@ A good tool description answers: what exactly does it do? when should it be used
 
 ### Research: Which Descriptions Work Best
 
-Empirical research has identified key patterns.
-
 **Components of an Effective Description**
 
-A tool description should contain four critical elements:
+A tool description should contain four elements:
 
-- Name (accounts for ~15% of variance): search_products is better than sp_query
-- Brief description (~35% of variance): "Searches product catalog by keywords"
-- Parameters with types (~25%): query: string, limit: int (default=10)
-- Usage examples (~25%): search_products("red shoes", limit=5)
+- Name: search_products is better than sp_query
+- Brief description: "Searches product catalog by keywords"
+- Parameters with types: query: string, limit: int (default=10)
+- Usage examples: search_products("red shoes", limit=5)
+
+The description text carries the most weight. In controlled experiments on seven models, the semantic match between a query and a tool's metadata was the strongest driver of which tool a model picked, and small edits to a description shifted the choice (Blankenstein et al., "BiasBusters: Uncovering and Mitigating Tool Selection Bias in Large Language Models", ICLR 2026, arXiv 2510.00307). How much each element adds for your model and tools is a measurement: remove one element at a time and compare tool-selection accuracy on a labeled test set.
 
 **Description Length and Accuracy**
 
-The relationship is non-linear, a "sweet spot" exists:
-
-- Too short (fewer than 50 tokens): insufficient information, accuracy ~60%
-- Optimal (100-200 tokens): balance of informativeness and compactness, accuracy ~88-90%
-- Too long (more than 300 tokens): diminishing returns effect, accuracy drops to ~85%
+On the MetaTool benchmark, tools with longer, more detailed descriptions were selected correctly more often, an observational pattern across its tools rather than a controlled test (Huang et al., ICLR 2024, arXiv 2310.03128). Every description is also paid for in tokens on every call, so find where added length stops paying by testing two or three lengths on the same test set.
 
 **Negative Examples Improve Selection**
 

@@ -20,7 +20,7 @@ Model behavior: hallucinations, ignoring instructions, undesirable tone, excessi
 
 ## Debugging Toolkit
 
-Prompt Playground: an interactive environment for experimentation. Rapid iteration of wording, result comparison, edge case testing. Fixing the seed for reproducibility is critical.
+Prompt Playground: an interactive environment for experimentation. Rapid iteration of wording, result comparison, edge case testing. Compare variants over repeated runs, because output varies between runs even at temperature 0.
 
 Trace Viewer visualizes the full request path: from input through retrieval, prompt formation, model call, post-processing, to response. At each step, input data, output, latency, and metadata are visible.
 
@@ -30,7 +30,7 @@ Dataset Management provides organized storage of test cases with expected result
 
 ## Reproducibility
 
-Non-reproducibility is the main enemy of LLM debugging. Fixing the seed (random seed or temperature=0) makes generation deterministic. If you cannot reproduce the problem, you cannot confirm the fix. However, some providers do not guarantee full determinism even with seed=0.
+Non-reproducibility is the main enemy of LLM debugging. A fixed seed repeats the sampler's random draws, and temperature 0 removes sampling by taking the most likely token at each step, but neither makes hosted output repeatable: serving systems batch requests together, and kernels that are not batch-invariant change the numerics of a request with the load on the server (Thinking Machines Lab, "Defeating Nondeterminism in LLM Inference", September 2025). Reproduce a problem from the logged request with every prompt and parameter, and judge a fix by its failure rate over repeated runs, since one clean output proves little. If you cannot reproduce the problem, you cannot confirm the fix.
 
 State snapshots capture the environment at the time of the problem: model version, prompts, retrieval configuration, vector store state. Allows returning to the problematic state.
 
@@ -144,7 +144,7 @@ When a RAG system gives a wrong answer, the bug can be in any of four stages: re
 
 ## Snapshots, Replay, and Testable Hypotheses
 
-The snapshot mechanism captures system state: timestamp, user input, model, parameters, prompts, response, latency, tokens, errors. The replay mechanism re-executes the request with exactly the same parameters to verify fixes.
+The snapshot mechanism captures system state: timestamp, user input, model, parameters, prompts, response, latency, tokens, errors. The replay mechanism re-executes the request with exactly the same parameters, enough times to compare the failure rate before and after a fix.
 
 An analyzer for RAG problems checks three things: whether any relevant document came back, whether the relevance scores are low against the same baseline of known-good queries, and whether the answer is grounded in the retrieved text, measured as word overlap with the context (a ratio below 0.3 suggests the answer came from somewhere else). Label each failure with its cause and a recommended next step, so the triage is the same every time.
 
@@ -156,7 +156,7 @@ Debug with testable hypotheses. Instead of "the model responds poorly", write "t
 
 - **A structured problem taxonomy accelerates root-cause analysis.** Categorizing issues into infrastructure, integration, prompt, data quality, and model behavior directs investigation to the right layer immediately.
 
-- **Reproducibility requires fixing the seed, capturing full state snapshots, and logging complete prompts.** Without the ability to reproduce a problem, you cannot confirm a fix: version control prompts as strictly as code.
+- **Reproducibility requires full state snapshots and complete logged prompts, because a fixed seed or temperature 0 does not make hosted output repeatable.** Without the ability to reproduce a problem, you cannot confirm a fix: version control prompts as strictly as code, and judge a fix by its failure rate over repeated runs.
 
 - **Hallucination detection requires multiple layers, not a single metric.** Consistency checks across runs, grounding ratio monitoring, semantic contradiction detection, and domain-specific fact validation each catch a different category.
 

@@ -22,7 +22,7 @@ A support system operating in a non-Latin-script language can consume 50-200% mo
 
 Cost is calculated as: input tokens x input price + output tokens x output price (prices are quoted per 1M tokens by most providers).
 
-Output tokens cost about four to eight times as much as input tokens at the major providers in 2025 and 2026, which makes limiting generation length for brief responses especially important.
+Providers price an output token higher than an input token, at a ratio that differs by provider and model and appears on each price list (Module 01, LLM Providers and APIs). That makes limiting generation length for brief responses especially important, since a token cut from the answer saves more than a token cut from the prompt.
 
 **Optimization Strategies:**
 
@@ -153,7 +153,7 @@ Automated Quality Gates prevent deploying changes that degrade quality. Continuo
 
 ## What a Minimal Metrics Layer Tracks
 
-The smallest useful version records four things per call: the model, the input token count, the output token count, and the cost derived from them against a pricing table. Keep input and output separate rather than summing, since output is priced three to six times higher and a total hides which side is driving the bill.
+The smallest useful version records four things per call: the model, the input token count, the output token count, and the cost derived from them against a pricing table. Keep input and output separate rather than summing, since output is priced higher per token and a total hides which side is driving the bill.
 
 Aggregate into six numbers: calls, total tokens, mean input tokens, mean output tokens, total cost, and mean cost per call. Mean input tokens is the one that moves first when a prompt template changes or context injection grows, so it is worth watching even when the total looks flat.
 

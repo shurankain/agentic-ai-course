@@ -54,13 +54,13 @@ The main reason for the limitation is architectural. The Self-Attention mechanis
 
 What does this mean? For each token, the model must compute "attention" to all other tokens. At 1,000 tokens, that is one million operations. At 10,000: already 100 million. At 100,000: 10 billion.
 
-Memory also grows quadratically. The attention matrix has size nxn, where n is the sequence length. At 128K tokens with 32-bit numbers, the attention matrix alone requires approximately 64 GB of memory. And that is for a single layer: the model has dozens.
+Memory also grows quadratically when the attention matrix is stored in full. The matrix has size nxn, where n is the sequence length. At 128K tokens with 32-bit numbers, the matrix for a single attention head requires approximately 64 GB of memory, and each layer has dozens of heads. Flash Attention computes attention in tiles without storing the matrix, so its memory grows linearly with the sequence while the computation stays quadratic (Dao et al., arXiv 2205.14135, 2022).
 
 ### KV-Cache: Linear but Significant Memory
 
 During text generation, the model caches Key and Value tensors for all processed tokens. This avoids recomputing them at every generation step.
 
-The KV-cache size grows linearly with context length, but the coefficient is substantial. For a model with 96 layers, 96 attention heads, and a dimension of 128 per head, the cache for 128K tokens can consume tens of gigabytes of GPU memory.
+The KV-cache size grows linearly with context length, but the coefficient is substantial. A model with 96 layers, 96 attention heads, and a dimension of 128 per head, the shape of GPT-3, caches 2 x 96 x 96 x 128 numbers for each token, about 2.4 million across keys and values. In FP16 that is about 4.7 MB per token, so the cache for 128K tokens takes about 600 GB of GPU memory for a single sequence. Sharing keys and values among 8 groups of heads, as grouped-query attention does (below), would cut it to about 50 GB.
 
 This creates a practical ceiling: even if the model can algorithmically handle a long context, GPU memory may run out first.
 
@@ -84,7 +84,7 @@ Against DeepSeek's earlier dense 67B model, the DeepSeek-V2 report measured a KV
 
 Longer context = more computation = longer processing = higher cost.
 
-When context doubles, processing cost increases roughly 4x (due to quadratic complexity). LLM providers factor this into their pricing.
+Doubling the context more than doubles the computation, though it does not quadruple it. Only the attention scores grow with the square of the length. The projections and feed-forward layers, which hold most of the parameters, grow linearly, and they dominate the compute per token until the context reaches about twelve times the model's hidden dimension (Kaplan et al., arXiv 2001.08361, 2020, Section 2.1). Providers bill per token, and some raise the per-token rate for a whole request once it passes a length threshold (Module 01, LLM Providers and APIs).
 
 For users, this means a direct dependency: loading an entire book and asking a question about it can cost tens of times more than loading only the relevant chapters.
 
@@ -104,7 +104,7 @@ This phenomenon is not unique to LLMs: it mirrors well-studied effects from cogn
 
 **Recency Effect**: Recent information is also remembered well, as it is still in "working memory" and has not been displaced by subsequent information.
 
-**The Middle**: Information in the middle competes with both the initial material (proactive interference) and subsequent material (retroactive interference). The result. It is remembered worst of all.
+**The Middle**: Information in the middle competes with both the initial material (proactive interference) and subsequent material (retroactive interference), so it is remembered worst of all.
 
 In LLMs the mechanism is different, but the effect is similar:
 - **Positional embeddings**: The model is trained on specific patterns. The beginning of the sequence has a characteristic "attention profile," as does the end.
@@ -153,7 +153,7 @@ This is a good trade-off for tasks like document classification or question answ
 
 Traditional positional encodings are fixed: the model is trained on sequences of a specific length and extrapolates poorly to longer ones.
 
-**RoPE (Rotary Position Embedding)** solves this problem through vector rotation. The relative position between tokens is encoded as a rotation angle. This allows a model trained on 4K tokens to work with 16K or even 32K, with some quality loss, but without catastrophic failure.
+**RoPE (Rotary Position Embedding)** encodes the relative position between tokens as a rotation angle. On its own it also extrapolates poorly: Chen et al. found that positions past the trained window can produce catastrophically high attention scores. Their position interpolation rescales positions into the trained range, and with about 1,000 fine-tuning steps it extended LLaMA models from 2,048 to 32,768 tokens (Chen et al., arXiv 2306.15595, 2023). Later rescaling methods such as YaRN needed less fine-tuning data (Peng et al., arXiv 2309.00071, 2023).
 
 **ALiBi (Attention with Linear Biases)** adds a simple linear penalty based on distance between tokens. The farther apart the tokens, the less "attention" they receive. An elegant solution that does not require positional embeddings at all.
 

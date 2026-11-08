@@ -2,7 +2,7 @@
 
 ## Evolution: from Prompt Engineering to Context Engineering
 
-In 2025, Andrej Karpathy proposed the term **Context Engineering**, which was quickly adopted by the industry as a more accurate description of working with LLMs. Harrison Chase (CEO of LangChain) formalized the shift further: "When agents mess up, they mess up because they don't have the right context; when they succeed, they succeed because they have the right context."
+In June 2025, Shopify's CEO Tobi Lütke wrote that he preferred the term **Context Engineering** to prompt engineering, and Andrej Karpathy endorsed it about a week later. The industry quickly adopted it as a more accurate description of working with LLMs. Harrison Chase, CEO of LangChain, argued in "The rise of 'context engineering'" (LangChain blog, June 23, 2025) that when an agent fails, either the model was not good enough or it was not given the context it needed, and that "more often than not (especially as the models get better)" the cause is the second.
 
 The new name tracks a shift in where failures come from. Many agent failures trace to what the model was given: missing facts, irrelevant documents, stale state, badly ordered instructions. The harness around a model matters too, and its effect has to be measured against rerun noise: in one 2026 study, swapping the harness around the same model flipped about as many tasks as rerunning an unchanged configuration, while cost per task varied up to threefold (Module 11, Metrics and Benchmarks).
 
@@ -43,7 +43,7 @@ The effect does not wait for long contexts. With 20 retrieved documents, about 4
 
 ## Four Context Engineering Strategies
 
-Karpathy and his followers identified four core context management strategies: **WSCI** (Write, Select, Compress, Isolate).
+Lance Martin of LangChain grouped context management strategies into four buckets: write, select, compress, and isolate ("Context Engineering for Agents", LangChain blog, June 2025). This lesson abbreviates them as **WSCI**.
 
 ### 1. WRITE, Persisting Outside the Context
 
@@ -194,7 +194,7 @@ Agentic search: the agent reasons about what information it needs, formulates ta
 
 This is the SELECT strategy elevated from a pipeline component to an agent capability. Examples: Perplexity's search agent, OpenAI's deep research, Claude's web search integration, all implement agentic search patterns.
 
-## Karpathy's Context Hierarchy
+## A Four-Level Context Hierarchy
 
 A practical framework for thinking about the four levels of context that an agent manages, each with different update frequencies and management strategies. The table below organizes these levels from the most stable (system prompt, changed only at deployment) to the most dynamic (agent memory, accumulated across sessions). Recognizing which level a piece of information belongs to determines how it should be cached, compressed, and persisted.
 

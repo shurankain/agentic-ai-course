@@ -54,7 +54,7 @@ The convenience hides two choices that decide the guarantee. One is the mechanis
 
 **Prompt engineering** asks the model to return JSON with specific fields and a format example. Problems: the model wraps JSON in markdown blocks, adds preambles, uses single quotes, forgets brackets, adds comments. The solution is a response cleaning layer (remove markdown, extract JSON, parse). How often it succeeds depends on the model and the format, so measure the parse failure rate on your own traffic, and the cleaning code stays fragile. For prototypes and non-critical experiments.
 
-**JSON Mode** guarantees valid JSON: decoding keeps brackets, quotes, and commas valid. In OpenAI's API it is a response format setting. Syntax is guaranteed, but not structure: it could be {"random": "stuff"} instead of {"name": "John"}. For cases with flexible data schemas, such as extracting arbitrary facts.
+**JSON Mode** guarantees valid JSON unless the reply hits the token limit: decoding keeps brackets, quotes, and commas valid. In OpenAI's API it is a response format setting. Syntax is guaranteed, but not structure: it could be {"random": "stuff"} instead of {"name": "John"}. For cases with flexible data schemas, such as extracting arbitrary facts.
 
 **Function Calling** describes an exact JSON Schema: fields, types, required properties, descriptions. The model "calls a function" with the required arguments, and you intercept them. For example, for an invoice: invoiceNumber (string), vendorName (string), totalAmount (number), currency (string), dueDate (ISO string). The model must return exactly these fields. If information is unavailable, it returns null, and the structure is preserved. For integrations with databases, APIs, and financial systems.
 
@@ -69,7 +69,7 @@ Providers and serving stacks produce structured output through four mechanisms, 
 | **Constrained decoding in your own serving stack** | A finite-state machine or grammar masks invalid tokens during sampling | Syntax and schema, also regular expressions and grammars | Outlines with vLLM, Hugging Face Transformers, or llama.cpp |
 | **Template-based generation** | A template interleaves fixed text with constrained slots | Syntax and the template's structure | Microsoft's Guidance |
 
-A native mode can add latency the first time it sees a schema: OpenAI's launch notes said a new schema was processed on its first request and later requests ran without the penalty, so warm up the schemas you use before traffic arrives.
+A native mode can add latency the first time it sees a schema. OpenAI's launch notes said a new schema was processed on its first request, which took under 10 seconds for typical schemas and up to a minute for complex ones, and that later requests ran without the penalty (OpenAI, "Introducing Structured Outputs in the API", August 6, 2024). Warm up the schemas you use before traffic arrives.
 
 **Recommendation:** For API-based systems, use the provider's native structured-output mode where it exists and a forced tool call where it does not. For self-hosted models, constrained decoding in the serving stack gives the same structural guarantee without vendor dependency, within the subset of JSON Schema the engine supports (Module 07, Python Engineering for AI Systems, gives a benchmark of that coverage). Every mechanism guarantees structure at most and none guarantees semantic correctness, so validation remains your responsibility.
 
@@ -81,7 +81,7 @@ Beyond provider APIs, three open-source libraries show the main approaches to st
 
 **Instructor**: wraps any LLM provider with Pydantic schema validation and automatic retry on validation failure. Define a Pydantic model, call the LLM, get a validated object or an automatic retry with the validation error as feedback. Minimal setup, excellent for prototyping and development.
 
-**BAML** (Boundary AI Markup Language): compile-time contracts for structured output. Schema violations are caught before deployment, not at runtime. Generates client code in multiple languages (Python, TypeScript, Ruby). For production systems where a runtime parsing failure is unacceptable.
+**BAML** (from BoundaryML): a language for declaring LLM functions with typed inputs and outputs, compiled into client code for Python, TypeScript, and other languages. The compiler and the generated types catch contract mismatches in your own code before deployment. The model's reply is still parsed at runtime, by a lenient parser that repairs common JSON defects such as trailing commas and coerces the reply to the declared type, and a reply it cannot coerce raises a validation error the calling code has to handle. For production systems that want typed contracts shared across languages.
 
 **Outlines**: constrained decoding via finite state machine, running directly on the inference server (vLLM, HuggingFace). Guarantees valid output at the token level with zero retry overhead. Best for cost-critical self-hosted inference where every wasted token matters.
 

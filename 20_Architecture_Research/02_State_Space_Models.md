@@ -22,9 +22,9 @@ To work with sequences we discretize over time: h_k equals A_bar times h_{k-1} p
 
 Recurrent computation: To obtain y_n you only need h_{n-1} and x_n, O(N) operations regardless of history length.
 
-Convolutional computation: An SSM can be equivalently represented as a convolution where the output is the convolution of the input with a kernel K defined by the sequence CB, CAB, CA^2B, and so on. The convolution is computed via FFT in O(n log n), subquadratic.
+Convolutional computation: When A, B, and C are the same at every step, which makes the SSM linear time-invariant, it can be equivalently represented as a convolution where the output is the convolution of the input with a kernel K defined by the sequence CB, CAB, CA^2B, and so on. The convolution is computed via FFT in O(n log n), subquadratic.
 
-Dual nature: An SSM can be used recurrently for inference (linear time, constant memory) or convolutionally for training (parallel across sequence). This is the "best of both worlds": parallel training like Transformer, efficient inference like RNN.
+Dual nature: A time-invariant SSM can be used recurrently for inference (linear time, constant memory) or convolutionally for training (parallel across the sequence). S4 and the structured SSMs before Mamba worked this way, training in parallel like a Transformer and generating like an RNN. Mamba's input-dependent parameters break the time invariance and with it the convolution, so Mamba trains with a parallel scan instead (see Performance optimization below).
 
 ### What is lost compared to attention?
 
@@ -38,13 +38,13 @@ Position-specific patterns: Attention easily learns "if X is at position 3, then
 
 ### S4: Structured State Spaces
 
-S4 (2022) from Stanford was the first SSM competing with Transformer on long sequences.
+S4 (2021) from Stanford was the first SSM competing with Transformer on long sequences.
 
 The HiPPO problem: How to initialize the matrix A so the system "remembers" history? Random initialization does not work, gradients vanish or explode.
 
-HiPPO (High-order Polynomial Projection Operator): A special structure for matrix A based on Legendre polynomials. Elements are defined by a formula depending on indices n and k: a negative product of square roots for n greater than k, n+1 for the diagonal, zero for n less than k. This special structure forces h(t) to approximate the Legendre polynomial coefficients of the history, optimal compression.
+HiPPO (High-order Polynomial Projection Operator): A special structure for matrix A based on Legendre polynomials. Elements are defined by a formula depending on indices n and k: minus the square root of (2n+1)(2k+1) for n greater than k, minus (n+1) on the diagonal, and zero for n less than k. This special structure forces h(t) to approximate the Legendre polynomial coefficients of the history, optimal compression.
 
-Diagonalization: S4 works with diagonalized A equal to V times Lambda times V inverse. The recurrent update simplifies: h_k equals (Lambda plus Delta B) times h_{k-1} plus Delta B times x_k. The diagonal structure enables efficient computation of the convolutional kernel K via FFT.
+Normal plus low-rank structure: A diagonal A would make the kernel cheap to compute, but the HiPPO matrix cannot be diagonalized stably, because its eigenvector matrix has entries that grow exponentially with the state size N. S4 instead writes A as a normal matrix minus a rank-1 term, which a unitary change of basis turns into a diagonal matrix plus a low-rank correction. It computes the kernel K in the frequency domain, evaluating its generating function at the roots of unity with the Woodbury identity and a Cauchy kernel, and recovers K with an inverse FFT, at close to linear cost in N plus the sequence length. The recurrent update stays the discretized one above, with A_bar from the bilinear transform, at O(N) per step (Gu, Goel, and Re, ICLR 2022, arXiv 2111.00396). Purely diagonal state matrices came a few months later: with a suitable initialization they matched S4 on Long Range Arena and speech classification (Gupta, Gu, and Berant, arXiv 2203.14343, and S4D, Gu et al., arXiv 2206.11893), and Mamba uses a diagonal A.
 
 S4 results (2021): state-of-the-art on Long Range Arena at publication (sequences up to 16K), and close to Transformers on language modeling at linear complexity.
 
@@ -66,7 +66,7 @@ Why this matters: Consider the task "The capital of France is [answer]". The mod
 
 The Selective Scan algorithm: At each step it computes input-dependent parameters via linear projections and softplus, then discretizes the continuous parameters (A_bar as the exponential of the product of delta and diagonal A, B_bar as the product of delta and B), and then performs a recurrent hidden state update (h is multiplied by A_bar plus B_bar times the current input). The final output is the dot product of C and the updated state h.
 
-Performance optimization: A naive implementation of selective scan does not parallelize due to sequential step dependencies. Mamba addresses this through kernel fusion (combining all operations into a single CUDA kernel to minimize memory access overhead), recomputation (recomputing intermediate activations in the backward pass instead of storing them to save memory), and hardware-aware memory layout (placing data in an optimal order for efficient GPU access).
+Performance optimization: Input-dependent parameters rule out the convolution, and a naive recurrence runs one step at a time while writing the expanded state, batch x length x channels x N values, to GPU memory. Mamba combines three classical techniques. A work-efficient parallel scan computes the linear recurrence in parallel across the sequence. Kernel fusion loads the parameters into fast on-chip SRAM, performs the discretization and the scan there, and writes only the outputs back to high-bandwidth memory. Recomputation rebuilds the intermediate states in the backward pass instead of storing them, and with all three the fused layer has the same memory requirements as an optimized Transformer implementation with FlashAttention (Gu and Dao, arXiv 2312.00752, Section 3.3).
 
 Result: Mamba-3B outperformed Transformers of its size and matched Transformers twice its size in pretraining and downstream evaluation, with 5 times the generation throughput of a similar-size Transformer (Gu and Dao, 2023).
 
@@ -106,13 +106,13 @@ Research shows that SSMs underperform Transformer on tasks requiring precise ret
 
 ### Jamba: SSM + Attention
 
-Jamba (2024) from AI21 is the first production-ready hybrid model.
+AI21 released Jamba in March 2024 and announced it as the first production-grade model built on Mamba, meaning a hybrid at the scale of production LLMs. The released base model had no instruction tuning or alignment.
 
-Architectural features: Jamba uses a 4:1 ratio between Mamba and Attention layers: for every four Mamba layers there is one Attention layer. The model additionally integrates Expert mixture (MoE) for capacity scaling: the total parameter count is 52B, but only 12B are active at any given time. The repeating block structure: four sequential Mamba layers, then one Attention layer, and the block concludes with an MoE module.
+Architectural features: Jamba stacks four blocks of eight layers, and each block holds one attention layer and seven Mamba layers, a 1:7 ratio of attention to Mamba that AI21's ablations found the most compute-efficient among the best-performing variants. Every layer ends in an MLP, and in every other layer that MLP is a mixture of experts with 16 experts and the top 2 active per token, which gives the model 52B parameters in total and 12B active per token (Lieber et al., arXiv 2403.19887).
 
 How the components combine: Mamba layers efficiently process "background" information and long sequences with linear complexity, Attention layers focus on critical data points (entities, relationships) where precise retrieval is required, MoE modules add model capacity without proportional increase in computational cost since only a subset of experts is activated.
 
-Results: 256K context with quality comparable to Mixtral at lower compute.
+Results: a 256K-token context, quality comparable to Mixtral 8x7B on standard benchmarks with a similar count of active parameters, 12B against Mixtral's 12.9B, and about three times Mixtral's throughput on long contexts, since the Mamba layers keep no KV cache (Lieber et al., arXiv 2403.19887).
 
 ### StripedHyena
 
@@ -176,7 +176,7 @@ Google DeepMind introduced Griffin and Hawk (2024) as hybrid architectures that 
 
 **Griffin** adds local attention windows (typically 1024 tokens) to the recurrent backbone. This addresses the retrieval weakness of pure recurrent models while keeping the overall complexity sub-quadratic.
 
-**Key finding:** Griffin matched Transformer quality on language modeling benchmarks at sizes up to 14B parameters while being more efficient on long sequences, and Griffin 7B and 14B matched Llama-2 after training on over six times fewer tokens (De et al., arXiv 2402.19427). The local attention windows are sufficient for most retrieval needs: global attention is rarely necessary.
+**Key finding:** Griffin matched Transformer quality on language modeling benchmarks at sizes up to 14B parameters while being more efficient on long sequences, and Griffin 7B and 14B matched Llama-2 after training on over six times fewer tokens (De et al., arXiv 2402.19427). Exact retrieval was the exception. Evaluated as pre-trained models without fine-tuning, Hawk and Griffin did worse than Transformers on copying and exact-retrieval tasks, and Griffin solved a phonebook lookup only while the phonebook fit inside its 1,024-token local attention window. Beyond that length its accuracy fell.
 
 ### RWKV-6: Evolution and Community
 
@@ -184,7 +184,7 @@ RWKV-6 (2024) brought significant improvements over RWKV-5:
 
 **Data-dependent decay:** The "forgetting" mechanism adapts based on input content, similar to Mamba's selective mechanism. Important information is retained longer, irrelevant information decays faster.
 
-**Eagle and Finch variants:** Expanded state capacity and added multi-scale processing: different parts of the state operate at different temporal resolutions.
+**Eagle and Finch:** One paper introduced both, as successive versions. Eagle is RWKV-5, which replaced RWKV-4's vector-valued state with multi-headed matrix-valued states whose rows each decay at their own learned rate, so different parts of the state keep information for different lengths of time. Finch is RWKV-6, which made those decay rates and the token shift depend on the input (Peng et al., arXiv 2404.05892).
 
 **Community:** RWKV is developed as an open-source project. The Eagle and Finch paper introduced a multilingual training corpus of 1.12 trillion tokens alongside the models (Peng et al., arXiv 2404.05892), and RWKV-7 "Goose" followed in March 2025 (Peng et al., arXiv 2503.14456).
 
@@ -222,7 +222,7 @@ Scaling Laws (Module 01, Scaling Laws): SSMs have different scaling properties. 
 
 Quadratic complexity of attention is a fundamental limitation. For long sequences, alternatives are needed.
 
-SSMs offer linear complexity through recurrent state updates. Training is parallel (convolution), inference is sequential (RNN).
+SSMs offer linear complexity through recurrent state updates. Training runs in parallel, as a convolution for time-invariant SSMs such as S4 and as a parallel scan for Mamba, and inference is sequential like an RNN.
 
 Mamba made SSMs competitive thanks to input-dependent parameters (selectivity). The model "chooses" what to remember.
 

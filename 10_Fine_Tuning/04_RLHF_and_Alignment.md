@@ -80,7 +80,7 @@ DPO is less flexible than RLHF with an explicit Reward Model.
 
 **SimPO** removes the reference model, adding length normalization and margin-based loss.
 
-**GRPO (Group Relative Policy Optimization)** eliminates both the reward model and value model from the RLHF pipeline. Instead of training a separate reward model, GRPO samples K outputs from the current policy and uses group-relative advantages as the reward signal. The full mechanism and its significance, including the R1-Zero emergent reasoning breakthrough, are covered in Module 10, RLHF Alternatives. GRPO's key insight: reasoning can emerge from pure RL without supervised reasoning traces.
+**GRPO (Group Relative Policy Optimization)** removes the value model, PPO's critic, from the RL stage. For each prompt it samples K outputs from the current policy, scores each one, and normalizes each score against the group's mean and standard deviation to get that output's advantage, so the group stands in for the critic's baseline. Every output still needs a reward: DeepSeekMath, the paper that introduced GRPO, trained a reward model (Shao et al., arXiv 2402.03300, February 2024), and DeepSeek-R1-Zero used rule-based accuracy and format rewards (DeepSeek-AI, arXiv 2501.12948, January 2025). R1-Zero also showed that reasoning can emerge from pure RL without supervised reasoning traces. Module 10, RLHF Alternatives covers the mechanism and the R1-Zero results.
 
 ## RLAIF: AI as Annotator
 
@@ -102,6 +102,6 @@ DPO simplifies RLHF by eliminating the need for a separate RM and RL.
 
 DPO alternatives expand the toolkit: ORPO, KTO, IPO, SimPO, GRPO.
 
-GRPO (DeepSeek R1) eliminated the reward and value models from RL training, and demonstrated that reasoning can emerge from pure RL without supervised reasoning demonstrations.
+GRPO, introduced in DeepSeekMath in 2024, drops PPO's value model and uses a group of sampled outputs as the baseline. Each output still needs a reward, from a reward model or a rule-based verifier. With rule-based rewards, DeepSeek-R1-Zero showed that reasoning can emerge from pure RL without supervised reasoning demonstrations.
 
 RLAIF scales the process by replacing humans with AI.

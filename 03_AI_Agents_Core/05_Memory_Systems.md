@@ -4,8 +4,6 @@ Memory is what transforms a set of isolated interactions into a coherent experie
 
 Imagine an assistant that asks your name every day, does not remember your preferences, and repeats the same mistakes. Formally it functions, but its usefulness is minimal. Now imagine an assistant that remembers the context of your projects, knows your preferences, learns from its mistakes, and accumulates expertise. The difference is memory.
 
-This chapter covers how to build a memory system for an AI agent that enables it to retain context, learn from experience, and personalize interactions.
-
 ---
 
 ## Types of Memory
@@ -120,7 +118,7 @@ Choosing the right storage backend depends on scale, access patterns, and infras
 
 ---
 
-## Letta: From MemGPT Concept to Production Memory
+## Letta, Mem0, Zep, and Other Memory Designs
 
 The MemGPT concept described above was influential but saw limited direct adoption. **Letta** is its production evolution, a platform that takes the core ideas (self-directed memory, tiered storage, tool-based operations) and makes them work at scale.
 

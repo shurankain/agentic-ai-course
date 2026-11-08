@@ -203,7 +203,9 @@ Models like o1 use inference-time compute to improve reasoning. Internally, this
 
 PRM can be viewed as an explicit, separate model for what o1-style models do implicitly. The advantage of an explicit PRM is interpretability and controllability.
 
-### Reasoning Models and PRM Training (2024-2025)
+---
+
+## Reasoning Models and PRM Training (2024-2025)
 
 Reasoning models released in 2024 and 2025 complicated the case for process rewards in training. OpenAI did not disclose how its o-series models were trained, and DeepSeek's R1 report described training without any learned process reward model.
 
@@ -215,15 +217,15 @@ Reasoning models released in 2024 and 2025 complicated the case for process rewa
 
 **Practical decision framework:**
 
-Choosing between programmatic verification, trajectory comparison, and neural PRMs requires matching the approach to the domain's characteristics. The following framework provides concrete selection criteria based on verifiability, budget, and the nature of the reasoning being evaluated.
+Programmatic verifiers and neural PRMs supply rewards. GRPO-style training compares each sampled output with the rest of its group using a reward that a verifier, a PRM, or another learned model assigns, so every GRPO setup still needs a reward source. The framework below matches each option to the domain's verifiability, the budget, and the nature of the reasoning being evaluated.
 
 | Approach | Best For | Advantages | Limitations |
 |----------|----------|------------|-------------|
-| **Programmatic verification** | Math, code, logic, formal proofs | Perfect accuracy, no reward bias, scales cheaply | Only works for verifiable domains |
-| **GRPO-style trajectory comparison** | General reasoning, open-ended tasks | No separate reward model needed, captures emergent reasoning patterns | Requires sampling many trajectories per prompt, high training compute |
+| **Programmatic verification** | Math, code, logic, formal proofs | No learned model to hack, scales cheaply, exact where the checks are complete | Only works for verifiable domains, and weak tests or checks reward wrong answers |
+| **GRPO-style trajectory comparison** | RL training on tasks where every sampled output can be scored | No value model (critic) to train, since the group's average score is the baseline; captures emergent reasoning patterns | Needs a reward for every output: rule checks where they exist, otherwise a learned reward model or a judge that can be hacked; many samples per prompt, high training compute |
 | **Explicit neural PRM** | Nuanced domains (legal, medical, scientific reasoning) | Evaluates subjective reasoning quality, fine-grained step feedback | Expensive to train, requires expert step-level annotations |
 
-**Decision rule:** Start with programmatic verification if your domain allows it. It is the cheapest and most reliable option. Use GRPO when you need general reasoning improvement and can afford the training compute. Reserve explicit PRM for domains where reasoning quality is subjective and cannot be verified programmatically.
+**Decision rule:** Start with programmatic verification if your domain allows it: it is the cheapest reward and as reliable as its checks. Use GRPO when you need general reasoning improvement and can afford the training compute, and give it a reward for every output. On open-ended tasks without rule checks that reward comes from a learned reward model or a judge, with the hacking risk described below: DeepSeekMath, which introduced GRPO, ran it with learned outcome and process reward models (Shao et al., arXiv 2402.03300, February 2024). Reserve explicit PRM for domains where reasoning quality is subjective and cannot be verified programmatically.
 
 ---
 

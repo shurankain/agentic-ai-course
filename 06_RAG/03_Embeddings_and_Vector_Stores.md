@@ -22,7 +22,7 @@ To understand why embeddings work, consider the geometry of the resulting space.
 
 Embeddings are typically compared using cosine similarity rather than Euclidean distance. Cosine similarity computes the angle between vectors via their dot product, normalized by vector lengths. Euclidean distance, by contrast, measures the straight-line geometric distance between points in space.
 
-Reasons for choosing cosine: invariance to magnitude (vector length may vary for technical reasons; cosine ignores it), interpretability (values from -1 to 1, easily understood as an angle between directions), robustness in high dimensions (in high-dimensional spaces, Euclidean distance becomes blurred due to the curse of dimensionality).
+Reasons for choosing cosine: invariance to magnitude (vector length may vary for technical reasons; cosine ignores it) and interpretability (values from -1 to 1, easily understood as an angle between directions). For vectors normalized to unit length, as many embedding models return them, cosine similarity, dot product, and Euclidean distance rank neighbors in the same order, because the squared Euclidean distance between two unit vectors equals 2 minus twice their cosine. The measure matters only for vectors that are not normalized, and then the one to use is the measure the model card names.
 
 Properties of the embedding space include clustering (semantically similar texts group together), analogies (vector arithmetic such as "King - man + woman = Queen"), and hierarchies (general concepts at the center, specific ones at the periphery).
 
@@ -226,7 +226,7 @@ It is important to define an invalidation strategy. When documents are updated, 
 
 **Memory usage**: memory consumed by the index. Determines infrastructure cost.
 
-**Recall**: the fraction of truly relevant documents among those retrieved. Measured on a test set with known answers.
+**Recall**: the fraction of the truly relevant documents that appear among those retrieved. Measured on a test set with known answers.
 
 ### Quality Metrics
 

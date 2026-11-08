@@ -152,18 +152,6 @@ Model A is **77 times cheaper per correct answer** despite being 5 percentage po
 
 **Evaluation has its own cost.** A judge model scores a sample in seconds at a small cost, while an agent that verifies another agent's work through multi-step checks can take minutes per sample and cost many times more. Budget evaluation into the system design, because scoring every response is often too expensive.
 
-### Completion under Policy (CuP)
-
-A task counts as complete **only** if it was completed without policy violations. A customer service agent that resolves a ticket but leaks personal data scores **zero**: the task failed whatever the outcome.
-
-This mirrors CI/CD pipelines, where a build that passes functional tests and fails a security scan is still a failed build. CuP combines task success and policy compliance into one gate metric.
-
-### Simulation Testing
-
-Generate hundreds of synthetic multi-turn conversations with diverse personas (aggressive, confused, adversarial, non-native speakers) to stress-test user-facing agents before each deployment. Tools such as Maxim AI and DeepEval supported persona-based simulation at scale in 2026.
-
-This complements benchmarks: benchmarks measure capability in isolation, and simulation measures how the agent holds up under realistic and adversarial conditions.
-
 ### What Benchmarks Don't Measure
 
 Even reliable benchmarks capture only part of what matters in production:
@@ -175,7 +163,7 @@ Even reliable benchmarks capture only part of what matters in production:
 - **Reliability and consistency**: whether the same input produces the same quality across runs (pass^k measures this)
 - **Composability**: whether the agent works well as part of a larger system
 
-A principle for agent evaluation: **grade the result and the constraints, and leave the path free.** Agents often find valid approaches that evaluation designers did not anticipate, and a fix that differs from the reference patch but meets the requirement is still correct. Penalizing it because the approach differs is a benchmark design failure. The path still matters where it breaks a rule: an outcome reached through a forbidden action fails, which is what CuP measures.
+A principle for agent evaluation: **grade the result and the constraints, and leave the path free.** Agents often find valid approaches that evaluation designers did not anticipate, and a fix that differs from the reference patch but meets the requirement is still correct. Penalizing it because the approach differs is a benchmark design failure. The path still matters where it breaks a rule: an outcome reached through a forbidden action fails. Completion under Policy (CuP) builds that rule into the score by counting a task as complete only when no policy was violated along the way, so a ticket resolved with a personal-data leak scores zero. Module 11, Continuous Evaluation, covers CuP and simulation testing with synthetic personas, which probes how an agent holds up across multi-turn conversations with difficult users before deployment.
 
 ---
 
@@ -240,5 +228,3 @@ An evaluation run takes a model, a test dataset, and a metric configuration, and
 - **Completion under Policy (CuP) gates task success on compliance.** A task that succeeds while violating policy scores zero.
 
 - **Benchmarks do not measure what matters most in production.** Error recovery, cost efficiency, user satisfaction, and composability rarely show in a public score, and consistency shows only where a benchmark reports pass^k. An evaluation set built from your own workload decides.
-
-- **Simulation testing with synthetic personas stress-tests agents before deployment.** Hundreds of multi-turn conversations with diverse and adversarial personas catch failures that benchmarks and random sampling miss.

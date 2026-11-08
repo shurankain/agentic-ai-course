@@ -133,7 +133,7 @@ A 100B model requires a minimum of 64-128 GPU A100-80GB/H100. 256+ recommended f
 
 **Interleaved 1F1B:** multiple chunks per GPU. Bubble = (p-1)/(m x v). More communication.
 
-**Zero-Bubble:** ZB-H1 splits backward into B (activations) and W (weights), filling bubbles with W computation. ~1% bubble.
+**Zero-Bubble:** splits backward into B, the gradient for the activations, and W, the gradient for the weights, and fills bubbles with W computation. ZB-H1 cuts the 1F1B bubble to about a third at the same peak memory. ZB-H2 removes it in theory by holding about twice the activations, and the paper's automatic schedule with that memory budget, ZB-2p, stayed under a 1% bubble in most settings by the authors' calculation (Qi et al., "Zero Bubble (Almost) Pipeline Parallelism", ICLR 2024, arXiv 2401.10241).
 
 ## Memory Optimization
 
@@ -145,7 +145,7 @@ A 100B model requires a minimum of 64-128 GPU A100-80GB/H100. 256+ recommended f
 
 **Activation Checkpointing:** recomputation during backward instead of storing. Activation memory falls by a factor set by how many layers are checkpointed, at about a third more compute.
 
-**Selective checkpointing:** store what is cheap to compute but expensive for memory (QKV, FFN inputs). Do not store attention scores.
+**Selective checkpointing:** recompute only the attention core, the QK^T scores, softmax, dropout, and attention over V, whose activations are large while their FLOPs per element are low. Store the rest of the layer, such as the QKV projections and FFN inputs, which would cost a large matrix multiplication to rebuild (Korthikanti et al., "Reducing Activation Recomputation in Large Transformer Models", arXiv 2205.05198, 2022).
 
 **CPU Offloading:** offloading activations to CPU RAM. Effective when the PCIe transfer takes less time than the compute it overlaps.
 
@@ -176,13 +176,13 @@ A 100B model requires a minimum of 64-128 GPU A100-80GB/H100. 256+ recommended f
 
 **Communication is the limiting factor.** Profile and optimize collective operations.
 
-**Pipeline schedule is a trade-off.** GPipe is simple but memory-hungry, 1F1B balances, Interleaved minimizes bubble at the cost of communication, Zero-Bubble reaches the limit.
+**Pipeline schedule is a trade-off.** GPipe is simple but memory-hungry, 1F1B balances, Interleaved minimizes bubble at the cost of communication, and zero-bubble schedules cut the 1F1B bubble to a third at the same memory or close to zero with about twice the activation memory.
 
 **Bubble overhead decreases with micro-batches.** Formula (p-1)/m: more micro-batches = less idle time.
 
 **Activation checkpointing is mandatory.** Without it, activations will consume GPU memory. Trade-off: about a third more compute for a large cut in activation memory.
 
-**Selective checkpointing is smarter.** Store what is expensive for memory, cheap to compute.
+**Selective checkpointing recomputes the cheap part.** Recompute what takes much memory and little compute, the attention core, and store the activations that would cost a large matrix multiplication to rebuild.
 
 **Communication-computation overlap is critical.** Bucket AllReduce, prefetching, async operations hide network latency.
 

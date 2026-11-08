@@ -80,11 +80,13 @@ There are four main naming strategies:
 
 **Flat namespace** uses simple names without prefixes, such as read_file, query_db, send_email. This approach is maximally simple and clear but creates a high risk of conflicts when different servers declare tools with identical names.
 
-**Prefix naming with server identifier** adds a unique prefix to each tool. For example, filesystem:read_file, database:query_db. This guarantees name uniqueness since each server has its own namespace. The prefix explicitly indicates the tool's source, which simplifies debugging and system comprehension.
+**Prefix naming with server identifier** adds a unique prefix to each tool. For example, `filesystem__read_file`, `database__query_db`. This guarantees name uniqueness since each server has its own namespace. The prefix explicitly indicates the tool's source, which simplifies debugging and system comprehension.
 
 **Capability-based naming** groups tools by semantic categories using a hierarchical structure: file.read, db.query, email.send. This approach provides logical tool organization regardless of which server provides them. It is useful when multiple servers can offer similar capabilities.
 
 **URI-style** uses full URIs for tool identification, for example mcp://filesystem/tools/read_file. This ensures global uniqueness and extensibility. This allows inclusion of versioning, hosts, and other metadata. This approach is most versatile for large distributed systems.
+
+Whatever the scheme, the name the model sees has to pass the provider's function-name rule. The characters every major function-calling API accepts are ASCII letters, digits, `_`, and `-`, and the length limit differs by provider, so a colon, a dot, or a slash can get the request rejected. A client that uses capability-based or URI-style identifiers keeps them in its routing table and gives the model a mapped name built from that set, such as `filesystem__read_file`. The same mapping covers server tool names that contain a dot, which the MCP specification allows.
 
 ### Multi-Server Architecture
 
@@ -116,9 +118,9 @@ The **Fail** strategy strictly prohibits conflicts, raising an error upon detect
 
 Each tool's priority is computed as a function of several factors. Relevance is determined by semantic similarity between the user's request and the tool description. Quality is assessed through execution success rate and user satisfaction. Cost includes token consumption and computational expenses. Latency reflects the average response time.
 
-An illustrative example weights relevance, quality, and speed equally and leaves cost out. When comparing three data-reading tools, filesystem:read may have high relevance of 0.9 and quality of 0.95 but average speed of 0.8, yielding an overall priority of 0.88. An S3 tool may be slightly less relevant (0.85) with good quality (0.9) but low speed (0.6), resulting in 0.78. An HTTP tool may be less relevant (0.7) with quality of 0.8 but very fast (0.9), achieving 0.80.
+An illustrative example weights relevance, quality, and speed equally and leaves cost out. When comparing three data-reading tools, `filesystem__read` may have high relevance of 0.9 and quality of 0.95 but average speed of 0.8, yielding an overall priority of 0.88. An S3 tool may be slightly less relevant (0.85) with good quality (0.9) but low speed (0.6), resulting in 0.78. An HTTP tool may be less relevant (0.7) with quality of 0.8 but very fast (0.9), achieving 0.80.
 
-A common practical solution is using namespaces. Tool names are augmented with the server identifier: filesystem:read_file, database:read_file. This eliminates ambiguity at the naming level.
+A common practical solution is using namespaces. Tool names are augmented with the server identifier: `filesystem__read_file`, `database__read_file`. This eliminates ambiguity at the naming level.
 
 An alternative approach is dynamic prioritization based on context. The system analyzes the current task, the history of successful invocations of specific tools, and their current latency, selecting the optimal option for each situation.
 
@@ -160,7 +162,7 @@ The control point survives the redesign. A client still decides what reaches the
 
 Language models have context size limitations. With a large number of tools, their descriptions can occupy a significant portion of the context window. A typical tool definition consumes 200-500 tokens (name, description, JSON Schema for parameters). With 100 connected tools, this alone can consume 20,000-50,000 tokens, a significant portion of even a 200K context window, leaving less room for conversation history and resource content.
 
-**Dynamic tool filtering:** The client selects a subset of relevant tools based on the current conversation. Approaches include: keyword matching (the user mentions "database" becomes include SQL tools), semantic similarity (embed the user message and tool descriptions, select top-K matches), or LLM-based routing (a fast, cheap model classifies the query and selects a tool category).
+**Dynamic tool filtering:** The client selects a subset of relevant tools based on the current conversation. Approaches include: keyword matching (if the user mentions "database", include the SQL tools), semantic similarity (embed the user message and tool descriptions, select top-K matches), or LLM-based routing (a fast, cheap model classifies the query and selects a tool category).
 
 **Hierarchical representation:** Instead of exposing hundreds of tools directly, the client presents a meta-tool like `select_toolset(category)` that returns the tools for that category. The model first selects "database tools" or "file tools," then sees only the 5-10 tools in that category. This reduces initial context usage to a few hundred tokens regardless of total tool count.
 

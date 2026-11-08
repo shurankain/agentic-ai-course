@@ -48,11 +48,11 @@ A graph naturally expresses these nonlinear flows. Cycles in the graph allow an 
 
 A key feature of LangGraph is explicit state management. The graph state is a data structure that is passed between nodes and accumulates information as execution progresses. Each node receives the current state, executes its logic, and returns state updates.
 
-This approach makes the system predictable and debuggable. You can save the state at any point and resume execution from the same place. You can inspect the state change history and understand how the system arrived at the current result.
+This approach makes the system inspectable and debuggable. You can save the state at any point and resume execution from the same place. You can inspect the state change history and understand how the system arrived at the current result.
 
 ### Internal Architecture
 
-**State Machine Semantics:** LangGraph implements a formal finite automaton model with five components: a set of states (graph nodes), an event alphabet (edge types), a transition function (conditional edges), an initial state (entry point), and final states (END). This mathematical foundation ensures system predictability and verifiability.
+**Execution model:** LangGraph runs a graph by message passing in discrete super-steps, a model its documentation says was inspired by Google's Pregel. The nodes that receive new state in a step run, in parallel where the graph allows. Their updates are merged into the shared state through reducers, and edges, some of them conditional on that state, choose the nodes for the next step. Execution ends when no node has input left. The node-and-edge structure can be drawn and inspected like a state machine. The state itself is arbitrary data and the nodes call models, so the graph limits which transitions can happen, while the results stay as variable as the models inside it.
 
 **Checkpoint Mechanism:** LangGraph supports a checkpoint mechanism for failure recovery. Each checkpoint contains the current graph state, the active node name, transition history, and a timestamp. Saving occurs automatically after each node execution.
 
@@ -140,7 +140,7 @@ CrewAI is well-suited for content-generation workflows: topic research, article 
 
 ## Semantic Kernel: Enterprise Orchestration from Microsoft
 
-Semantic Kernel is an SDK from Microsoft for integrating AI into enterprise applications, built for production use in enterprise environments. In October 2025 Microsoft named Microsoft Agent Framework its successor, promised critical bug and security fixes for Semantic Kernel for at least a year after Agent Framework's general release in April 2026, and directed most new feature work to Agent Framework. The plugin and function model carried into the new framework; Module 07, Semantic Kernel covers the migration.
+Semantic Kernel is an SDK from Microsoft for integrating AI into enterprise applications, built for production use in enterprise environments. In October 2025 Microsoft named Microsoft Agent Framework its successor, promised to keep fixing critical bugs and security issues in Semantic Kernel for at least a year after Agent Framework's general release, which came in April 2026, and directed most new feature work to Agent Framework (Microsoft Agent Framework blog, "Semantic Kernel and Microsoft Agent Framework", October 2025). The plugin and function model carried into the new framework; Module 07, Semantic Kernel covers the migration.
 
 ### Plugins and Functions
 
@@ -228,7 +228,7 @@ ADK is the natural choice for organizations on Google Cloud, especially when the
 
 Each framework occupies its own niche. The choice depends on the specific requirements of the project.
 
-**LangGraph**: choose when precise coordination and reproducibility are needed. The graph model gives full control over the execution flow, and the LangChain integrations come with it.
+**LangGraph**: choose when precise coordination and checkpointed state you can resume or inspect are needed. The graph model gives full control over the execution flow, and the LangChain integrations come with it.
 
 **OpenAI Agents SDK**: for handoff-based multi-agent systems on OpenAI models. Excellent for customer service, triage, and domain-specialized routing. Simple, production-ready, with built-in guardrails and tracing.
 
@@ -238,7 +238,7 @@ Each framework occupies its own niche. The choice depends on the specific requir
 
 **Google ADK**: for Google Cloud with Gemini models, Google Search grounding, and A2A protocol support.
 
-**AutoGen and Semantic Kernel**: legacy. AutoGen has been archived since October 2026 and receives no fixes, so an AutoGen deployment carries unpatched risk and needs a migration plan. Microsoft's commitment of critical fixes for Semantic Kernel covers at least the year after Agent Framework's April 2026 release. New projects should start with one of the alternatives above.
+**AutoGen and Semantic Kernel**: legacy. AutoGen has been archived since October 2026 and receives no fixes, so an AutoGen deployment carries unpatched risk and needs a migration plan. Semantic Kernel's fixes rest on the minimum window Microsoft promised in October 2025, so read the project's current support statement before counting on them. New projects should start with one of the alternatives above.
 
 **Pydantic AI**: for type-safe Python multi-agent systems with durable execution. From the Pydantic creators. Best when reliability and type checking matter more than the breadth of integrations. Type safety here has two layers: an optional type checker reads the type hints before the code runs, and Pydantic validates inputs and outputs at run time. Both catch malformed data; neither shows that an answer is correct or that the agent may take an action, which still needs domain checks and authorization.
 
@@ -278,7 +278,7 @@ Selecting a framework requires weighing pattern expressiveness, maturity, operat
 
 Frameworks for multi-agent systems accelerate development by providing ready-made solutions for common orchestration, communication, and state management tasks. They also change quickly: between October 2025 and October 2026 Microsoft replaced two of its frameworks with one successor and archived AutoGen, so weigh exit cost alongside features (Module 07, AI Frameworks Overview).
 
-LangGraph offers a graph-oriented approach with explicit state management. It suits complex, nonlinear flows that need reproducibility, and LangChain sells managed deployment for it.
+LangGraph offers a graph-oriented approach with explicit state management. It suits complex, nonlinear flows that need checkpointed state to resume from or inspect, and LangChain sells managed deployment for it.
 
 OpenAI Agents SDK provides a handoff-based model evolved from Swarm, with built-in guardrails and tracing, and fits multi-agent routing on OpenAI models.
 

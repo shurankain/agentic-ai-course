@@ -136,7 +136,7 @@ This integration between prompts and resources creates powerful compositional ca
 
 ### The Uniqueness of the Sampling Mechanism
 
-**Sampling is deprecated as of the 2026-07-28 specification**, with a twelve-month minimum removal window. It remains functional, and new implementations should not adopt it. The suggested migration is to integrate directly with a provider API instead. Read this section to understand existing servers and the design idea, and do not build on it.
+**Sampling was deprecated by the 2026-07-28 specification.** Under the lifecycle that revision introduced, a deprecated feature stays in the specification and keeps working for at least twelve months before it can be removed. That window is for migrating existing servers, and new implementations should not adopt Sampling. The suggested migration is to integrate directly with a provider API instead. Read this section to understand existing servers and the design idea, and do not build on it.
 
 While resources, tools, and prompts follow the "client requests, server responds" model, Sampling reversed it. The server asked the client to perform a language model call, so the server could use AI capabilities without direct access to a model, delegating the reasoning to whoever held the connection.
 
@@ -287,7 +287,7 @@ On public remote servers, this standardized approach replaces the ad-hoc authent
 
 ### Choosing an Authentication Approach
 
-The appropriate authentication mechanism depends on the deployment context: where the server runs, who the clients are, and what compliance constraints apply. Simpler approaches work well for local development, while production remote servers demand standards-based authorization. The following table maps common deployment scenarios to recommended authentication strategies.
+The appropriate authentication mechanism depends on the deployment context: where the server runs, who the clients are, and what compliance constraints apply. Simpler approaches work well for local development and trusted internal networks, while public remote servers demand standards-based authorization. The following table maps common deployment scenarios to recommended authentication strategies.
 
 | Scenario | Recommended | Why |
 |----------|-------------|-----|
@@ -297,7 +297,7 @@ The appropriate authentication mechanism depends on the deployment context: wher
 | Server-to-server (backend services) | OAuth 2.1 client credentials or mTLS | No user interaction; mutual authentication ensures both parties are verified |
 | Enterprise with existing IdP | OAuth 2.1 + third-party authorization server | Reuse Okta, Auth0, or Microsoft Entra ID; centralized policy enforcement |
 
-**Practical rule:** Start with the simplest approach that meets your security requirements. Local development servers do not need OAuth. Production remote servers should always use OAuth 2.1. Reserve mTLS for high-security server-to-server scenarios where certificate management infrastructure already exists.
+**Practical rule:** Start with the simplest approach that meets your security requirements. Local development servers do not need OAuth. Public remote servers should use OAuth 2.1, and an internal remote server that starts on API keys should move to OAuth 2.1 once it needs per-user scopes or serves clients outside the trusted network. Reserve mTLS for high-security server-to-server scenarios where certificate management infrastructure already exists.
 
 ## Component Interaction
 
@@ -306,6 +306,20 @@ The appropriate authentication mechanism depends on the deployment context: wher
 The true power of the MCP component model manifests in composition. Resources can reference each other. Tools can read resources and create new ones. Prompts can include resources and use tool results.
 
 This composability allows building complex integrations from simple primitives. A database server can provide resources for reading the schema, tools for executing queries, and prompts for typical analytical tasks, all within a single conceptual framework.
+
+### Design Recommendations
+
+When designing an MCP server, it is important to properly distribute functionality among components. General recommendations are as follows:
+
+Use resources for static or slowly changing data that can be read multiple times. Configuration, documentation, reference data: these are ideal candidates for resources.
+
+Use tools for operations with side effects or dynamic queries with parameters. Create, update, delete, and complex computations. These belong to the domain of tools.
+
+Use prompts to standardize typical scenarios. If users frequently perform similar tasks, a prompt will save their time and ensure quality.
+
+Sampling is deprecated, so treat this as guidance for maintaining existing servers. Each Sampling call is a request to a language model, which can be slow and costly, and new servers that need a model should call a provider API directly.
+
+## Packaging and Page-Declared Tools
 
 ### Packaging capability: Agent Plugins
 
@@ -333,19 +347,7 @@ Remote MCP puts a tool behind a network service with its own identity and policy
 
 The gain is precision. An agent working through a page reconstructs intent from the DOM, screen coordinates, and screenshots, which costs vision tokens and breaks whenever the markup changes. A declared tool states what the page can do and what arguments it takes, so neither cost applies.
 
-Keep the two straight, because they have different security properties. WebMCP lives beside the page and inherits the user's session, so a tool call runs with whatever the logged-in user can do. Remote MCP is a separate service with its own identity, its own credentials, and its own policy enforcement point. While the browser API remains a community draft outside the W3C standards track, use WebMCP for prototypes and keep production on standardized contracts.
-
-### Design Recommendations
-
-When designing an MCP server, it is important to properly distribute functionality among components. General recommendations are as follows:
-
-Use resources for static or slowly changing data that can be read multiple times. Configuration, documentation, reference data: these are ideal candidates for resources.
-
-Use tools for operations with side effects or dynamic queries with parameters. Create, update, delete, and complex computations. These belong to the domain of tools.
-
-Use prompts to standardize typical scenarios. If users frequently perform similar tasks, a prompt will save their time and ensure quality.
-
-Sampling is deprecated, so treat this as guidance for maintaining existing servers. Each Sampling call is a request to a language model, which can be slow and costly, and new servers that need a model should call a provider API directly.
+Keep the two straight, because they have different security properties. WebMCP lives beside the page and inherits the user's session, so a tool call runs with whatever the logged-in user can do. Remote MCP is a separate service with its own identity, its own credentials, and its own policy enforcement point. A Community Group draft sits outside the W3C standards track, so check where the WebMCP specification stands before depending on it. Until it joins that track, use it for prototypes and keep production on standardized contracts.
 
 ## Lifecycle and Discovery
 

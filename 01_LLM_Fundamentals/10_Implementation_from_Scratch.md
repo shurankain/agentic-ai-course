@@ -104,7 +104,7 @@ The intermediate layer size is typically 4x d_model. For a model with d_model=40
 
 ### SwiGLU
 
-A modern alternative used in LLaMA and PaLM: SwiGLU(x) = (xW₁ ⊙ σ(xW₂))W₃
+A modern alternative used in LLaMA and PaLM: SwiGLU(x) = (Swish(xW₁) ⊙ xW₃)W₂, where Swish(z) is z times σ(z), also called SiLU (Shazeer, "GLU Variants Improve Transformer", arXiv 2002.05202, 2020). Gating with a plain sigmoid, σ(xW₁) ⊙ xW₃, is the original GLU.
 
 Uses three matrices instead of two, but yields better quality.
 
@@ -256,7 +256,8 @@ Select the smallest set of tokens whose cumulative probability is at least p, th
    - Mention numerical stability (subtracting max before softmax)
 
 2. **"What is the complexity of attention?"**
-   - O(n² · d) in both memory and time
+   - O(n² · d) time: n² scores, each a dot product of length d
+   - O(n²) memory for the score matrix when it is stored in full; Flash Attention computes it in tiles and needs only O(n)
    - Where n is the sequence length, d is the dimensionality
    - This is the bottleneck for long contexts
 

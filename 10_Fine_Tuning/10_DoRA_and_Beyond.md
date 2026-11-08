@@ -37,7 +37,7 @@ Paper-reported results on the original LLaMA-7B show DoRA's advantage over stand
 | LLaMA-7B | DoRA (r=16) | 0.43% | 77.5 |
 | LLaMA-7B | DoRA (r=32) | 0.84% | 78.4 |
 
-The table reports no full fine-tuning row for this model. These results show the method's advantage; absolute numbers on modern models (Llama 3.x, Qwen 2.5/3) will differ.
+The table reports no full fine-tuning row for this model. These results show the method's advantage; absolute numbers on later model families will differ.
 
 **When to use:** there is headroom over LoRA, the task requires precise fine-tuning, you are willing to accept a slight increase in compute.
 
@@ -67,7 +67,7 @@ In the GaLore paper, fine-tuning RoBERTa-base on GLUE, GaLore came within 0.4 po
 
 ### When to Choose
 
-The practical decision between LoRA and GaLore depends on deployment requirements and the maturity of tooling needed. The table below highlights the key trade-offs that drive this choice in production settings.
+The practical decision between LoRA and GaLore depends on deployment requirements and training time. The table below highlights the key trade-offs that drive this choice in production settings.
 
 | Criterion | LoRA | GaLore |
 |-----------|------|--------|
@@ -75,7 +75,7 @@ The practical decision between LoRA and GaLore depends on deployment requirement
 | Quality | Good | Slightly better |
 | Simplicity | Simpler | More complex |
 | Multi-task | Easy (swap adapters) | Separate models |
-| Maturity | Production-ready | Research stage |
+| Training time | Shorter | About 6.6 times LoRA's in the GaLore+ measurement above |
 
 ## QA-LoRA: Quantization-Aware LoRA
 
@@ -95,19 +95,19 @@ The practical decision between LoRA and GaLore depends on deployment requirement
 
 Reduces complexity from O(L^2) to approximately O(L).
 
-The Shift Short Attention technique enables fine-tuning on context lengths that would cause out-of-memory errors with full attention. In the paper, LongLoRA extended Llama 2 7B from a 4K to a 100K context, and Llama 2 70B to 32K, on a single machine with eight A100 GPUs (Chen et al., ICLR 2024, arXiv 2309.12307). Newer models (Llama 3.x) natively support longer contexts, but the S2-Attn technique remains applicable for extending context beyond native limits.
+The Shift Short Attention technique enables fine-tuning on context lengths that would cause out-of-memory errors with full attention. In the paper, LongLoRA extended Llama 2 7B from a 4K to a 100K context, and Llama 2 70B to 32K, on a single machine with eight A100 GPUs (Chen et al., ICLR 2024, arXiv 2309.12307). Later model families shipped with longer native contexts, and S2-Attn still applies when a context has to go beyond the length a model was trained on.
 
 ## Comparison Table
 
-With many PEFT methods available, selecting one means weighing memory savings, inference overhead, and production readiness. The table below consolidates these trade-offs across the methods in this lesson as a quick reference for architecture decisions.
+With many PEFT methods available, selecting one means weighing memory savings, inference overhead, and how long a method has been in use. The table below consolidates these trade-offs across the methods in this lesson as a quick reference for architecture decisions.
 
-| Method | Memory | Quality | Inference | Complexity | Maturity |
+| Method | Memory | Quality | Inference | Complexity | Published |
 |--------|--------|---------|-----------|------------|----------|
-| LoRA | Low | Good | None once merged | Simple | Production |
-| DoRA | Low | Better | None once merged | Medium | Published 2024 |
-| GaLore | Low | Close to LoRA | No adapter | Complex | Research |
-| QLoRA | Very Low | Good | Dequantization cost on the 4-bit base | Medium | Production |
-| LongLoRA | Medium | Good | None once merged | Medium | Research |
+| LoRA | Low | Good | None once merged | Simple | 2021 |
+| DoRA | Low | Better | None once merged | Medium | 2024 |
+| GaLore | Low | Close to LoRA | No adapter | Complex | 2024 |
+| QLoRA | Very Low | Good | Dequantization cost on the 4-bit base | Medium | 2023 |
+| LongLoRA | Medium | Good | None once merged | Medium | 2023 |
 
 ## Decision Framework
 
@@ -115,7 +115,7 @@ With many PEFT methods available, selecting one means weighing memory savings, i
 
 **Upgrade to DoRA** if LoRA does not deliver the required quality. The paper's gains over LoRA were 1.0 to 4.4 points on commonsense reasoning, so measure the gain on your own task.
 
-**GaLore** for research/maximum quality: approaches full fine-tuning performance.
+**GaLore** when updates to every weight matter more than training time: on GLUE it came within 0.4 points of full fine-tuning at LoRA's memory, and in the GaLore+ measurement it trained several times slower than LoRA.
 
 **Combine methods:** QLoRA with DoRA-style magnitude, LongLoRA with Flash Attention, Adaptive rank selection.
 
@@ -137,8 +137,8 @@ GaLore projects gradients into a low-rank subspace, full training of all paramet
 
 QA-LoRA fine-tunes against a group-wise INT4 base so that the merged model stays quantized, where a merged QLoRA model returns to 16-bit and loses accuracy when quantized again.
 
-LongLoRA uses Shift Short Attention, efficient fine-tuning on long context (100K+ tokens).
+LongLoRA uses Shift Short Attention, efficient fine-tuning on long context (up to 100K tokens for Llama 2 7B in the paper).
 
-LoRA remains the production-proven default; DoRA for improved quality; GaLore for the closest approximation to full fine-tuning.
+LoRA is the usual starting point; DoRA for improved quality; GaLore for updates to every weight at LoRA's memory and a longer training time.
 
-Method selection is driven by trade-offs: multi-adapter serving (LoRA/DoRA), maximum quality (GaLore), limited memory (QLoRA), long context (LongLoRA).
+Method selection is driven by trade-offs: multi-adapter serving (LoRA/DoRA), updates to every weight (GaLore), limited memory (QLoRA), long context (LongLoRA).

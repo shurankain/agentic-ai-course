@@ -563,16 +563,16 @@ Microsoft's GraphRAG (2024) established the category, and its high indexing cost
 
 ### Choosing a Graph Approach
 
-The approaches trade upfront indexing cost against per-query cost. Standard GraphRAG delivers the best query latency through precomputed summaries but requires expensive upfront indexing. LazyGraphRAG and LinearRAG reduce that upfront cost at the expense of per-query compute. The right choice depends on corpus volatility, query volume, and budget constraints.
+The approaches differ in where they spend LLM calls. Standard GraphRAG spends them at indexing, on entity extraction and community summaries, and its global search spends more at query time, because it maps every question over batches of community summaries. LazyGraphRAG indexes at the cost of vector RAG and does graph work only on the subgraph a query needs. On global queries Microsoft reported answer quality comparable to GraphRAG's global search at more than 700 times lower query cost (vendor-run, above). LinearRAG makes no LLM calls while indexing or retrieving. The right choice depends on corpus volatility, query volume, and budget constraints.
 
-| Approach | Indexing Cost | Query Latency | Best For |
-|----------|--------------|---------------|----------|
-| **Standard GraphRAG** | High (many LLM calls) | Low (precomputed) | Static corpora, frequent queries |
-| **LazyGraphRAG** | Very low | Medium (on-demand) | Large/dynamic corpora, diverse queries |
-| **LinearRAG** | Low (no LLM calls) | Low | Multi-hop questions over large corpora where indexing cost dominates |
+| Approach | Indexing Cost | Query Cost | Best For |
+|----------|--------------|------------|----------|
+| **Standard GraphRAG** | High (many LLM calls) | Low for local search, high for global search (map-reduce over community summaries) | Static corpora whose precomputed summaries are reused |
+| **LazyGraphRAG** | Very low | Medium (LLM work on the query's subgraph only) | Large/dynamic corpora, diverse queries |
+| **LinearRAG** | Low (no LLM calls) | Low (no LLM calls in retrieval) | Multi-hop questions over large corpora where indexing cost dominates |
 | **No graph (Hybrid RAG)** | Minimal | Low | When entity relationships don't matter |
 
-**Practical guidance:** Start without a graph (Hybrid RAG + Contextual Retrieval). Add GraphRAG only when you have multi-hop questions that require connecting entities across documents. If you add it, start with LazyGraphRAG to avoid upfront indexing costs. Graduate to full GraphRAG only for stable corpora with high query volumes where precomputation amortizes well.
+**Practical guidance:** Start without a graph (Hybrid RAG + Contextual Retrieval). Add GraphRAG only when you have multi-hop questions that require connecting entities across documents. If you add it, start with LazyGraphRAG to avoid upfront indexing costs. Graduate to full GraphRAG only for a stable corpus whose precomputed summaries you will reuse, after measuring its global-search cost against LazyGraphRAG's on your own questions.
 
 ## Techniques That Target Specific Failures
 

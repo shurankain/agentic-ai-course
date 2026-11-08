@@ -67,7 +67,7 @@ Splitting the decision matters because the two questions are different. The firs
 
 Reported results: Auto Intelligence exceeded Fable-level satisfaction at **68% lower cost**, and Auto Balance beat Opus 4.8 at **41% lower cost** with satisfaction up 3% since launch. These are Cursor's own numbers with no independent replication, and satisfaction in them is the same next-action signal the router was trained to predict.
 
-**The durable finding is the per-task breakdown:** Grok won on Git operations and routine database work, GPT-5.6 Sol on planning and codebase comprehension, Claude Opus on execution-heavy DevOps and performance work, Claude Fable 5 on debugging and visual implementation. No single model won everywhere. A leaderboard cannot tell you this, because it reports one number per model across a task mix that is not yours.
+**The durable finding is that no single model won everywhere.** In Cursor's August 2026 per-task breakdown, Grok won on Git operations and routine database work, GPT-5.6 Sol on planning and codebase comprehension, Claude Opus on execution-heavy DevOps and performance work, and Claude Fable 5 on debugging and visual implementation, and the next model release can reorder that list. A leaderboard cannot show the pattern, because it reports one number per model across a task mix that is not yours.
 
 ### Reading these numbers honestly
 
@@ -201,7 +201,7 @@ When errors occur, the system should degrade gracefully rather than fail complet
 
 **Degradation Levels:** A well-designed system defines explicit levels so the team knows exactly what happens at each failure severity and the system degrades predictably rather than failing unpredictably.
 
-| Level | Trigger | Behaviour |
+| Level | Trigger | Behavior |
 |-------|---------|-----------|
 | Normal | Everything operational | Full functionality |
 | Degraded | Model timeout | Fallback model |
@@ -231,7 +231,7 @@ Different error types call for different retry approaches. Aggressive retries on
 
 A pattern for protection against cascading failures:
 
-| State | Behaviour |
+| State | Behavior |
 |-------|-----------|
 | Closed | Normal operation |
 | Open | Fail fast, no calls |
@@ -392,6 +392,8 @@ The techniques above (routing, budgeting, caching, distillation) optimize model-
 
 ### Development Cost by Complexity
 
+The bands below are illustrative. Figures like them appeared in software agencies' price guides in 2025 and 2026, which disagreed with one another for the same kind of agent, and no study stands behind them, so use the table to frame a first conversation and replace it with your own estimate. Team rates, region, scope, and integration and compliance work move the development cost. Operations cost follows traffic more than complexity: estimate it as expected interactions a month times the measured cost of one.
+
 | Complexity | Development Cost | Timeline | Monthly Operations | Examples |
 |------------|-----------------|----------|-------------------|----------|
 | **Simple agent** | $30-80K | 4-8 weeks | $3,200-5,000 | FAQ bot, document classifier, simple RAG |
@@ -399,11 +401,11 @@ The techniques above (routing, budgeting, caching, distillation) optimize model-
 | **Complex multi-agent** | $250K-1M+ | 4-9 months | $8,000-13,000 | Research agents, orchestrated workflows |
 | **Enterprise platform** | $1-5M+ | 6-18 months | $13,000+ | Full agent infrastructure, multi-tenant |
 
-Maintenance costs add 15-25% of the initial development cost annually: model updates, prompt drift, evaluation suite maintenance, infrastructure upgrades.
+Maintenance, meaning model updates, prompt drift, evaluation suite maintenance, and infrastructure upgrades, is often budgeted at 15-25% of the initial development cost a year, a rule of thumb with no study behind it. Carried over three years at that rate, the rows put development at anywhere from about an eighth of the total, for a small build with heavy traffic, to more than half, for a large build with light traffic. The heuristic below sits inside that range, and a project's own traffic decides where it falls.
 
 ### The TCO Reality
 
-**Development is usually a minority of three-year total cost of ownership.** Operations (inference costs, monitoring, maintenance, incident response, model retraining, the evaluation pipeline) consume the rest, and a budget that covers only the build misses most of the total.
+**Development is often a minority of three-year total cost of ownership.** Operations (inference costs, monitoring, maintenance, incident response, model retraining, the evaluation pipeline) consume the rest, and a budget that covers only the build misses most of the total.
 
 **Rule of thumb:** A common planning heuristic, with no published study behind the exact figures, puts development at 25-35% of three-year cost. That means multiplying the initial development estimate by about 3 to 4: a $200K development project implies a three-year TCO of $570-800K. Replace the heuristic with your own operating data once you have it.
 

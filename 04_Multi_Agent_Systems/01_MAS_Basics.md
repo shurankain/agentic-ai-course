@@ -147,7 +147,7 @@ A system cannot simultaneously guarantee consistency (identical state), availabi
 
 Excessive complexity turns a simple task into a debugging nightmare.
 
-### Five Key Questions
+### Eight Key Questions
 
 **1. Does it exceed the context window?** A single agent is sufficient if the information fits within the context window. Multi-agent is needed when the material, an unbounded history, or dozens of tool definitions outgrow the context your model handles well. Measure that limit on the model you use instead of assuming a fixed token count.
 

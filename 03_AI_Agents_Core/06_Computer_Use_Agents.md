@@ -47,7 +47,7 @@ The core loop of a Computer Use agent is built on continuous interaction between
 OSWorld measures agents on multi-step desktop tasks, and its 2024 version set a human baseline of about 72%. Scores rose fast while the reporting fragmented, so the trend is the durable content:
 - In the benchmark's 2024 paper, humans completed 72.36% of tasks and the best model 12.24%.
 - At its launch in October 2024, Claude's computer use scored 14.9%.
-- In 2025, with Claude Sonnet 4, it reached 61.4%, and Anthropic reported 72.5% for Sonnet 4.6 in February 2026.
+- In September 2025 Anthropic reported 61.4% on OSWorld-Verified for Claude Sonnet 4.5, up from 42.2% for Sonnet 4, released four months earlier, and in February 2026 72.5% for Sonnet 4.6.
 - In September 2026 Anthropic reported 83.9% for Claude Sonnet 5.5 on the OSWorld 2.1 offline subset, and in October 2026 72.4% for the low-cost Claude Haiku 5.5, up from 15.7% for Haiku 4.5 on the same subset. The OSWorld 2.1 release (xlang-ai, September 2026) published no human success rate, so the 2024 human baseline does not carry over to these scores.
 
 Two cautions apply to any such list. Vendors moved to OSWorld 2.1 or an offline subset of it, so numbers from different sources are not on one scale, and vendor-reported scores are rarely reproduced independently. The small-model result matters more for architecture than the record: by 2026 a model in the cheapest tier handled routine computer-use tasks that two years earlier needed the frontier, so tier selection for computer use deserves the same measurement as any other routing decision.
@@ -179,7 +179,7 @@ This approach combines the advantages of both methods: the accuracy and speed of
 
 That collapses both costs in the table above at once. No image tokens, because there is no image, and no coordinate accuracy problem, because there are no coordinates. It also survives a redesign: a tool declaration is a contract, while a screenshot and an accessibility tree are both descriptions of the current layout.
 
-Two caveats keep it in the "watch" column rather than the "adopt" column. The browser API is experimental, so the contract is not stable. And it only exists where a site chose to implement it, which makes it the opposite of computer use in reach: computer use works on everything badly, WebMCP works on a handful of cooperating sites precisely. Module 05 covers how it differs from remote MCP, which matters because a WebMCP tool runs inside the page's origin with the logged-in user's session.
+Two caveats keep it in the "watch" column rather than the "adopt" column. The browser API is experimental, so the contract is not stable. And it only exists where a site chose to implement it, which makes it the opposite of computer use in reach: computer use works on everything badly, WebMCP works on a handful of cooperating sites precisely. Module 05, MCP Components covers how it differs from remote MCP, which matters because a WebMCP tool runs inside the page's origin with the logged-in user's session.
 
 **Hybrid approach** is recommended for production systems requiring maximum reliability, and for complex multi-app workflows where different applications have different levels of accessibility support.
 

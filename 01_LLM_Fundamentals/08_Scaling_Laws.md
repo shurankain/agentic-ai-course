@@ -12,7 +12,7 @@ Understanding scaling laws goes far beyond academic interest. For an AI architec
 - How much it costs to train a model of the required quality (training compute is about 6 x N x D floating-point operations for N parameters and D tokens, and the price of that compute falls quickly, so price it from current GPU rates)
 - What model size is optimal for a given budget (with 1 million dollars, it is better to train a 7B parameter model for longer than a 70B model briefly)
 - When it makes sense to increase data versus parameters (for most tasks, a balanced ratio of 20:1 tokens to parameters)
-- What qualitative leaps to expect during scaling (chain-of-thought reasoning appears at approximately 10B parameters)
+- What qualitative leaps to expect during scaling (in the original experiments, prompting for a chain of thought began to help at about 100B parameters)
 
 ---
 
@@ -26,7 +26,7 @@ The original scaling laws (Kaplan et al., 2020) established power-law relationsh
 
 **Loss as a function of data:** analogous to parameters, quality depends on the number of training tokens D. The formula L(D) = (D_c / D)^α_D shows that doubling data from 500B to 1T tokens yields approximately the same improvement as doubling parameters.
 
-**Loss as a function of compute:** total compute C (measured in FLOPS, floating-point operations) also follows a power-law relationship L(C) = (C_c / C)^α_C. This is the key formula for planning: if you have a specific GPU budget, it allows you to predict the final quality.
+**Loss as a function of compute:** total compute C (measured in FLOPs, a count of floating-point operations) also follows a power-law relationship L(C) = (C_c / C)^α_C. This is the key formula for planning: if you have a specific GPU budget, it allows you to predict the final quality.
 
 **Combined law:** all three factors combine into a single formula that accounts for the interaction of parameters and data. This enables optimization of resource allocation: for example, deciding whether it is better to train a 13B model on 1T tokens or a 7B model on 2T tokens given the same compute budget.
 
@@ -44,7 +44,7 @@ The original scaling laws (Kaplan et al., 2020) established power-law relationsh
 
 Based on these laws, OpenAI recommended a specific scaling strategy: with a 10x increase in compute, increase parameters approximately 5x and data only 2x. Large models were recommended to be trained for fewer epochs, using early stopping when loss stops improving. Priority was given to model size over data volume.
 
-This strategy led to the creation of GPT-3 (175B parameters on 300B tokens) and defined the industry's architectural decisions for several years. All major models of 2020-2021 followed this pattern: Gopher (280B), Megatron-Turing NLG (530B), PaLM (540B). All of them were "wide" but relatively "undertrained" by modern standards.
+This strategy led to the creation of GPT-3 (175B parameters on 300B tokens) and defined the industry's architectural decisions for several years. The largest models that followed kept this pattern: Gopher (280B), Megatron-Turing NLG (530B), and PaLM (540B), the last published in April 2022, a week after the Chinchilla paper. All of them were "wide" but relatively "undertrained" by modern standards.
 
 However, everything changed in 2022.
 
@@ -56,7 +56,7 @@ However, everything changed in 2022.
 
 In March 2022, DeepMind published the paper "Training Compute-Optimal Large Language Models," known as the "Chinchilla paper." Their conclusions differed radically from OpenAI's recommendations and literally turned the industry upside down within months.
 
-**Key insight:** Most existing models were severely undertrained. GPT-3, Gopher, PaLM: all these giants with hundreds of billions of parameters were trained for too little time. With optimal distribution of compute between parameters and data, training needed to go longer: tens of times longer than was previously practiced.
+**Key insight:** Most existing models were severely undertrained. GPT-3, Gopher, Megatron-Turing NLG: all these giants with hundreds of billions of parameters were trained for too little time. With optimal distribution of compute between parameters and data, training needed to go longer: tens of times longer than was previously practiced.
 
 This was a shocking discovery. The industry had spent hundreds of millions of dollars training enormous models that were suboptimal. It turned out that better results could be achieved with a model 4 times smaller, simply by training it properly.
 
@@ -84,7 +84,7 @@ Note: GPT-3 with 175 billion parameters was trained on only 300 billion tokens, 
 
 ### Proof Through Experiment: The Triumph of Chinchilla
 
-DeepMind did not just propose a theory: they proved it experimentally. Chinchilla (70B parameters, 1.4T tokens) outperformed Gopher (280B parameters, 300B tokens) on all 152 benchmarks, using the same compute budget. The result was not marginal, Chinchilla won by 5-10% on most metrics.
+DeepMind tested the prediction directly. Chinchilla (70B parameters, 1.4T tokens) used the same compute budget as Gopher (280B parameters, 300B tokens) and outperformed it on nearly every evaluated task, by wide margins. On MMLU it averaged 67.6% against Gopher's 60.0% and did better on 51 of the 57 subjects, worse on 4. On 62 BIG-bench tasks it averaged 65.1% against 54.4% and did worse on 4 (Hoffmann et al., arXiv 2203.15556, 2022).
 
 This led to four conclusions:
 - **4x fewer parameters to store**: instead of 560GB (Gopher in FP16), only 140GB (Chinchilla)
@@ -92,7 +92,7 @@ This led to four conclusions:
 - **Better quality**: despite the smaller size
 - **Same training cost**: the same compute budget
 
-This is an ideal trade-off: better on all metrics. The only "downside" is the need for more data, but there are trillions of tokens of data available on the internet.
+This is an ideal trade-off: better on nearly every task. The only "downside" is the need for more data, but there are trillions of tokens of data available on the internet.
 
 ### Practical Consequences: How the Industry Changed
 
@@ -305,7 +305,7 @@ The choice between prompting and fine-tuning depends primarily on how much label
 
 If you plan to train your own model (typically done by large companies or research organizations), follow this process:
 
-**Step 1:** Determine your compute budget C in FLOPS or in dollars. For example, you have 1000 A100 GPUs for 2 months, or a budget of 5 million dollars.
+**Step 1:** Determine your compute budget C in FLOPs or in dollars. For example, you have 1000 A100 GPUs for 2 months, or a budget of 5 million dollars.
 
 **Step 2:** Compute the optimal number of parameters N_opt using the Chinchilla formula. Simplified: with C = 6ND and D = 20N, N_opt approximately equals the square root of (C divided by 120). This yields a balanced distribution between model size and training volume.
 
@@ -416,7 +416,7 @@ Reasoning tasks have distinct scaling laws, different from general tasks:
 
 ### GRPO and Reinforcement Learning for Reasoning
 
-DeepSeek's R1 models demonstrated that reasoning capabilities can emerge from pure reinforcement learning: GRPO (Group Relative Policy Optimization) replaces the traditional reward model and value model with group-relative advantages computed from sampled outputs (see Module 10, RLHF Alternatives for the full mechanism). The scaling insight: training compute invested in RL-based reasoning yielded large gains on math and coding benchmarks. In DeepSeek's R1 report (January 2025), the 7B model distilled from R1 outscored GPT-4o on AIME 2024 and MATH-500, a result on math benchmarks that does not transfer as a general size ratio.
+DeepSeek-R1-Zero demonstrated that reasoning capabilities can emerge from pure reinforcement learning on a base model, with no supervised fine-tuning first. Its RL method, GRPO (Group Relative Policy Optimization), was introduced in DeepSeekMath (Shao et al., arXiv 2402.03300, 2024). GRPO drops PPO's value model and uses the scores of a group of outputs sampled for the same prompt as the baseline. Each output still needs a reward: DeepSeekMath trained a reward model, and the reasoning training in the R1 report used rules that checked answer accuracy and format (DeepSeek-AI, arXiv 2501.12948, 2025; see Module 10, RLHF Alternatives for the full mechanism). The scaling insight: training compute invested in RL-based reasoning yielded large gains on math and coding benchmarks. In DeepSeek's R1 report (January 2025), the 7B model distilled from R1 outscored GPT-4o on AIME 2024 and MATH-500, a result on math benchmarks that does not transfer as a general size ratio.
 
 **Distillation scaling:** DeepSeek distilled R1's reasoning into smaller models (1.5B, 7B, 8B, 14B, 32B, 70B variants). Distillation follows its own scaling law: smaller distilled models retain a surprising fraction of the teacher's reasoning capability. R1-distill-32B outperforms many larger standard models on reasoning benchmarks: reasoning compresses well into smaller models.
 
@@ -440,7 +440,7 @@ DeepSeek's R1 models demonstrated that reasoning capabilities can emerge from pu
 
 **Overtraining is economically justified for inference efficiency**: if your model will handle billions of requests, it is worth overpaying on training to get a smaller, faster model. Inference cost dominates for high-volume services. LLaMA 2 7B was overtrained 14x relative to Chinchilla optimal precisely for this reason.
 
-**Test-time compute is an established scaling dimension**: by 2025 every major provider offered reasoning models. GRPO (pioneered in DeepSeek R1) demonstrated that reasoning can emerge from pure RL. Distillation enables efficient transfer of reasoning capabilities to smaller models. Budget control APIs enable per-request cost-quality optimization.
+**Test-time compute is an established scaling dimension**: by 2025 every major provider offered reasoning models. DeepSeek-R1-Zero demonstrated that reasoning can emerge from pure RL. Its method, GRPO, came from DeepSeekMath a year earlier. Distillation enables efficient transfer of reasoning capabilities to smaller models. Budget control APIs enable per-request cost-quality optimization.
 
 **Scaling is not universal**: there are tasks where simply increasing the model is ineffective: factual knowledge after the cut-off date, exact retrieval from memory, domain-specific knowledge without corresponding data. For these cases, specialized solutions are needed (RAG, fine-tuning, external tools).
 

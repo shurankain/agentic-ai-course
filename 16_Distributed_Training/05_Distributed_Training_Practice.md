@@ -137,7 +137,7 @@ The lesson for any team training at scale: measure effective training time, the 
 
 **GPU utilization**: efficiency. 50-60% often indicates a bottleneck in data loading. 95%+ is good.
 
-**Memory usage**: OOM prevention. Linear growth over time signals a memory leak (often from accumulation without zero_grad()).
+**Memory usage**: OOM prevention. Linear growth over time signals a memory leak, often a tensor that keeps its autograd graph alive across steps, such as a running loss summed as a tensor instead of as a Python number (PyTorch FAQ). Skipping zero_grad() adds each step's gradients into the same buffers: the updates go wrong while memory stays flat.
 
 **Throughput (tokens/sec)**: the primary performance metric. Estimates cost and time to completion.
 

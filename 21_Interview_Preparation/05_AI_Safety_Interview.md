@@ -179,7 +179,7 @@ Must-Read Papers:
 2. Constitutional AI: Harmlessness from AI Feedback: Anthropic
 3. Sleeper Agents: Anthropic deceptive alignment
 4. Scaling Monosemanticity: Anthropic interpretability at scale
-5. Concrete Problems in AI Safety: DeepMind 2016 foundational
+5. Concrete Problems in AI Safety (Amodei et al., Google Brain, OpenAI, Stanford, and UC Berkeley, 2016, arXiv 1606.06565): five practical accident-risk problems, among them reward hacking and safe exploration
 6. Anthropic's Responsible Scaling Policy: ASL levels framework
 7. Alignment Faking in Large Language Models: strategic compliance during evaluation
 8. Weak-to-Strong Generalization (OpenAI, 2023): can weak supervisors align strong models?

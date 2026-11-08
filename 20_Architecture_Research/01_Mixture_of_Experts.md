@@ -28,11 +28,11 @@ In 2021, Google introduced the Switch Transformer with a radical simplification:
 
 Why this works: maximum sparsity at K=1 means compute does not grow with the number of experts, routing simplicity eliminates the need to combine outputs, and experts are forced to become narrow specialists.
 
-Switch Transformer achieved a 7x speedup compared to T5-Base at equivalent quality, scaling to 1.6T parameters. Hard routing creates a discrete choice: addressed through Gumbel-Softmax or a straight-through estimator for gradient flow.
+Switch Transformer achieved a 7x speedup compared to T5-Base at equivalent quality, scaling to 1.6T parameters. The choice of expert is discrete, yet the router trains by ordinary backpropagation: the layer multiplies the chosen expert's output by the router's softmax probability for that expert, and the gradient reaches the router through that gate value (Fedus et al., arXiv 2101.03961).
 
 ### GShard: Load Balancing
 
-Google's GShard (2020) introduced a critical optimization: auxiliary load balancing loss. The balancing loss formula: the number of experts N is multiplied by the sum of products of two quantities for each expert: the fraction of tokens routed to the expert and the average routing probability for that expert, all multiplied by coefficient alpha (typically 0.01).
+Auxiliary load balancing losses predate GShard. The sparsely gated MoE layer of Shazeer et al. (arXiv 1701.06538, 2017) used two of them, one penalizing uneven totals of gate values across experts and one penalizing uneven token counts. Google's GShard (Lepikhin et al., arXiv 2006.16668, 2020) scaled MoE past 600B parameters with a capacity limit for each expert and a single auxiliary loss: the fraction of tokens routed to each expert times that expert's mean gate value, averaged over the experts. The Switch Transformer kept that product and scaled the sum by the number of experts, so the loss under uniform routing stays the same whatever the expert count: N multiplied by the sum, over experts, of the fraction of tokens routed to the expert times the average routing probability for that expert, all multiplied by a coefficient alpha. Fedus et al. swept alpha from 0.1 to 0.00001 and used 0.01, which balanced load quickly without interfering with the training loss (arXiv 2101.03961).
 
 Without balancing, the router tends to "collapse", routing all tokens to a few experts while ignoring the rest. This wastes MoE advantages (unused experts), creates a bottleneck (overloaded experts), and degrades quality (less specialization).
 
@@ -56,7 +56,7 @@ Mixtral 8x7B (December 2023) from Mistral AI became the reference point for open
 
 Architecture: 8 experts per MoE layer, Top-2 routing (each token is routed to 2 experts), 32 transformer layers each with an MoE FFN, 47B total params but only approximately 13B active params.
 
-Technical decisions: Top-2 instead of Top-1 provides more capacity and less risk of information loss, Expert parallelism places each expert on a separate GPU or group of GPUs, Sliding window attention with a window of 4096 for efficiency.
+Technical decisions: Top-2 instead of Top-1 provides more capacity and less risk of information loss, and expert parallelism places each expert on a separate GPU or group of GPUs. Attention is dense across the full 32K-token context. Mistral 7B, whose architecture Mixtral otherwise follows, had used sliding window attention with a 4,096-token window, and Mixtral dropped it (Jiang et al., arXiv 2401.04088, Section 2).
 
 Results: in Mistral's evaluation, Mixtral 8x7B matched or beat Llama 2 70B across the benchmarks reported while using about 13B active parameters per token, roughly a fifth of Llama 2 70B's per-token compute (Jiang et al., arXiv 2401.04088).
 
@@ -68,11 +68,11 @@ Specifications: 671B total parameters, 37B activated per token, 2.788M H800 GPU-
 
 **Architectural Innovations:**
 
-**Multi-Head Latent Attention (MLA):** Standard Multi-Head Attention requires storing K and V for each head: KV cache for 128K context x 70B model amounts to hundreds of GB of memory. MLA compresses KV representation through a learned projection into a latent space of much smaller dimensionality. Result: KV cache is reduced by 5-10x with minimal quality loss. This enables long context without proportional memory growth. This makes inference on 128K context practical.
+**Multi-Head Latent Attention (MLA):** Standard Multi-Head Attention requires storing K and V for each head: KV cache for 128K context x 70B model amounts to hundreds of GB of memory. MLA compresses KV representation through a learned projection into a latent space of much smaller dimensionality. Result: The size of the cut depends on the baseline. Per token and layer, DeepSeek V3 caches a 512-dimensional latent plus a 64-dimensional positional key, 576 numbers where standard multi-head attention over its 128 heads of 128 dimensions would cache 32,768, about 57 times more. Against the lab's earlier dense 67B model, the DeepSeek-V2 report that introduced MLA measured a KV cache 93.3% smaller, roughly 15x (DeepSeek-AI, arXiv 2405.04434). The cache still grows linearly with context, at a far lower cost per token, and that is what makes inference on 128K context practical.
 
 **Multi-Token Prediction (MTP):** During training, the model predicts the token after next as well as the next one. DeepSeek V3 does this with one sequential MTP module that keeps the full causal chain (prediction depth D = 1), where Gloeckle et al. had predicted several future tokens in parallel through independent output heads. At inference the module can be dropped, or reused to draft a token that the main model then verifies, as in speculative decoding. Result: in the DeepSeek-V3 report, the second predicted token was accepted 85% to 90% of the time, which raised decoding speed to 1.8 times the tokens per second of standard decoding.
 
-**FP8 Mixed Precision Training:** DeepSeek V3 became the first model of this scale trained with FP8 precision across all parts of the pipeline. The forward pass uses FP8 for weights and activations, the backward pass applies FP8 for gradients, and master weights are stored in FP32 for stability. Challenges addressed through adaptive loss scaling for the limited FP8 range, gradient overflow handling, and quantization noise compensation. Result: approximately 2x compute efficiency compared to FP16.
+**FP8 Mixed Precision Training:** The DeepSeek-V3 report claimed the first validation of FP8 mixed-precision training on a model this large, and it kept FP8 to the matrix multiplications of the linear layers, in the forward pass and in both backward passes. The embedding module, the output head, the MoE gating, the normalization operators, and attention stayed in BF16 or FP32, and master weights and gradients stayed in FP32. To fit FP8's narrow range, activations were scaled in tiles of 1 x 128 elements and weights in blocks of 128 x 128, each with its own scale computed on the fly, and partial sums were promoted to FP32 every 128 elements. Running those multiplications in FP8 can in theory double their speed over BF16, and in validation runs at two smaller scales trained for about 1 trillion tokens, the loss stayed within 0.25% of a BF16 baseline (DeepSeek-AI, arXiv 2412.19437, Section 3.3).
 
 **Auxiliary-loss-free Load Balancing:** The traditional approach uses an auxiliary loss added to the main loss. The problem is that the balance loss can conflict with the main loss, degrading quality. DeepSeek V3 relies mainly on an expert bias term instead: each expert's bias is added to its routing score when the top experts are selected, and after every training step the bias of an overloaded expert drops by a fixed step while that of an underloaded expert rises by it. The bias is not learned by gradient, and the gate values that weight the expert outputs still come from the unbiased scores. Advantage: balance is achieved without a loss term pulling against the main objective. The report kept a complementary sequence-wise balance loss with a very small weight (alpha = 0.0001) to prevent extreme imbalance within a single sequence.
 
@@ -95,7 +95,7 @@ Memory requirements: BF16 approximately 1.3TB, FP8 (the precision DeepSeek relea
 
 Democratization: open weights, under MIT from March 2025, and a low reported final-run cost let companies fine-tune on their own data and gave researchers an open baseline close to the closed models of its time.
 
-Training at scale: $5.5M training cost proves that the right architecture matters more than brute-force compute, FP8 training is practical for production, and MoE plus architectural innovations deliver massive efficiency gains.
+Training at scale: the reported cost covered the final run alone, priced at an assumed rental rate, and left out the research and ablation runs before it, so it is a floor for what building a model like this costs. What the run did establish is that FP8 mixed-precision training held up at 671B parameters.
 
 ## Router Architectures
 
@@ -287,7 +287,7 @@ Expert parallelism scales efficiently. Each expert on its own GPU, AllToAll for 
 
 Specialization is emergent and mostly syntactic. Experts specialize on token types and syntax without explicit supervision, while specialization by topic or domain was weak in Mixtral's routing analysis.
 
-Top-K selects precision vs efficiency. K=1 is maximally efficient, K=2 provides a safety margin, K greater than 2 is rarely justified.
+The right K depends on expert size. With a few large experts, K=1 is the cheapest and K=2 adds a safety margin. Fine-grained designs split each expert into smaller ones and activate proportionally more of them at the same compute (Dai et al., DeepSeekMoE, arXiv 2401.06066): DeepSeek V3 routed each token to 8 of 256 routed experts, and Qwen 3 to 8 of 128.
 
 By 2025 most frontier models whose architecture was disclosed were MoE (DeepSeek V3 and R1, Llama 4, Qwen 3 235B, and, by Google's description, Gemini 2.5), so the design question moved from whether to use MoE to which MoE design to use.
 

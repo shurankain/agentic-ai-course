@@ -132,7 +132,7 @@ Vendors supply two external signals toward that, and both are weaker than they s
 
 The record that does survive is the one you keep. For every consequential artifact, store alongside it: the model and version that produced it, the prompt or source data, the policy that applied at the time, the edit history, and the human who approved it. That lineage answers the question a regulator, an auditor, or an incident review actually asks, which is who is accountable for this output, rather than whether a model touched it.
 
-Two design consequences follow. First, treat vendor watermarks as **boundary controls**, useful for content arriving from outside where no lineage exists, and not as a substitute for internal records. Second, **never let a detector result stand alone as evidence against a person**. It is probabilistic, it misclassifies, and an organization that disciplines an employee on that basis has adopted a tool with a known false-positive rate as a verdict. Module 14 covers the failure modes in detail.
+Two design consequences follow. First, treat vendor watermarks as **boundary controls**, useful for content arriving from outside where no lineage exists, and not as a substitute for internal records. Second, **never let a detector result stand alone as evidence against a person**. It is probabilistic, it misclassifies, and an organization that disciplines an employee on that basis has adopted a tool with a known false-positive rate as a verdict. Module 14, Moderation and Compliance covers the failure modes in detail.
 
 ### Model Lifecycle Management
 

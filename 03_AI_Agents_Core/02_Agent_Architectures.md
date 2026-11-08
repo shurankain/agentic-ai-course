@@ -4,8 +4,6 @@ If an AI agent is an autonomous system capable of solving tasks, then the agent 
 
 Choosing an architecture is more than a technical decision. It determines how the agent will interact with the world: will it impulsively react to every stimulus or carefully plan its actions? Will it learn from its mistakes or forget them immediately? Will it consider alternative paths or follow a single trajectory?
 
-This chapter covers the evolution of AI agent architectures: from simple reactive systems to complex cognitive architectures inspired by human reasoning.
-
 Simon Willison's definition, from September 2025, is short and precise: **"An LLM agent runs tools in a loop to achieve a goal."** LLM, tools, loop, goal. Everything else is implementation detail. The architectures below are different strategies for how that loop operates.
 
 A useful framing for why these architectures matter comes from Karpathy's **Software 1.0 / 2.0 / 3.0** taxonomy (talk at Y Combinator's AI Startup School, June 2025): Software 1.0 is code written by humans. Software 2.0 is neural network weights, trained instead of written. Software 3.0 is natural-language prompts that program LLMs. Agent architectures carry that idea past a single call: they determine how agents plan, reason, and act when assembling solutions.
@@ -465,17 +463,17 @@ Practical advice: start simple (ReAct or basic CoT), add Self-Consistency for im
 
 ## The Augmented-LLM Progression (Anthropic, 2024)
 
-Anthropic's "Building Effective Agents" guide (December 2024) set out a framework for deciding how much complexity an agent system actually needs. The core insight: **"Find the simplest solution. Agentic systems often trade latency and cost for better task performance, and this trade-off is only worth making when simpler approaches are insufficient."**
+Anthropic's "Building Effective Agents" guide (December 2024) set out a framework for deciding how much complexity an agent system actually needs. Its advice is to start by "finding the simplest solution possible, and only increasing complexity when needed." It adds: "Agentic systems often trade latency and cost for better task performance, and you should consider when this tradeoff makes sense."
 
 The progression defines three levels:
 
-**Level 1: Augmented LLM.** A single model with retrieval (RAG), tools (function calling), and memory. No orchestration framework, no multi-step loops. The model processes the request, optionally calls tools, and returns a response. This handles the majority of production use cases: customer support, document analysis, code generation, data extraction.
+**Level 1: Augmented LLM.** A single model with retrieval (RAG), tools (function calling), and memory. No orchestration framework, no multi-step loops. The model processes the request, optionally calls tools, and returns a response. For many applications, the guide observes, "optimizing single LLM calls with retrieval and in-context examples is usually enough." Try customer support, document analysis, code generation, and data extraction at this level first.
 
 **Level 2: Workflows.** Deterministic orchestration of multiple LLM calls. Prompt chaining (output of one LLM call becomes input to the next), routing (a classifier directs to specialized handlers), parallelization (multiple LLM calls run concurrently on different aspects). The key property: the flow is predictable and testable, a developer designs the graph of operations, and the LLM operates within each node. Graph-based orchestration libraries such as LangGraph implement this level, and the guide itself suggests starting with direct API calls before adopting a framework.
 
 **Level 3: Agents.** An autonomous loop where the LLM itself decides the next action at each step. The system is adaptive. It can change strategy based on intermediate results. But it is also less predictable, more expensive, and harder to debug. Use agents only when the task genuinely requires dynamic decision-making that cannot be encoded in a workflow.
 
-Teams that skip to Level 3 prematurely often discover that most of their use cases could have been solved at Level 1 or 2, at lower cost and with better reliability. Start at the lowest level that works. Escalate only when you have evidence that the current level is insufficient.
+Teams that skip to Level 3 prematurely can find that a Level 1 or 2 design would have done the job at lower cost and with better reliability. Start at the lowest level that works. Escalate only when you have evidence that the current level is insufficient.
 
 **Single agent sufficiency:** Reasoning models have internalized much of the multi-step reasoning that previously required multi-agent orchestration. Multi-agent systems multiply cost: Anthropic measured its multi-agent research system at about 15 times the tokens of a chat interaction, against about 4 times for a single agent (June 13, 2025). They also add latency and failure modes. A common pattern by 2026: deterministic orchestration (Level 2 workflows) for control flow, with LLM reasoning for bounded decisions within each step. **Decision rule:** prototype with a single agent using a reasoning model first. Move to multi-agent only when clear capability boundaries justify the cost: for example, when different steps require fundamentally different tool sets, models, or security contexts.
 
@@ -521,7 +519,7 @@ The architecture is a DAG (Directed Acyclic Graph) with a barrier sync: the orch
 
 ## The Karpathy Loop: An Optimization Pattern
 
-Karpathy's autoresearch (March 2026) showed the ReAct pattern specialized for automated experimentation, and the result works as a general optimization loop. The pattern requires three ingredients: an agent with file access, one objectively testable metric, and a fixed time limit. The agent autonomously modifies artifacts, measures the metric, and iterates at machine speed. Applicable beyond ML to CI/CD optimization, infrastructure tuning, SQL query optimization, and prompt engineering. See Agent Use Cases for the full analysis of autoresearch, including its two-day run and where the pattern applies.
+Karpathy's autoresearch (March 2026) showed the ReAct pattern specialized for automated experimentation, and the result works as a general optimization loop. The pattern requires three ingredients: an agent with file access, one objectively testable metric, and a fixed time limit. The agent autonomously modifies artifacts, measures the metric, and iterates at machine speed. Applicable beyond ML to CI/CD optimization, infrastructure tuning, SQL query optimization, and prompt engineering. See Module 03, Practical AI Agent Use Cases for the full analysis of autoresearch, including its two-day run and where the pattern applies.
 
 ---
 
@@ -533,7 +531,7 @@ Cognitive architectures attempt to model structures of human thinking in an AI a
 
 **ACT-R (Adaptive Control of Thought: Rational)**, created by John Anderson at Carnegie Mellon, describes human cognition as an interaction of specialized modules coordinated by a central production rule system. Production rules take the form "IF condition THEN action" and interact with declarative memory (facts stored as "chunks") and a goal module (managing intentions), all coordinated through working memory buffers.
 
-Key concepts for LLM agents: **activation-based retrieval** (chunks have activation levels based on frequency and recency, determining retrieval speed: implemented via scoring during vector store retrieval), **production conflict resolution** (when multiple rules apply, the highest-utility one is selected: probability of success x goal value − execution cost), and **goal stack** (hierarchical subgoal management, like a function call stack).
+Key concepts for LLM agents: **activation-based retrieval** (chunks have activation levels based on frequency and recency, determining retrieval speed: implemented via scoring during vector store retrieval), **production conflict resolution** (when multiple rules apply, the one with the highest utility is selected, where utility is the probability of success times the goal's value, minus the execution cost), and **goal stack** (hierarchical subgoal management, like a function call stack).
 
 ### SOAR: State, Operator, And Result
 
@@ -718,7 +716,7 @@ OpenAI's **Dots**, shown at DevDay on September 29, 2026, were the consumer-faci
 
 **Microsoft Orchard**, which Microsoft Research open-sourced in August 2026 after describing it in "Orchard: An Open-Source Agentic Modeling Framework" (arXiv 2605.15040), manages a Kubernetes sandbox with files, commands, network, and REST APIs, usable for collecting trajectories, supervised training, post-training, reinforcement learning, and evaluation. Model calls from Codex, OpenClaw, or ZeroClaw are intercepted by proxy, so the model trains inside the real harness rather than against a dataset.
 
-This addresses a mismatch the earlier architectures in this chapter make easy to overlook. A classical training set shows question and answer pairs. An agent works in a loop where each tool call mutates the environment, the next observation depends on that mutation, and an evaluator judges the end state. A model trained on pairs and deployed into a loop is being asked to do something it never practised. Keeping one environment across training and evaluation is the direct fix. The benchmark scores in the Orchard paper are its authors' own, while the framework and the approach are open to independent checks.
+This addresses a mismatch the earlier architectures in this chapter make easy to overlook. A classical training set shows question and answer pairs. An agent works in a loop where each tool call mutates the environment, the next observation depends on that mutation, and an evaluator judges the end state. A model trained on pairs and deployed into a loop is being asked to do something it never practiced. Keeping one environment across training and evaluation is the direct fix. The benchmark scores in the Orchard paper are its authors' own, while the framework and the approach are open to independent checks.
 
 ### Persistent environments and what they cost
 
@@ -749,7 +747,7 @@ The following table summarizes the key characteristics of each architecture disc
 
 1. **The execution plane is a separate layer from the model plane.** The architectures in this lesson describe how an agent decides; none of them says where its commands run. Choosing the runtime per operation rather than per session lets a short edit skip container startup, pushes a dangerous command into stricter isolation, and lets the model change without an infrastructure change. Cloudflare's stated design target of containers carrying under 10% of an agent's work is a vendor goal, so measure the split on your own runs.
 
-2. **Reproducing an agent failure means reproducing the run, not the prompt.** Behaviour depends on model version, prompt, tools, external state, permissions, and the order actions happened in. Anything less than the whole trace is a guess.
+2. **Reproducing an agent failure means reproducing the run, not the prompt.** Behavior depends on model version, prompt, tools, external state, permissions, and the order actions happened in. Anything less than the whole trace is a guess.
 
 3. **A persistent agent environment is a stateful resource.** It accumulates files, cookies, credentials, processes, and unfinished state, so it needs a TTL, snapshots, base-image patching, secret scanning, permission revocation, and guaranteed destruction. An idle pod costs money; an idle agent environment costs money and holds live credentials.
 
@@ -769,7 +767,7 @@ The following table summarizes the key characteristics of each architecture disc
 
 11. **O1-style reasoning blurs the boundary** between model and agent. When the model itself can "think longer," external agent architectures can be simplified.
 
-12. **The Augmented-LLM Progression**: start at Level 1 (single LLM + tools), escalate to Level 2 (deterministic workflows) only when needed, Level 3 (autonomous agents) only for dynamic decision-making. 80% of use cases are solved at L1-L2.
+12. **The Augmented-LLM Progression**: start at Level 1 (single LLM + tools), escalate to Level 2 (deterministic workflows) only when needed, Level 3 (autonomous agents) only for dynamic decision-making. Anthropic's guide found a single LLM call with retrieval and in-context examples usually enough for many applications.
 
 13. **Choosing an architecture is a trade-off** between simplicity, effectiveness, reliability, and computational cost. Start simple and add complexity only when necessary.
 

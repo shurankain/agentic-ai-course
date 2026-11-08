@@ -264,9 +264,9 @@ The question arises: can you shorten a prompt while preserving its effectiveness
 
 **LLMLingua: Iterative Token Pruning**: uses a small model to determine the "importance" of each token. Perplexity is calculated for each token: high perplexity means the token is informative, low perplexity means it can be removed. The algorithm removes tokens with perplexity below the threshold. Its authors reported up to 20x compression with little performance loss on GSM8K, BBH, ShareGPT, and arXiv summarization (Jiang et al., EMNLP 2023).
 
-**Selective Context: Semantic Compression**: instead of removing tokens, rephrasing while preserving meaning. A verbose 150-token instruction is compressed to 40 tokens, meaning preserved, 4x fewer tokens.
+**Selective Context: Self-Information Pruning**: a smaller causal language model scores each token by its self-information, the scores are summed over phrases or sentences, and the least informative units are deleted. Nothing is rephrased. On arXiv papers, news articles, and long conversations, its authors reported halving the context with a drop of 0.023 in BERTScore and 0.038 in faithfulness (Li et al., EMNLP 2023, arXiv 2310.06201).
 
-**Gist Tokens: Trainable Substitutes**: train special "gist tokens" that replace long instructions. The original 500 tokens of instructions are replaced by 3 special gist tokens. Requires fine-tuning, but achieves 100x+ compression for recurring prompts.
+**Gist Tokens: Trainable Substitutes**: fine-tune the model to compress a prompt into a few "gist tokens" whose cached activations stand in for it. On instructions averaging about 20 to 26 tokens, its authors reported up to 26x compression and up to 40% fewer FLOPs with little loss in output quality (Mu, Li, and Goodman, "Learning to Compress Prompts with Gist Tokens", NeurIPS 2023, arXiv 2304.08467). It requires fine-tuning, and its tests used short instructions, not long system prompts.
 
 ### Trade-offs in Compression
 

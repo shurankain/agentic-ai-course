@@ -39,7 +39,7 @@ The scaling method ("linear", "yarn", "dynamic") and its factor live in the mode
 Each token "sees" only a fixed window W of the most recent tokens. O(N x W) instead of O(N^2). Fixed KV-cache. Limitation: tokens beyond the window are "forgotten". Mitigation: information propagates through layers, with L layers and window W, effective reach = L x W. Mistral: W=4096, 32 layers, reach ~128K.
 
 **Landmark Attention:**
-Select "landmark" tokens that summarize segments. Each token attends to landmarks + local window. Complexity O(N x (W + N/S)): linear.
+A landmark token stands in for each block of S tokens. Each token attends to the landmarks to choose the most relevant blocks, then to the tokens of those blocks and a local window W. Complexity O(N x (W + N/S)), which is still quadratic because of the N^2/S term. Landmarks divide the cost of full attention by about the block size, 50x with the 50-token blocks of the original paper, and leave its growth with length unchanged (Mohtashami and Jaggi, "Landmark Attention: Random-Access Infinite Context Length for Transformers", NeurIPS 2023, arXiv 2305.16300).
 
 **StreamingLLM:**
 Observation: models put large attention weights on the first tokens ("attention sinks") regardless of their semantic content. Always retain the first k tokens + sliding window of the last W. Discard the middle. KV-cache = [sink_tokens][recent_window]. Infinite streaming without memory growth. Limitation: no access to middle tokens. Suitable for streaming/chat, not document analysis.
@@ -61,7 +61,7 @@ KV-cache compression: quantization INT8/INT4 (2-4x compression), eviction polici
 
 Multi-Query Attention (MQA): all heads share a single K,V, dramatic reduction of 1/H. Some loss of expressiveness.
 
-Grouped-Query Attention (GQA): G groups, each with shared K,V. Trade-off between MHA and MQA. LLaMA-2 and Mistral use GQA.
+Grouped-Query Attention (GQA): G groups, each with shared K,V. Trade-off between MHA and MQA. Of the Llama 2 models Meta released, only the 70B uses GQA, while the 7B and 13B keep full multi-head attention (Touvron et al., arXiv 2307.09288). Mistral 7B uses GQA (Jiang et al., arXiv 2310.06825).
 
 LLaMA-2-70B with 8 KV heads (instead of 64): 128K cache 343 GB to 43 GB (8x reduction).
 
@@ -117,7 +117,7 @@ Hierarchical: summarize documents, retrieve summaries, expand as needed.
 Hardware follows from the cache arithmetic above, so size it for the model you serve. A 70B model with GQA needs about 43 GB of FP16 cache per 128K-token request on top of 140 GB of FP16 weights, so it needs several GPUs at any context length. An 8B model with eight KV heads across 32 layers needs about 0.5 GB of cache at 4K and about 17 GB at 128K beside 16 GB of weights, so one 48 GB or 80 GB GPU serves a 128K request.
 
 **Latency:**
-Prefill grows faster than linearly and slower than quadratically over this range, and its absolute time scales with model size and hardware, so measure it for your own model at the lengths you serve. Decode stays roughly constant per token, since it is bound by memory bandwidth rather than by context length.
+Prefill grows faster than linearly and slower than quadratically over this range, and its absolute time scales with model size and hardware, so measure it for your own model at the lengths you serve. Decode is bound by memory bandwidth, and every step reads the weights and the request's whole KV-cache, so time per output token grows with context length. For the 70B model above, a 128K request adds about 43 GB of cache to the 140 GB of weights read at each step, so at batch size one each token takes about 30% longer than at short context. In a batch each request reads its own cache, while the weights are read once for all of them.
 
 ## Prompt Caching Changes the Arithmetic
 
@@ -125,7 +125,7 @@ Everything above assumes each request pays full prefill. In a real long-context 
 
 The pattern that makes long context affordable is a stable prefix. Put the large document, the system prompt, and the tool definitions at the front, put the user's question at the end, and every turn after the first reuses the cached KV-cache for the prefix. The first question against an 80K-token manual pays the full prefill time and full input price. The tenth question pays for the question alone. Providers price cached input at a fraction of fresh input, and self-hosted engines get the same effect through automatic prefix caching.
 
-Three rules follow from how the cache is keyed. It matches on an exact prefix, so anything that varies must go after everything that does not: a timestamp or a session identifier injected at the top of the prompt invalidates the cache on every single call, and this is the most common way teams accidentally pay full price forever. Caches expire on the order of minutes, so a user who returns after lunch pays prefill again. And switching model mid-conversation drops the cache entirely, which is a cost the routing logic in Module 03 has to account for.
+Three rules follow from how the cache is keyed. It matches on an exact prefix, so anything that varies must go after everything that does not: a timestamp or a session identifier injected at the top of the prompt invalidates the cache on every single call, and this is the most common way teams accidentally pay full price forever. Caches expire on the order of minutes, so a user who returns after lunch pays prefill again. And switching model mid-conversation drops the cache entirely, which is a cost the routing logic in Module 03, Resource Optimization has to account for.
 
 This is what narrows the gap with RAG. The 40x cost difference in the comparison above assumes uncached input on every query. Hold the document in a cached prefix across a ten-question session and, at an illustrative 90% discount on cached input, the session costs about $0.40 with long context against $0.05 with RAG: the gap narrows from 40x to about 8x, and long context keeps the cross-document reasoning that chunking loses. RAG still wins outright when the corpus exceeds any context window, when it changes constantly, or when you owe the user source attribution.
 

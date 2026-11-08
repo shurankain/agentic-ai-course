@@ -68,7 +68,7 @@ Before writing code, the critical decisions are architectural. A multi-agent cod
 
 Two things follow for this project. The synthesis step does deduplication, and it needs to match findings by file and line span rather than by text, since the three descriptions above share no wording. And the model tiering below is doing double duty: assigning different models to different reviewers is the cheapest available reduction in overlap, and only a partial one. Kim et al. compared more than 350 models and found that on one leaderboard dataset, when two models both answered wrong, they gave the same wrong answer about 60% of the time, with errors more correlated between models from the same company ("Correlated Errors in Large Language Models", ICML 2025, arXiv 2506.07962). The tiering below stays inside one provider, so measure the overlap on your own PRs before counting on it.
 
-**Model selection per agent.** Not all reviewers need the same model. The Security Reviewer benefits from a frontier model (Claude Opus 5.5) because security analysis requires deep reasoning about attack vectors. The Style Reviewer works well with a cheaper model (Claude Sonnet 5.5 or Haiku 5.5) because style checks are pattern-matching. The Orchestrator can use a fast model (Haiku): it routes and synthesizes, it does not analyze. How much this tiering saves against a frontier model for every agent depends on how the tokens split across agents and on the price gaps between the models. Estimate it from a few logged runs.
+**Model selection per agent.** Not all reviewers need the same model. The Security Reviewer benefits from the provider's frontier tier because security analysis requires deep reasoning about attack vectors. The Style Reviewer works well with the balanced or high-volume tier because style checks are pattern-matching. The Orchestrator can use the high-volume tier: it routes and synthesizes, it does not analyze. How much this tiering saves against a frontier model for every agent depends on how the tokens split across agents and on the price gaps between the models. Estimate it from a few logged runs.
 
 ## Evaluation: How to Know If Multi-Agent Is Worth It
 
@@ -141,13 +141,13 @@ A dashboard visualizes trends and identifies areas for improvement.
 
 ## Key Takeaways
 
-A multi-agent approach outperforms a single agent through specialization and depth of analysis.
+The gain from specialized reviewers is a hypothesis to test on your own pull requests. Keep the multi-agent system only if, on the same 50 to 100 PRs, it catches issues a single agent misses at a precision developers act on, by enough to pay for about four times the cost of one review.
 
 Frameworks such as LangGraph, CrewAI, and Strands package multi-agent orchestration patterns. Adopt one when the review needs durable state, approval pauses, or tracing across many agents. For one fan-out to a few reviewers, a hand-written loop is often enough (Module 07, AI Frameworks Overview).
 
 MCP integration gives review agents access to external tools (linters, analyzers, repo context) for deeper analysis than LLM reasoning alone.
 
-Separation of roles ensures coverage without cognitive overload.
+Separate roles narrow each reviewer's brief, and reviewers built on one base model still report the same defect in different words, so the synthesis step deduplicates findings by file and line span.
 
 The Orchestrator coordinates parallel execution and conflict resolution for consistent results.
 

@@ -53,7 +53,7 @@ The EU AI Act classifies AI systems into four risk tiers, each carrying differen
 |----------|-------------|--------------|
 | **Minimal Risk** | Spam filters, games | No requirements |
 | **Limited Risk** | Chatbots | Transparency (the user must know they are communicating with AI) |
-| **High Risk** | HR, credit scoring, healthcare | Conformity assessment, documentation, human oversight |
+| **High Risk** | HR, credit scoring, medical devices | Conformity assessment, documentation, human oversight |
 | **Unacceptable** | Social scoring, emotion recognition at work | Prohibited |
 
 **Practical steps:**
@@ -409,7 +409,7 @@ A frequently overlooked compliance issue: **vector DB embeddings containing pers
 - Audit trail with masked PII: log what the agent did, not the personal data it processed
 - Human-in-the-loop for decisions with material impact on people
 
-**Cross-border strategy:** "Build under the EU AI Act. It covers all other jurisdictions" is increasingly the pragmatic compliance approach. EU AI Act requirements are the strictest; meeting them typically satisfies HIPAA, CCPA, and other frameworks as a side effect. See AI Regulatory Landscape and Module 14, Moderation and Compliance for regulatory details.
+**Cross-border strategy:** build to the strictest applicable rule for each duty, and map every law separately, since no single law covers the others. The EU AI Act imposes none of HIPAA's duties, such as business associate agreements for protected health information, and none of the CCPA's consumer rights, and it leaves the GDPR to apply on its own terms (Article 2(7)). A system that meets the AI Act still needs its privacy and sector obligations checked one by one. See Module 18, Regulatory Landscape and Module 14, Moderation and Compliance for regulatory details.
 
 ---
 

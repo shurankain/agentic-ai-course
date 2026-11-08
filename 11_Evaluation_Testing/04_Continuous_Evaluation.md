@@ -76,7 +76,7 @@ Bonferroni correction: divides the significance level by the number of tests (α
 
 Holm-Bonferroni correction is less conservative: it sorts the p-values from smallest to largest, compares the k-th smallest with α/(m + 1 - k), so the threshold loosens from α/m toward α, and stops at the first p-value that fails (Holm, "A Simple Sequentially Rejective Multiple Test Procedure", Scandinavian Journal of Statistics, 1979).
 
-Benjamini-Hochberg FDR method: controls the false discovery rate: sorts p-values, finds the maximum index where p-value <= (index/number_of_tests) x α, rejects hypotheses for all smaller indices.
+Benjamini-Hochberg FDR method: controls the false discovery rate: sorts the p-values from smallest to largest, finds the largest k for which the k-th smallest is at most (k/m) x α, and rejects the hypotheses ranked 1 through k, including any ranked below k whose p-value missed its own threshold (Benjamini and Hochberg, "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing", Journal of the Royal Statistical Society Series B, 1995).
 
 **Practical significance** differs from statistical significance. A statistically significant improvement of 0.1% may not be worth the complexity.
 

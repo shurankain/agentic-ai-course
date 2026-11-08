@@ -163,7 +163,7 @@ A hybrid approach could combine:
 
 ### From RLHF to RRM
 
-**Recursive Reward Modeling (RRM)** is an extension of RLHF proposed by Anthropic. The idea: use AI to assist in training reward models for more capable AI.
+**Recursive Reward Modeling (RRM)** is an extension of RLHF proposed at DeepMind (Leike et al., "Scalable agent alignment via reward modeling: a research direction", arXiv 1811.07871, November 2018). The idea: use AI to assist in training reward models for more capable AI.
 
 In standard RLHF:
 1. Humans evaluate outputs
@@ -173,7 +173,7 @@ In standard RLHF:
 The problem: humans cannot reliably evaluate outputs that exceed their capabilities.
 
 In RRM:
-1. Less capable AI-assisted humans evaluate outputs (an easier task)
+1. Humans evaluate outputs with help from an AI trained in the previous round, which makes the evaluation easier
 2. A reward model learns from these assisted evaluations
 3. A more capable policy is trained against this reward model
 4. The new, more capable AI now helps humans evaluate even more complex outputs
@@ -312,7 +312,7 @@ GRPO (Group Relative Policy Optimization), introduced in DeepSeekMath (Shao et a
 
 **Emergent reasoning without supervision:** R1-Zero developed chain-of-thought reasoning through pure RL without explicit CoT training data. This raises a fundamental question: if models can develop complex reasoning strategies through optimization pressure alone, what other behaviors might emerge?
 
-**Simpler alignment pipeline:** GRPO eliminates the critic/reward model, training directly on verifiable outcomes. For alignment, this suggests: where outcomes are verifiable (code correctness, math, factual accuracy), RL can directly optimize for correct behavior without the reward hacking risks of learned reward models.
+**Simpler alignment pipeline:** GRPO drops PPO's value model, the critic, and uses the scores of a group of outputs sampled for the same prompt as the baseline. It still needs a reward for each output: DeepSeekMath trained a reward model, and DeepSeek-R1-Zero used rule-based accuracy and format rewards, which its authors chose because a neural reward model can be hacked during large-scale RL (DeepSeek-AI, arXiv 2501.12948). For alignment, this suggests: where outcomes are verifiable (code correctness, math, factual accuracy), RL can directly optimize for correct behavior without the reward hacking risks of learned reward models.
 
 **Risks:** Pure RL optimization is powerful but harder to control. R1-Zero exhibited "thinking" behaviors (self-correction, backtracking) that emerged without being explicitly trained. While beneficial for reasoning, similar emergent behaviors in other domains could be harder to predict or control.
 

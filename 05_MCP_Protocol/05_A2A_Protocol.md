@@ -141,23 +141,6 @@ A2A is not the only approach to communication between agents. The table compares
 
 **Open questions:** centralized or federated agent registries, the versioning of Agent Cards, and the path to a formal standard.
 
-### A Third Layer: Agents Signing In to Businesses
-
-MCP connects an agent to tools and A2A connects agents to each other. Neither says how a person's own agent gets into a business it does not control, such as a retailer, a bank, or an airline, and acts there with the person's authority. Until October 2026 the working answer was for the agent to drive the website as if it were the person, which businesses blocked and could not audit.
-
-The **Personal Agent Protocol**, code name Poppy, addresses that layer. Sierra and Meta announced it on October 6, 2026 and published draft 0.1 under Apache 2.0 on October 9, adding 35 design partners that include OpenAI, Visa, Mastercard, PayPal, Bank of America, Shopify, Stripe, Walmart, Okta, and Cloudflare. Anthropic was not among them.
-
-Mechanically it is OAuth applied to agents:
-
-1. **Discovery.** A business publishes a file at `/.well-known/poppy.json` describing how agents may start a session, how customers sign in, and which APIs or company agents it exposes.
-2. **Identification.** The agent identifies itself with an HTTPS client identifier and a public key, and may begin as a guest, for example to check stock or a returns policy.
-3. **Consent.** When the task needs the customer's account, the customer signs in through standard OAuth 2.0 on the business's own page and approves scopes, such as `poppy:read`, `poppy:write`, or scopes the business defines.
-4. **Continuity.** The resulting token works across the business's website, its APIs, and its own customer-service agent, so a session can move between channels without re-authenticating.
-
-It builds on OAuth 2.0, JSON Web Tokens, OpenAPI, and MCP rather than replacing any of them. The gaps are as instructive as the design. Payments, push notifications, and fine-grained permissions are not in the draft. In the draft's first weeks Sierra's promised reference implementation was not yet public, and only third-party implementations existed. And the decisive question is commercial: a front door helps only if businesses outside the founding coalition choose to build one.
-
-For an architect the useful reading is that agent identity has two halves. Module 14, Agent Security covers the enterprise half, meaning who inside an organization authorized an agent and for how long. Poppy addresses the customer half, meaning which outside service lets an agent in and with what scope. A design that handles only one of them leaves the other to whoever builds it next.
-
 ### Integration with MCP
 
 In a typical system, Agent A and Agent B, built on different models and frameworks, communicate through A2A, and each uses MCP to reach its own tools: Agent A a GitHub server, Agent B a Jira server.
@@ -203,6 +186,23 @@ MCP and A2A serve different integration layers: MCP connects an agent to tools a
 - Enterprise workflows with specialized agents
 - Integrations between different AI platforms
 
+## A Third Layer: Agents Signing In to Businesses
+
+MCP connects an agent to tools and A2A connects agents to each other. Neither says how a person's own agent gets into a business it does not control, such as a retailer, a bank, or an airline, and acts there with the person's authority. Until October 2026 the working answer was for the agent to drive the website as if it were the person, which businesses blocked and could not audit.
+
+The **Personal Agent Protocol**, code name Poppy, addresses that layer. Sierra and Meta announced it on October 6, 2026 and published draft 0.1 under Apache 2.0 on October 9, adding 35 design partners that include OpenAI, Visa, Mastercard, PayPal, Bank of America, Shopify, Stripe, Walmart, Okta, and Cloudflare. Anthropic was not among them.
+
+Mechanically it is OAuth applied to agents:
+
+1. **Discovery.** A business publishes a file at `/.well-known/poppy.json` describing how agents may start a session, how customers sign in, and which APIs or company agents it exposes.
+2. **Identification.** The agent identifies itself with an HTTPS client identifier and a public key, and may begin as a guest, for example to check stock or a returns policy.
+3. **Consent.** When the task needs the customer's account, the customer signs in through standard OAuth 2.0 on the business's own page and approves scopes, such as `poppy:read`, `poppy:write`, or scopes the business defines.
+4. **Continuity.** The resulting token works across the business's website, its APIs, and its own customer-service agent, so a session can move between channels without re-authenticating.
+
+It builds on OAuth 2.0, JSON Web Tokens, OpenAPI, and MCP rather than replacing any of them. The gaps are as instructive as the design. Payments, push notifications, and fine-grained permissions are not in the draft. In the draft's first weeks Sierra's promised reference implementation was not yet public, and only third-party implementations existed. And the decisive question is commercial: a front door helps only if businesses outside the founding coalition choose to build one.
+
+For an architect the useful reading is that agent identity has two halves. Module 14, Agent Security covers the enterprise half, meaning who inside an organization authorized an agent and for how long. Poppy addresses the customer half, meaning which outside service lets an agent in and with what scope. A design that handles only one of them leaves the other to whoever builds it next.
+
 ## Key Takeaways
 
 A2A solves coordination between autonomous agents and complements MCP. If MCP is "how an agent gets data," then A2A is "how agents work together." Its value lies at the boundaries between frameworks, teams, and organizations, and inside one framework native handoffs usually suffice.
@@ -216,5 +216,3 @@ Security rests on ordinary web mechanisms: TLS, declared authentication schemes,
 Orchestration architectural patterns (Hub-and-Spoke, Mesh, and Hierarchical) address different challenges. Hub-and-Spoke provides centralized control, Mesh delivers fault tolerance through peer-to-peer communication, and Hierarchical enables scaling complex systems through delegation.
 
 A2A has changed in ways that break clients, as when version 1.0 renamed its methods, and in August 2026 it moved under the AAIF next to MCP. Record the version each agent speaks, and read partner lists as statements of intent.
-
-With protocols in place for agents to use tools (MCP) and coordinate with each other (A2A), Module 6 addresses the most common data pattern these protocols serve: Retrieval-Augmented Generation (RAG).

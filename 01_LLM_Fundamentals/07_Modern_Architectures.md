@@ -20,11 +20,11 @@ This is fundamentally inefficient. The human brain does not work this way: when 
 
 In response to these limitations, the research community pursued two fundamentally different paths:
 
-**The first path: sparse computation (MoE):** If the entire model is not needed for every request, create multiple specialized "experts" and dynamically select the relevant ones. This idea is not new: the first MoE models appeared in 1991. But only in 2023-2024, with Mixtral and GPT-4, did MoE prove its viability. By 2025 MoE had become the common design for open frontier models: DeepSeek V3 and R1 (671B total, 37B active), Llama 4 Scout and Maverick, and Qwen 3 235B all used it, while the labs behind closed models disclosed little about their architectures.
+**The first path: sparse computation (MoE):** If the entire model is not needed for every request, create multiple specialized "experts" and dynamically select the relevant ones. This idea is not new: the first MoE models appeared in 1991. But only in 2023-2024, with Mixtral, did MoE prove its viability in a widely used open model. By 2025 MoE had become the common design for open frontier models: DeepSeek V3 and R1 (671B total, 37B active), Llama 4 Scout and Maverick, and Qwen 3 235B all used it, while the labs behind closed models disclosed little about their architectures.
 
 **The second path: alternative sequence processing (SSM):** If attention with quadratic complexity is the bottleneck, replace it with a mechanism that has linear complexity. State Space Models borrow ideas from control theory: instead of storing the entire history, compress it into a fixed-size state that updates with each new token. Mamba (December 2023) demonstrated that this approach can compete with Transformers.
 
-**Hybrid architectures** represent a third path, an acknowledgment that different parts of the model have different requirements. Perhaps early layers should use SSM for efficient long-sequence processing, while later layers use attention for precise information retrieval? Jamba (March 2024) was the first to demonstrate a viable hybrid design for production use.
+**Hybrid architectures** represent a third path, an acknowledgment that different parts of the model have different requirements. Perhaps early layers should use SSM for efficient long-sequence processing, while later layers use attention for precise information retrieval? AI21 presented Jamba (March 2024) as the first hybrid of attention and Mamba layers built at the scale of production models.
 
 ### Why This Is Critical for Senior Engineers
 
@@ -204,7 +204,7 @@ RWKV (Receptance Weighted Key Value) is another approach to linear complexity, d
 
 **SSMs win:**
 - Long sequences (>32K): a constant-size state vs. a KV cache that grows linearly with context
-- Streaming applications: O(1) latency per token vs. O(n) recomputation
+- Streaming applications: O(1) work per token vs. O(n) attention over a KV cache that grows with every token
 - Edge deployment: smaller memory footprint
 - Document summarization: efficient processing without precise retrieval
 
@@ -232,11 +232,11 @@ This leads to the idea of **layer-wise specialization:** use SSM for most layers
 
 **The design space is vast:** How many SSM layers per attention layer? What positions are optimal for attention? Static or dynamic routing? Each decision creates a unique trade-off profile.
 
-**Why hybrids only now?** Because only in 2023-2024 did sufficiently mature SSMs (Mamba) and understanding of how to combine them with attention emerge. Jamba became the first production-ready hybrid model, proving the viability of the approach.
+**Why hybrids only now?** Because only in 2023-2024 did sufficiently mature SSMs (Mamba) and understanding of how to combine them with attention emerge. AI21 announced Jamba as the first production-grade model built on Mamba, meaning a hybrid at the scale of production LLMs, and it showed the approach could work at that scale.
 
 ### Jamba: SSM + Attention + MoE
 
-AI21 Labs introduced Jamba (March 2024), the first production-ready hybrid model combining all three approaches:
+AI21 Labs introduced Jamba (March 2024), a hybrid that combines all three approaches (Lieber et al., arXiv 2403.19887):
 
 **Key characteristics:**
 - Alternating Mamba and Attention layers (~7:1 ratio) + MoE in FFN
@@ -244,7 +244,7 @@ AI21 Labs introduced Jamba (March 2024), the first production-ready hybrid model
 - 256K token context with a smaller memory footprint than a pure Transformer
 - Quality comparable to Mixtral 8x7B
 
-**Why this matters:** Jamba proved that hybrid architectures work in production. It paved the way for IBM's Bamba and Granite 4.0 and NVIDIA's Nemotron-H.
+**Why this matters:** Jamba showed that a hybrid could reach the quality of a Transformer in its size class, though the released base model had no instruction tuning or alignment. It paved the way for IBM's Bamba and Granite 4.0 and NVIDIA's Nemotron-H.
 
 ### Architectural Patterns of Hybrid Models
 
@@ -266,7 +266,7 @@ AI21 Labs introduced Jamba (March 2024), the first production-ready hybrid model
 
 Precise retrieval ("find and quote line 47 from the contract") requires attention: SSMs compress history and lose exact positions. But semantic summarization of a long document works well on SSMs at lower cost.
 
-Streaming applications (real-time chat, live transcription) are a natural fit for SSMs: O(1) per token means constant latency regardless of history length. Transformers require recomputation of the entire history for each new token.
+Streaming applications (real-time chat, live transcription) are a natural fit for SSMs: O(1) per token means constant latency regardless of history length. A Transformer with a KV cache recomputes nothing, but each new token attends over the whole cache, so the cost of every step grows with the length of the history.
 
 High-throughput scenarios with short queries benefit from Transformers, batching is efficient, and quadratic complexity is not critical on short sequences.
 
@@ -348,19 +348,18 @@ Published comparisons of these architectures measure one model pair on one workl
 
 **When hybrids are justified:** Enterprise scenarios with diverse workloads where neither quality nor efficiency can be sacrificed, and engineering resources exist for custom optimization.
 
-### The Same Three Architectures, Measured
+### The Same Three Architectures, Illustrated
 
-Percentages are easier to argue with than absolutes, so here is one representative model per family at 4K context. The parameter and memory rows are arithmetic from the published sizes. The speed rows are rough illustrations of the shape, with no single benchmark, GPU, or serving engine behind them.
+Percentages are easier to argue with than absolutes, so here is one representative model per family at 4K context. The parameter and memory rows are arithmetic from the published sizes. The 4K speed row is a rough illustration of the shape, with no single benchmark, GPU, or serving engine behind it, and the 32K row scales it by the extra bytes each decode step has to read.
 
 | | Dense, Mistral 7B | MoE, Mixtral 8x7B | SSM, Mamba 2.8B |
 |---|---|---|---|
 | Active / total parameters | 7B / 7B | 13B / 47B | 2.8B / 2.8B |
 | Memory, bf16 | ~14 GB | ~94 GB, or ~24 GB at 4-bit | ~6 GB |
 | Throughput at 4K | ~150 tok/s | ~100 tok/s | ~200 tok/s |
-| Time to first token | ~50 ms | ~40 ms | ~20 ms |
-| Throughput at 32K | falls to ~30 tok/s | falls similarly | holds ~180 tok/s |
+| Throughput at 32K, batch 1 | ~120 tok/s: each step also reads ~4 GB of KV cache | ~90 tok/s: the same ~4 GB beside ~26 GB of active weights | ~200 tok/s: the state does not grow |
 
-Two readings matter here. Mixtral carries 47B of weights and runs at the speed of a 13B model, which is the whole MoE bargain: total parameters buy quality, active parameters set the speed, and memory pays for the difference. And the last row is where SSM stops being a research curiosity: in this illustration the Transformer is competitive at 4K, while at 32K its throughput has fallen fivefold and Mamba's has barely moved, because attention's cost grows with context and the SSM's does not.
+Two readings matter here. Mixtral carries 47B of weights and runs at the speed of a 13B model, which is the whole MoE bargain: total parameters buy quality, active parameters set the speed, and memory pays for the difference. And the last row shows where SSMs gain. At batch 1 a decode step is bound by memory bandwidth, and a Transformer's step reads the KV cache along with the weights, about 4 GB at 32K for both Transformer models here, so they slow by about a fifth and a tenth while Mamba's fixed-size state costs the same at any length. The gap widens under batching, where every request brings its own cache and fewer requests fit on a GPU.
 
 Measure this yourself before believing any of it. Run a warm-up pass so CUDA kernel initialization does not land inside the first timing, call `torch.cuda.synchronize()` on both sides of the measurement since kernel launches are asynchronous and an unsynchronized timer measures the launch rather than the work, and test at the context length you actually serve. Benchmarks published at 2K context tell you nothing about a 32K workload.
 

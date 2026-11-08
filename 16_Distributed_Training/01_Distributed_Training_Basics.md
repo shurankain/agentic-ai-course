@@ -18,9 +18,9 @@ Each GPU receives a full copy of the model and different data. After backward, g
 
 **Limitations:** the model must fit on a single GPU, overhead from gradient synchronization.
 
-**Use case:** models up to 7-10B parameters in FP16, fast interconnect available.
+**Use case:** models whose weights, gradients, and optimizer states fit on one GPU with room for activations, fast interconnect available. At 16 bytes per parameter for mixed-precision AdamW that means under 5B parameters on an 80 GB GPU, so a 7B model already needs sharding or an 8-bit optimizer (see Decision Framework below).
 
-**Ring AllReduce** organizes GPUs in a ring. In two phases (Scatter-Reduce, AllGather) each GPU receives aggregated gradients. Approximately 2x the data size is transferred regardless of the number of GPUs: bandwidth optimal. Modern libraries use a hybrid: tree within a node (NVLink), ring between nodes (InfiniBand).
+**Ring AllReduce** organizes GPUs in a ring. In two phases (Scatter-Reduce, AllGather) each GPU receives aggregated gradients. Approximately 2x the data size is transferred regardless of the number of GPUs: bandwidth optimal. NCCL also implements a tree algorithm, double binary trees across nodes with the GPUs inside each node linked in a chain, and chooses between ring and tree for each operation: ring does best on large messages, tree on smaller ones, where latency dominates (Hu et al., "Demystifying NCCL", arXiv 2507.04786, 2025).
 
 ### Model Parallelism (Tensor Parallelism)
 
@@ -120,7 +120,8 @@ The performance of distributed training is fundamentally constrained by the band
 | Interconnect | Bandwidth | Generation | Notes |
 |-------------|-----------|------------|-------|
 | HBM3e | 8 TB/s | Blackwell B200 | Baseline for on-chip |
-| HBM3 | 3.35 TB/s | H100/MI300X | Previous gen |
+| HBM3 | 5.3 TB/s | AMD MI300X | 192 GB across eight stacks |
+| HBM3 | 3.35 TB/s | H100 | Previous gen |
 | NVLink 5.0 | 1.8 TB/s | Blackwell B200 | 2x over NVLink 4.0 |
 | NVLink 4.0 | 900 GB/s | H100/H200 | Per GPU, bidirectional |
 | NVLink-C2C | 900 GB/s | Grace Hopper GH200 | CPU-GPU coherent link |
@@ -169,7 +170,9 @@ Effective batch = micro_batch x accumulation x num_gpus. Equivalent to a large b
 
 ### Typical Configurations
 
-**1-10B parameters:** Pure DDP on 8-64 GPUs. Alternative: FSDP if memory is tight.
+**Under 5B parameters:** Pure DDP on 8-64 GPUs, as long as the full training state and the activations fit on one GPU.
+
+**5-10B parameters:** FSDP, or DDP with ZeRO-1/2 sharding or an 8-bit optimizer, as the 7B case above shows.
 
 **10-70B parameters:** FSDP (ZeRO-3) or TP=4-8 intra-node + DP inter-node. Example: TP=8 x DP=64 = 512 GPUs.
 
@@ -195,7 +198,7 @@ Effective batch = micro_batch x accumulation x num_gpus. Equivalent to a large b
 
 Distributed training is a necessity for modern AI.
 
-**Data Parallelism: always start here.** DDP is simple, efficient up to ~10B parameters. 80-95% efficiency with good interconnect.
+**Data Parallelism: always start here.** DDP is simple and efficient while the full training state fits on one GPU, under 5B parameters on an 80 GB card with AdamW. 80-95% efficiency with good interconnect.
 
 **Model Parallelism only when necessary.** Tensor intra-node on NVLink, Pipeline inter-node, FSDP, middle ground.
 
@@ -203,7 +206,7 @@ Distributed training is a necessity for modern AI.
 
 **Topology determines strategy.** Match parallelism to physical topology. Tensor on Ethernet: anti-pattern.
 
-**Context Parallelism for long sequences.** DeepSpeed Ulysses and CP enable training with 100K-10M token contexts. AllToAll-based CP is faster than Ring Attention on modern interconnects.
+**Context Parallelism for long sequences.** DeepSpeed Ulysses and Ring Attention split one sequence across GPUs when its activations outgrow a single GPU. Ulysses' AllToAll tends to win on fast interconnects, but its degree cannot exceed the head count, Ring Attention scales further, and which is faster depends on topology, head count, and sequence length. Advertised context can exceed trained context: Llama 4 Scout trained at 256K and reached its 10M window through length generalization.
 
 **NVLink 5.0 changes the topology calculus.** With 1.8 TB/s per GPU and NVL72 rack-level NVLink domains, tensor parallelism extends beyond single nodes.
 

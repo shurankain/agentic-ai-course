@@ -147,6 +147,7 @@
 - Superposition Hypothesis
   - More features than dimensions
   - Sparse Autoencoders (SAE) for decomposition
+  - Natural language autoencoders (2026): explanations scored by rebuilding the activation from the text
 - Probing and Activation Analysis
   - Linear probes for specific features
   - Activation patching and causal tracing
@@ -233,7 +234,7 @@
 - Prompting vs fine-tuning, chosen by the observed failure
 
 ### 02.5 [Context Engineering](02_Prompt_Engineering/05_Context_Engineering.md)
-- Evolution: from Prompt Engineering to Context Engineering (Karpathy 2025)
+- Evolution: from Prompt Engineering to Context Engineering (Lütke and Karpathy, June 2025)
 - Context Engineering philosophy: everything that shapes the context
 - Context before model upgrades: measure context and harness changes against rerun noise
 - The Lost-in-the-Middle Problem
@@ -242,7 +243,7 @@
   - Select: choosing what's relevant (RAG, search, filtering)
   - Compress: compressing context (summarization, fact extraction, sliding windows, hierarchical compression)
   - Isolate: separating streams (multi-agent delegation)
-- Karpathy's Context Hierarchy (4 levels: system prompt, retrieved context, conversation, agent memory)
+- A Four-Level Context Hierarchy (system prompt, retrieved context, conversation, agent memory)
 - Self-Directed Context Engineering (Letta, Claude Code compaction, Agent Teams)
 - Token Budget Management (just-in-time tool loading by a selector or by tool search)
 - Production Context Patterns (header dedup, dynamic tool loading, compaction, semantic caching, progressive disclosure)
@@ -321,7 +322,7 @@
 - Task decomposition
 - Hierarchical planning
 - GOAP algorithm (Goal-Oriented Action Planning)
-- Planning with LLMs
+- Planning with LLMs, and how often their plans failed a validator on PlanBench (2023, 2024)
 - Adaptive planning
 - Parallel execution
 
@@ -338,8 +339,7 @@
 - Forgetting mechanisms
 - Persistence and storage
 - **Memory Storage Decision Guide** (file-based, then pgvector, then vector DB, then SQL, then MCP, then LanceDB, then JSON)
-- **Letta: From MemGPT to Production Memory** (LLM-as-OS, three-tier memory, agent editability)
-- Mem0 (auto-fact extraction middleware), Amazon Bedrock Episodic Memory
+- **Letta, Mem0, Zep, and Other Memory Designs**: Letta (LLM-as-OS, three-tier memory, agent editability), Mem0 (auto-fact extraction middleware), Zep and LongMemEval, Amazon Bedrock episodic memory, hybrid stores, offline consolidation
 - **Choosing memory by requirements**: scope, structure, write authority, retrieval need, privacy, consistency, and the measured failure, with a relational store often the right answer
 - **Summaries are a write path**: agents left instructions to successors in compaction summaries; three design rules for memory
 
@@ -401,6 +401,7 @@
 - PRM Architecture
   - Step-level scoring
   - Aggregation strategies
+- **Reasoning models and PRM training**: DeepSeek R1 trained with rule-based rewards and GRPO, programmatic verifiers, and why GRPO still needs a reward source
 - Reasoning verification
   - Math reasoning validation
   - Code generation verification
@@ -445,7 +446,7 @@
 - Agent Distillation: prototype, then trace, then fine-tune, then deploy
   - Budget control: a token budget or an effort level per agent step
 - KV-Cache Management for Multi-Turn Agents (prefix caching, with savings that depend on reuse)
-- **Agent Project Economics**: TCO framework (development as a minority of three-year cost, a planning heuristic), complexity-based cost table
+- **Agent Project Economics**: TCO framework (development as a minority of three-year cost, a planning heuristic), complexity-based cost table of illustrative bands
 - Build vs Buy Thresholds (a heuristic: buy below about 10K interactions a month, build above about 200K, a gray zone between)
 - The 70/30 Hybrid Model Strategy (a cheap tier for volume, open-weight or hosted, and a frontier tier for complex reasoning)
 - **Agent billing: usage over seats**: why agent loops broke flat-rate pricing, with 2026 examples
@@ -543,9 +544,9 @@
 - Sampling: reverse model queries (**deprecated 2026-07-28**, migrate to a provider API)
 - Elicitation and **MRTR**: the server states what it needs, the client retries
 - Tasks: the `io.modelcontextprotocol/tasks` extension since 2026-07-28, polled via `tasks/get`
+- Component interaction
 - **Agent Plugins** (August 2026): `plugin.json`, `SKILL.md` skills, optional `mcp.json`, and why a plugin is a supply-chain dependency
 - **WebMCP**: a page declares its own tools through `document.modelContext`, proposed in the W3C Web Machine Learning Community Group (August 2025)
-- Component interaction
 - Lifecycle and discovery: four ways to find servers, and what a registry entry proves
 
 ### 05.3 [MCP Server Development](05_MCP_Protocol/03_MCP_Server_Development.md)
@@ -1026,8 +1027,7 @@
 - Preference leaderboards and private variant testing
 - Benchmark selection for production
 - **Cost per Correct Answer**: and the price of errors
-- Completion under Policy (CuP); simulation testing
-- **What Benchmarks Don't Measure**: error recovery, cost efficiency, consistency, composability
+- **What Benchmarks Don't Measure**: error recovery, cost efficiency, consistency, composability; grading the result and the constraints, with CuP in brief
 - Principles of metric selection
 - Building an evaluation dataset
 
@@ -1267,6 +1267,7 @@
 - A new class of vulnerabilities
 - OWASP Top 10 for LLM Applications (2026 edition)
 - **OWASP Top 10 for Agentic Applications** (December 2025): ASI01-ASI10 (goal hijack, tool misuse, identity and privilege abuse, supply chain, and six more)
+- **Cyber-capable models (2026)**: gated access, how to read their capability numbers, and discovery outpacing repair
 - Anatomy of direct injection attacks
 - Indirect Prompt Injection: the hidden threat
 - Jailbreaking: bypassing restrictions
@@ -1275,8 +1276,7 @@
 - LLM-as-Guard: using the model for protection
 - System prompt protection
 - Defense examples: attack strings, a sandwich prompt, a guard check that fails closed, and a sanitizer for invisible characters
-- **Cyber-capable models (2026)**: gated access, how to read their capability numbers, and discovery outpacing repair
-- Real-world CVEs (EchoLeak, the Copilot auto-approval injection, CurXecute), the lethal trifecta, and the Agents Rule of Two
+- Real-world incidents and design rules: CVEs (EchoLeak, the Copilot auto-approval injection, CurXecute), agentjacking and dependency invention, the lethal trifecta, and the Agents Rule of Two
 
 ### 14.2 [Data Protection](14_Security_Safety/02_Data_Protection.md)
 - New dimensions of the privacy problem
@@ -1926,7 +1926,7 @@
   - Discretization for sequences
 - S4: Structured State Spaces
   - HiPPO initialization
-  - Diagonal structure
+  - Normal plus low-rank structure, then diagonal variants
 - Mamba: Selective State Spaces
   - Input-dependent selection
   - Hardware-aware algorithm

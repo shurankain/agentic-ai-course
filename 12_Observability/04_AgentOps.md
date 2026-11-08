@@ -58,7 +58,7 @@ Agent observability tools fall into four categories. The products named are date
 
 **Evaluation frameworks for agents** score the reasoning process as well as the output. DeepEval, an open-source framework, offers plan-quality and plan-adherence metrics: is the agent's plan reasonable, and did the agent follow it? These catch agents that reach correct results through unreliable paths.
 
-**Framework-native debuggers** show one framework's execution in its own terms. LangGraph Studio visualizes graph execution, with state inspection at each node and time-travel replay from any checkpoint. CrewAI's built-in traces show delegation between agents, tasks completed, tools used, and tokens consumed. AG2, the fork that original AutoGen developers started in late 2024, kept AutoGen 0.4's conversation logging after Microsoft archived AutoGen in October 2026.
+**Framework-native debuggers** show one framework's execution in its own terms. LangGraph Studio visualizes graph execution, with state inspection at each node and time-travel replay from any checkpoint. CrewAI's built-in traces show delegation between agents, tasks completed, tools used, and tokens consumed. AG2, the fork that original AutoGen developers started in November 2024, continued the AutoGen 0.2 line and kept its runtime logging, which records each model call with its request, response, and cost in SQLite or a log file (AG2 documentation, "Runtime Logging with AG2"). Microsoft's AutoGen 0.4 was a separate rewrite, and Microsoft archived AutoGen in October 2026.
 
 **Session replay tools** such as AgentOps.ai record whole agent sessions with tool calls, cost, and multi-agent tracking, and attach to an application with a few lines of setup.
 

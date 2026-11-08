@@ -44,7 +44,7 @@ In December 2025 the OWASP GenAI Security Project released a separate list for a
 
 The first three entries describe one gap, between what an agent was asked to do, what it decides to do, and what it is allowed to do. Goal hijack changes the objective, tool misuse turns legitimate capabilities against their purpose, and privilege abuse widens what any mistake can reach. Filtering inputs and outputs does little against them. The defenses are architectural: permissions checked outside the model, isolation for anything the agent executes, logs that let someone reconstruct what happened, and human approval where an action cannot be undone (see Module 14, Agent Security).
 
-### Cyber-Capable Models (2026)
+## Cyber-Capable Models (2026)
 
 In 2026 frontier labs began gating models by cyber capability. Anthropic released Claude Mythos Preview in April 2026 only to partner organizations under Project Glasswing, starting with 12 named launch partners and about 40 more, and widened the group over the following months. The UK AI Security Institute found that it solved 73% of expert-level capture-the-flag tasks and completed a 32-step simulated attack range in 3 of 10 attempts. OpenAI gave GPT-5.4-Cyber, a model fine-tuned for cyber work with fewer restrictions, only to the highest tiers of its Trusted Access for Cyber program in April, and in August released GPT-5.6-Cyber only through the Red tier of its expanded Daybreak program.
 
@@ -260,9 +260,9 @@ Measure the pipeline on your own traffic instead of adopting someone else's targ
 
 ---
 
-## Real-World CVEs, 2025
+## Real-World Incidents and Design Rules
 
-> **Note:** The following are documented incidents with assigned CVE identifiers. They show prompt injection moving from research to the exploitation of production systems.
+> **Note:** The three CVEs below are documented incidents from 2025. They show prompt injection moving from research to the exploitation of production systems.
 
 ### CVE-2025-32711 (EchoLeak): Microsoft 365 Copilot
 

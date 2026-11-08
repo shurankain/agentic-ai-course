@@ -110,7 +110,7 @@ Critical drawback: no interaction between the query and document at the model le
 
 **Cross-encoder:**
 
-The cross-encoder combines the query and document into a single input: "[CLS] Query [SEP] Document [SEP]". This combined sequence passes through a transformer, where the cross-attention mechanism allows query tokens to interact with document tokens directly. The final [CLS] token then passes through an MLP layer to produce a relevance score.
+The cross-encoder combines the query and document into a single input: "[CLS] Query [SEP] Document [SEP]". This combined sequence passes through a transformer encoder, where self-attention runs over the joined sequence, so every query token attends to every document token directly. The final [CLS] token then passes through an MLP layer to produce a relevance score.
 
 This full interaction between query and document provides higher accuracy compared to the bi-encoder. The model sees both texts simultaneously and can capture subtle nuances of correspondence.
 
@@ -118,7 +118,7 @@ Critical limitation: O(n) complexity: a separate forward pass through the neural
 
 **Practical comparison:**
 
-For indexing, a bi-encoder processes each document in a single pass; a cross-encoder is not applicable for indexing. Search speed for a bi-encoder is constant with an ANN index; for a cross-encoder, it is linear in the number of documents. Ranking quality for a bi-encoder is good; for a cross-encoder, it is excellent. A bi-encoder scales to millions of documents; a cross-encoder is applicable only for reranking small sets.
+For indexing, a bi-encoder processes each document in a single pass; a cross-encoder is not applicable for indexing. Search time for a bi-encoder grows roughly logarithmically with corpus size when an ANN index such as HNSW serves it; for a cross-encoder, it is linear in the number of documents scored. Ranking quality for a bi-encoder is good; for a cross-encoder, it is excellent. A bi-encoder scales to millions of documents; a cross-encoder is applicable only for reranking small sets.
 
 Popular cross-encoder models include ms-marco-MiniLM and reranking models from the sentence-transformers library.
 
@@ -226,6 +226,20 @@ Example: "Who was the finance minister when law X was adopted?" First, search fo
 
 The LLM coordinates the chain, formulating intermediate queries based on the information obtained.
 
+### Speculative Retrieval
+
+**Concept:** Inspired by speculative decoding in LLM inference. A small, fast retriever proposes candidates, and a larger, more accurate model validates them. The bet is the one speculative decoding makes: run the expensive model only on a short list. A strong model scoring a few candidates costs far less than running it over the whole corpus, though each of those checks still costs more than the cheap search that produced the list.
+
+**Two-phase speculative retrieval:**
+1. **Speculate:** A lightweight retriever (BM25, small bi-encoder) quickly proposes top-K candidates
+2. **Verify:** A powerful cross-encoder or LLM verifies each candidate's relevance, potentially triggering a refined search if verification rejects too many
+
+**Adaptive retrieval depth:** Instead of always retrieving a fixed top-K, speculative retrieval adjusts depth dynamically. If the first 5 candidates all pass verification: stop early. If none pass: expand the search or reformulate the query. Whether this lowers average latency without losing quality depends on how often the first candidates pass, so measure both on your own queries.
+
+**Connection to Agentic RAG:** Speculative retrieval is a building block for agentic search patterns. The agent's reasoning loop naturally implements speculate-verify: retrieve, then evaluate relevance, then decide whether to search more or proceed with generation.
+
+**Sources:** The pattern is described here by analogy, and its closest published relative is CRAG (Yan et al., arXiv 2401.15884, 2024), whose lightweight evaluator grades the retrieved documents and triggers a web search when they fall short. The same name labels a different method in RaLMSpec (Zhang et al., arXiv 2401.14021, 2024), which answers a model's retrieval requests speculatively from a local cache and verifies them in batches against the real retriever, so the output stays identical to full retrieval.
+
 ## Reranker Options
 
 Rerankers come in three kinds. The models named below are dated examples, and reranker leaderboards reorder within months, so compare candidates on your own queries before choosing.
@@ -235,18 +249,6 @@ Rerankers come in three kinds. The models named below are dated examples, and re
 **Open-weight cross-encoders**, such as Jina Reranker v2 and BAAI's bge-reranker-v2 models from 2024, run on your own hardware with multilingual support, which suits data-sensitive applications that cannot send documents out.
 
 **LLM listwise rerankers** follow the RankGPT approach (Sun et al., EMNLP 2023): the LLM receives the whole candidate list and returns a ranking instead of scoring documents one by one. This costs more and captures relationships between documents, so it fits best as a final refinement over the top 5 to 10 candidates.
-
-### Speculative Retrieval
-
-**Concept:** Inspired by speculative decoding in LLM inference. A small, fast retriever proposes candidates, and a larger, more accurate model validates them. The key insight: validation is cheaper than generation, checking whether a document is relevant is faster than searching for relevant documents from scratch.
-
-**Two-phase speculative retrieval:**
-1. **Speculate:** A lightweight retriever (BM25, small bi-encoder) quickly proposes top-K candidates
-2. **Verify:** A powerful cross-encoder or LLM verifies each candidate's relevance, potentially triggering a refined search if verification rejects too many
-
-**Adaptive retrieval depth:** Instead of always retrieving a fixed top-K, speculative retrieval adjusts depth dynamically. If the first 5 candidates all pass verification: stop early. If none pass: expand the search or reformulate the query. This reduces average latency while maintaining quality.
-
-**Connection to Agentic RAG:** Speculative retrieval is a building block for agentic search patterns. The agent's reasoning loop naturally implements speculate-verify: retrieve, then evaluate relevance, then decide whether to search more or proceed with generation.
 
 ## Key Takeaways
 
@@ -258,7 +260,7 @@ Reranking refines initial results with more powerful models. Cross-encoders and 
 
 Contextual retrieval addresses the problem of context loss during chunking. Parent documents and sentence windows provide both precision and context.
 
-Speculative retrieval adapts search depth dynamically, reducing latency while maintaining quality. It connects naturally to agentic search patterns.
+Speculative retrieval adapts search depth to how many candidates pass verification, and whether it saves latency depends on how often the first candidates pass. It connects naturally to agentic search patterns.
 
 Metadata and filtering allow incorporating business logic and data structure. Iterative retrieval handles complex multi-step questions.
 

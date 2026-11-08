@@ -140,7 +140,17 @@ Every modern tokenizer includes a set of special tokens, service markers that do
 
 These tokens are particularly important for chat models and agents. Proper role markup allows the model to understand conversation structure and generate responses in the correct context.
 
-When you use the OpenAI or Anthropic API, the library automatically adds these special tokens. But understanding their existence is important for debugging and prompt optimization.
+When you call the OpenAI or Anthropic API, the provider applies the model's chat format and adds these special tokens on its side. But understanding their existence is important for debugging and prompt optimization.
+
+### Formatting with Special Tokens
+
+Calling a model below the level of a provider API, for example a self-hosted model without its chat template applied, means adding the role markers yourself, and the exact markers differ between model families.
+
+**Message structure** uses special tokens to mark the beginning and end of each block. In one common layout, a system message is wrapped in `<|system|>`... `<|end|>`. A user message is wrapped in `<|user|>`... `<|end|>`. An assistant response is wrapped in `<|assistant|>`... `<|end|>` accordingly.
+
+**For agents with tools,** additional special tokens are added to denote function calls. For example, `<|tool_call|>` wraps a JSON object with the tool name and arguments, and `<|end_tool_call|>` closes that block. This allows the model to unambiguously distinguish regular text from tool execution commands.
+
+Correct formatting is critical for proper model behavior: incorrectly placed tokens can lead to misinterpreted roles or loss of dialogue structure.
 
 ---
 
@@ -291,7 +301,7 @@ Management strategies:
 - History summarization
 - Relevance-based selection
 
-All these strategies rely on accurate token counting.
+All these strategies rely on accurate token counting. Module 01, Context Windows works through each of them, including the reserve a FIFO trim must leave for the model's response.
 
 ---
 
@@ -318,28 +328,6 @@ The price per token assumes the token count stays still, and across model genera
 It cuts both ways. At launch Haiku 5.5 listed at a tenth of Haiku 4.5's input price, so even with 30% more tokens the per-task cost fell sharply; Anthropic put the reduction at about 75% on typical workloads. A model whose list price is unchanged but whose tokenizer grew, on the other hand, is a price rise nobody announced.
 
 The only reliable comparison is measured. Take a sample of your real prompts and outputs, tokenize them with each candidate model's own tokenizer or count endpoint, and multiply by each model's rates. Comparing rates alone across a tokenizer change gets the size of the saving, and sometimes its direction, wrong.
-
-Such preliminary estimation helps avoid unexpected expenses in production, especially when processing large volumes of text or lengthy conversations.
-
-### Context Management Through History Trimming
-
-A key task in agent systems is keeping conversation history within the model's context window. The naive approach of "add all messages" quickly leads to context overflow.
-
-**FIFO (First-In-First-Out) strategy** retains recent messages while removing old ones. The algorithm works in reverse order: starting from the last message, messages are added to the trimmed history until the token sum reaches the available limit. The limit is calculated as the maximum context size minus system prompt tokens minus a reserve for the model's response.
-
-This technique ensures the model always has access to the most recent messages, which is critical for maintaining dialogue coherence. Old messages, while lost, are typically less relevant to the current conversation context.
-
-**Alternative approaches** include summarizing old messages (compressing long history into a brief summary) or semantic search over history (extracting only fragments relevant to the current query). The choice of strategy depends on the agent type and task characteristics.
-
-### Formatting with Special Tokens
-
-When working with chat models, it is important to understand how messages of different roles are formatted. Provider APIs typically abstract away this complexity, but for low-level model interaction, role markers must be explicitly added.
-
-**Message structure** uses special tokens to mark the beginning and end of each block. A system message is wrapped in `<|system|>`... `<|end|>`. A user message is wrapped in `<|user|>`... `<|end|>`. An assistant response is wrapped in `<|assistant|>`... `<|end|>` accordingly.
-
-**For agents with tools,** additional special tokens are added to denote function calls. For example, `<|tool_call|>` wraps a JSON object with the tool name and arguments, and `<|end_tool_call|>` closes that block. This allows the model to unambiguously distinguish regular text from tool execution commands.
-
-Correct formatting is critical for proper model behavior: incorrectly placed tokens can lead to misinterpreted roles or loss of dialogue structure.
 
 ---
 

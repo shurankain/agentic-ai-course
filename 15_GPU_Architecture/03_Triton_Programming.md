@@ -101,7 +101,7 @@ A more complex example: combining normalization with a linear transformation. In
 
 Separate implementation: LayerNorm loads x, computes mean and variance, normalizes, and writes to HBM. Then Linear loads the normalized x back from HBM, multiplies by weights, adds bias, and writes the result. Total: 3 HBM reads + 2 HBM writes.
 
-Fused version: loads x once, computes normalization in registers, immediately performs matrix multiplication (potentially in chunks for large weight matrices using tiling), adds bias, and writes the final result. Savings: 2 HBM reads and 1 HBM write, yielding substantial speedup for memory-bound operations.
+Fused version: loads x once, computes normalization in registers, immediately performs matrix multiplication (potentially in chunks for large weight matrices using tiling), adds bias, and writes the final result. It still reads x and the weights and writes the output, 2 reads and 1 write, so it saves 1 HBM read and 1 HBM write, the round trip of the normalized intermediate. That saving counts most where the surrounding work is memory-bound.
 
 ### Matrix Multiplication
 

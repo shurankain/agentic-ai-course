@@ -136,7 +136,7 @@ Constraints: matrix dimensions must be multiples of 8 or 16, data must be in spe
 
 ### Data Formats for Tensor Cores
 
-**FP32**: standard 32-bit precision. Tensor Cores use TF32: a format with FP32 range but precision close to FP16. Enabled by default in PyTorch.
+**FP32**: standard 32-bit precision. Tensor Cores use TF32: a format with FP32 range but precision close to FP16. PyTorch made TF32 opt-in for matrix multiplications in version 1.12 (2022) and kept it on by default for cuDNN convolutions (PyTorch documentation, CUDA semantics), so FP32 matmuls reach Tensor Cores only when the code allows TF32.
 
 **FP16 and BFloat16**: 16-bit formats. FP16 has more mantissa bits (10 vs 7), BFloat16 has a larger range. BFloat16 is better for training due to its range matching FP32.
 
@@ -146,7 +146,7 @@ Constraints: matrix dimensions must be multiples of 8 or 16, data must be in spe
 
 **INT8**: for inference with quantization. Maximum performance with acceptable quality loss.
 
-The gap between these formats is larger than most people expect. On an A100, dense matrix multiplication runs at roughly 19 TFLOPS in FP32 and roughly 150 TFLOPS in FP16 or BF16, an eight-fold difference for a one-line change in dtype. Part of that is available without touching the model at all: enabling TF32 through `torch.backends.cuda.matmul.allow_tf32` and `torch.backends.cudnn.allow_tf32` routes FP32 matmuls through Tensor Cores while keeping FP32 range. If a training job is compute-bound and still running plain FP32, those two flags are the cheapest speedup on the list.
+The gap between these formats is larger than most people expect. On an A100, dense matrix math peaks at 19.5 TFLOPS in FP32 on CUDA cores and 312 TFLOPS in FP16 or BF16 on Tensor Cores, a sixteen-fold difference for a one-line change in dtype (NVIDIA A100 datasheet). TF32 gets half that ratio with no change to the model. Allowing TF32 for FP32 matrix multiplications, through PyTorch's float32 matmul precision setting, routes them through Tensor Cores at a peak of 156 TFLOPS while keeping FP32 range. If a training job is compute-bound and still running plain FP32, that setting is the cheapest speedup on the list.
 
 ## Relationship Between GPU Architecture and Model Design
 
@@ -198,7 +198,7 @@ Two consequences for anyone sizing infrastructure. Memory-bound decisions that l
 
 **Coalesced access patterns are essential.** Warp threads must access sequential addresses. Scattered access degrades performance by an order of magnitude.
 
-**Tensor Cores require proper data formats.** FP16, BF16, TF32, and FP8 tensor-core peaks run 8-16x above FP32 CUDA-core peak on an A100, and more for FP8 on later generations. Real kernels approach those ratios only when matrix shapes are aligned and the work is compute-bound.
+**Tensor Cores require proper data formats.** On an A100, the TF32 tensor-core peak runs 8x and the FP16 or BF16 peak 16x above the FP32 CUDA-core peak. FP8, which arrived with the H100, doubles the FP16 rate again. Real kernels approach those ratios only when matrix shapes are aligned and the work is compute-bound.
 
 **Model architecture affects hardware efficiency.** Transformers map well onto GPUs. Architectural decisions directly impact hardware utilization. MoE models benefit from large memory (B200's 192 GB, MI300X's 192 GB) for hosting all experts.
 
