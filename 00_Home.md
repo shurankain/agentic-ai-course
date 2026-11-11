@@ -2,7 +2,7 @@
 
 This course is for engineers who build AI systems, whatever language those systems are written in. It teaches the decisions, mechanisms, and failure modes that hold across languages and frameworks, including the decision that comes first: whether a task needs a language model, an agent, or neither. Its code examples are in Python or Java, and [Languages and Code](#languages-and-code) below says where each language fits.
 
-This page is the coarse map: seven parts, 21 modules, each link opening that module's first lesson. For the full index, meaning all 124 lessons with the topics inside each one, go to the [Table of Contents](Table_of_Contents.md).
+This page is the coarse map: seven parts, 21 modules, each link opening that module's first lesson. For the full index, meaning all 125 lessons with the topics inside each one, go to the [Table of Contents](Table_of_Contents.md).
 
 ## Course Structure
 

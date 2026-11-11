@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 124 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 125 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -1288,6 +1288,17 @@
 - Inference server monitoring
 - **Policy gates for generated infrastructure**: 16,326 exposed Supabase databases and the CI checks that catch them
 
+### 13.4 [Reliability Engineering for Agents](13_Deployment/04_Reliability_Engineering_for_Agents.md)
+- Single-Run Success and pass^k: pass@k against pass^k, their estimators, rerun noise, and a verifier in the loop
+- What Reliability Measures Beyond Success: twelve metrics in four groups, tested on 15 models
+- A Reliability Profile for One System: repeated attempts, harmless changes, impossible tasks, consequence classes, and unauthorized successes
+- Compounding: Why Long Workflows Fail More Often, with an illustrative model and what deployed teams reported
+- Service Level Objectives on Agent Behavior: judged verdicts as indicators, the judge's own error, error budgets, and burn-rate alerts
+- Uncertainty, Abstention, and Escalation: stated confidence, semantic entropy, and conformal procedures
+- Incidents: Reproducibility Bundles, Owners, and Runbooks, with fallbacks tested like the primary
+- Worked Example: A Support Agent Before Launch (illustrative, with a pass^k sketch)
+- Design Exercise: An Incident Drill for One Agent
+
 ---
 
 ## 14. Security & Safety
@@ -2120,7 +2131,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 10. Fine-Tuning | 10 |
 | 11. Evaluation & Testing | 7 |
 | 12. Observability | 4 |
-| 13. Deployment | 3 |
+| 13. Deployment | 4 |
 | 14. Security & Safety | 6 |
 | 15. GPU Architecture | 5 |
 | 16. Distributed Training | 5 |
@@ -2129,6 +2140,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **124 files** |
+| **Total** | **125 files** |
 
 ---

@@ -105,7 +105,7 @@ Triggered evaluations: after each prompt change, after tool updates, after model
 | Cost spike (10x+ cost increase) | Throttle and audit |
 | Hallucination surge (grounding score decline) | Shadow mode, then fix |
 
-**Runbook structure:** Detection (how to detect), Triage (severity assessment), Mitigation (immediate actions), Resolution (long-term fix), Post-mortem (root cause analysis).
+**Runbook structure:** Detection (how to detect), Triage (severity assessment), Mitigation (immediate actions), Resolution (long-term fix), Post-mortem (root cause analysis). Module 13, Reliability Engineering for Agents adds the reproducibility bundle, the owners to name before an incident, and runbooks for provider failure, credential expiry, data leakage, runaway cost, and incompatible upgrades.
 
 ## Multi-Agent Observability
 
@@ -131,9 +131,9 @@ RAG systems degrade silently when the knowledge base becomes stale. If the produ
 
 As agent fleets grow, individual agent monitoring becomes impractical. An aggregate health score, a single number that captures whether an agent is performing well, enables fleet-level management.
 
-**Composite health metric.** Combine four dimensions into a 0-100 score: success rate (weight 40%, the agent completes tasks successfully), efficiency (weight 20%: tasks completed within expected token/time budgets), cost (weight 20%: cost per task relative to baseline), safety (weight 20%: guardrail violations, PII leaks, policy breaches). Each dimension is normalized to 0-100, then weighted. Safety also works as a gate outside the average: any guardrail violation, PII leak, or policy breach turns the agent red and opens an incident whatever its score, because at a 20% weight an agent with perfect scores elsewhere and a PII leak would still score 80. An agent scoring below 60 is flagged for investigation; below 40 triggers automatic failover to a backup.
+**Composite health metric.** Combine four dimensions into a 0-100 score: success rate (weight 40%, the agent completes tasks successfully), efficiency (weight 20%: tasks completed within expected token/time budgets), cost (weight 20%: cost per task relative to baseline), safety (weight 20%: guardrail violations, PII leaks, policy breaches). Each dimension is normalized to 0-100, then weighted. Safety also works as a gate outside the average: any guardrail violation, PII leak, or policy breach turns the agent red and opens an incident whatever its score, because at a 20% weight an agent with perfect scores elsewhere and a PII leak would still score 80. The cut-off scores for investigation are a team's convention, set from each agent's own history, and paging works better on how fast an agent spends the error budget of a service level objective than on a fixed score (Module 13, Reliability Engineering for Agents). Failover belongs to conditions a backup was tested for, because a backup that cannot call the same tools under the same policy cannot take over the work.
 
-**Traffic-light dashboard for agent fleets.** Green (score 80-100 and no open safety incident): healthy, no action needed. Yellow (score 60-79): degrading, investigate within 24 hours. Red (score 0-59): failing, immediate investigation required. For a fleet of 20 agents, a single dashboard with 20 traffic lights provides instant operational awareness. Drill-down into any red/yellow agent shows the contributing factors (which dimension is pulling the score down).
+**Traffic-light dashboard for agent fleets.** Green means healthy with no open safety incident, yellow means degrading and due for investigation within a working day, and red means failing and investigated at once, with the score bands set from the fleet's own history. For a fleet of 20 agents, a single dashboard with 20 traffic lights provides instant operational awareness. Drill-down into any red/yellow agent shows the contributing factors (which dimension is pulling the score down).
 
 **Health score trends.** A declining health score over time (e.g., 85, then 75, then 65 over 3 weeks) signals gradual degradation: perhaps the model provider's behavior changed, or the knowledge base became stale, or the user query distribution shifted. Trend alerts catch slow degradation that point-in-time metrics miss.
 
@@ -155,7 +155,7 @@ Three alerts are worth the noise they generate. A success rate that falls below 
 
 **Continuous Evaluation Pipeline:**
 
-Test cases define input data, expected results, and success criteria. The evaluator runs the agent on each case and collects results: actual output, invoked tools, iteration count, success flag, errors, and execution time. The summary aggregates results: total count, passed/failed, pass rate (target >90%), average time, and error list. CI/CD integration runs evaluation automatically on changes. If the pass rate drops below the threshold, deployment is blocked and manual review is required.
+Test cases define input data, expected results, and success criteria. The evaluator runs the agent on each case and collects results: actual output, invoked tools, iteration count, success flag, errors, and execution time. The summary aggregates results: total count, passed/failed, pass rate, average time, and error list. CI/CD integration runs evaluation automatically on changes. If the pass rate falls below the previous release's on the same cases by more than the gap between two runs of an unchanged configuration, deployment is blocked and manual review is required.
 
 ## Key Takeaways
 
@@ -167,6 +167,6 @@ Test cases define input data, expected results, and success criteria. The evalua
 
 - **Knowledge base freshness degrades RAG agents silently.** Document staleness detection, retrieval coverage monitoring, and automated knowledge gap identification prevent agents from confidently serving outdated information with no error logged.
 
-- **Agent health scoring enables fleet-level management.** A composite 0-100 score combining success rate (40%), efficiency (20%), cost (20%), and safety (20%) gives a traffic-light dashboard for an agent fleet, and any safety violation turns an agent red whatever its score.
+- **Agent health scoring enables fleet-level management.** A composite 0-100 score combining success rate (40%), efficiency (20%), cost (20%), and safety (20%) gives a traffic-light dashboard for an agent fleet, with bands set from the fleet's own history, and any safety violation turns an agent red whatever its score.
 
 - **Incident response for agents requires specialized runbooks.** Prompt leaks, tool abuse, safety violations, cost spikes, and hallucination surges each demand specific detection, triage, and mitigation steps beyond traditional DevOps playbooks.

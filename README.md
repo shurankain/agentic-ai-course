@@ -38,7 +38,7 @@ The lessons teach concepts that hold in any language. Code examples are short Py
 | 10 | [Fine-Tuning](./10_Fine_Tuning/) | 10 | LoRA, QLoRA, RLHF, DPO, Synthetic Data, DoRA |
 | 11 | [Evaluation & Testing](./11_Evaluation_Testing/) | 7 | Benchmarks, LLM-as-Judge, RAG Evaluation, Data Validity, Context Interventions |
 | 12 | [Observability](./12_Observability/) | 4 | Tracing, Metrics, LLM Debugging, AgentOps |
-| 13 | [Deployment](./13_Deployment/) | 3 | Kubernetes, CI/CD, Self-Hosted Models |
+| 13 | [Deployment](./13_Deployment/) | 4 | Kubernetes, CI/CD, Self-Hosted Models, Reliability |
 | 14 | [Security & Safety](./14_Security_Safety/) | 6 | Prompt Injection, Guardrails, Compliance, Tool Policy |
 | 15 | [GPU Architecture](./15_GPU_Architecture/) | 5 | Flash Attention, Triton, Profiling, Quantization |
 | 16 | [Distributed Training](./16_Distributed_Training/) | 5 | FSDP2, DeepSpeed ZeRO, 3D Parallelism |
@@ -47,7 +47,7 @@ The lessons teach concepts that hold in any language. Code examples are short Py
 | 19 | [Practical Projects](./19_Practical_Projects/) | 5 | RAG Chatbot, Multi-Agent System, MCP Server |
 | 20 | [Architecture Research](./20_Architecture_Research/) | 3 | MoE, State Space Models, Multimodal |
 | 21 | [Interview Preparation](./21_Interview_Preparation/) | 5 | System Design, Coding, Papers, Staff+ Behavioral |
-| | **Total** | **124** | |
+| | **Total** | **125** | |
 
 ## Quick Start
 
@@ -80,7 +80,7 @@ Start with [01. LLM Basics](./01_LLM_Fundamentals/01_LLM_Basics.md) and follow t
 
 ## How to Use
 
-Start from [00_Home.md](./00_Home.md) for the seven-part map, or the [Table of Contents](./Table_of_Contents.md), which links to all 124 lessons and lists the topics inside each one.
+Start from [00_Home.md](./00_Home.md) for the seven-part map, or the [Table of Contents](./Table_of_Contents.md), which links to all 125 lessons and lists the topics inside each one.
 
 Lessons are numbered and grouped by module directory, and the learning path above suggests an order by level. Each lesson stands on its own, and where a topic is covered in depth elsewhere the text names the module. Read it on GitHub, in Obsidian, or in any Markdown viewer.
 

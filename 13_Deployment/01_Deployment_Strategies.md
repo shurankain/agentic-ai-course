@@ -24,7 +24,7 @@ A typical architecture consists of several layers. The API Gateway provides auth
 
 **Circuit Breaker** prevents cascading failures. When the error threshold is reached (50% over 10 calls), the circuit opens, and subsequent requests immediately return an error. After 30 seconds: a probe call; on success, the circuit closes again.
 
-**Fallback strategies**: switching to an alternative provider, degrading to a cheaper tier of the same provider, a cached response for similar queries, or an honest unavailability message. The choice depends on quality and availability requirements. A multi-provider setup requires a unified interface.
+**Fallback strategies**: switching to an alternative provider, degrading to a cheaper tier of the same provider, a cached response for similar queries, or an honest unavailability message. The choice depends on quality and availability requirements. A multi-provider setup requires a unified interface. A fallback model needs the same evaluation as the primary, because it can differ in tool calling, structured output, context limits, and refusals (Module 13, Reliability Engineering for Agents).
 
 ### Multi-Provider Failover Architecture
 
@@ -52,7 +52,7 @@ The application code is one. The prompt is a second, and it changes far more oft
 
 **Shadow before canary when the metric is quality.** Send a copy of live traffic to the new configuration, discard its output, and compare offline. No user is exposed, which matters because a quality regression cannot be detected from a single response the way an error can. This is the only safe way to evaluate a model upgrade on real traffic, and it costs a second inference on every shadowed request, so sample rather than mirror everything.
 
-**Rollback triggers have to include quality, and quality is slow.** Error rate and latency are visible within minutes, so wire them to automatic rollback in the usual way. A quality regression is silent: the system returns confident, well-formed, wrong answers at the same latency and the same cost. Detecting it needs the continuous evaluation pipeline from Module 11, Continuous Evaluation, and it needs hours rather than minutes. Plan the canary window around the slower signal, and keep the previous configuration warm for the full window rather than tearing it down once the error rate looks clean.
+**Rollback triggers have to include quality, and quality is slow.** Error rate and latency are visible within minutes, so wire them to automatic rollback in the usual way. A quality regression is silent: the system returns confident, well-formed, wrong answers at the same latency and the same cost. Detecting it needs the continuous evaluation pipeline from Module 11, Continuous Evaluation, and it needs hours rather than minutes. Plan the canary window around the slower signal, and keep the previous configuration warm for the full window rather than tearing it down once the error rate looks clean. An error budget on a judged quality objective turns that slow signal into a rule for when changes wait, as Module 13, Reliability Engineering for Agents describes.
 
 **Blue-green is awkward here, and the reason is instructive.** Blue-green assumes the two environments are equivalent apart from your change. When the model runs on the provider's infrastructure, both environments call the same model, so the switch does not isolate the variable you most want to isolate. Blue-green earns its keep for self-hosted inference, where the model weights genuinely live in the environment you are swapping.
 
@@ -126,7 +126,7 @@ When an agent crashes mid-task: provider timeout, OOM kill, infrastructure failu
 
 **Idempotency for resumable agents.** When an agent resumes from a checkpoint, it must not repeat side effects. If the agent sent an email before crashing, it should not send it again on resume. Implementation: before each tool call, record the intended call in the checkpoint under an idempotency key built from the session, the step, the tool, and a hash of the arguments, and have the tool skip an action whose key already completed. On resume, a recorded call with no result is the one to check against external state. A key built from the session and step alone would treat a different action, chosen by the resumed agent at the same step, as already done. This is the same idempotency pattern used in payment systems: apply it to agent tool calls.
 
-**Session recovery flow:** On agent startup, check for an incomplete session for this user/task. If found, load the latest checkpoint, verify external state consistency (did the email actually send? did the file actually write?), and resume from the next step. If external state is inconsistent, fall back to the last known-good checkpoint.
+**Session recovery flow:** On agent startup, check for an incomplete session for this user/task. If found, load the latest checkpoint, verify external state consistency (did the email actually send? did the file actually write?), and resume from the next step. If external state is inconsistent, fall back to the last known-good checkpoint. Module 03, Durable Execution and Side Effects treats the journal, the unknown outcome after a timeout, compensation, and durable execution engines in depth.
 
 ## Load Testing Methodology for AI Agents
 

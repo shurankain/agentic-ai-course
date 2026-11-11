@@ -52,6 +52,8 @@ Request context: user_id, session_id, environment, service version.
 
 Inputs and outputs, with caution due to data volume, privacy, and security. Trade-offs: logging only for errors, sampling, PII masking, separate secure storage.
 
+For incident work, a trace also needs the versions that let someone rebuild the run: the pinned model snapshot, the prompt and tool schema versions, the version of the policy that authorized each action, and the application version. Module 13, Reliability Engineering for Agents lists the full reproducibility bundle and the owners an incident needs.
+
 ## Structured Logging
 
 Structured logs in JSON format are easy to parse and aggregate. Each log entry contains a trace_id for linking to traces, timestamp, event type, and relevant metadata.

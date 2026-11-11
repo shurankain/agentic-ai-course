@@ -682,6 +682,9 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "answered mostly 80% to 100%, and plain verbalized confidence had an expected calibration error of 0.520 and 0.180 for two models over eight datasets"
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: "Uncertainty, Abstention, and Escalation"
+      reads: "in an evaluation of 2023 models the answers clustered between 80% and 100%"
   status: verified
   superseded_by: []
 
@@ -706,6 +709,9 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "one model abstained 1% of the time and erred on 75%, and another abstained 52% and erred on 26%"
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: "Uncertainty, Abstention, and Escalation"
+      reads: "o4-mini at 24% accuracy and 75% error with 1% abstention, against gpt-5-thinking-mini at 22% accuracy and 26% error with 52% abstention"
   status: verified
   superseded_by: []
 
@@ -777,7 +783,10 @@
   applicability_limits: >-
     Targets arbitrary, seed-sensitive errors and misses consistent ones; costs 10 generations per
     question; 2023 models.
-  course_locations: []
+  course_locations:
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: "Uncertainty, Abstention, and Escalation"
+      reads: "With 10 samples per question, it flagged incorrect answers at AUROC 0.790 against 0.691 for naive entropy, averaged over 30 dataset-model combinations"
   status: verified
   superseded_by: []
 
@@ -805,6 +814,9 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "scored 61.2% at pass^1 and under 25% at pass^8"
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: Single-Run Success and pass^k
+      reads: "a gpt-4o function-calling agent scored 61.2% at pass^1 and under 25% at pass^8"
   status: verified
   superseded_by: []
 
@@ -828,7 +840,13 @@
   applicability_limits: >-
     Two benchmarks with one scaffold each and a 26-task airline subset; calibration and safety
     improved more than consistency. Earlier versions with 14 models gave similar slopes.
-  course_locations: []
+  course_locations:
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: What Reliability Measures Beyond Success
+      reads: "They evaluated 15 models released over about 24 months, five runs per task at temperature 0, on the 165-task GAIA validation split"
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: What Reliability Measures Beyond Success
+      reads: "the aggregate reliability score rose 0.03 per year on GAIA and 0.09 per year on tau-bench while accuracy rose 0.23 and 0.22 per year"
   status: verified
   superseded_by: []
 
@@ -852,6 +870,151 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "68% (41 of 60) reported at most 10 autonomous steps before human intervention, and 74% (23 of 31) relied on manual human evaluation"
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: "Compounding: Why Long Workflows Fail More Often"
+      reads: "68% (41 of 60 who answered) reported at most 10 autonomous steps before a person intervened, and 74% (23 of 31) used manual human-in-the-loop evaluation"
+  status: verified
+  superseded_by: []
+
+- claim_id: tau-bench-airline-task-errors
+  claim: >-
+    Rabanser et al. restricted their tau-bench airline evaluation to a verified 26-task subset
+    because, as they report, an audit by Cuadron et al. had found errors in 24 of the original 50
+    airline tasks, such as flawed ground-truth labels, answer keys inconsistent with the stated
+    policies, and ambiguous specifications.
+  source: >-
+    Rabanser, Kapoor, Kirgis, Liu, Utpala, Narayanan, "Towards a Science of AI Agent
+    Reliability", ICML 2026, arXiv 2602.16666 v3, Section 4.1, citing Cuadron, Yu, Liu, Gupta
+    (Amazon), the SABER paper of 2025, which released tau-Bench Verified
+  evidence_type: benchmark result; audit reported by an independent, peer-reviewed study
+  evaluated_population: The 50 original airline tasks of tau-bench
+  configuration_and_budget: Manual review of task specifications, answer keys, and policies, reported secondhand
+  metric_and_denominator: Tasks with errors among the 50 airline tasks
+  applicability_limits: >-
+    One audit as cited by another paper; later revisions of the benchmark and other audits
+    counted differently, so the figure shows that benchmark tasks need checking and fixes no exact
+    error rate.
+  course_locations:
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: What Reliability Measures Beyond Success
+      reads: "For airline they used a verified 26-task subset, because an audit by Cuadron et al. at Amazon had found errors in 24 of the original 50 tasks"
+  status: verified
+  superseded_by: []
+
+- claim_id: agent-slo-judged-verdicts
+  claim: >-
+    Grafana described service level objectives on agent behavior in which a judge, often a model
+    and sometimes a deterministic check, rates conversations, messages, or tool calls and the pass
+    rate becomes the indicator; its example target was 95% of conversations judged fulfilled over
+    30 days, leaving a 5% error budget that permits experiments with prompts and models while it
+    lasts. No outcome data was reported.
+  source: >-
+    Ivana Huckova, Grafana Labs blog, "What if your agent's hallucinations had a budget? How to
+    start using SLOs for agent behavior", September 24, 2026; reported by Craig Risi, InfoQ,
+    "Grafana Applies SLOs and Error Budgets to AI Agent Behaviour", October 16, 2026
+  evidence_type: vendor announcement; a vendor's description, reported by the trade press
+  evaluated_population: None; a proposed practice with an example target
+  configuration_and_budget: Not applicable; no deployment or measurement was described
+  metric_and_denominator: Share of judged interactions that pass, over a 30-day window
+  applicability_limits: >-
+    A vendor's practice with no measured effect; InfoQ's account warns that a judge which
+    consistently misclassifies gives the budget a false precision.
+  course_locations:
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: Service Level Objectives on Agent Behavior
+      reads: "Its example was 95% of conversations judged fulfilled over 30 days, which leaves 5% as the budget"
+  status: verified
+  superseded_by: []
+
+- claim_id: sre-multiwindow-burn-rate-alerts
+  claim: >-
+    For a 99.9% objective over 30 days, Google's Site Reliability Workbook recommends paging when
+    2% of the error budget is spent in 1 hour (burn rate 14.4) or 5% in 6 hours (burn rate 6),
+    and opening a ticket when 10% is spent in 3 days (burn rate 1), each alert also requiring a
+    short window of one twelfth the long one, such as 5 minutes for 1 hour.
+  source: >-
+    Google, "The Site Reliability Workbook", O'Reilly, 2018, chapter "Alerting on SLOs"
+  evidence_type: official documentation; engineering guidance from one operator
+  evaluated_population: Services with request-based service level objectives
+  configuration_and_budget: Multiwindow, multi-burn-rate alerts with short windows of 5 minutes, 30 minutes, and 6 hours
+  metric_and_denominator: Burn rate, the speed of error budget consumption relative to the objective
+  applicability_limits: >-
+    Parameters chosen for a 99.9% objective and steady request volume; the chapter notes that at
+    low traffic one failed request moves the rate sharply and suggests synthetic traffic or
+    monitoring related services together.
+  course_locations:
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: Service Level Objectives on Agent Behavior
+      reads: "recommends paging when 2% of the budget is spent within an hour, a burn rate of 14.4, or 5% within six hours, a burn rate of 6, and opening a ticket when 10% is spent within three days, a burn rate of 1"
+  status: verified
+  superseded_by: []
+
+- claim_id: abstention-reasoning-finetuning
+  claim: >-
+    Across 20 frontier models on the 20 datasets of AbstentionBench, which cover unknown answers,
+    underspecification, false premises, subjective interpretation, and outdated information,
+    reasoning fine-tuning degraded abstention by 24% on average, scaling helped little, and a
+    crafted system prompt improved abstention without fixing the models' reasoning about
+    uncertainty.
+  source: >-
+    Kirichenko, Ibrahim, Chaudhuri, Bell, "AbstentionBench: Reasoning LLMs Fail on Unanswerable
+    Questions", arXiv 2506.09038 v1, June 10, 2025
+  evidence_type: benchmark result; preprint
+  evaluated_population: 20 frontier language models, with and without reasoning fine-tuning, on 20 datasets
+  configuration_and_budget: Runs in 2025 on that year's models
+  metric_and_denominator: Abstention on questions that call for it, compared with and without reasoning fine-tuning, as a relative average
+  applicability_limits: >-
+    A preprint with models of 2025; the average hides variation across datasets and model pairs.
+  course_locations:
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: "Uncertainty, Abstention, and Escalation"
+      reads: "Across 20 models on the 20 datasets of AbstentionBench, which pose unanswerable, underspecified, and false-premise questions, reasoning fine-tuning lowered abstention by 24% on average"
+  status: verified
+  superseded_by: []
+
+- claim_id: verbalized-confidence-rlhf-calibration
+  claim: >-
+    For models fine-tuned with human feedback, including ChatGPT, GPT-4, and Claude, on TriviaQA,
+    SciQ, and TruthfulQA, verbalized confidences were typically better calibrated than the models'
+    conditional probabilities, often reducing expected calibration error by a relative 50%.
+  source: >-
+    Tian, Mitchell, Zhou, Sharma, Rafailov, Yao, Finn, Manning, "Just Ask for Calibration:
+    Strategies for Eliciting Calibrated Confidence Scores from Language Models Fine-Tuned with
+    Human Feedback", EMNLP 2023, arXiv 2305.14975 v2
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: Models tuned with human feedback, including ChatGPT, GPT-4, and Claude, on three question-answering datasets
+  configuration_and_budget: Several prompting strategies for eliciting confidence; runs in 2023
+  metric_and_denominator: Expected calibration error of verbalized confidence against conditional probabilities
+  applicability_limits: >-
+    2023 models on short-answer factual datasets; better calibrated than token probabilities does
+    not mean well calibrated, and other work found stated confidence overconfident.
+  course_locations:
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: "Uncertainty, Abstention, and Escalation"
+      reads: "often cutting expected calibration error by a relative 50% on TriviaQA, SciQ, and TruthfulQA"
+  status: verified
+  superseded_by: []
+
+- claim_id: conformal-factuality-guarantee
+  claim: >-
+    Conformal factuality makes an answer less specific by removing sub-claims until a
+    correctness guarantee holds, and provided 80% to 90% correctness guarantees while retaining
+    the majority of the original output on closed-book question answering (FActScore,
+    NaturalQuestions) and reasoning (MATH).
+  source: >-
+    Mohri, Hashimoto, "Language Models with Conformal Factuality Guarantees", ICML 2024, PMLR 235,
+    arXiv 2402.10978 v1
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: Outputs of black-box language models on three datasets
+  configuration_and_budget: Split conformal calibration on a small human-annotated sample
+  metric_and_denominator: Marginal probability that the backed-off output is correct, and the share of the original output retained
+  applicability_limits: >-
+    The guarantee holds on average over cases exchangeable with the calibration sample and lapses
+    under distribution shift; the retained share falls as the target rises.
+  course_locations:
+    - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+      heading: "Uncertainty, Abstention, and Escalation"
+      reads: "reaching 80% to 90% correctness guarantees while keeping most of the original output"
   status: verified
   superseded_by: []
 

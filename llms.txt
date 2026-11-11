@@ -151,6 +151,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Deployment Strategies](13_Deployment/01_Deployment_Strategies.md): fault tolerance, release surfaces, SSE, WebSocket, agent state persistence
 - [Containerization and Kubernetes](13_Deployment/02_Containerization_and_Kubernetes.md): image optimization, health checks, HPA, KEDA, GPU nodes
 - [CI/CD and Self-Hosted](13_Deployment/03_CI_CD_and_Self_Hosted.md): quality gates, prompt registry, self-hosting, disaster recovery
+- [Reliability Engineering for Agents](13_Deployment/04_Reliability_Engineering_for_Agents.md): pass^k, error budget, burn rate, semantic entropy, reproducibility bundle
 
 ## Module 14: Security & Safety
 

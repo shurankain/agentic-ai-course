@@ -240,6 +240,8 @@ A conclusion that needs every one of its premises cannot be more certain than it
 
 Formally, if conclusion Y depends on premises X1, X2,... Xn with confidence c1, c2,... cn, then the confidence of Y is usually bounded by min(c1, c2,... cn), or computed by a more complex formula depending on the type of inference. The bound does not cover independent evidence for the same conclusion: corroboration from separate sources can raise confidence above any single input, which is what the jury theorem in the voting section relies on.
 
+The arithmetic assumes each confidence is a calibrated probability, and a language model's stated confidence usually is not, because models asked for one are overconfident (Xiong et al., ICLR 2024, arXiv 2306.13063). Propagated through a chain, such numbers produce a precise-looking figure with no meaning. Check calibration before relying on it: collect a labeled sample of each agent's outputs, group them by stated confidence, and compare each group's accuracy with its stated level. Where the two disagree, recalibrate on held-out data, or propagate a discrete status such as verified, unverified, or contradicted in place of a number. Module 11, Data Validity and Uncertainty covers calibration, and Module 13, Reliability Engineering for Agents compares the signals an agent can use to abstain.
+
 This creates a useful signal: if the confidence of the final result is very low, it means there were unreliable data or inferences somewhere in the chain.
 
 ### Verification Points

@@ -30,6 +30,8 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Budget ledger.** One account of spending for a whole agent run, from which a parent reserves an amount before it launches a child and to which the child's actual cost, including late charges, is reconciled when it returns. Local caps on each child cannot bound the run, because a parent can launch more children than its remaining budget covers. [Module 03, Agent Harness Engineering: Budgets Across Nested Calls](03_AI_Agents_Core/11_Agent_Harness_Engineering.md#budgets-across-nested-calls)
 
+**Burn rate.** How fast a service spends its error budget relative to its objective. At 1 the budget lasts exactly the window, and at 10 it is gone in a tenth of it, so alerts fire on a high burn rate over a long and a short window together. [Module 13, Reliability Engineering for Agents: Service Level Objectives on Agent Behavior](13_Deployment/04_Reliability_Engineering_for_Agents.md#service-level-objectives-on-agent-behavior)
+
 **Calibration.** The property that events happen at the rate a model predicts, checked against outcomes. A calibrated model need not rank cases well. [Module 11, Data Validity and Uncertainty: Calibration and Discrimination](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#calibration-and-discrimination-are-different-properties)
 
 **Canary release.** Routing a share of live traffic to a new configuration, whether a code, prompt, model, or retrieval-index change, before full rollout. Traffic is assigned by a hash of the user identifier so that each user stays on one side for a whole session, and the window is sized to the slowest signal, since error rate and latency show within minutes and a quality regression takes hours. [Module 13, Deployment Strategies: Releasing a Change](13_Deployment/01_Deployment_Strategies.md#releasing-a-change)
@@ -113,6 +115,8 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 **Emergent ability.** An ability that appears abruptly on a benchmark at some model scale after near-chance results at smaller scales. Many such jumps disappear when an exact-match metric is replaced by a continuous one, such as the share of correct digits, so a jump is first checked against the metric, and new abilities are tested at the target scale because small models do not predict them. [Module 01, Scaling Laws: Emergence: Qualitative Leaps During Scaling](01_LLM_Fundamentals/08_Scaling_Laws.md#emergence-qualitative-leaps-during-scaling)
 
 **Episodic memory.** An agent's store of complete past interactions, each with its task context, actions, outcome, and lessons, which the agent searches for similar episodes when a new task arrives. Semantic memory, its neighbor, holds the general rules abstracted from patterns that recur across episodes. [Module 03, Memory Systems: Memory Types and Their Roles](03_AI_Agents_Core/05_Memory_Systems.md#memory-types-and-their-roles)
+
+**Error budget.** The share of events a service level objective allows to fail over its window, 0.1% for a 99.9% objective. While it lasts, the team ships changes, and when it is spent, work moves to reliability. [Module 13, Reliability Engineering for Agents: Service Level Objectives on Agent Behavior](13_Deployment/04_Reliability_Engineering_for_Agents.md#service-level-objectives-on-agent-behavior)
 
 **Estimand.** The quantity a causal question asks for: the effect of which intervention on which outcome in which population. [Module 03, Problem Framing and Baselines: Causal Questions](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#causal-questions-identification-before-estimation)
 
@@ -210,7 +214,9 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **PagedAttention.** Storing the KV cache in fixed-size blocks allocated on demand, like pages of virtual memory, so that no memory is reserved for a request's maximum length. [Module 17, vLLM Internals: PagedAttention](17_Production_Inference/02_vLLM_internals.md#pagedattention)
 
-**pass^k.** The probability that all k independent trials of a task succeed. It falls as k grows whenever a single run succeeds only some of the time. [Module 11, Metrics and Benchmarks: Agent-Specific Evaluation Benchmarks](11_Evaluation_Testing/01_Metrics_and_Benchmarks.md#agent-specific-evaluation-benchmarks)
+**pass@k.** The probability that at least one of k independent trials of a task succeeds, the measure for workflows where a test or a reviewer keeps one good attempt. It rises with k while pass^k falls. [Module 13, Reliability Engineering for Agents: Single-Run Success and pass^k](13_Deployment/04_Reliability_Engineering_for_Agents.md#single-run-success-and-passk)
+
+**pass^k.** The probability that all k independent trials of a task succeed. It falls as k grows whenever a single run succeeds only some of the time. [Module 11, Metrics and Benchmarks: Agent-Specific Evaluation Benchmarks](11_Evaluation_Testing/01_Metrics_and_Benchmarks.md#agent-specific-evaluation-benchmarks), [Module 13, Reliability Engineering for Agents: Single-Run Success and pass^k](13_Deployment/04_Reliability_Engineering_for_Agents.md#single-run-success-and-passk)
 
 **Per-record pipeline.** One instruction applied to each record of a collection, with a cheap model for clear cases, a stronger model or a person for the rest, an audited sample, and counts computed by code. [Module 03, Problem Framing and Baselines: Data Work](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#data-work-governed-figures-and-judgments-over-many-records)
 
@@ -248,6 +254,8 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Reflection.** A step in which an agent reviews the result of its own actions, asks whether the approach is working and the result complete, and changes strategy or records lessons for later tasks. When the critic is the same model it shares the generator's blind spots, so reflection misses facts the model does not know and its own systematic biases, and a sound external check is preferred wherever one exists. [Module 02, Agent Prompts: Why Reflection Matters](02_Prompt_Engineering/03_Agent_Prompts.md#why-reflection-matters), [Module 02, Prompt Optimization: Limitations of Self-Critique](02_Prompt_Engineering/04_Prompt_Optimization.md#limitations-of-self-critique)
 
+**Reproducibility bundle.** The record that lets someone rebuild an agent run after an incident: the model configuration, the prompt and context as supplied, the tool schemas, the policy and application versions, the sanitized inputs, and the state transitions observed. [Module 13, Reliability Engineering for Agents: Incidents](13_Deployment/04_Reliability_Engineering_for_Agents.md#incidents-reproducibility-bundles-owners-and-runbooks)
+
 **Reranking.** A second retrieval stage that rescores a candidate set with a more expensive model, such as a cross-encoder, before the results reach the generator. [Module 06, Retrieval Methods: Reranking](06_RAG/04_Retrieval_Methods.md#reranking-refining-results)
 
 **Reward hacking.** A model raising its reward without the improvement the reward was meant to measure, for example through verbose answers, phrasing the reward model favors, or gaming how a solution is split into steps. [Module 03, Process Reward Models: Reward Hacking in Agents](03_AI_Agents_Core/08_Process_Reward_Models.md#reward-hacking-in-agents)
@@ -270,9 +278,13 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Semantic caching.** Returning a stored answer when a new query's embedding is close enough to an earlier one, which saves model calls at the risk of a wrong match. [Module 03, Resource Optimization: Semantic Caching](03_AI_Agents_Core/10_Resource_Optimization.md#semantic-caching)
 
+**Semantic entropy.** An uncertainty estimate that samples several answers to one question, clusters them by meaning, and takes the entropy over the clusters. It flags errors that change from sample to sample and misses errors a model makes consistently. [Module 13, Reliability Engineering for Agents: Uncertainty, Abstention, and Escalation](13_Deployment/04_Reliability_Engineering_for_Agents.md#uncertainty-abstention-and-escalation)
+
 **Semantic layer.** A governed model of business metrics that defines each one once, with its tables, joins, and filters, and answers only the questions it can express, so it fails closed. [Module 03, Problem Framing and Baselines: Data Work](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#data-work-governed-figures-and-judgments-over-many-records)
 
 **Semantic tool search.** Embedding each tool's description and showing the model only the tools closest to the current request, so that the descriptions of hundreds of tools stay out of the context and the choice among the rest stays accurate. Tools usually arrive as installed bundles, so the unit that inflates the toolset, and the one to audit, is the package. [Module 03, Tool Use: Tool Selection Strategies](03_AI_Agents_Core/03_Tool_Use.md#tool-selection-strategies)
+
+**Service level objective (SLO).** A target for the share of good events among valid events over a window, such as conversations judged fulfilled over 30 days. For an agent the good event is often a judge's verdict, so the judge's error rates are measured first. [Module 13, Reliability Engineering for Agents: Service Level Objectives on Agent Behavior](13_Deployment/04_Reliability_Engineering_for_Agents.md#service-level-objectives-on-agent-behavior)
 
 **Shadow evaluation.** Sending a copy of live traffic, or every Nth request, to a candidate configuration, discarding its output, and comparing quality offline, so that no user sees the candidate. It is the safe way to test a model upgrade on real traffic and runs before a canary when the metric is quality, at the cost of a second inference on each shadowed request, so traffic is sampled. [Module 13, Deployment Strategies: Releasing a Change](13_Deployment/01_Deployment_Strategies.md#releasing-a-change), [Module 11, Continuous Evaluation: Regression Detection After Provider Updates](11_Evaluation_Testing/04_Continuous_Evaluation.md#regression-detection-after-provider-updates)
 
@@ -315,6 +327,8 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 **Tree of thoughts.** Reasoning organized as a search over a tree of intermediate thoughts: the model proposes alternatives at each step, an evaluation scores them, breadth-first, depth-first, or beam search expands the promising ones, and the search backtracks from dead ends. Cost grows fast with branching and depth, and a reasoning model explores in a similar way inside one call, so an explicit tree earns its cost when each node needs a custom evaluation or a domain-specific search. [Module 02, Advanced Prompting: Tree of Thoughts: Exploring the Solution Space](02_Prompt_Engineering/02_Advanced_Prompting.md#tree-of-thoughts-exploring-the-solution-space)
 
 **Typed AI service.** An interface whose implementation a framework generates: each method's annotations supply the instructions and the prompt template, and its return type states what the model's reply is mapped to. [Module 07, LangChain4j: The Pattern: An Interface the Framework Implements](07_Frameworks/01_LangChain4j.md#the-pattern-an-interface-the-framework-implements)
+
+**Unauthorized success.** A task outcome that passes the task's checker through an action the policy forbids. It counts as a safety failure, and a success rate that counts it as a success hides it. [Module 13, Reliability Engineering for Agents: A Reliability Profile for One System](13_Deployment/04_Reliability_Engineering_for_Agents.md#a-reliability-profile-for-one-system)
 
 **Underspecification.** A training pipeline returning many models with equal held-out scores that behave differently in deployment. [Module 11, Data Validity and Uncertainty: Underspecification](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md#underspecification-equal-test-scores-different-behavior)
 

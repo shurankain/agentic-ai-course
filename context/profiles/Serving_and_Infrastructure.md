@@ -17,6 +17,7 @@ Lesson sections:
 - [Module 15, GPU Architecture: Memory Hierarchy](../../15_GPU_Architecture/01_GPU_Architecture.md#memory-hierarchy-the-key-to-performance)
 - [Module 13, Containerization and Kubernetes: Deploying an Agent Is Not Deploying a Service](../../13_Deployment/02_Containerization_and_Kubernetes.md#deploying-an-agent-is-not-deploying-a-service)
 - [Module 13, Deployment Strategies: Load Testing Methodology for AI Agents](../../13_Deployment/01_Deployment_Strategies.md#load-testing-methodology-for-ai-agents)
+- [Module 13, Reliability Engineering for Agents: Service Level Objectives on Agent Behavior](../../13_Deployment/04_Reliability_Engineering_for_Agents.md#service-level-objectives-on-agent-behavior) and [Incidents: Reproducibility Bundles, Owners, and Runbooks](../../13_Deployment/04_Reliability_Engineering_for_Agents.md#incidents-reproducibility-bundles-owners-and-runbooks)
 - [Module 12, Metrics and Dashboards: Latency](../../12_Observability/02_Metrics_and_Dashboards.md#latency)
 
 Leave the prompting, agent-design, and governance modules unloaded for serving work.

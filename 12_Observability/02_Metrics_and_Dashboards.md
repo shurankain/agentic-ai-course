@@ -112,7 +112,7 @@ Defining SLAs for non-deterministic systems is fundamentally harder than for tra
 
 **Measuring "good enough" at scale.** You cannot evaluate every response with a human or even with LLM-as-Judge (too expensive). Practical approach: sample-based SLA monitoring. Evaluate 1-5% of responses on a rolling basis. If the sampled quality drops below the SLA threshold for 3 consecutive evaluation windows, trigger an alert. The sampling strategy matters: stratified sampling (proportional representation of different query types) is more informative than random sampling.
 
-**SLA dashboards.** The executive view: a single traffic-light indicator: green (SLA met), yellow (within 10% of threshold), red (SLA violated). Drill-down: quality trend over time, latency percentiles over time, SLA compliance percentage by query type, by model, by feature. Alerts: PagerDuty integration when SLA is breached for more than N consecutive minutes.
+**SLA dashboards.** The executive view: a single traffic-light indicator: green (SLA met), yellow (within 10% of threshold), red (SLA violated). Drill-down: quality trend over time, latency percentiles over time, SLA compliance percentage by query type, by model, by feature. Alerts: PagerDuty integration when SLA is breached for more than N consecutive minutes. Module 13, Reliability Engineering for Agents turns a quality target into an error budget that decides when changes wait, alerts on how fast the budget burns, and measures the judge's own error first.
 
 ## Cost Attribution in Multi-Agent Systems
 

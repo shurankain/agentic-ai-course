@@ -2132,8 +2132,8 @@
       purpose: Prediction markets that weight agents by confidence and past accuracy, task auctions, and the currency and collusion problems markets bring
       hash: 0a0422f502bc
     - heading: 'Error Propagation: How Errors Spread in MAS'
-      purpose: A dependency-graph model of propagation, cascade amplification, knowledge provenance, confidence bounded by premises, verification points, and circuit breakers
-      hash: 22a4ca3f7ec8
+      purpose: A dependency-graph model of propagation, cascade amplification, knowledge provenance, confidence bounded by premises once calibration is checked, verification points, and circuit breakers
+      hash: 14d48122df4c
     - heading: 'What Actually Goes Wrong: Measured Failure Modes'
       purpose: Measured results on search breadth and team size, five failure modes such as herding and false consensus, distributed-systems fixes, and an equal-scope test
       hash: 3a502f36cae3
@@ -4686,7 +4686,7 @@
       hash: 060b05a42968
     - heading: What to Include in a Trace
       purpose: Required identifiers, model details, request context, and the privacy trade-offs of logging inputs and outputs
-      hash: 600afeffd749
+      hash: 9185baacdfdb
     - heading: Structured Logging
       purpose: JSON log entries carrying trace_id, a set of LLM event types, log levels, and MDC for request-scoped fields
       hash: 3b4a5dfb63ad
@@ -4779,7 +4779,7 @@
       hash: 6b6b5d19b163
     - heading: SLA Monitoring for AI Systems
       purpose: Separate quality and latency SLAs, sampled quality checks with consecutive-window alerts, and SLA dashboards
-      hash: d21c4f52fbf8
+      hash: 45261c1d9ab0
     - heading: Cost Attribution in Multi-Agent Systems
       purpose: Per-agent token and cost records, per-user and per-feature attribution, and three chargeback models
       hash: 2b272dd78c89
@@ -4924,7 +4924,7 @@
       hash: 3e25fd18c572
     - heading: Incident Response for Agents
       purpose: Five common agent incidents with a first response for each, and a five-part runbook structure
-      hash: 0a94d524397e
+      hash: 44bf780733a5
     - heading: Multi-Agent Observability
       purpose: Linking spans across agent handoffs into one trace tree, delegation chain views, and per-agent comparison dashboards
       hash: cf5bd048d6fc
@@ -4932,14 +4932,14 @@
       purpose: Staleness alerts on documents, retrieval coverage of user queries, and clustering failed queries to find content gaps
       hash: f7f8148f7df6
     - heading: Agent Health Scoring
-      purpose: A weighted composite score over success, efficiency, cost, and safety, with traffic-light bands and trend alerts
-      hash: 25f50f5ad7ab
+      purpose: A weighted composite score over success, efficiency, cost, and safety, with a safety gate, traffic-light bands set from history, and trend alerts
+      hash: 61f0b2bc1456
     - heading: Instrumentation and Alert Thresholds
       purpose: Three ways tools attach, what to record per session, three alerts worth setting, and an evaluation pipeline that blocks deployment
-      hash: 28f08ba5e28b
+      hash: c08fb9024d17
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 6c330184da45
+      hash: 9109c2e3d45e
 
 # Module 13: Deployment
 
@@ -4983,14 +4983,14 @@
       purpose: Synchronous calls, asynchronous polling, SSE, and WebSocket, with the operations each suits and what each requires
       hash: f54a7d67b637
     - heading: Fault Tolerance
-      purpose: Circuit breaker settings, four fallback options, multi-provider failover with a proxy security caveat, cost-aware routing, and timeouts with backoff
-      hash: c8a95e238c15
+      purpose: Circuit breaker settings, four fallback options with fallback models evaluated like the primary, multi-provider failover with a proxy security caveat, cost-aware routing, and timeouts with backoff
+      hash: 0b89fcd91996
     - heading: Caching
       purpose: Exact-match keys, semantic caching for FAQ traffic, TTL by data type, and where caching does not fit
       hash: 539be0d1b5c5
     - heading: Releasing a Change
       purpose: Four release surfaces, pinned model identifiers, canary by user, shadow traffic for quality, slow quality rollback signals, and blue-green limits
-      hash: 0ceea58bfdca
+      hash: 4536e3e97783
     - heading: Central Orchestrator
       purpose: The five concerns one provider layer owns, a hashed cache key that includes temperature, and per-provider circuit breakers
       hash: e8857ea2b7d9
@@ -5011,7 +5011,7 @@
       hash: 32c0a93f755a
     - heading: Agent State Persistence and Recovery
       purpose: Checkpoints after each tool call, a three-table session schema, idempotency keys for side effects, and a recovery flow
-      hash: b75d60c346c0
+      hash: 83814e4a8d93
     - heading: Load Testing Methodology for AI Agents
       purpose: Why web load tests mislead for agents, long-session Locust or k6 scripts, what to measure, and concurrent-session capacity
       hash: f49d2ad0013a
@@ -5162,6 +5162,74 @@
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 97e96ac2617d
+
+- id: reliability-engineering-for-agents
+  kind: lesson
+  source_path: 13_Deployment/04_Reliability_Engineering_for_Agents.md
+  title: Reliability Engineering for Agents
+  teaches: >-
+    An agent's reliability is the distribution of its outcomes over repeated, reworded, and
+    disturbed attempts, reported as pass^k beside single-run success with every failure classed
+    by consequence. After launch an error budget on a judged objective decides when change
+    waits, abstention is tuned with calibrated signals, and incidents are worked from
+    reproducibility bundles, named owners, and tested fallbacks.
+  topics:
+    - pass^k
+    - pass@k
+    - reliability profile
+    - unauthorized success
+    - error budget
+    - burn rate
+    - semantic entropy
+    - conformal methods
+    - reproducibility bundle
+    - fallback model
+  use_when:
+    - deciding how many repeated trials a release needs and which metric fits the workflow
+    - setting a service level objective on judged agent behavior, with its alerts
+    - choosing when an agent should abstain, ask, or hand off
+    - preparing owners, runbooks, and fallbacks before an agent's first incident
+  avoid_using_as:
+    - a measured failure rate for any real agent, since the compounding figures are illustrative
+    - current alerting configuration or product behavior of an observability or governance toolkit
+    - a recovery design for a single run, which Module 03, Durable Execution and Side Effects holds
+  dependencies:
+    - metrics-and-benchmarks
+    - data-validity-and-uncertainty
+    - durable-execution-and-side-effects
+    - agentops
+    - deployment-strategies
+  sections:
+    - heading: Single-Run Success and pass^k
+      purpose: When pass@k or pass^k fits a workflow, their estimators from n trials, a tested sketch, rerun noise, and a verifier in the loop as the contrasting case
+      hash: 13d03e328df4
+    - heading: What Reliability Measures Beyond Success
+      purpose: Twelve reliability metrics in four groups across 15 models, with reliability rising far slower than accuracy, flawed benchmark tasks, and the setup's limits
+      hash: 775bedc32dfc
+    - heading: A Reliability Profile for One System
+      purpose: Five properties to report per task family, consequence classes, and correct refusals, avoidable failures, and unauthorized successes counted apart
+      hash: 6ff433b2a227
+    - heading: 'Compounding: Why Long Workflows Fail More Often'
+      purpose: An illustrative model of independent steps, why real dependencies and recovery change it, and survey evidence that deployed teams kept workflows short and supervised
+      hash: 60ff059397ce
+    - heading: Service Level Objectives on Agent Behavior
+      purpose: Judged verdicts as indicators, error budgets that gate change, the judge's error spending the budget, multiwindow burn-rate alerts, low volume, and properties with no budget
+      hash: 03cace6d03f4
+    - heading: Uncertainty, Abstention, and Escalation
+      purpose: Abstention's effect on error, its erosion by reasoning fine-tuning, stated confidence, semantic entropy, conformal procedures, and where deferred cases go
+      hash: f2fc9a8564bc
+    - heading: 'Incidents: Reproducibility Bundles, Owners, and Runbooks'
+      purpose: The versions needed to rebuild a run, six decisions with named owners, five runbooks, and testing a fallback model like the primary
+      hash: b2f3e3e450a6
+    - heading: 'Worked Example: A Support Agent Before Launch'
+      purpose: An illustrative review in which pass^k and consequence classes reorder the work, including an unauthorized success hidden in the success count
+      hash: 453eae489e81
+    - heading: 'Design Exercise: An Incident Drill for One Agent'
+      purpose: A profile, a judged objective, owners, and runbooks tested by a provider failure, an incompatible fallback, and an expired credential mid-run
+      hash: 7754050d159b
+    - heading: Key Takeaways
+      purpose: Nine points on pass^k, reliability against capability, profiles, compounding, error budgets, judges, abstention, incident records, and fallbacks
+      hash: d000f6bfa2a8
 
 # Module 14: Security & Safety
 
