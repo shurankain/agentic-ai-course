@@ -159,6 +159,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Agent Security](14_Security_Safety/03_Agent_Security.md): least privilege, sandboxing, agent identity, MCP security, incident patterns
 - [Moderation and Compliance](14_Security_Safety/04_Moderation_and_Compliance.md): input moderation, output moderation, misinformation, watermarking
 - [NeMo Guardrails](14_Security_Safety/05_NeMo_Guardrails.md): rails, Colang, Llama Guard, ShieldGemma
+- [Tool Policy and Information-Flow Enforcement](14_Security_Safety/06_Tool_Policy_Enforcement.md): policy engine, information flow, source labels, token passthrough, AgentDojo
 
 ## Module 15: GPU Architecture
 

@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 123 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 124 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -1366,6 +1366,18 @@
 - Comparison with alternatives (Guardrails AI, Custom)
 - Best Practices: Layered Defense, Graceful Degradation
 
+### 14.6 [Tool Policy and Information-Flow Enforcement](14_Security_Safety/06_Tool_Policy_Enforcement.md)
+- Enforcement Immediately Before the Action: current state, resolved arguments, and separate records for the proposal and the decision
+- Policy Engines: What the Evidence Shows: CaMeL, Progent, and AgentSpec on research benchmarks; policy languages at agent gateways
+- Who Writes the Policy: a 2026 study of user-written rules against per-action approval and model review
+- Information Flow: A Permitted Tool, a Forbidden Flow: source labels, allowed destinations, trusted transformations, the resolved destination
+- Testing Utility and Attack Together: AgentDojo, paired benign and adversarial workflows, escalation cases, the whole ingestion-to-action path
+- MCP Authorization as Policy: audience checks, no token passthrough, consent per client, SSRF during discovery, and an SDK issuer flaw
+- Isolation for Code Execution: What a Passing Test Proves
+- Payments as a Policy Case: limits, allowlists, signed intent, and approval above a threshold
+- Worked Example: An Account Assistant That Can Send Email (illustrative, with a flow check sketch)
+- Design Exercise: The Same Workflow, Benign and Malicious
+
 ---
 
 ## 15. GPU Architecture
@@ -2109,7 +2121,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 11. Evaluation & Testing | 7 |
 | 12. Observability | 4 |
 | 13. Deployment | 3 |
-| 14. Security & Safety | 5 |
+| 14. Security & Safety | 6 |
 | 15. GPU Architecture | 5 |
 | 16. Distributed Training | 5 |
 | 17. Production Inference | 7 |
@@ -2117,6 +2129,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **123 files** |
+| **Total** | **124 files** |
 
 ---

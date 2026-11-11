@@ -1698,6 +1698,95 @@
   status: verified
   superseded_by: []
 
+- claim_id: camel-agentdojo-provable-security
+  claim: >-
+    CaMeL, which extracts the control and data flow from the trusted user request and attaches
+    capabilities to values so that tool calls can be checked against security policies, solved 77%
+    of AgentDojo tasks with provable security, against 84% for the undefended agent.
+  source: >-
+    Debenedetti et al. (Google DeepMind and ETH Zurich), "Defeating Prompt Injections by Design",
+    arXiv 2503.18813 v2, June 24, 2025
+  evidence_type: benchmark result; preprint
+  evaluated_population: The AgentDojo task suites, with the models of the paper's second version
+  configuration_and_budget: CaMeL's interpreter, a privileged planning model, and a quarantined model for untrusted content
+  metric_and_denominator: Share of AgentDojo user tasks completed, with and without the defense
+  applicability_limits: >-
+    The guarantee holds under CaMeL's own threat model and enforcement assumptions; it excludes some
+    text-integrity and side-channel problems; one benchmark.
+  course_locations:
+    - file: 14_Security_Safety/06_Tool_Policy_Enforcement.md
+      heading: "Policy Engines: What the Evidence Shows"
+      reads: "It solved 77% of AgentDojo tasks with provable security, against 84% for the undefended agent."
+  status: verified
+  superseded_by: []
+
+- claim_id: progent-attack-success
+  claim: >-
+    With GPT-4o as the agent, Progent's deterministic privilege policies cut attack success from
+    39.9% to 1.0% on AgentDojo and from 70.3% to 3.9% on Agent Security Bench, with utility
+    comparable to no defense; a Z3 solver applied narrowing policy updates automatically, and the
+    experiments approved expansions automatically as a worst case.
+  source: >-
+    Shi et al., "Progent: Securing AI Agents with Privilege Control", arXiv 2504.11703 v3, May 14,
+    2026, Section 8.1
+  evidence_type: benchmark result; preprint
+  evaluated_population: AgentDojo and Agent Security Bench, with GPT-4o as the agent
+  configuration_and_budget: Model-drafted policies over tool names and arguments, updated during the run
+  metric_and_denominator: Attack success rate over the benchmarks' injection cases; utility read from the paper's figures
+  applicability_limits: Research benchmarks with their own attacks; utility reported only as figures; one main model.
+  course_locations:
+    - file: 14_Security_Safety/06_Tool_Policy_Enforcement.md
+      heading: "Policy Engines: What the Evidence Shows"
+      reads: "attack success fell from 39.9% to 1.0% on AgentDojo and from 70.3% to 3.9% on Agent Security Bench"
+  status: verified
+  superseded_by: []
+
+- claim_id: agentspec-runtime-enforcement
+  claim: >-
+    AgentSpec, a rule language of triggers, predicates, and enforcement actions evaluated before each
+    agent action, prevented unsafe executions in over 90% of code-agent cases, with overhead measured
+    in milliseconds.
+  source: >-
+    Wang, Poskitt, and Sun (Singapore Management University), "AgentSpec: Customizable Runtime
+    Enforcement for Safe and Reliable LLM Agents", ICSE 2026, DOI 10.1145/3744916.3764546; arXiv
+    2503.18666
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: Code-execution agents, embodied agents, and autonomous-driving scenarios in the paper's evaluation
+  configuration_and_budget: Rules intercepting a LangChain agent's action execution
+  metric_and_denominator: Share of unsafe code-agent executions prevented
+  applicability_limits: The authors' own scenarios; rules written for those scenarios.
+  course_locations:
+    - file: 14_Security_Safety/06_Tool_Policy_Enforcement.md
+      heading: "Policy Engines: What the Evidence Shows"
+      reads: "It prevented unsafe executions in over 90% of code-agent cases, with overhead measured in milliseconds."
+  status: verified
+  superseded_by: []
+
+- claim_id: user-authored-policy-overreach
+  claim: >-
+    In a preregistered study of 113 participants without professional software backgrounds who
+    supervised a simulated day of 18 agent actions, 7 of them overreach, user-written consequence
+    rules blocked 20.1 percentage points less overreach than per-action human approval (95% interval
+    8.1 to 32.1) and 14.5 points less than model review, the latter not significant after correction
+    for multiple comparisons; participants set 114 of 140 rules to "ask".
+  source: >-
+    Ting Yan, "Do User-Authored Permission Policies Improve Protection Against AI Agent Overreach?",
+    arXiv 2608.27443 v1, August 27, 2026
+  evidence_type: controlled comparison; single-author preprint
+  evaluated_population: 113 online adults, 34 with per-action approval, 44 with model review, 35 with user-written rules
+  configuration_and_budget: One scripted simulated day; four fixed consequence categories with allow, ask, and never rules
+  metric_and_denominator: Share of overreach actions blocked, adjusted for action type and presentation order
+  applicability_limits: Low stakes, non-expert participants, coarse categories, and whole designs compared rather than authorship alone.
+  course_locations:
+    - file: 14_Security_Safety/06_Tool_Policy_Enforcement.md
+      heading: Who Writes the Policy
+      reads: "user-written consequence rules blocked 20.1 percentage points less overreach than per-action human approval (95% interval 8.1 to 32.1) and 14.5 points less than review by a model"
+    - file: 14_Security_Safety/06_Tool_Policy_Enforcement.md
+      heading: Who Writes the Policy
+      reads: "Participants set 114 of their 140 rules to \"ask\""
+  status: verified
+  superseded_by: []
+
 # Delegation, authority, and side effects
 
 - claim_id: multi-agent-scaling-by-task

@@ -5528,6 +5528,72 @@
       hash: 1e0b0b917cca
 # Module 15: GPU Architecture
 
+- id: tool-policy-enforcement
+  kind: lesson
+  source_path: 14_Security_Safety/06_Tool_Policy_Enforcement.md
+  title: Tool Policy and Information-Flow Enforcement
+  teaches: >-
+    Deterministic code outside the model decides each proposed action immediately before it runs,
+    against current state, and tracks where data came from and where it goes, so a permitted tool
+    can still carry a forbidden flow. Defenses are tested on paired benign and adversarial
+    workflows that report legitimate completion and blocked attacks together.
+  topics:
+    - policy engine
+    - information flow
+    - source labels
+    - allowed destinations
+    - token passthrough
+    - confused deputy
+    - AgentDojo
+    - spend limits
+  use_when:
+    - an agent reads untrusted content and can also act, send, or pay
+    - deciding where tool authorization runs and who writes the rules
+    - blocking a flow of internal data to an external destination through tools that are each allowed
+    - testing a prompt-injection defense without losing the legitimate task
+  avoid_using_as:
+    - a catalog of prompt-injection attacks, which Module 14, Prompt Injection holds
+    - proof that a passing set of attack tests makes a sandbox or a policy complete
+    - current product behavior of an agent gateway or a payment protocol
+  dependencies:
+    - prompt-injection
+    - agent-security
+    - tool-use
+    - agent-harness-engineering
+  sections:
+    - heading: Enforcement Immediately Before the Action
+      purpose: Checking each resolved call against current state just before the effect, and keeping the model's proposal and the policy decision as separate records
+      hash: a1b0c0e2d79d
+    - heading: 'Policy Engines: What the Evidence Shows'
+      purpose: CaMeL, Progent, and AgentSpec with their benchmark results and setups, and general policy languages evaluated at agent gateways, which should fail closed
+      hash: 5c0623996d41
+    - heading: Who Writes the Policy
+      purpose: A study in which user-written rules blocked less overreach than per-action approval, and why rules come from the task, the data, and their owners
+      hash: 65754ad8172b
+    - heading: 'Information Flow: A Permitted Tool, a Forbidden Flow'
+      purpose: Control and data flow separated as in CaMeL, source labels carried through summaries, allowed destinations, trusted transformations, and who chose a destination
+      hash: 09ee3e38847a
+    - heading: Testing Utility and Attack Together
+      purpose: AgentDojo, paired benign and adversarial workflows, two kinds of escalation case, and attacks that travel through summaries, caches, notes, memory, and other agents
+      hash: 1cf63fc02973
+    - heading: MCP Authorization as Policy
+      purpose: Delegated identity, audience checks, the ban on token passthrough, per-client consent, expiry, SSRF during discovery, and an SDK issuer flaw that upgrading alone did not fix
+      hash: af33ccbdb7e0
+    - heading: 'Isolation for Code Execution: What a Passing Test Proves'
+      purpose: Stating an isolation boundary as a configuration with its limits, and why passing escape tests prove only the cases tested
+      hash: 949b84f73461
+    - heading: Payments as a Policy Case
+      purpose: Spend limits, allowlists, signed intent, and approval thresholds enforced by the runtime, with signed mandates as evidence of authorization
+      hash: 2cc3732d9785
+    - heading: 'Worked Example: An Account Assistant That Can Send Email'
+      purpose: An illustrative flow check that blocks an injected request to send an internal price list on three independent rules and allows the legitimate send
+      hash: 49af11a6737d
+    - heading: 'Design Exercise: The Same Workflow, Benign and Malicious'
+      purpose: Benign, injected, and persisted variants of one workflow with a prohibited flow, judged on completion, blocked goals, recorded rules, and stated open assumptions
+      hash: 9109cc036762
+    - heading: Key Takeaways
+      purpose: Ten points on boundaries, late checks, policy engines, rule authors, flows, destination provenance, paired tests, MCP authorization, isolation claims, and payments
+      hash: 4aa07eac6957
 - id: gpu-architecture
   kind: lesson
   source_path: 15_GPU_Architecture/01_GPU_Architecture.md
