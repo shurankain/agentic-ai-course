@@ -349,7 +349,7 @@ A refund tool registered as `CRITICAL` with a policy that requires an approval i
 
 Tools can fail. API unavailable, file not found, request exceeded a limit. The agent must be able to handle failures.
 
-The first level of defense: retries. Many errors are temporary: network timeout, overloaded server. Several retries with exponential backoff often resolve the issue for reads and for idempotent writes. A write that timed out is an unknown outcome, as in the executor's timeout branch above, so look up its state before any retry or send it with an idempotency key that the service deduplicates.
+The first level of defense: retries. Many errors are temporary: network timeout, overloaded server. Several retries with exponential backoff often resolve the issue for reads and for idempotent writes. A write that timed out is an unknown outcome, as in the executor's timeout branch above, so look up its state before any retry or send it with an idempotency key that the service deduplicates. Module 03, Durable Execution and Side Effects covers how a resumed run settles such a write.
 
 Exponential backoff is critical for avoiding overloading an already struggling service. First attempt immediately, second after 1 second, third after 2 seconds, fourth after 4 seconds. With the addition of jitter (random variation) to prevent the thundering herd problem.
 

@@ -1876,6 +1876,12 @@
     - file: 07_Frameworks/06_Python_Engineering_for_AI_Systems.md
       heading: The Agent Stack in Four Layers
       reads: "Temporal's own documentation asks for idempotent activities for that reason"
+    - file: 03_AI_Agents_Core/12_Durable_Execution_and_Side_Effects.md
+      heading: At-Least-Once Delivery and the Business Effect
+      reads: "a Worker can complete an Activity and crash before reporting the result, and the Activity runs again although it completed"
+    - file: 03_AI_Agents_Core/12_Durable_Execution_and_Side_Effects.md
+      heading: Idempotency Keys, Status Lookups, and Reconciliation
+      reads: "Temporal's documentation, for example, builds the key from the Workflow Run ID and the Activity ID, which stay the same across retries and differ between runs"
   status: verified
   superseded_by: []
 

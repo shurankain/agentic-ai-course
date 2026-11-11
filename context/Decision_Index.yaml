@@ -1200,7 +1200,7 @@
       hash: 3541ad551fb7
     - heading: Execution and Error Handling
       purpose: The executor as a protective layer with risk classes, policy before the handler, and caller identity, a plain Java executor sketch that treats a timed-out write as an unknown outcome, then retries, fallbacks, and result truncation
-      hash: c98351f06377
+      hash: bd63fa407cca
     - heading: Tool Security
       purpose: Least privilege and RBAC per tool, layered sandboxing with resource limits, four kinds of input validation, and audit logging with anomaly alerts
       hash: 710af4c8ee78
@@ -1743,6 +1743,80 @@
     - heading: Key Takeaways
       purpose: Ten points on the runtime's duties, state, resumes, tool contracts, forms, documentation, long tasks, components as assumptions, budgets, and completion
       hash: cd1d7b6c8573
+- id: durable-execution-and-side-effects
+  kind: lesson
+  source_path: 03_AI_Agents_Core/12_Durable_Execution_and_Side_Effects.md
+  title: Durable Execution and Side Effects
+  teaches: >-
+    After a timeout or a crash a write may or may not have happened, so each effect carries a
+    stable identity and an idempotency key the receiver enforces, its state is looked up before
+    any repeat, and an unresolved outcome is recorded as unresolved. Journals, outboxes, version
+    checks, compensation, and durable execution engines each protect a stated boundary, and none
+    makes an arbitrary external call exactly-once.
+  topics:
+    - unknown outcome
+    - idempotency key
+    - status lookup
+    - reconciliation
+    - at-least-once delivery
+    - transactional outbox
+    - compensation
+    - durable execution engine
+    - deterministic replay
+  use_when:
+    - writing retry or resume logic around payments, messages, tickets, deployments, or any tool that writes
+    - an agent or workflow must survive a crash, a redelivery, or a deployment in the middle of a run
+    - choosing between idempotency keys, an outbox, a saga, and a durable execution engine
+    - testing recovery by injecting faults around a write
+  avoid_using_as:
+    - a reason to add a durable engine to a short call inside one request
+    - a guide to the current API of a durable execution engine or an agent framework
+    - a promise of exactly-once effects on a service that offers neither keys nor lookups
+  dependencies:
+    - agent-harness-engineering
+    - tool-use
+    - deployment-strategies
+    - agent-orchestration
+  sections:
+    - heading: 'The Unknown Outcome: A Refund in Four Steps'
+      purpose: A refund whose response is lost after the remote commit, and the three honest moves after a timeout on a write
+      hash: d2dfd26654de
+    - heading: Idempotency Keys, Status Lookups, and Reconciliation
+      purpose: Stable keys, provider-side deduplication, status lookups, reconciliation, explicit unresolved states, and what to do when a service offers none of them
+      hash: 7b8d6d979111
+    - heading: 'Journals and Checkpoints: What Was Recorded Before and After a Call'
+      purpose: Intent and result entries around a call, the step in flight after a checkpoint, and one framework's durability settings as a trade between latency and recovery
+      hash: ee997ffe8716
+    - heading: At-Least-Once Delivery and the Business Effect
+      purpose: Why queues and engines repeat requests, and how an inbox and downstream keys keep a repeated request from repeating the effect
+      hash: f1acca00c63c
+    - heading: The Transactional Outbox and Inbox
+      purpose: Writing a message in the same transaction as the business change, and why the guarantee stops at the boundaries the pattern coordinates
+      hash: c36fcb6e5839
+    - heading: 'Two Agents, One Object: Versions and Concurrency Control'
+      purpose: Version checks on writes to shared objects, conflicts as typed errors, and why locks stay out of model calls
+      hash: dd0bc66e7815
+    - heading: Compensation, and Effects That Cannot Be Undone
+      purpose: Sagas whose compensations can fail, a failed compensation worked through, and gates before effects that cannot be reversed
+      hash: 83147f4da047
+    - heading: 'Runs That Outlive a Deployment: Versioning and Cancellation'
+      purpose: Versioning workflow code, schemas, models, and prompts for long runs, and cancellation at safe boundaries that reverses nothing already done
+      hash: 5bc84fc8d41e
+    - heading: Durable Execution Engines
+      purpose: Event history and replay, deterministic code outside steps, idempotent steps, agent SDK integrations, and when an engine earns its place
+      hash: 4c366bc10e8a
+    - heading: Replay Against a Live Rerun
+      purpose: Deterministic replay for reproducing logic against live reruns for measuring behavior, and never repeating a business action in replay
+      hash: 50ec2ff63bea
+    - heading: 'Worked Example: A Refund Agent Across a Crash'
+      purpose: An illustrative journal sketch that settles a refund after a crash with a stored key and a lookup, and the manual path when a service offers neither
+      hash: 62fc325674c7
+    - heading: 'Design Exercise: Fault Injection Around a Write'
+      purpose: Killing a worker around a simulated write, dropping acknowledgments, redelivering jobs, and revoking permissions, with the target and the journal as the oracle
+      hash: e5605b57a0d5
+    - heading: Key Takeaways
+      purpose: Ten points on unknown outcomes, stable identities, enforced keys, journals, at-least-once delivery, outboxes, versions, compensation, engines, and replay
+      hash: 2529571d0593
 - id: mas-basics
   kind: lesson
   source_path: 04_Multi_Agent_Systems/01_MAS_Basics.md
@@ -1922,13 +1996,13 @@
       hash: e648209db560
     - heading: Error Handling in Multi-Agent Systems
       purpose: Choices after a mid-pipeline failure, retries with backoff and idempotency, circuit breakers, sagas whose compensations can fail, and four degradation tiers
-      hash: 0fbdcc8ce0cd
+      hash: 8bac9e24f4f9
     - heading: Resource Management Across Agents
       purpose: Token budgets per agent, a shared rate limiter or proxy, priority queuing, and watchdog limits on time, iterations, and spend
       hash: 575f4c473454
     - heading: Conflict Resolution
       purpose: Voting, weighted voting, and escalation for disagreements, locks and queues for shared resources, priority and arbitration rules, and the saga pattern
-      hash: caa4bf9636c0
+      hash: d28fc6ff32d1
     - heading: Consensus Mechanisms
       purpose: Why agents with diverging local views need consensus, a coordinator protocol with its single point of failure, and Raft or Paxos
       hash: 539e0613d972
@@ -7779,6 +7853,7 @@
   avoid_using_as:
     - a reason to avoid retrying read-only calls
   dependencies:
+    - durable-execution-and-side-effects
     - tool-use
     - deployment-strategies
 - id: card-solver-status-is-a-claim-about-the-search

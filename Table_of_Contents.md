@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 122 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 123 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -466,6 +466,20 @@
 - Measuring a Harness Change Against Rerun Noise: the harness-swap study and one component at a time
 - Worked Example: A Dependency Upgrade Across 40 Repositories (illustrative)
 - Design Exercise: Package a Procedure as a Skill
+
+### 03.12 [Durable Execution and Side Effects](03_AI_Agents_Core/12_Durable_Execution_and_Side_Effects.md)
+- The Unknown Outcome: A Refund in Four Steps: why a timeout establishes nothing about failure
+- Idempotency Keys, Status Lookups, and Reconciliation: stable keys, provider deduplication, lookups, unresolved states, and where no exactly-once exists
+- Journals and Checkpoints: What Was Recorded Before and After a Call: intent and result entries, the step in flight, and durability settings
+- At-Least-Once Delivery and the Business Effect: redelivery, the inbox, and one effect per operation
+- The Transactional Outbox and Inbox: a guarantee local to the boundaries it coordinates
+- Two Agents, One Object: Versions and Concurrency Control: version checks on writes, conflicts as typed errors
+- Compensation, and Effects That Cannot Be Undone: sagas whose compensations fail, and gates before irreversible effects
+- Runs That Outlive a Deployment: Versioning and Cancellation: versioned workflow code and schemas, cancellation at safe boundaries
+- Durable Execution Engines: event history, replay, deterministic code outside steps, and idempotent steps
+- Replay Against a Live Rerun: reproducing logic against measuring behavior, and never repeating a business action
+- Worked Example: A Refund Agent Across a Crash (illustrative, with a journal sketch)
+- Design Exercise: Fault Injection Around a Write
 
 ---
 
@@ -2084,7 +2098,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 |---------|-------|
 | 01. LLM Fundamentals | 10 |
 | 02. Prompt Engineering | 5 |
-| 03. AI Agents Core | 12 |
+| 03. AI Agents Core | 13 |
 | 04. Multi-Agent Systems | 5 |
 | 05. MCP Protocol | 5 |
 | 06. RAG | 6 |
@@ -2103,6 +2117,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **122 files** |
+| **Total** | **123 files** |
 
 ---
