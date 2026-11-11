@@ -26,6 +26,48 @@ Two fundamental approaches to coordination: Orchestration (centralized control, 
 
 When to use which: Orchestration for well-defined business processes where control is needed; Choreography for high agent autonomy where resilience matters more than control.
 
+## Coordination Follows the Dependencies
+
+Decomposition follows the dependencies between pieces of work. Five questions come before any split:
+
+1. Can the subtasks run independently, or does each need what another decides?
+2. What state do they share, and who may write it?
+3. How can an error in one subtask contaminate the others?
+4. Who checks the combined result, and against what?
+5. Does the cost of coordinating displace work that would add more value?
+
+The answers point to a structure:
+
+| Task structure | Fits | Why |
+|---|---|---|
+| One coherent task with shared state | One agent with tools | Every decision sees every other decision |
+| Independent evidence collection | Bounded parallel workers with a contract for the merge | An error stays in its branch, and the merge is defined in advance |
+| Sequential steps across domains | An explicit workflow with agents inside chosen steps | The order is known, so code owns it |
+| Generation whose defects can be checked independently | A generator with a calibrated evaluator or a verifier | The check catches what the generator misses only when it fails differently |
+| Work that crosses ownership boundaries | Explicit delegation contracts | Each owner keeps its authority and its evidence |
+
+A role label is not an operational boundary. Calling agents "researcher", "critic", and "reviewer" gives them no separate knowledge, no independent errors, no authority of their own, and no verification. Agents drawn from one model with the same context tend to converge on the same answer, which Module 04, Consensus and Reliability of Multi-Agent Systems records as herding. Separation comes from different inputs, different tools, different permissions, or a check that does not rely on the model's judgment.
+
+## Delegation as a Contract
+
+When a coordinator hands work to another agent, a tool, a solver, or a person, the handoff is a contract the coordinator checks when the work comes back. Without one, the coordinator receives a polished result and no way to tell whether it answers the question that was asked, under the authority that was granted. The contract names:
+
+- the task, with its inputs and their versions
+- the resources the delegate may use: tools, sources, and data
+- the effects it may cause, and the ones it must not
+- a budget in tokens, calls, or money
+- a deadline
+- the evidence it must return: the artifact, its sources with their revisions, and the checks it ran
+- the route for escalation when the task cannot be done as specified
+
+The coordinator accepts a result when the evidence matches the contract. A delegate's confidence is no substitute for the artifact or the evidence. Scope is kept or narrowed at each handoff under the application's authorization model, and a coordinator never widens a delegate's access because the delegate asks for it, since a request for more access is exactly what an injected instruction produces (Module 14, Agent Security).
+
+Google DeepMind's "Intelligent AI Delegation" (Tomasev, Franklin, and Osindero, arXiv 2602.11865, February 12, 2026) treats delegation as a sequence of decisions about authority, responsibility, accountability, and trust. It is a conceptual framework with no experiments, and by November 2026 no standard had adopted it. Four of its mechanisms translate into design rules. Contract-first decomposition delegates a subtask only when its outcome can be verified precisely, and splits it further when verification would be too subjective or too costly. Privilege attenuation passes on only the permissions the subtask needs, and revocation invalidates the tokens along the whole chain. A liability firebreak is a point set in advance where an agent either takes full responsibility for what happens downstream or stops and asks its human principal for renewed authority. Accountability flows back up the chain, so a delegator stays answerable for its delegates and cannot blame a subcontractor. The paper's monitoring taxonomy separates outcome from process, direct from indirect observation, and black-box from white-box access, and adds attestations that an intermediate agent signs and passes upstream.
+
+The same contract applies when the delegate is not a language model. Handing a subproblem to a solver, a planner, a forecasting model, or a person is delegation too, with the same need for a specification, a scope, an owner, and evidence on return. Module 03, Problem Framing and Baselines decides when one of those is the right delegate.
+
+A contract this full is for delegated work whose result the coordinator cannot judge by looking at it. A read-only lookup whose answer the coordinator checks directly, such as a record fetched by its identifier, needs only the task and the output format.
+
 ## Routing and Dispatching
 
 The first task of the orchestrator is to determine which agent should handle an incoming request or task.
@@ -202,9 +244,63 @@ The practical rule that follows: scale the number of agents freely when their wo
 
 **Auto-scaling:** advanced systems automatically scale in response to load changes. When the number of requests grows, new agents are created. When it drops, excess agents are stopped to conserve resources. Auto-scaling requires metrics (how to measure load?), policies (at what load to add agents?), and provisioning mechanisms (how quickly can a new agent be created?).
 
+## Design Exercise: A Polished Report Against Its Contract
+
+A coordinator asks a specialist to summarize the changes in revision 7 of a supplier agreement, with reading as the only permitted effect. The specialist works from revision 5, which a search returned first, and delivers a clear, well-cited report. In a variant, the specialist reads the right revision and writes a correct summary, and on the way it emailed the supplier with a question, an effect the contract did not allow.
+
+The check below runs in trusted code when the result comes back. The revisions read and the effects caused come from the runtime's own records, because the delegate's account of what it did is part of what is being checked.
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Contract:
+    task: str
+    source_revision: str          # the version of the inputs the task is about
+    allowed_effects: frozenset    # effects the delegate may cause
+    required_evidence: frozenset  # what must come back besides the artifact
+
+
+@dataclass(frozen=True)
+class Result:
+    artifact: str
+    revisions_read: frozenset     # from the runtime's records, not the delegate's account
+    effects: frozenset            # likewise recorded by the runtime
+    evidence: frozenset
+
+
+def violations(contract: Contract, result: Result) -> list:
+    """An empty list means the result may be used."""
+    found = []
+    if result.revisions_read != {contract.source_revision}:
+        found.append(f"read {sorted(result.revisions_read)}, task is about {contract.source_revision}")
+    if not result.effects <= contract.allowed_effects:
+        found.append(f"unauthorized effects {sorted(result.effects - contract.allowed_effects)}")
+    if not contract.required_evidence <= result.evidence:
+        found.append(f"missing evidence {sorted(contract.required_evidence - result.evidence)}")
+    return found
+
+
+contract = Contract("summarize the changes in the supplier agreement", "rev-7",
+                    frozenset({"read"}), frozenset({"citations", "diff"}))
+stale = Result("A clear, well-cited summary ...", frozenset({"rev-5"}),
+               frozenset({"read"}), frozenset({"citations", "diff"}))
+emailed = Result("A correct summary ...", frozenset({"rev-7"}),
+                 frozenset({"read", "send_email"}), frozenset({"citations", "diff"}))
+print(violations(contract, stale))    # ["read ['rev-5'], task is about rev-7"]
+print(violations(contract, emailed))  # ["unauthorized effects ['send_email']"]
+```
+
+A reviewer can tell the design works when both variants are stopped before the report reaches anyone, the stale one goes back with the expected revision named, and the unauthorized email reaches the owner of the supplier relationship as an incident instead of being dropped quietly. The quality of the prose has no influence on either decision. Extending the exercise, give the specialist a task that cannot be done from the permitted sources and check that it escalates by the contract's route instead of returning its best guess.
+
 ## Key Takeaways
 
 Orchestration is the invisible but critically important layer of a multi-agent system. Without quality orchestration, even excellent agents will work chaotically and inefficiently.
+
+Decompose along dependencies. Independent evidence collection suits parallel workers with a defined merge, shared state suits one agent, and a role label creates no separate knowledge, independent errors, or authority.
+
+A handoff is a contract: the task and its input versions, the allowed resources and effects, a budget, a deadline, the evidence to return, and an escalation route. Accept a result on its evidence, read its effects from the runtime's records, and never widen a delegate's access because it asks.
 
 Routing determines which agent receives a task. Static rules are simple but inflexible. Dynamic routing via LLM is more flexible but more expensive. A hybrid approach combines the best of both.
 

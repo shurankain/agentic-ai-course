@@ -304,6 +304,27 @@ The experiment is cheap enough to run before committing to an architecture. Give
 
 Equalizing scope is the part people skip, and it is the part that decides the answer. The Anthropic numbers only became comparable once both groups searched the same space.
 
+## Failure Evidence Across Frameworks and Configurations
+
+Two studies measured multi-agent failures beyond one vendor's experiments.
+
+MAST classified the failures in 1,642 annotated traces from seven open-source frameworks into 14 failure modes in three groups (Cemri et al., UC Berkeley, "Why Do Multi-Agent LLM Systems Fail?", NeurIPS 2025 Datasets and Benchmarks Track, arXiv 2503.13657 v3; observational study). System design accounted for 44.2% of the failure modes observed, misalignment between agents for about 32%, and task verification, premature termination included, for 23.5%. The frameworks failed on 41% to 86.7% of their tasks, measured on benchmarks that differ by framework, so the range does not rank them. Adding a step that verified the task objective raised ChatDev's success on 32 programming tasks from 25.0% to 40.6%, and the authors judged such fixes insufficient, since failure modes remained and completion stayed low.
+
+Kim et al. compared 260 configurations of five architectures, with models from three families on six benchmarks, under identical prompts and tools and a matched budget of reasoning tokens (Google Research, Google DeepMind, and MIT, "Towards a Science of Scaling Agent Systems", arXiv 2512.08296 v3, April 8, 2026; controlled comparison, preprint). Multi-agent setups changed success by +80.8% on decomposable financial reasoning under central coordination and by -70.0% on sequential planning with independent agents, and by -0.3% on average. Independent agents amplified errors in their traces 17.2 times, against 4.4 times under central coordination, and that effect lost significance once the authors controlled for other measures. Once a single agent passed about 45% accuracy on a task, adding agents gave diminishing or negative returns, a threshold drawn from these benchmarks that does not transfer as a general cutoff. The authors' model chose the best architecture for 87% of held-out configurations, against 20% for a random choice and 54% for a model of capability alone. The held-out sets were split by configuration, not by domain, and the authors note that choosing between architectures was more stable than predicting absolute performance in a new domain.
+
+The two studies agree on where to look. Most failures came from how the system was designed and how agents handed work to each other, the same multi-agent idea helped or hurt depending on the task and the coordination, and a verification step helped only partly. Neither ranks frameworks or architectures for a new workload. Use them to choose what to test, then test on your own tasks with the configurations compared under equal budgets and equal scope, as the previous section describes.
+
+## A Deployment Review Without Copying the Majority
+
+MAP studied teams with agents in production or pilot through 20 case studies and a survey of practitioners (Pan, Arabzadeh, et al., "Measuring Agents in Production", ICML 2026, arXiv 2512.04123 v4; observational study with self-selected respondents). In the survey, 68% (41 of 60 who answered) reported at most 10 autonomous steps before a person intervened, and 74% (23 of 31) used manual human-in-the-loop evaluation. In the case studies, 14 of 20 used off-the-shelf models without fine-tuning or reinforcement learning. Reliability, meaning consistent correct behavior over time, was the development challenge the authors found most pressing. The figures describe what a sampled population chose and cannot show that those choices are best. A short, supervised, prompted design can be the right answer, or the one a team settled on before it could measure anything else.
+
+Read the study as a checklist for a deployment review instead of a template:
+
+- what code and permissions must control, and what can stay adaptive
+- which cases need a person, and how that person gets the context to decide
+- how failures are detected when human review is the main evaluation
+- what evidence would justify more steps between interventions
+
 ## Quality Assessment of Multi-Agent Systems
 
 ### Why Metrics Are Needed
@@ -381,6 +402,10 @@ Formal consensus protocols (Raft, Paxos, BFT) provide mathematical guarantees bu
 Market mechanisms (prediction markets, auctions) create interesting incentives for honest self-assessment and can be useful in certain scenarios.
 
 Error propagation is a critical MAS problem. Knowledge provenance, confidence propagation, verification points, and circuit breakers are tools for controlling it.
+
+Measured failures sit mostly in design and handoffs. In 1,642 traces from seven frameworks, system design caused 44.2% of failure modes and misalignment between agents about 32%, and across 260 configurations the same multi-agent idea ranged from +80.8% to -70.0% by task, so test your own workload under equal budgets.
+
+Deployed teams kept agents short and supervised: 68% of surveyed systems ran at most 10 steps before a person intervened. That describes a sample. Use it as a review checklist, and let your own measurements decide the design.
 
 Quality metrics are needed at three levels: for individual agents, for interactions, and for the system as a whole. Without measurements, systematic improvement is impossible.
 

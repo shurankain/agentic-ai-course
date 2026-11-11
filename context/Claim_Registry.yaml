@@ -873,6 +873,9 @@
     - file: 13_Deployment/04_Reliability_Engineering_for_Agents.md
       heading: "Compounding: Why Long Workflows Fail More Often"
       reads: "68% (41 of 60 who answered) reported at most 10 autonomous steps before a person intervened, and 74% (23 of 31) used manual human-in-the-loop evaluation"
+    - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
+      heading: A Deployment Review Without Copying the Majority
+      reads: "68% (41 of 60 who answered) reported at most 10 autonomous steps before a person intervened, and 74% (23 of 31) used manual human-in-the-loop evaluation"
   status: verified
   superseded_by: []
 
@@ -1328,10 +1331,44 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "In 1,642 annotated multi-agent traces, task-verification failures were 23.5% of failure modes, and a verification step raised one framework's success on 32 tasks from 25.0% to 40.6%"
+    - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
+      heading: Failure Evidence Across Frameworks and Configurations
+      reads: "task verification, premature termination included, for 23.5%"
+    - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
+      heading: Failure Evidence Across Frameworks and Configurations
+      reads: "raised ChatDev's success on 32 programming tasks from 25.0% to 40.6%"
   status: verified
   superseded_by: []
 
 # Context, retrieval, and the agent layer
+
+- claim_id: multi-agent-failure-categories
+  claim: >-
+    MAST grouped 14 failure modes into three categories; across the 1,642 annotated traces from 7
+    frameworks, system design issues made up 44.2% of observed failure modes, inter-agent
+    misalignment about 32%, and task verification 23.5%, and the seven systems failed on 41% to
+    86.7% of their tasks.
+  source: >-
+    Cemri et al. (UC Berkeley), "Why Do Multi-Agent LLM Systems Fail?", NeurIPS 2025 Datasets and
+    Benchmarks Track, arXiv 2503.13657 v3, October 26, 2025
+  evidence_type: observational study (annotated traces); peer-reviewed
+  evaluated_population: 1,642 traces from 7 open-source multi-agent frameworks on coding, math, and general agent tasks
+  configuration_and_budget: >-
+    Taxonomy built from 150 traces with human annotation (kappa 0.88), then applied by an
+    LLM annotator; category shares summed from the mode percentages
+  metric_and_denominator: Share of failure-mode labels per category; failed tasks per framework on each framework's own benchmark
+  applicability_limits: >-
+    The failure rates come from different benchmarks per framework and do not rank the
+    frameworks; prevalence depends on the frameworks, tasks, and models sampled.
+  course_locations:
+    - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
+      heading: Failure Evidence Across Frameworks and Configurations
+      reads: "System design accounted for 44.2% of the failure modes observed, misalignment between agents for about 32%"
+    - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
+      heading: Failure Evidence Across Frameworks and Configurations
+      reads: "The frameworks failed on 41% to 86.7% of their tasks"
+  status: verified
+  superseded_by: []
 
 - claim_id: repository-context-files-effect
   claim: >-
@@ -1984,6 +2021,18 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "Across 260 configurations, multi-agent setups changed success by +80.8% on decomposable financial reasoning and -70.0% on sequential planning, and by -0.3% on average across all of them"
+    - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
+      heading: Failure Evidence Across Frameworks and Configurations
+      reads: "Kim et al. compared 260 configurations of five architectures"
+    - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
+      heading: Failure Evidence Across Frameworks and Configurations
+      reads: "Multi-agent setups changed success by +80.8% on decomposable financial reasoning under central coordination and by -70.0% on sequential planning with independent agents, and by -0.3% on average"
+    - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
+      heading: Failure Evidence Across Frameworks and Configurations
+      reads: "Independent agents amplified errors in their traces 17.2 times, against 4.4 times under central coordination"
+    - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
+      heading: Failure Evidence Across Frameworks and Configurations
+      reads: "Once a single agent passed about 45% accuracy on a task, adding agents gave diminishing or negative returns"
   status: verified
   superseded_by: []
 
@@ -2059,6 +2108,12 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "Users accepted 93% of a coding agent's permission prompts, and a dangerous command swapped into each session was caught 13.6% of the time, falling to about 5% after 50 or more prior prompts"
+    - file: 14_Security_Safety/03_Agent_Security.md
+      heading: Human-in-the-Loop
+      reads: "Users accepted 93% of a coding agent's permission prompts"
+    - file: 14_Security_Safety/03_Agent_Security.md
+      heading: Human-in-the-Loop
+      reads: "in a study Anthropic commissioned with 1,053 paid testers, a dangerous command swapped into each session was caught 13.6% of the time, falling to about 5% after 50 or more prior prompts"
   status: verified
   superseded_by: []
 
@@ -2077,7 +2132,13 @@
   applicability_limits: >-
     Nesting is optional, so a chain may not be recorded at all; permission to act is a separate
     claim, may_act; when earlier actors matter to policy, each hop needs its own scoped credential.
-  course_locations: []
+  course_locations:
+    - file: 14_Security_Safety/03_Agent_Security.md
+      heading: MCP Security Boundaries
+      reads: "Nested `act` claims can record earlier actors, but access control considers only the token's top-level claims and the current actor"
+    - file: 05_MCP_Protocol/04_MCP_Client_Integration.md
+      heading: Client-Side Security
+      reads: "For access control a token's earlier actors are informational only"
   status: verified
   superseded_by: []
 
@@ -2134,6 +2195,174 @@
     - file: 03_AI_Agents_Core/12_Durable_Execution_and_Side_Effects.md
       heading: Idempotency Keys, Status Lookups, and Reconciliation
       reads: "Temporal's documentation, for example, builds the key from the Workflow Run ID and the Activity ID, which stay the same across retries and differ between runs"
+  status: verified
+  superseded_by: []
+
+- claim_id: multi-agent-architecture-selection-model
+  claim: >-
+    Kim et al.'s fitted model chose the best coordination architecture for 87% of held-out
+    configurations, against 20% for random choice and 54% for a capability-only model, with a
+    cross-validated R-squared of 0.373, or 0.413 with an agentic capability index; held-out sets
+    were split by configuration, not by domain, and the error-amplification main effect was not
+    significant once other metrics were controlled.
+  source: >-
+    Kim et al. (Google Research, Google DeepMind, MIT), "Towards a Science of Scaling Agent
+    Systems", arXiv 2512.08296 v3, April 8, 2026, Sections 1 and 4.3
+  evidence_type: controlled comparison; preprint
+  evaluated_population: 260 configurations of five architectures with models from three families on six benchmarks
+  configuration_and_budget: Five-fold cross-validation with configuration-level holdout
+  metric_and_denominator: Share of held-out configurations for which the predicted best architecture was the observed best
+  applicability_limits: >-
+    The authors note that relative architecture selection was more stable than predicting
+    absolute performance in a new domain; the models of the authors' employer are among those
+    tested.
+  course_locations:
+    - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
+      heading: Failure Evidence Across Frameworks and Configurations
+      reads: "The authors' model chose the best architecture for 87% of held-out configurations, against 20% for a random choice and 54% for a model of capability alone"
+  status: verified
+  superseded_by: []
+
+- claim_id: deployed-agents-off-the-shelf-models
+  claim: >-
+    In MAP's 20 case studies of deployed agents, 14 of 20 (70%) used off-the-shelf models
+    without supervised fine-tuning or reinforcement learning.
+  source: >-
+    Pan, Arabzadeh et al., "Measuring Agents in Production", ICML 2026, PMLR 306, arXiv 2512.04123
+    v4, Section 5.2
+  evidence_type: observational study (interviews); peer-reviewed
+  evaluated_population: 20 case studies of agents in production or pilot, studied through in-depth interviews
+  configuration_and_budget: Interviews from April to November 2025
+  metric_and_denominator: Case studies using untuned models over the 20 case studies
+  applicability_limits: >-
+    A small, selected set of teams; the abstract states the share as 70% without saying it comes
+    from the case studies, and the figure describes a choice, not its merit.
+  course_locations:
+    - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
+      heading: A Deployment Review Without Copying the Majority
+      reads: "In the case studies, 14 of 20 used off-the-shelf models without fine-tuning or reinforcement learning"
+  status: verified
+  superseded_by: []
+
+- claim_id: auto-mode-classifier-error-rates
+  claim: >-
+    Anthropic reported that its two-stage permission classifier for Claude Code had a 0.4% false
+    positive rate on 10,000 real tool calls (8.5% for the first stage alone), missed 17% of 52
+    real overeager actions and 5.7% of 1,000 synthetic exfiltration attempts, and that after 3
+    consecutive or 20 total denials the agent stops and escalates to the person.
+  source: >-
+    Anthropic, "How we built Claude Code auto mode: a safer way to skip permissions", engineering
+    post, March 25, 2026
+  evidence_type: vendor announcement (internal evaluation); vendor-run
+  evaluated_population: 10,000 real tool calls; 52 real overeager actions; 1,000 synthetic exfiltration attempts
+  configuration_and_budget: A fast single-token first stage, with flagged actions re-evaluated by a reasoning second stage
+  metric_and_denominator: False positives over real tool calls; misses over each set of dangerous actions
+  applicability_limits: >-
+    The overeager set is small (52), the vendor sells the classifier, and the post states that
+    the classifier often saw the danger and misjudged whether the user's approval covered it.
+  course_locations:
+    - file: 14_Security_Safety/03_Agent_Security.md
+      heading: Human-in-the-Loop
+      reads: "had 0.4% false positives on 10,000 real tool calls and missed 17% of 52 real overeager actions, and after 3 consecutive or 20 total denials the agent stopped and escalated to the person"
+  status: verified
+  superseded_by: []
+
+- claim_id: agent-autonomy-clarification-stops
+  claim: >-
+    Anthropic reported that on the most complex tasks Claude Code stopped to ask for clarification
+    more than twice as often as people interrupted it; its reasons were offering a choice of
+    approaches (35%), gathering diagnostic information (21%), clarifying a vague request (13%),
+    requesting missing credentials or access (12%), and seeking approval before acting (11%); full
+    auto-approval rose from about 20% of sessions for new users to over 40% by 750 sessions; and
+    0.8% of tool calls on the public API appeared irreversible.
+  source: >-
+    Anthropic, "Measuring AI agent autonomy in practice", February 18, 2026
+  evidence_type: observational study (usage telemetry); vendor-run
+  evaluated_population: About 500,000 interactive Claude Code sessions and about 998,000 sampled tool calls on the public API
+  configuration_and_budget: Late 2025 to early 2026; privacy-preserving analysis with classifications made by Claude
+  metric_and_denominator: Shares of stops by reason; sessions with full auto-approval by user tenure; tool calls judged irreversible
+  applicability_limits: >-
+    One vendor's models and users, mostly software engineering; classifications could not be
+    inspected by hand and overestimated human involvement; some activity may be evaluations.
+  course_locations:
+    - file: 14_Security_Safety/03_Agent_Security.md
+      heading: Human-in-the-Loop
+      reads: "most often to offer a choice between approaches (35%), gather diagnostic information (21%), clarify a vague request (13%), ask for missing credentials or access (12%), or seek approval before acting (11%)"
+    - file: 14_Security_Safety/03_Agent_Security.md
+      heading: Human-in-the-Loop
+      reads: "Full auto-approval rose from about 20% of sessions for new users to over 40% by their 750th session, and 0.8% of tool calls on the public API appeared irreversible"
+  status: verified
+  superseded_by: []
+
+- claim_id: instruction-hierarchy-robustness
+  claim: >-
+    Training GPT-3.5 Turbo on an instruction hierarchy, where system messages outrank user
+    messages and both outrank tool outputs, improved defense against system prompt extraction by
+    63% and jailbreak robustness, an attack type held out of training, by over 30%, with
+    over-refusal regressions on two evaluations and comparable generic capabilities.
+  source: >-
+    Wallace, Xiao, Leike, Weng, Heidecke, Beutel (OpenAI), "The Instruction Hierarchy: Training
+    LLMs to Prioritize Privileged Instructions", arXiv 2404.13208 v1, April 19, 2024
+  evidence_type: controlled comparison; preprint
+  evaluated_population: GPT-3.5 Turbo fine-tuned with and without instruction hierarchy data
+  configuration_and_budget: Supervised fine-tuning and RLHF on synthetic data; runs in 2024
+  metric_and_denominator: Robustness on in-domain and held-out attack evaluations against the baseline model
+  applicability_limits: >-
+    One model of 2024 and the authors' own evaluations; it lowers how often a model obeys
+    injected text and enforces no authorization.
+  course_locations:
+    - file: 14_Security_Safety/03_Agent_Security.md
+      heading: MCP Security Boundaries
+      reads: "On GPT-3.5 Turbo it improved defense against system prompt extraction by 63% and against jailbreaks, an attack type held out of training, by over 30%"
+  status: verified
+  superseded_by: []
+
+- claim_id: research-system-brief-and-effort-rules
+  claim: >-
+    Anthropic reported that each subagent brief in its research system needed an objective, an
+    output format, guidance on tools and sources, and clear task boundaries; without them
+    subagents duplicated work, as when one explored the 2021 automotive chip shortage while 2
+    others duplicated work on 2025 supply chains; prompts carried effort rules from 1 agent with 3
+    to 10 tool calls for simple fact-finding, through 2 to 4 subagents with 10 to 15 calls each for
+    comparisons, to more than 10 subagents for complex research; and subagents stored work
+    externally and passed lightweight references back.
+  source: >-
+    Hadfield, Zhang, Lien, Scholz, Fox, Ford (Anthropic), "How we built our multi-agent research
+    system", Anthropic Engineering blog, June 13, 2025
+  evidence_type: engineering case study; vendor-run
+  evaluated_population: Anthropic's multi-agent research system
+  configuration_and_budget: Orchestrator-worker design with parallel subagents; no trial counts or run dates
+  metric_and_denominator: Not applicable; design guidance from one system
+  applicability_limits: >-
+    Breadth-first research queries; Anthropic called domains with many dependencies between
+    agents, including most coding, a poor fit.
+  course_locations:
+    - file: 04_Multi_Agent_Systems/02_MAS_Patterns.md
+      heading: Writing a Subagent Brief
+      reads: "in one early run a subagent explored the 2021 automotive chip shortage while two others duplicated each other's work on 2025 supply chains"
+    - file: 04_Multi_Agent_Systems/02_MAS_Patterns.md
+      heading: Writing a Subagent Brief
+      reads: "from one agent with 3 to 10 tool calls for simple fact-finding to more than 10 subagents with divided responsibilities for complex research"
+  status: verified
+  superseded_by: []
+
+- claim_id: subagent-condensed-summaries
+  claim: >-
+    Anthropic described subagents that explore extensively, using tens of thousands of tokens or
+    more, and return a condensed, distilled summary of their work, often 1,000 to 2,000 tokens.
+  source: >-
+    Rajasekaran, Dixon, Ryan, Hadfield (Anthropic Applied AI), "Effective context engineering for
+    AI agents", Anthropic Engineering blog, September 29, 2025
+  evidence_type: engineering case study; vendor
+  evaluated_population: Not applicable; design guidance
+  configuration_and_budget: Not applicable
+  metric_and_denominator: Tokens in the summary a subagent returns
+  applicability_limits: >-
+    A typical range from one vendor's practice, with no measurement of what the summaries lose.
+  course_locations:
+    - file: 04_Multi_Agent_Systems/02_MAS_Patterns.md
+      heading: Writing a Subagent Brief
+      reads: "return a condensed summary, often 1,000 to 2,000 tokens"
   status: verified
   superseded_by: []
 

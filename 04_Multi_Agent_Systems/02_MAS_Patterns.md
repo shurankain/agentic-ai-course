@@ -132,6 +132,27 @@ Dispatch subtasks to multiple agents in parallel, then aggregate results. The pa
 
 **Trade-off:** Fan-Out/Fan-In trades cost (N parallel agent calls instead of 1) for latency (all run simultaneously) and quality (specialized agents per subtask). When subtasks are genuinely independent, wall-clock time approaches the slowest subtask plus the decomposition and aggregation steps, instead of the sum of all subtasks.
 
+## Writing a Subagent Brief
+
+A decomposition succeeds or fails in the brief, because a subagent knows only what the brief and its tools give it. Anthropic's account of its research system names four parts every brief needs: an objective, an output format, guidance on the tools and sources to use, and clear task boundaries (Hadfield et al., "How we built our multi-agent research system", Anthropic Engineering, June 13, 2025; vendor engineering case study). Without them subagents duplicated work and left gaps, and in one early run a subagent explored the 2021 automotive chip shortage while two others duplicated each other's work on 2025 supply chains. Agents also judged effort poorly, so the lead agent's prompt carried scaling rules, from one agent with 3 to 10 tool calls for simple fact-finding to more than 10 subagents with divided responsibilities for complex research. Subagents stored their work in external systems and passed lightweight references back, which kept results from degrading as they were retold. A later Anthropic post describes subagents that explore with tens of thousands of tokens and return a condensed summary, often 1,000 to 2,000 tokens ("Effective context engineering for AI agents", September 29, 2025).
+
+A brief in that spirit, written as plain text:
+
+```text
+Objective: the question this subagent answers, and what the coordinator will do with the answer
+Inputs: the documents, records, and versions to work from
+Output: the format, and the fields the coordinator will merge
+Tools and sources: which to use, which to avoid, and what counts as authoritative
+Boundaries: what is out of scope, and which effects are forbidden
+Effort: the expected number of tool calls, and when to stop
+Evidence: what to return besides the answer, such as sources with revisions and checks run
+Escalate: when to stop and report instead of guessing
+```
+
+Cognition argued the opposite case. Actions carry implicit decisions, parallel subagents that cannot see each other's decisions make conflicting ones, and agents should share full traces instead of single messages (Walden Yan, Cognition, "Don't Build Multi-Agents", June 12, 2025; position piece from a company that builds coding agents). In his example, a game clone split into a background and a bird came back as two pieces in incompatible styles, and passing the original task to both subagents did not prevent it. He recommended one agent with continuous context, with the history compressed when it outgrows the window.
+
+Each position holds under its own condition. Briefs and parallel subagents fit independent subtasks whose outputs merge by a rule, such as searches over separate sources. Tightly coupled work, where each piece embodies choices the others depend on, such as most code changes, fits one agent, or a sequence that passes the full trace forward. Anthropic drew the same line, calling domains with many dependencies between agents, including most coding, a poor fit for its design. Module 04, Agent Orchestration covers the contract that a brief puts into practice.
+
 ---
 
 ## When Single-Agent Suffices
@@ -172,5 +193,6 @@ The cost and latency rows are rough planning ranges without measurements behind 
 **MoE**: specialization + routing. For heterogeneous queries.
 **Handoff**: pipeline. For pipeline workflows.
 **Fan-Out/Fan-In**: parallel dispatch + aggregation. For independent subtasks needing speed.
+**Subagent brief**: objective, output format, tools and sources, boundaries, effort, evidence, and an escalation rule. For independent subtasks, with tightly coupled work kept in one agent.
 
 The best systems combine patterns. But first, verify that a single agent with a reasoning model cannot solve the problem: multi-agent multiplies cost and adds complexity.

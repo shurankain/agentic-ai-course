@@ -1898,11 +1898,13 @@
     - handoff
     - fan-out/fan-in
     - aggregation strategy
+    - subagent brief
   use_when:
     - picking a coordination pattern once a task is known to need more than one agent
     - a task splits into independent subtasks whose results must be merged
     - a manager agent assigns roles to workers that share one codebase
     - a high-stakes answer needs a critic, a judge, or independent votes
+    - writing the brief a subagent receives, or deciding whether coupled work should be split at all
   avoid_using_as:
     - measured cost multipliers, since the lesson calls its cost and latency ranges rough
     - a description of mixture-of-experts layers inside a model
@@ -1939,7 +1941,10 @@
       hash: 21c2b01f030b
     - heading: Fan-Out/Fan-In
       purpose: Parallel dispatch to specialists with barrier synchronization, four common applications, aggregation strategies at the fan-in node, and the cost-for-latency trade
-      hash: 07b561e69550
+      hash: 2aa71466f453
+    - heading: Writing a Subagent Brief
+      purpose: The parts a subagent brief needs, effort rules, results passed by reference, a plain-text template, and Cognition's case for one agent with full traces on coupled work
+      hash: 494749b86056
     - heading: When Single-Agent Suffices
       purpose: A reminder to confirm multi-agent is justified first, with the measured token multiple and the three boundaries that justify it
       hash: a64268a31846
@@ -1948,7 +1953,7 @@
       hash: eb7b616e7755
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: dfc6179fa5c5
+      hash: 21aa505c8f9b
 - id: agent-orchestration
   kind: lesson
   source_path: 04_Multi_Agent_Systems/03_Agent_Orchestration.md
@@ -1967,11 +1972,14 @@
     - graceful degradation
     - rate limit sharing
     - choreography
+    - delegation contract
+    - liability firebreak
   use_when:
     - deciding how an orchestrator routes requests to specialist agents
     - one agent in a multi-step pipeline can fail after earlier steps had side effects
     - agents running in parallel share one provider's rate limits and a session budget
     - adding agents to raise throughput on shared or independent work
+    - handing work to another agent, a solver, or a person and deciding what to accept when it returns
   avoid_using_as:
     - an atomic rollback design, since the lesson treats every saga compensation as fallible
     - evidence that adding agents to collaborative work raises output in proportion
@@ -1985,6 +1993,12 @@
     - heading: Theoretical Foundations
       purpose: Petri nets and CSP process algebra for checking deadlocks and reachability, and when orchestration or choreography fits
       hash: 59e47deb2fc8
+    - heading: Coordination Follows the Dependencies
+      purpose: Five questions before decomposing, the structure each kind of task fits, and why role labels create no separate knowledge, errors, or authority
+      hash: 6068ba94c7b1
+    - heading: Delegation as a Contract
+      purpose: The fields of a delegation contract, acceptance on evidence, scope that only narrows, and contract-first decomposition, attenuation, liability firebreaks, and accountability from a conceptual framework
+      hash: c4ec670e4256
     - heading: Routing and Dispatching
       purpose: Static keyword rules, model-based dynamic routing, hybrid routing that tries rules first, and parallel or sequential multi-routing
       hash: 902192e37356
@@ -2012,9 +2026,12 @@
     - heading: Scaling
       purpose: Vertical, horizontal, sharded, and automatic scaling, with measured evidence that adding agents to shared work lowered merged output
       hash: bde275e198d2
+    - heading: 'Design Exercise: A Polished Report Against Its Contract'
+      purpose: A tested acceptance check that rejects a well-written report built on a stale revision and a correct one reached through an unauthorized email
+      hash: 299c4164aaf9
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 967e4f308413
+      hash: 26ad7b3ded1e
 - id: mas-frameworks
   kind: lesson
   source_path: 04_Multi_Agent_Systems/04_MAS_Frameworks.md
@@ -2100,11 +2117,14 @@
     - herding
     - false consensus
     - minority report
+    - MAST
+    - deployment review
   use_when:
     - combining answers from more than one agent into one decision
     - an error from one agent can flow into the inputs of others
     - a swarm of agents shares a queue, a repository, or other resources
     - testing whether a coordinated swarm beats independent agents on equal budget and scope
+    - reviewing a multi-agent design against measured failure evidence before deployment
   avoid_using_as:
     - a general result, since the measured failure modes come from one vendor's experiments
     - a reason to run full PBFT in an ordinary agent system
@@ -2137,12 +2157,18 @@
     - heading: 'What Actually Goes Wrong: Measured Failure Modes'
       purpose: Measured results on search breadth and team size, five failure modes such as herding and false consensus, distributed-systems fixes, and an equal-scope test
       hash: 3a502f36cae3
+    - heading: Failure Evidence Across Frameworks and Configurations
+      purpose: MAST's failure categories over 1,642 traces with a partial verification fix, and a 260-configuration comparison with error amplification, a saturation finding, and architecture selection
+      hash: e4f4fad9a614
+    - heading: A Deployment Review Without Copying the Majority
+      purpose: What surveyed and interviewed teams with deployed agents chose, why a sample is no template, and four review questions
+      hash: 888e05585714
     - heading: Quality Assessment of Multi-Agent Systems
       purpose: Metrics at the agent, interaction, and system levels, plus reliability metrics such as error propagation rate, recovery rate, MTTF, and MTTR
       hash: a66fa2f591eb
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 0dea8d7250af
+      hash: be0e510495f1
 
 # Module 05: MCP Protocol
 
@@ -2392,8 +2418,8 @@
       purpose: Connection pooling, server health tracking with latency and error windows, removing tools of down servers, and retries gated on idempotency
       hash: 3dd900d88ca8
     - heading: Client-Side Security
-      purpose: Where network, client, and server each see a call, Shadow MCP, server trust tiers, OAuth token practice, stdio configuration as code, and audit logs
-      hash: c31ee2e95d76
+      purpose: Where network, client, and server each see a call, Shadow MCP, server trust tiers, OAuth token practice with token exchange for downstream calls, stdio configuration as code, and audit logs
+      hash: 8bbeaf4efab5
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: c40162806cc8
@@ -5419,8 +5445,8 @@
       purpose: Scanning generated code before execution with AST analysis, import allowlists, and severity levels that block, warn, or allow
       hash: 4a9036497dac
     - heading: Human-in-the-Loop
-      purpose: Which actions need approval, the pause, notify, and timeout flow, approval fatigue, and asynchronous approval with saved state
-      hash: 9e39efa680e3
+      purpose: Which actions need approval, the pause, notify, and timeout flow, approval fatigue with measured decay, when agents stop to ask, and four criteria for escalation
+      hash: 65975eaa7cc4
     - heading: Rate Limiting and Anomalies
       purpose: Per-user, per-tool, and global limits, token bucket bursts, quotas, and anomaly detection as signs of compromise
       hash: c8dfec884a99
@@ -5431,8 +5457,8 @@
       purpose: Falling back to mandatory approval on a suspected attack, circuit breakers for failing tools, user notice, and recovery
       hash: b1e8ae17697e
     - heading: MCP Security Boundaries
-      purpose: Trust levels for MCP servers, OAuth delegation with scoped short-lived tokens, and multi-agent risks such as confused deputies and shared context poisoning
-      hash: 8ab33c37ab06
+      purpose: Trust levels for MCP servers, OAuth delegation with scoped short-lived tokens, delegated authority in tokens across agent chains, the instruction hierarchy, and multi-agent risks such as confused deputies and shared context poisoning
+      hash: da8e8056c125
     - heading: OWASP MCP Top 10
       purpose: The ten OWASP MCP risks, named attacks mapped to them, the shift from plausible threats to cataloged CVEs, and defensive tooling
       hash: 485a31e9e455

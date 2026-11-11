@@ -73,7 +73,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 
 - [Multi-Agent System Fundamentals](04_Multi_Agent_Systems/01_MAS_Basics.md): multi-agent vs single-agent, game theory, roles, coordination
 - [Multi-Agent System Patterns](04_Multi_Agent_Systems/02_MAS_Patterns.md): supervisor, hierarchical, debate, handoff, fan-out/fan-in
-- [Agent Orchestration](04_Multi_Agent_Systems/03_Agent_Orchestration.md): routing, shared state, conflict resolution, agent lifecycle
+- [Agent Orchestration](04_Multi_Agent_Systems/03_Agent_Orchestration.md): routing, delegation contract, shared state, conflict resolution, agent lifecycle
 - [MAS Frameworks](04_Multi_Agent_Systems/04_MAS_Frameworks.md): selection criteria, LangGraph, AutoGen, CrewAI, OpenAI Agents SDK
 - [Consensus and Reliability of Multi-Agent Systems](04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md): voting, debate, error propagation, measured failure modes
 

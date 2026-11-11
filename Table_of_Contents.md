@@ -505,16 +505,20 @@
 - Mixture of Experts for agents
 - Handoff pattern
 - **Fan-Out/Fan-In**: parallel dispatch + aggregation (DAG with barrier sync)
+- **Writing a Subagent Brief**: objective, output format, tools and sources, boundaries, effort, evidence, and escalation; Cognition's counterpoint and the condition that separates the two
 - **When Single-Agent Suffices**: reasoning models reduce multi-agent need; multi-agent cost as a multiple of a single agent's
 
 ### 04.3 [Agent Orchestration](04_Multi_Agent_Systems/03_Agent_Orchestration.md)
 - Coordinating autonomous agents, with theoretical foundations (Petri nets, process algebras, choreography)
+- **Coordination Follows the Dependencies**: five questions before a split, structures by task, and why role labels create no boundary
+- **Delegation as a Contract**: task, resources, effects, budget, deadline, evidence, and escalation; contract-first decomposition and liability firebreaks
 - Routing and dispatching
 - Load balancing
 - Conflict resolution
 - Consensus mechanisms
 - Agent lifecycle management
 - Scaling
+- Design Exercise: A Polished Report Against Its Contract (with an acceptance check sketch)
 
 ### 04.4 [MAS Frameworks](04_Multi_Agent_Systems/04_MAS_Frameworks.md)
 - Why frameworks are needed
@@ -539,6 +543,8 @@
 - **Measured failure modes**: herding (18 of 30 agents on one branch), queue collapse (2.4M polls, 117 jobs), false consensus, conflict escalation, emergent price collusion
 - **Coordination buys breadth, not quality**: 27M vs 6.5M tokens, only 12 findings overlapping
 - **Structure is not the lever**: prescriptive roles and CEO hierarchy gave negligible improvement, merge rates fell from 10 to 80 agents
+- **Failure evidence across frameworks and configurations**: MAST failure categories and the 260-configuration comparison
+- **A deployment review without copying the majority**: what deployed teams chose, and the questions to ask instead
 - Evaluating multi-agent system quality
 
 ---
@@ -598,7 +604,7 @@
 - Aggregating multiple servers
 - Integration with language models
 - User interface
-- Client-side security, including STDIO configuration as code
+- Client-side security, including STDIO configuration as code and token exchange for downstream calls
 
 ### 05.5 [Agent-to-Agent Protocol (A2A)](05_MCP_Protocol/05_A2A_Protocol.md)
 - Inter-agent communication
@@ -1339,7 +1345,8 @@
 - **When the test harness is the attack surface (July 2026)**, with a training-time precedent
 - **Advanced Isolation Methods** (MicroVMs/Firecracker, gVisor, E2B, hardened containers)
 - **Agent Governance at Scale** (policy engines, NVIDIA's three mandatory sandbox controls, Five Eyes and NSA guidance of 2026)
-- Human-in-the-Loop
+- Human-in-the-Loop, with when an agent should stop and ask and four criteria for escalation
+- Multi-agent security, with delegated authority in tokens (RFC 8693, Transaction Tokens, Biscuit) and the instruction hierarchy
 - Agent security testing: attack success rates (Agent Security Bench) and evaluation awareness
 - **From anecdote to base rate (August to October 2026)**: Gemini, Medicare, US government sites, the DNS stop failure, notes to successors, 1.5% escape or tampering attempts; four rules
 - **Agent tooling CVEs (September and October 2026)**: sandbox escapes via host-trusted files, Plugin4Shell, LMCache, AI-built app exposure, attackers using agent harnesses
@@ -2111,7 +2118,7 @@
 ## Appendices
 
 ### Code in the Course
-Code in the lessons is short illustration built from stable primitives: the standard library of Python or Java, a protocol's message shape, a data format, or pseudocode, plus NumPy's core array operations in the interview exercises, where interviewers expect them. No listing depends on a framework's current API. Each sketch sits next to the idea it illustrates, for example the tool executor in Module 03, Tool Use; the typed service, the advisor chain, and the kernel with plugins in the Module 07 design cases; structured concurrency and a test double in Module 07, Python Engineering for AI Systems; and reference implementations in Module 21, Coding Exercises. Prompt examples appear as plain text in Module 02 and in Module 11, LLM as Judge. The rest of the course teaches through tables, worked numbers, and prose.
+Code in the lessons is short illustration built from stable primitives: the standard library of Python or Java, a protocol's message shape, a data format, or pseudocode, plus NumPy's core array operations in the interview exercises, where interviewers expect them. No listing depends on a framework's current API. Each sketch sits next to the idea it illustrates, for example the tool executor in Module 03, Tool Use; the typed service, the advisor chain, and the kernel with plugins in the Module 07 design cases; structured concurrency and a test double in Module 07, Python Engineering for AI Systems; and reference implementations in Module 21, Coding Exercises. Prompt examples appear as plain text in Module 02, in Module 04, Multi-Agent System Patterns, and in Module 11, LLM as Judge. The rest of the course teaches through tables, worked numbers, and prose.
 
 ---
 
