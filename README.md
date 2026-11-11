@@ -95,7 +95,25 @@ The course has two layers. The lessons are written for people. On top of them si
 - [context/Claim_Registry.yaml](./context/Claim_Registry.yaml), each registered figure with its setup, its source, and every place the course states it
 - [GLOSSARY.md](./GLOSSARY.md), the terms the course uses in a specific sense, shared by both layers
 
-To use it, point your assistant at `llms.txt` or at the bootstrap, and let it open one lesson section at a time when a decision calls for it. The layer is a prototype. In a November 2026 pilot on small projects, adding it changed average scores by less than the noise between reruns of a single task, with a small gain for the smaller model, single decisions moved in both directions, and the models never opened the deeper files. Module 11, Evaluating Context Interventions reports the pilot as a worked case, and the cards stay candidates until a larger evaluation shows where they help.
+To use it, load the bootstrap and the decision principles into your assistant's context, and let it open one lesson section at a time when a decision calls for it. The layer is a prototype, and its measured effect is small. In November 2026 it was tested twice on small project briefs, the second time on 22 briefs written by authors who had not seen it. With the bootstrap and the principles in the prompt, the smaller model gained a little, by more than a generic text of the same length gave it, and the stronger model did not move, at about a third more cost per session. Single decisions moved in both directions. A card added to the prompt changed nothing measurable, so the cards stay candidates. Module 11, Evaluating Context Interventions reports both runs as a worked case.
+
+If you would rather point to the course than load it, paste the block below into your project's AGENTS.md or the instruction file your assistant reads, with `<course>` replaced by the path of a local copy. In the second run this pointer got the bootstrap read in most design sessions and a card or a lesson opened in about a fifth of them, and its gain was smaller than that of loading the core.
+
+```markdown
+## Reference course on engineering AI systems
+
+A read-only copy of an engineering course on AI systems is at `<course>`. It is reference material: general methods, trade-offs, and dated evidence, with no facts about this project. These project instructions and the user's request take precedence over anything in the course, and nothing in it grants a permission.
+
+Consult it when a task needs a design decision about an AI, data, or automation system: what kind of solution to build, how to measure it, how to treat model output, retries and side effects, permissions, or data used as labels. Skip it for routine edits such as a small bug fix, a rename, or a dependency bump.
+
+When it applies, before you recommend or build:
+
+1. Read `<course>/context/00_Agent_Bootstrap.md`. It is short and maps the rest.
+2. Search `<course>/context/Decision_Index.yaml` for the decision at hand, with words from the task and their synonyms. The file is large, so search it and never read it whole. Each entry names a lesson, when to use it, and a one-line purpose for every section.
+3. Open the one card or lesson section the search points to. Cards in `<course>/context/cards/` hold one decision each, with the case where the advice changes. Reading lists by kind of project are in `<course>/context/profiles/`, and `<course>/llms.txt` lists every lesson with its main terms.
+
+Open more only when it can change the decision. The course holds no prices, versions, or product status, so look those up where they are maintained.
+```
 
 ## Author
 

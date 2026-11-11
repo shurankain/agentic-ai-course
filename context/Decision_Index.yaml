@@ -4484,14 +4484,14 @@
       purpose: The evidence an item needs before it is loaded every session, what to avoid and check, and the case of facts the model cannot infer
       hash: 3b2e79ac321e
     - heading: 'Worked Case: A Pilot of This Course''s Agent Layer'
-      purpose: 'This course''s pilot of its own agent layer: averages within rerun noise, one item-level gain and one harm, and deeper material nobody opened'
-      hash: e0a382d46ad3
+      purpose: 'This course''s pilot of its own agent layer and a later run on held-out briefs: a small gain for the smaller model only, cards that added nothing over the compact core, deeper material rarely opened, and item-level gains and harms'
+      hash: 746a084c3c22
     - heading: 'Design Exercise: Testing Course Context on Small Decisions'
       purpose: Comparing five contexts on small decisions in three languages, with a needless-work case and a task where the material should stay inactive
       hash: 858b80adc69d
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: dedb8ab7df0c
+      hash: 26f10512f6e7
 
 # Module 12: Observability
 

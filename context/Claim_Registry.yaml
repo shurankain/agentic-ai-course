@@ -1606,6 +1606,98 @@
   status: verified
   superseded_by: []
 
+- claim_id: course-agent-layer-heldout-averages
+  claim: >-
+    On 22 held-out briefs written by authors who had not seen the layer, the revised compact core
+    (the bootstrap and the decision principles, with each card's exception beside its rule) raised
+    the mean decision score against project-only context by +0.046 for Claude Haiku 5.5 (90%
+    two-level bootstrap interval 0.011 to 0.083) and by +0.015 for Claude Sonnet 5.5 (-0.020 to
+    0.049), and a generic overview of LLM engineering of the same length raised it by +0.010 and
+    +0.029; the noise bands were 0.111 and 0.073. The card a reviewer judged relevant, added to the
+    core, moved scores by +0.009 and -0.007 against the core alone, and lesson paragraphs on the
+    card's topic cut to the card's length moved them by +0.025 and +0.017. The core raised the
+    estimated cost per session by about a third.
+  source: >-
+    Agentic AI course maintainers, extended context-effect evaluation of the course's agent layer
+    at commit d359e21, run November 10 and 11, 2026, under thresholds and reading rules written
+    before the first session; reported in Module 11, Evaluating Context Interventions; briefs and
+    tooling unpublished
+  evidence_type: controlled comparison; course-run, unreplicated, on held-out briefs
+  evaluated_population: >-
+    Claude Haiku 5.5 and Claude Sonnet 5.5 on 22 briefs over 13 small projects in Python, Java,
+    and Rust: six counterfactual pairs, three briefs about asking, one maintenance control, and
+    six briefs posing the cards' decisions in new domains
+  configuration_and_budget: >-
+    1,020 sessions: up to ten conditions per brief, 2 models, and 3 trials, shuffled with a fixed
+    seed; Claude Code print mode with file tools only, no command execution, and no MCP servers or
+    skills; blinded grading by Claude Opus 5.5 without tools, with 48 of 56 regrades identical
+  metric_and_denominator: >-
+    Decision score from 0 to 1, rubric points awarded over points possible per run; paired
+    difference against project-only context, averaged over briefs, with an interval from a
+    bootstrap that resamples briefs and then trials
+  applicability_limits: >-
+    Subjects, judge, brief authors, and card author came from one vendor and one model family; three
+    trials per cell; no human grading; the agents could not run code; the card contrasts cover the
+    9 briefs where the reviewer named a card; differences adjusted for reply length moved by at most
+    0.006.
+  course_locations:
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "Each ran three times per model in up to ten conditions, 1,020 sessions"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "raised Haiku's mean score by 0.046 against project-only context (90% interval 0.011 to 0.083) and Sonnet's by 0.015 (-0.020 to 0.049), with noise bands of 0.111 and 0.073"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "The generic overview raised them by 0.010 and 0.029"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "The relevant card moved scores by 0.009 for Haiku and -0.007 for Sonnet against the core alone, and lesson paragraphs of the same length moved them by 0.025 and 0.017"
+  status: verified
+  superseded_by: []
+
+- claim_id: course-agent-layer-heldout-access-and-items
+  claim: >-
+    In the same held-out run, an instruction in the project's AGENTS.md that pointed to a
+    read-only copy of the course got the bootstrap opened in 83% of design sessions, the decision
+    index searched in 61%, and a card or a lesson section opened in 22%, and 13% of all sessions
+    reached material a reviewer had marked relevant; the mean score rose by +0.018 for both
+    models. A small model given only the request picked the reviewer's material for 5 of 22
+    briefs, and an agent asked only to search the course for the decision found it for 15 of 22.
+    The compact core moved 35 of 246 brief, model, and item cells by half a point or more, 23 up
+    and 12 down, and the generic overview moved 26, 19 up and 7 down.
+  source: >-
+    Agentic AI course maintainers, extended context-effect evaluation of the course's agent layer
+    at commit d359e21, run November 10 and 11, 2026, under thresholds and reading rules written
+    before the first session; reported in Module 11, Evaluating Context Interventions; briefs and
+    tooling unpublished
+  evidence_type: controlled comparison; course-run, unreplicated, on held-out briefs
+  evaluated_population: >-
+    The population of the held-out averages record; the selection checks used Claude Haiku 5.5
+    as the router and Claude Sonnet 5.5 as the searching agent, one session per brief
+  configuration_and_budget: >-
+    The design of the held-out averages record; access counted from session transcripts of the
+    132 runs with the AGENTS.md instruction, 96 of them on design briefs
+  metric_and_denominator: >-
+    Shares of sessions that opened each kind of course file; a selection counts as a hit when it
+    names the reviewer's card or one of the reviewer's lesson sections; an item cell counts as
+    moved at a shift of 0.5 or more in mean item score against project-only context and its rerun
+  applicability_limits: >-
+    The limits of the held-out averages record apply; the reviewer's choices define relevance and
+    can be wrong; one selection session per brief and model.
+  course_locations:
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "83% of design sessions opened the bootstrap and 61% searched the index, 22% opened a card or a lesson section, and 13% of all sessions reached the material the reviewer had marked relevant"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "picked that material for 5 of 22 briefs, and an agent asked only to search the course for the decision found it for 15 of 22"
+    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
+      heading: "Worked Case: A Pilot of This Course's Agent Layer"
+      reads: "The core moved 35 of 246 cells of brief, model, and item by half a point or more, 23 up and 12 down, and the generic overview moved 26, 19 up and 7 down"
+  status: verified
+  superseded_by: []
+
 # Delegation, authority, and side effects
 
 - claim_id: multi-agent-scaling-by-task
