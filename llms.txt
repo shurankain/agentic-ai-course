@@ -66,6 +66,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Process Reward Models](03_AI_Agents_Core/08_Process_Reward_Models.md): PRM vs ORM, step verification, inference-time search, reward hacking
 - [Practical AI Agent Use Cases](03_AI_Agents_Core/09_Agent_Use_Cases.md): agentic RAG, deep research, workflow automation, no-code
 - [Resource Optimization](03_AI_Agents_Core/10_Resource_Optimization.md): cost-aware routing, token budgeting, caching, agent distillation, agent billing
+- [Agent Harness Engineering](03_AI_Agents_Core/11_Agent_Harness_Engineering.md): harness, effect class, durable task state, completion record, skill
 
 ## Module 04: Multi-Agent Systems
 

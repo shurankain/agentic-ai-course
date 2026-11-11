@@ -16,6 +16,7 @@ Lesson sections:
 - [Module 08, Structured Output Techniques: Levels of Structured Output Guarantees](../../08_Structured_Outputs/01_Structured_Output_Techniques.md#levels-of-structured-output-guarantees)
 - [Module 08, Validation and Error Handling: Validation Levels](../../08_Structured_Outputs/03_Validation_and_Error_Handling.md#validation-levels), since a valid schema is not a correct value
 - [Module 03, Tool Use: Anatomy of a Tool](../../03_AI_Agents_Core/03_Tool_Use.md#anatomy-of-a-tool) and [Execution and Error Handling](../../03_AI_Agents_Core/03_Tool_Use.md#execution-and-error-handling)
+- [Module 03, Agent Harness Engineering: Tools as Contracts](../../03_AI_Agents_Core/11_Agent_Harness_Engineering.md#tools-as-contracts) and [Completion Evidence](../../03_AI_Agents_Core/11_Agent_Harness_Engineering.md#completion-evidence), for effect classes, typed errors, and what counts as done
 - [Module 14, Prompt Injection: Indirect Injection](../../14_Security_Safety/01_Prompt_Injection.md#indirect-injection-the-hidden-threat) and [Multi-Layered Defense](../../14_Security_Safety/01_Prompt_Injection.md#multi-layered-defense)
 - [Module 12, Tracing and Logging: What to Include in a Trace](../../12_Observability/01_Tracing_and_Logging.md#what-to-include-in-a-trace)
 - [Module 13, Deployment Strategies: Releasing a Change](../../13_Deployment/01_Deployment_Strategies.md#releasing-a-change)

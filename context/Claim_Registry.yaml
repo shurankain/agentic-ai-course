@@ -2152,6 +2152,82 @@
     - file: 02_Prompt_Engineering/05_Context_Engineering.md
       heading: "Evolution: from Prompt Engineering to Context Engineering"
       reads: "while cost per task varied up to threefold"
+    - file: 03_AI_Agents_Core/11_Agent_Harness_Engineering.md
+      heading: Measuring a Harness Change Against Rerun Noise
+      reads: "swapping the harness around a fixed model flipped a median 13% of task outcomes on the 45 hardest SWE-bench Verified tasks, the same median as rerunning an unchanged configuration"
+    - file: 03_AI_Agents_Core/11_Agent_Harness_Engineering.md
+      heading: Measuring a Harness Change Against Rerun Noise
+      reads: "cost per task differed up to threefold between harnesses"
+    - file: 03_AI_Agents_Core/11_Agent_Harness_Engineering.md
+      heading: Measuring a Harness Change Against Rerun Noise
+      reads: "45 tasks detect a 13-point gap only about half the time"
+  status: verified
+  superseded_by: []
+
+- claim_id: harness-swap-output-cap-loss
+  claim: >-
+    On 447 SWE-bench Verified tasks with two models, the heaviest and lightest harnesses landed
+    within five points of each other, and the only harness difference that cleared the noise was a
+    loss: OpenCode trailed by up to 9 points on that pool, and on one model about half of the gap
+    came from runs its output cap cut short. The cost gap between harnesses came mainly from the
+    fixed preamble of system prompt and tool schemas each harness sends, multiplied by the number
+    of steps.
+  source: >-
+    Liu and Han (Shandong University), "What Does a Harness Buy? Tokens, Mostly.", arXiv
+    2610.04433 v1, October 3, 2026
+  evidence_type: controlled comparison; independent, preprint
+  evaluated_population: Claude Code, mini-SWE-agent, and OpenCode with two Qwen models on 447 SWE-bench Verified tasks
+  configuration_and_budget: Pinned harness versions; at most 300 model calls per trial; the same model, tasks, and price list across harnesses
+  metric_and_denominator: Pass rate over the 447 tasks; cost per task at one price list
+  applicability_limits: One benchmark with documented flaws; few runs per cell; two open models on the large pool.
+  course_locations:
+    - file: 03_AI_Agents_Core/11_Agent_Harness_Engineering.md
+      heading: Measuring a Harness Change Against Rerun Noise
+      reads: "The one harness difference that cleared the noise on 447 tasks was a loss: one harness trailed by up to 9 points, and about half of that gap on one model came from runs its output cap cut short"
+    - file: 03_AI_Agents_Core/11_Agent_Harness_Engineering.md
+      heading: Measuring a Harness Change Against Rerun Noise
+      reads: "The authors traced the cost gap mainly to the fixed preamble of system prompt and tool schemas that each harness sends, multiplied by the number of steps"
+  status: verified
+  superseded_by: []
+
+- claim_id: concise-tool-response-tokens
+  claim: >-
+    In Anthropic's guidance on writing tools for agents, a concise response format, chosen by the
+    agent through a response_format parameter, used about a third of the tokens of the detailed
+    format in a Slack example (72 against 206 tokens in the response shown).
+  source: >-
+    Anthropic, "Writing effective tools for agents, with agents", engineering blog, September 11,
+    2025
+  evidence_type: engineering case study; vendor guidance
+  evaluated_population: One example tool response from a Slack integration
+  configuration_and_budget: The same message returned in a concise and a detailed format
+  metric_and_denominator: Tokens in the concise response over tokens in the detailed response
+  applicability_limits: One illustrative example; the saving depends on how much of a response the agent needs.
+  course_locations:
+    - file: 03_AI_Agents_Core/11_Agent_Harness_Engineering.md
+      heading: Tools as Contracts
+      reads: "in the post's Slack example the concise form used about a third of the tokens"
+  status: verified
+  superseded_by: []
+
+- claim_id: long-running-harness-solo-vs-harness
+  claim: >-
+    In an Anthropic Labs case study, a solo agent built a retro game maker in 20 minutes whose
+    central feature did not respond to input, while a harness with a planner, a generator, and a
+    skeptical evaluator took 6 hours, about 18 times as long, cost over 20 times as much, and
+    produced a playable game.
+  source: >-
+    Prithvi Rajasekaran (Anthropic Labs), "Harness design for long-running application
+    development", Anthropic engineering blog, March 24, 2026
+  evidence_type: engineering case study; vendor-run
+  evaluated_population: One application prompt, built once by a solo agent and once by the harness, with the vendor's own model
+  configuration_and_budget: The same model in both runs; the harness ran sprints graded by a browser-driving evaluator
+  metric_and_denominator: Wall time and spend per run, and the author's judgment of the result
+  applicability_limits: A single run per arm, judged by its author; later models changed which harness components paid.
+  course_locations:
+    - file: 03_AI_Agents_Core/11_Agent_Harness_Engineering.md
+      heading: "Long-Running Work: Handoffs, Resets, and Evaluators"
+      reads: "On a retro game maker, a solo agent finished in 20 minutes with a game whose central feature did not respond to input. The harness took about 18 times as long and cost over 20 times as much, and its game was playable."
   status: verified
   superseded_by: []
 

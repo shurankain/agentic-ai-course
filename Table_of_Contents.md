@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 121 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 122 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -451,6 +451,21 @@
 - The 70/30 Hybrid Model Strategy (a cheap tier for volume, open-weight or hosted, and a frontier tier for complex reasoning)
 - **Agent billing: usage over seats**: why agent loops broke flat-rate pricing, with 2026 examples
 - **The routing layer is changing hands**: Cursor sold and a sale of OpenRouter agreed in one quarter; keep the routing policy and data in your own hands
+
+### 03.11 [Agent Harness Engineering](03_AI_Agents_Core/11_Agent_Harness_Engineering.md)
+- What the Model Proposes and What the Runtime Enforces: task progress, tool use, context, memory, delegation, completion
+- Kinds of State and Who Owns Them: session state, durable task state, conversation history, artifacts, long-term memory
+- Resuming a Long-Lived Session: reconcile pending effects, refresh credentials, re-read files and policies, invalidate stale approvals
+- Tools as Contracts: preconditions, effect class, identity, authorization, timeout meaning, typed errors, output limits, verification
+  - Writing tools for agents (Anthropic, September 2025): consolidation, namespacing, concise responses, paging, errors that say what to change, held-out tool evaluation
+- Prompt, Tool, Skill, Agent, or Workflow: the cheapest form that does the job; the Agent Skills format and its progressive loading
+- Repository Instructions and Documentation as Context: the instruction hierarchy, and documentation as an injection path (ContextCrush, 2026)
+- Long-Running Work: Handoffs, Resets, and Evaluators: two vendor case studies (2025, 2026), and components as assumptions to remove
+- Budgets Across Nested Calls: reservation, reconciliation, and cancellation down the tree
+- Completion Evidence: observations, explanations, and the record that links requirements to checks
+- Measuring a Harness Change Against Rerun Noise: the harness-swap study and one component at a time
+- Worked Example: A Dependency Upgrade Across 40 Repositories (illustrative)
+- Design Exercise: Package a Procedure as a Skill
 
 ---
 
@@ -2069,7 +2084,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 |---------|-------|
 | 01. LLM Fundamentals | 10 |
 | 02. Prompt Engineering | 5 |
-| 03. AI Agents Core | 11 |
+| 03. AI Agents Core | 12 |
 | 04. Multi-Agent Systems | 5 |
 | 05. MCP Protocol | 5 |
 | 06. RAG | 6 |
@@ -2088,6 +2103,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **121 files** |
+| **Total** | **122 files** |
 
 ---

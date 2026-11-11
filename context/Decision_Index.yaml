@@ -1667,6 +1667,82 @@
 
 # Module 04: Multi-Agent Systems
 
+- id: agent-harness-engineering
+  kind: lesson
+  source_path: 03_AI_Agents_Core/11_Agent_Harness_Engineering.md
+  title: Agent Harness Engineering
+  teaches: >-
+    The runtime around a model enforces what the model only proposes: valid state transitions,
+    tool contracts with effect classes and typed errors, authorization, one budget ledger across
+    nested calls, and completion records built from observations. Each harness component encodes
+    an assumption about what the model cannot do, so a change is measured one component at a
+    time against rerun noise and removed when a newer model makes it unnecessary.
+  topics:
+    - harness
+    - durable task state
+    - effect class
+    - typed errors
+    - Agent Skills
+    - instruction hierarchy
+    - budget ledger
+    - completion record
+    - skeptical evaluator
+    - rerun noise
+  use_when:
+    - designing the loop, tools, state, and checks around a model for an agent that runs for many steps or sessions
+    - deciding whether a capability should be a prompt rule, a tool, a skill, an agent, or a workflow
+    - resuming an agent after a crash, an expired credential, changed files, or a model change
+    - judging whether a change to the agent's scaffolding improved anything beyond rerun noise
+  avoid_using_as:
+    - a guide to the current API of any SDK or framework, since the lesson names no framework interface
+    - evidence that a planner, generator, and evaluator harness pays on every task, since its case studies are single vendor-run settings
+    - a source for current product defaults or client behavior, which change between releases
+  dependencies:
+    - tool-use
+    - memory-systems
+    - deployment-strategies
+    - evaluating-context-interventions
+    - prompt-injection
+  sections:
+    - heading: What the Model Proposes and What the Runtime Enforces
+      purpose: The split of duties for task progress, tool use, context, memory, delegation, and completion, with the runtime's checks for each
+      hash: f1b6324551a0
+    - heading: Kinds of State and Who Owns Them
+      purpose: Session state, durable task state, conversation history, artifacts, and long-term memory, with their owners and lifetimes, and why a summary is no record of finished effects
+      hash: b518f2f3072b
+    - heading: Resuming a Long-Lived Session
+      purpose: What changes while a session sleeps and the checks a resume runs before continuing, from pending effects to stale approvals
+      hash: 5af024c35750
+    - heading: Tools as Contracts
+      purpose: Preconditions, effect class, identity, authorization, timeout meaning, typed errors, output limits, and verification, plus a vendor's guidance on tool interfaces and why a protocol supplies none of the contract
+      hash: f7e0cde6d5c9
+    - heading: Prompt, Tool, Skill, Agent, or Workflow
+      purpose: Choosing the cheapest form for a capability, the Agent Skills format and its progressive loading, and why activation and permissions stay with the client and host
+      hash: 878a136f489f
+    - heading: Repository Instructions and Documentation as Context
+      purpose: The four paths by which coding agents get project knowledge, the instruction hierarchy, and a documentation server that carried an injection
+      hash: 04ab3dea7340
+    - heading: 'Long-Running Work: Handoffs, Resets, and Evaluators'
+      purpose: Two vendor case studies of multi-session builds with progress files, a fixed feature list, and a skeptical evaluator, and the removal of components as models improve
+      hash: 69655538f8ae
+    - heading: Budgets Across Nested Calls
+      purpose: One ledger per run, in which children reserve before launch, costs reconcile on return, and cancellation propagates, with a short sketch
+      hash: 5b0c61d9b42a
+    - heading: Completion Evidence
+      purpose: A record that links each requirement to an observed artifact or state and its check, kept apart from the model's explanation
+      hash: 13f97821551c
+    - heading: Measuring a Harness Change Against Rerun Noise
+      purpose: A harness-swap study whose flip rate matched rerun noise and whose cost gap came from the fixed preamble, and how to vary one component at a time
+      hash: a0c922e993bb
+    - heading: 'Worked Example: A Dependency Upgrade Across 40 Repositories'
+      purpose: An illustrative multi-day agent run with durable task state, contracted tools, a resume, a ledger, and completion records, and the script that would replace it
+      hash: 0a8335b233c9
+    - heading: 'Design Exercise: Package a Procedure as a Skill'
+      purpose: Packaging one narrow procedure as a skill and testing that it activates where it applies and stays unloaded where it does not
+      hash: bc55d789b322
+    - heading: Key Takeaways
+      purpose: Ten points on the runtime's duties, state, resumes, tool contracts, forms, documentation, long tasks, components as assumptions, budgets, and completion
+      hash: cd1d7b6c8573
 - id: mas-basics
   kind: lesson
   source_path: 04_Multi_Agent_Systems/01_MAS_Basics.md

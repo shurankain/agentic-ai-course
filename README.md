@@ -28,7 +28,7 @@ The lessons teach concepts that hold in any language. Code examples are short Py
 |---|--------|---------|------------|
 | 01 | [LLM Fundamentals](./01_LLM_Fundamentals/) | 10 | Transformer, Tokenization, MoE, Mamba, Scaling Laws, Interpretability |
 | 02 | [Prompt Engineering](./02_Prompt_Engineering/) | 5 | CoT, ToT, ReAct prompts, Context Engineering |
-| 03 | [AI Agents Core](./03_AI_Agents_Core/) | 11 | Problem Framing, Architectures, Memory, Planning, Tool Use, Computer Use |
+| 03 | [AI Agents Core](./03_AI_Agents_Core/) | 12 | Problem Framing, Architectures, Memory, Planning, Tool Use, Computer Use, Harness Engineering |
 | 04 | [Multi-Agent Systems](./04_Multi_Agent_Systems/) | 5 | Patterns, Orchestration, Consensus, Reliability |
 | 05 | [MCP Protocol](./05_MCP_Protocol/) | 5 | Server Development, Client Integration, A2A Protocol |
 | 06 | [RAG](./06_RAG/) | 6 | Chunking, Embeddings, GraphRAG, CAG, Late Interaction |
@@ -47,7 +47,7 @@ The lessons teach concepts that hold in any language. Code examples are short Py
 | 19 | [Practical Projects](./19_Practical_Projects/) | 5 | RAG Chatbot, Multi-Agent System, MCP Server |
 | 20 | [Architecture Research](./20_Architecture_Research/) | 3 | MoE, State Space Models, Multimodal |
 | 21 | [Interview Preparation](./21_Interview_Preparation/) | 5 | System Design, Coding, Papers, Staff+ Behavioral |
-| | **Total** | **121** | |
+| | **Total** | **122** | |
 
 ## Quick Start
 
@@ -80,7 +80,7 @@ Start with [01. LLM Basics](./01_LLM_Fundamentals/01_LLM_Basics.md) and follow t
 
 ## How to Use
 
-Start from [00_Home.md](./00_Home.md) for the seven-part map, or the [Table of Contents](./Table_of_Contents.md), which links to all 121 lessons and lists the topics inside each one.
+Start from [00_Home.md](./00_Home.md) for the seven-part map, or the [Table of Contents](./Table_of_Contents.md), which links to all 122 lessons and lists the topics inside each one.
 
 Lessons are numbered and grouped by module directory, and the learning path above suggests an order by level. Each lesson stands on its own, and where a topic is covered in depth elsewhere the text names the module. Read it on GitHub, in Obsidian, or in any Markdown viewer.
 
