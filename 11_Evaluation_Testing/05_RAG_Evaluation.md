@@ -93,6 +93,8 @@ Methods: LLM-as-judge for fact checking, NLI models for entailment, human evalua
 
 **8. Load Testing**: concurrent users, large context search, tests scalability.
 
+These scenarios test the answer path over a fixed knowledge base. Changes to the base need fixtures of their own: a revised document whose old text must stop passing as current, a user whose access was revoked, a deleted document, and a question whose only relevant clause sits in a footnote or a scanned appendix. Module 06, Knowledge Ingestion and Lifecycle describes them together with the question contracts they test.
+
 ## RAGAS Framework
 
 An open-source framework for automated RAG evaluation (Es et al., "RAGAS: Automated Evaluation of Retrieval Augmented Generation", arXiv 2309.15217, 2023).

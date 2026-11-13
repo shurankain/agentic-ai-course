@@ -66,7 +66,7 @@ Access control enforcement must occur at multiple levels:
 
 **Pre-retrieval filtering**: filter the query by allowed document IDs before it reaches the vector store. Most effective, but requires maintaining a list of allowed documents for each user.
 
-**Post-retrieval filtering**: retrieve candidates, then filter by permissions. Less effective (extra work on retrieval) but simpler to implement.
+**Post-retrieval filtering**: retrieve candidates, then filter by permissions. Simpler to implement, but by the time the filter runs the restricted text has already passed through every earlier stage, such as a reranker or a cache, and the results shrink without notice when most candidates are filtered out. Module 06, Knowledge Ingestion and Lifecycle compares it with an authorized search space.
 
 **Generation-time filtering**: even after retrieval, before generation, verify that all chunks in the context are accessible to the user. Defence in depth.
 
@@ -76,7 +76,7 @@ The RAG system must integrate with enterprise identity management:
 
 **SSO/SAML/OIDC**: users authenticate through a corporate identity provider. No separate credentials for RAG.
 
-**LDAP/Active Directory**: groups and permissions are synchronized from the corporate directory. When a user changes departments or leaves the company, their RAG permissions are updated automatically.
+**LDAP/Active Directory**: groups and permissions are synchronized from the corporate directory. When a user changes departments or leaves the company, their RAG permissions change at the next synchronization, so the sync interval and the lifetime of cached answers set the revocation latency, which the access policy states and a test measures.
 
 **RBAC/ABAC**: role-based or attribute-based access control for fine-grained permissions. "Data Scientists can query research documents but not HR records."
 
@@ -120,7 +120,7 @@ Documents should not be stored indefinitely:
 
 **Legal holds**: during litigation, all relevant documents must be preserved, overriding retention policies.
 
-The RAG system must enforce retention: automatically delete expired documents from the vector store along with associated chunks.
+The RAG system must enforce retention: delete expired documents from the vector store along with their chunks, embeddings, cached answers, and summaries. Logs, backups, generated reports, and training sets follow their own retention rules, and deleting from the vector store settles none of them (Module 06, Knowledge Ingestion and Lifecycle).
 
 ### PII Handling
 

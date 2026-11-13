@@ -1,6 +1,6 @@
 # Retrieval and knowledge
 
-Load this profile when a project answers questions from documents, builds or repairs a retrieval pipeline, or chooses between retrieval and long context. Exact identifiers and governed figures are not retrieval problems, and the first sections below say what to use for them instead.
+Load this profile when a project answers questions from documents, builds or repairs a retrieval pipeline, keeps an index in step with sources that change, or chooses between retrieval and long context. Exact identifiers and governed figures are not retrieval problems, and the first sections below say what to use for them instead.
 
 Cards:
 
@@ -14,6 +14,9 @@ Lesson sections:
 - [Module 06, Chunking Strategies: Fundamental Considerations](../../06_RAG/02_Chunking_Strategies.md#fundamental-considerations)
 - [Module 06, Retrieval Methods: Basic Search Methods](../../06_RAG/04_Retrieval_Methods.md#basic-search-methods), [Reranking](../../06_RAG/04_Retrieval_Methods.md#reranking-refining-results), and [Contextual Retrieval](../../06_RAG/04_Retrieval_Methods.md#contextual-retrieval)
 - [Module 06, Advanced RAG: Long Context vs. RAG Trade-offs](../../06_RAG/05_Advanced_RAG.md#long-context-vs-rag-trade-offs) and [Techniques That Target Specific Failures](../../06_RAG/05_Advanced_RAG.md#techniques-that-target-specific-failures)
+- [Module 06, Knowledge Ingestion and Lifecycle: Parsing Quality and Retrieval Quality Are Measured Apart](../../06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md#parsing-quality-and-retrieval-quality-are-measured-apart) and [Hard Documents and the Parser for Each](../../06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md#hard-documents-and-the-parser-for-each), before indexing scans, tables, or charts
+- [Module 06, Knowledge Ingestion and Lifecycle: What Happens to Every Derived Copy](../../06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md#what-happens-to-every-derived-copy) and [Permission-Sensitive Retrieval](../../06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md#permission-sensitive-retrieval), when sources are revised, withdrawn, or deleted, or users see different documents
+- [Module 06, Knowledge Ingestion and Lifecycle: Question Contracts](../../06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md#question-contracts-finding-evidence-does-not-prove-completeness), for complete lists, comparisons, and claims of absence over documents
 - [Module 02, Context Engineering: The Lost-in-the-Middle Problem](../../02_Prompt_Engineering/05_Context_Engineering.md#the-lost-in-the-middle-problem)
 - [Module 11, RAG Evaluation: RAG Evaluation Dimensions](../../11_Evaluation_Testing/05_RAG_Evaluation.md#rag-evaluation-dimensions) and [8 Scenarios Before Production](../../11_Evaluation_Testing/05_RAG_Evaluation.md#8-scenarios-before-production)
 - [Module 18, Enterprise RAG: Access Control for RAG](../../18_AI_Governance/04_Enterprise_RAG.md#access-control-for-rag)

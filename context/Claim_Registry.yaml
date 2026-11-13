@@ -1565,6 +1565,12 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "On pairwise aggregation at 32K tokens, well inside the window, a frontier model scored 0.1 F1 and a recursive language model built on it scored 58.0"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: "Question Contracts: Finding Evidence Does Not Prove Completeness"
+      reads: "base GPT-5 scored 0.1 F1 at 32K tokens"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: "Question Contracts: Finding Evidence Does Not Prove Completeness"
+      reads: "scored 58.0 at recursion depth 1"
   status: verified
   superseded_by: []
 
@@ -3441,6 +3447,193 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Search: When the Answer Already Exists"
       reads: "Meta reported a 12.4% gain on its main engagement metric in a ranking-stage A/B test of HSTU"
+  status: verified
+  superseded_by: []
+
+# Knowledge ingestion and lifecycle
+
+- claim_id: ocr-noise-rag-cascade
+  claim: >-
+    On OHRBench, 8,561 document images from seven RAG application domains with 8,498
+    question-answer pairs, text from the best OCR solution tested, Qwen2.5-VL-72B, gave an overall
+    end-to-end F1 of 31.1 against 36.1 with ground-truth structured text, a 14% drop, with larger
+    losses at the retrieval and generation stages; MinerU, Marker, and Nougat could not parse
+    charts, and reading order was hardest for vision-language and end-to-end OCR.
+  source: >-
+    Zhang et al. (Shanghai AI Laboratory, Peking University, and others), "OCR Hinders RAG:
+    Evaluating the Cascading Impact of OCR on Retrieval-Augmented Generation", ICCV 2025, arXiv
+    2412.02592 v4, August 30, 2025
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: >-
+    8,561 document images and 8,498 question-answer pairs in seven domains; pipeline, end-to-end,
+    and vision-language OCR systems of 2024 and 2025
+  configuration_and_budget: Each OCR system's text fed to the same retrieval and generation setup, scored per stage
+  metric_and_denominator: F1 at the retrieval, generation, and overall stages; the 14% is the relative fall of the overall F1 from 36.1 to 31.1
+  applicability_limits: >-
+    One retrieval and generation setup on a fixed benchmark; OCR systems improve, and a private
+    corpus has its own mix of document traits.
+  course_locations:
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Parsing Quality and Retrieval Quality Are Measured Apart
+      reads: "OHRBench measured this cascade on 8,561 document images from seven domains with 8,498 question-answer pairs"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Parsing Quality and Retrieval Quality Are Measured Apart
+      reads: "With text from the best OCR solution it tested, Qwen2.5-VL-72B, the end-to-end F1 score was 31.1, against 36.1 with the ground-truth structured text, a drop of 14%"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Key Takeaways
+      reads: "text from the best OCR solution gave an end-to-end F1 of 31.1 against 36.1 for ground-truth text"
+  status: verified
+  superseded_by: []
+
+- claim_id: retrieved-content-overrides-prior
+  claim: >-
+    Across more than 1,200 questions in six domains whose retrieved passages carried answers
+    perturbed from subtle to blatant errors, six models including GPT-4o adopted the incorrect
+    retrieved content over their own correct prior knowledge more than 60% of the time; the less
+    confident a model was in its initial answer, measured by token probabilities, the more likely
+    it was to adopt the retrieved content, and the further the content was from the truth, the
+    less likely.
+  source: >-
+    Wu, Wu, and Zou (Stanford), "ClashEval: Quantifying the tug-of-war between an LLM's internal
+    prior and external evidence", NeurIPS 2024 Datasets and Benchmarks Track, arXiv 2404.10198 v3
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: Six models including GPT-4o; more than 1,200 questions in six domains such as drug dosages, sports records, and locations
+  configuration_and_budget: Retrieved passages with the answer altered by controlled perturbations, on questions each model answered correctly without them
+  metric_and_denominator: Share of questions with a correct prior answer on which the model adopted the perturbed retrieved answer
+  applicability_limits: >-
+    Synthetic perturbations inside otherwise relevant passages and 2024 models; a misread value in
+    a real document may be more or less plausible than the perturbations tested.
+  course_locations:
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Parsing Quality and Retrieval Quality Are Measured Apart
+      reads: "adopted incorrect retrieved content over their own correct prior knowledge more than 60% of the time, across more than 1,200 questions in six domains"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Key Takeaways
+      reads: "models adopted wrong retrieved values over correct knowledge more than 60% of the time"
+  status: verified
+  superseded_by: []
+
+- claim_id: contradictory-passages-conflict-answers
+  claim: >-
+    On WikiContradict, 253 human-annotated instances of real-world contradictions between
+    Wikipedia passages that editors had flagged, all models tested struggled to produce answers
+    that reflected the conflict when given both passages, especially for implicit conflicts that
+    require reasoning; the human evaluation covered 5 models and over 3,500 judgments.
+  source: >-
+    Hou et al. (IBM Research), "WikiContradict: A Benchmark for Evaluating LLMs on Real-World
+    Knowledge Conflicts from Wikipedia", NeurIPS 2024 Datasets and Benchmarks Track, arXiv
+    2406.13805
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: 253 instances; 5 models in the human evaluation and 7 in the automated one
+  configuration_and_budget: Answers given one passage and given two contradictory passages
+  metric_and_denominator: Share of answers judged to reflect the conflict, by people and by an automated judge with an F-score of 0.8
+  applicability_limits: >-
+    Contradictions from Wikipedia and 2024 models; the benchmark gives the model both passages
+    and does not test whether retrieval finds them.
+  course_locations:
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: What Happens to Every Derived Copy
+      reads: "On WikiContradict, 253 human-annotated instances of contradictions that Wikipedia editors had flagged"
+  status: verified
+  superseded_by: []
+
+- claim_id: document-parser-benchmark-disagreement
+  claim: >-
+    Read in November 2026, OmniDocBench's v1.6 end-to-end table, from OpenDataLab, which also
+    builds MinerU, scored PaddleOCR-VL (0.9B) 94.18, MinerU 2.5 93.04, olmOCR 85.74, Mistral OCR
+    85.66, and Marker 78.44, and olmOCR-Bench's table, from the Allen Institute for AI, which builds
+    olmOCR, scored them 80.0, 75.2, 82.4, 72.0, and 76.1, so each benchmark placed its maker's
+    parser above the other maker's, by 7.3 points on OmniDocBench and 7.2 on olmOCR-Bench; the
+    best general-purpose vision-language model in the OmniDocBench table scored 93.70.
+  source: >-
+    OpenDataLab, OmniDocBench repository README, v1.6_full end-to-end leaderboard (v1.6 of April
+    10, 2026, README at v1.7 of April 30, 2026); Allen Institute for AI, olmOCR repository README,
+    olmOCR-Bench results table; both read November 11, 2026
+  evidence_type: benchmark result; maintainer-run leaderboards published by parser makers
+  evaluated_population: >-
+    Five parsers present in both tables; versions where stated were MinerU 2.5.4, olmOCR v0.4.0,
+    and Marker 1.10.1 on olmOCR-Bench and Marker 1.8.2 on OmniDocBench, which named no olmOCR
+    checkpoint
+  configuration_and_budget: >-
+    OmniDocBench overall is the mean of (1 - text edit distance) times 100, table TEDS, and formula
+    CDM; olmOCR-Bench overall is the share of more than 7,000 unit tests passed across 1,400
+    documents
+  metric_and_denominator: Overall score on each benchmark's own scale; the two columns are not comparable
+  applicability_limits: >-
+    Leaderboard snapshots that change with new entries and versions; some olmOCR-Bench rows
+    carried an asterisk the page did not explain; neither benchmark's documents resemble a given
+    private corpus.
+  course_locations:
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Hard Documents and the Parser for Each
+      reads: "| PaddleOCR-VL (0.9B) | 94.18 | 80.0 |"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Hard Documents and the Parser for Each
+      reads: "| MinerU 2.5 | 93.04 | 75.2 |"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Hard Documents and the Parser for Each
+      reads: "| olmOCR | 85.74 | 82.4 |"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Hard Documents and the Parser for Each
+      reads: "| Mistral OCR | 85.66 | 72.0 |"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Hard Documents and the Parser for Each
+      reads: "| Marker | 78.44 | 76.1 |"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Hard Documents and the Parser for Each
+      reads: "MinerU led olmOCR by 7.3 points on OmniDocBench, and olmOCR led MinerU by 7.2 points on olmOCR-Bench"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Hard Documents and the Parser for Each
+      reads: "olmOCR-Bench listed MinerU 2.5.4, olmOCR v0.4.0, and Marker 1.10.1, while OmniDocBench named no olmOCR checkpoint and listed Marker 1.8.2"
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Hard Documents and the Parser for Each
+      reads: "PaddleOCR-VL, at 0.9 billion parameters, scored above every general-purpose vision-language model in the OmniDocBench table, the best of which scored 93.70"
+  status: verified
+  superseded_by: []
+
+- claim_id: optical-compression-ocr-precision
+  claim: >-
+    DeepSeek-OCR reported 97% decoding precision when a page's text tokens numbered within 10
+    times its vision tokens, and about 60% accuracy at a 20x compression ratio; on OmniDocBench it
+    reported beating GOT-OCR2.0, at 256 tokens per page, with 100 vision tokens, and MinerU2.0, at
+    more than 6,000 tokens per page, with fewer than 800.
+  source: >-
+    Wei, Sun, and Li (DeepSeek-AI), "DeepSeek-OCR: Contexts Optical Compression", arXiv 2510.18234
+    v1, October 21, 2025
+  evidence_type: benchmark result; vendor-run, preprint
+  evaluated_population: DeepSeek-OCR's own encoder and decoder on text-heavy document pages
+  configuration_and_budget: Compression ratio defined as text tokens divided by vision tokens
+  metric_and_denominator: Decoding precision against each page's text, by compression ratio
+  applicability_limits: >-
+    Vendor-run on its own test pages; fidelity at a given ratio depends on the document type, and
+    text precision says nothing about tables or charts.
+  course_locations:
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: Hard Documents and the Parser for Each
+      reads: "reported 97% decoding precision when the page's text needed fewer than ten times as many tokens as its vision encoding, and about 60% accuracy at twenty times"
+  status: verified
+  superseded_by: []
+
+- claim_id: embedding-inversion-recovery
+  claim: >-
+    Vec2Text, a multi-step method that corrects a hypothesis and embeds it again, recovered 92% of
+    32-token text inputs exactly from their embeddings and recovered full names from a dataset of
+    clinical notes.
+  source: >-
+    Morris, Kuleshov, Shmatikov, and Rush (Cornell), "Text Embeddings Reveal (Almost) As Much As
+    Text", EMNLP 2023, arXiv 2310.06816
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: Embeddings from two embedding models; 32-token inputs; a dataset of clinical notes
+  configuration_and_budget: An attacker who can query the same embedding model, with several correction steps
+  metric_and_denominator: Share of 32-token inputs recovered exactly
+  applicability_limits: >-
+    Short inputs and query access to the same embedding model; the result shows that embeddings
+    carry their text, which makes them copies for deletion and access purposes, and does not show
+    that a given deployment is exposed.
+  course_locations:
+    - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+      heading: What Happens to Every Derived Copy
+      reads: "Vec2Text recovered 92% of 32-token inputs exactly and recovered full names from clinical notes"
   status: verified
   superseded_by: []
 

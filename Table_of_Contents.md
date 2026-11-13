@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 125 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 126 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -724,6 +724,22 @@
 - Hybrid Architecture: Dense + Late Interaction
 - Trade-offs and when to use
 
+### 06.7 [Knowledge Ingestion and Lifecycle](06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md)
+- Parsing quality and retrieval quality measured apart: the OCR cascade into answers, and wrong retrieved values adopted over correct knowledge
+- The provenance record every extracted unit carries, and extraction failures caught before text counts as evidence
+- Hard documents: tables, scans, charts, footnotes, spreadsheets, code, and mixed languages, with the parser path to test first
+  - Pipeline tools against vision-language models by document type
+  - Two parser benchmarks that each placed their maker's parser above the other maker's
+  - Docling, MinerU, and olmOCR as dated examples, with their licenses
+- What happens to every derived copy on revision, a new embedding model or parser, revocation, deletion, conflict, and an unavailable source
+  - Embeddings as copies, logical deletes, tombstones, and backups
+  - Lineage records, with a tested sketch that finds every affected artifact
+  - Index generations, change data capture, reconciliation, and a freshness objective
+- Permission-sensitive retrieval: an authorized search space against a late filter, caches keyed by permission scope, and revocation latency
+- Question contracts: six kinds of question and the coverage each needs, an input manifest, and adversarial fixtures
+- Worked example: a supplier-contract repository over one quarter
+- Design exercise: one corpus, three contracts, and a revocation
+
 ---
 
 ## 07. Frameworks
@@ -1137,7 +1153,7 @@
   - Anti-leakage, with a caveat for models with later training cutoffs
 - 4 dimensions of RAG quality: retrieval quality, generation faithfulness, answer correctness, latency and cost
   - Illustrative targets, calibrated on your own labeled queries
-- 8 scenarios before production
+- 8 scenarios before production, and fixtures for revised, revoked, and deleted documents
   - Failure mode analysis
   - Edge cases
   - Adversarial queries
@@ -1238,7 +1254,7 @@
 - Tool categories: tracing and evaluation platforms, evaluation frameworks with plan-quality and plan-adherence metrics, framework-native debuggers, session replay
 - Incident Response for agents
 - Multi-agent observability: cross-agent trace links and delegation chains
-- Knowledge base freshness monitoring
+- Knowledge base freshness monitoring: revision lag against a freshness objective, and coverage calibrated on labeled queries
 - Agent health scoring, with safety as a gate outside the average
 - Session-based instrumentation and three alert thresholds
 
@@ -1739,7 +1755,7 @@
 - Data Governance
   - Data Classification
   - Data Lineage
-  - Retention Policies
+  - Retention Policies, and the copies a vector-store deletion does not reach
   - PII Handling
 - Audit and Compliance
   - Comprehensive Audit Logging
@@ -2131,7 +2147,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 03. AI Agents Core | 13 |
 | 04. Multi-Agent Systems | 5 |
 | 05. MCP Protocol | 5 |
-| 06. RAG | 6 |
+| 06. RAG | 7 |
 | 07. Frameworks | 7 |
 | 08. Structured Outputs | 3 |
 | 09. Conversational AI | 3 |
@@ -2147,6 +2163,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **125 files** |
+| **Total** | **126 files** |
 
 ---

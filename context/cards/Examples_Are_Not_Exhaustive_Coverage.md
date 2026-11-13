@@ -10,12 +10,12 @@
 
 **Evidence that justifies more machinery.** Move from a code filter to a model judgment when the condition cannot be stated exactly, and from a cheap model to a stronger one or a person when the audit shows misses in a category that matters.
 
-**Failure modes.** A top-k result reported as the complete list. A silent cap on results or pages. A running tally kept in an agent's context, where a skipped or double-counted record leaves no trace. Records outside the system's access counted as absent. "No results" from a search read as proof that nothing exists.
+**Failure modes.** A top-k result reported as the complete list. A silent cap on results or pages. A running tally in an agent's context, where a skipped or double-counted record leaves no trace. Records the system cannot access counted as absent. "No results" from a search read as proof that nothing exists.
 
 **Required checks.** The answer names the universe and its size. Processed, failed, and skipped counts add up to it. A claim of absence says what was searched, how, and what was out of reach. Counts come from code.
 
 **Where the advice changes.** When the task asks for representative themes or examples, retrieval or a sample with a stated sampling frame is enough, and an exhaustive pass wastes money.
 
-**Activation.** Load it for "find every contract with an uncapped indemnity clause", "how many tickets mention a refund", or "confirm that no record holds a card number". The contrasting case is "what are the main complaints in last quarter's reviews". Leave it unloaded for fetching contract 4471 by its identifier.
+**Activation.** Load it for "find every contract with an uncapped indemnity clause", "how many tickets mention a refund", or "confirm that no record holds a card number". The contrasting case is "what are the main complaints in last quarter's reviews". Leave it unloaded for fetching contract 4471 by identifier.
 
-**Sources.** [Module 03, Problem Framing and Baselines: Data Work](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#data-work-governed-figures-and-judgments-over-many-records) and [Contrasting Cases](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#contrasting-cases-what-changes-and-what-stays). Claims `recursive-language-model-oolong`, `long-context-without-literal-match`.
+**Sources.** [Module 03, Problem Framing and Baselines](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#data-work-governed-figures-and-judgments-over-many-records) and [Module 06, Knowledge Ingestion and Lifecycle](../../06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md#question-contracts-finding-evidence-does-not-prove-completeness). Claims `recursive-language-model-oolong`, `long-context-without-literal-match`.

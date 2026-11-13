@@ -54,7 +54,7 @@ The data minimization principle: collect and store only the necessary minimum. F
 
 **Retention policies** define storage duration. Conversations: 30-90 days, then deletion or anonymization. Detailed logs: 7-30 days. Aggregated metrics: 1+ year. Policies must comply with GDPR.
 
-**Right to be forgotten** implements complete deletion of user data upon request: conversation history, embeddings in vector store, logs with user ID, caches. The complexity lies in data being distributed across many systems.
+**Right to be forgotten** implements complete deletion of user data upon request: conversation history, embeddings in vector store, logs with user ID, caches. The complexity lies in data being distributed across many systems. Summaries, generated reports, and backups hold copies too, and many vector stores delete logically first and remove the data at a later compaction, so a deletion has a completion time to track (Module 06, Knowledge Ingestion and Lifecycle).
 
 ## Encryption and Key Practices
 

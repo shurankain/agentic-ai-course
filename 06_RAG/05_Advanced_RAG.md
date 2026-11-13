@@ -311,6 +311,8 @@ For diagrams:
 - OCR + structure recognition
 - Description generation by a multimodal model
 
+Each of these paths can misread a value, and the error reaches answers intact, so extraction is scored on annotated pages of each document type before indexing (Module 06, Knowledge Ingestion and Lifecycle).
+
 ### Multimodal Embeddings
 
 Models like CLIP create a shared space for text and images. A text query can find a relevant image, and vice versa.
@@ -345,7 +347,7 @@ Information has a temporal dimension. A document about the "current situation" b
 
 **Versioning:** For changing documents (policies, API documentation), versions are stored. The system can return the version that was current at a specific point in time. This is critical for compliance and audit. One needs to know what the policy stated at the time a decision was made.
 
-**Change detection:** The system tracks changes and updates the index. When a document is updated, the old version is archived, the new one is indexed with a timestamp, dependent entities in the graph are updated, and caches are invalidated.
+**Change detection:** The system tracks changes and updates the index. When a document is updated, the old version is archived, the new one is indexed with a timestamp, dependent entities in the graph are updated, and caches are invalidated. Module 06, Knowledge Ingestion and Lifecycle follows each change, revocation, and deletion through every derived copy.
 
 **Practical example:** In legal tech, RAG must find the version of a contract that was in effect on the signing date, not the current revision. Temporal metadata enables "search in the past."
 
@@ -404,7 +406,9 @@ Caching is critical for production performance. It is applied at several levels:
 
 **Response cache:** Full answers to frequent questions. The most aggressive cache with the greatest savings. But requires caution: invalidation upon data updates is critical.
 
-**Invalidation strategy:** When a document is updated, all caches related to that document are invalidated. This can be expensive. The alternative is a TTL-based cache with a reasonable time-to-live (1-24 hours).
+**Invalidation strategy:** When a document is updated, all caches related to that document are invalidated. This can be expensive. The alternative is a TTL-based cache with a reasonable time-to-live (1-24 hours), which lets a revised, revoked, or deleted document keep appearing in answers until its entries expire.
+
+**Permission scope:** Where users may read different documents, a retrieval or response cache keyed by query text alone serves one user's results to a colleague who may not read them. The key includes the permission scope, or each entry records the documents it used, and a revocation or deletion invalidates every entry built from them (Module 06, Knowledge Ingestion and Lifecycle).
 
 ### Streaming
 

@@ -1005,7 +1005,7 @@
       hash: 75fed4bdb1ab
     - heading: 'Data Work: Governed Figures and Judgments Over Many Records'
       purpose: Semantic layers that fail closed, per-record pipelines that compute counts in code, the accounting a total or a claim of absence needs, and samples for main themes
-      hash: d2711fd5d70a
+      hash: 794b44876ee1
     - heading: 'Worked Case: "Help Us Reduce Avoidable Customer Churn"'
       purpose: An illustrative churn request split into five questions, with the trap of reading risk as the benefit of an offer
       hash: afc9f7c1925b
@@ -2518,8 +2518,8 @@
       purpose: Knowledge cutoffs and missing private data, hallucinations reduced by grounding, specialization without retraining, and where retrieve-and-read stops and agentic RAG begins
       hash: fc90fcb9e1c5
     - heading: RAG System Architecture
-      purpose: Retriever and generator, five indexing stages, TF-IDF and BM25 against semantic search, top-K retrieval, the grounded prompt, and a six-stage production pipeline
-      hash: 9d33b04719a1
+      purpose: Retriever and generator, five indexing stages with extraction measured on its own, TF-IDF and BM25 against semantic search, top-K retrieval, the grounded prompt, and a six-stage production pipeline
+      hash: 144a182a4e00
     - heading: Comparison with Alternative Approaches
       purpose: When fine-tuning beats RAG and the reverse, why long context does not replace retrieval, and vector, graph, and hybrid knowledge-graph RAG
       hash: 6b10f1be1de8
@@ -2739,17 +2739,17 @@
       purpose: Recursive clustering and summarization of chunks into a tree indexed at every level, so retrieval matches the abstraction level of the question
       hash: cb93553cb0f0
     - heading: Multimodal RAG
-      purpose: Handling images, tables, and diagrams through captions, shared text-image embeddings, and ColPali's page-image retrieval without OCR
-      hash: 3770d08572d0
+      purpose: Handling images, tables, and diagrams through captions, shared text-image embeddings, and ColPali's page-image retrieval without OCR, with extraction scored before indexing
+      hash: 244b91d921d9
     - heading: Temporal RAG
       purpose: Time filters, recency weighting, document versioning for point-in-time answers, and change detection that updates the index and caches
-      hash: 5ccad174c712
+      hash: 9f29ed5289e4
     - heading: Evaluation and Quality Improvement
       purpose: Context relevance and recall, faithfulness, answer relevance, LLM judges and frameworks, test set composition, and why implicit feedback signals need auditing
       hash: a432076c6a39
     - heading: Performance Optimization
-      purpose: Embedding, retrieval, and response caches with invalidation, streaming for perceived latency, parallel search and reranking, and offline precomputation
-      hash: 83606cfe7076
+      purpose: Embedding, retrieval, and response caches with invalidation, a TTL's delay for revised or revoked documents, permission scope in cache keys, streaming for perceived latency, parallel search and reranking, and offline precomputation
+      hash: b3a06cc4b34d
     - heading: Trainable RAG Systems, 2019 to 2023
       purpose: Joint training of retriever and generator in REPLUG and Atlas, Fusion-in-Decoder, retrieval inside the architecture, and why end-to-end training is hard
       hash: 54de433c8391
@@ -2824,6 +2824,73 @@
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 5826e79e5aca
+
+- id: knowledge-ingestion-and-lifecycle
+  kind: lesson
+  source_path: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
+  title: Knowledge Ingestion and Lifecycle
+  teaches: >-
+    A retriever returns what ingestion wrote, so parsing is measured per document trait on
+    annotated pages, apart from retrieval and answers, and every extracted unit carries its
+    provenance. Every derived copy, from embeddings to cached answers and reports, has a defined
+    behavior when a source is revised, revoked, or deleted, found through lineage recorded at
+    build time and timed against a freshness objective. Permissions bound the search space before
+    retrieval, and each question states its contract, since retrieved examples prove neither
+    completeness nor absence.
+  topics:
+    - provenance
+    - document trait
+    - vision-language parser
+    - index generation
+    - tombstone
+    - lineage
+    - change data capture
+    - freshness objective
+    - authorized search space
+    - question contract
+    - input manifest
+  use_when:
+    - choosing how to parse scans, tables, charts, and spreadsheets before indexing them
+    - deciding what chunks, embeddings, caches, and summaries do when a source is revised, revoked, or deleted
+    - applying permissions in retrieval without exposing restricted text to rerankers, caches, previews, or traces
+    - deciding what an answer must cover for a complete list, a comparison, or a claim of absence over documents
+  avoid_using_as:
+    - a ranking of document parsers, since its benchmark tables are dated snapshots that disagree
+    - current product behavior of a vector store or parser, which the lesson gives as dated examples
+    - legal advice on retention or erasure, which depends on jurisdiction and contract
+  dependencies:
+    - rag-basics
+    - advanced-rag
+    - late-interaction-retrieval
+    - enterprise-rag
+    - problem-framing-and-baselines
+    - data-protection
+    - reliability-engineering-for-agents
+  sections:
+    - heading: Parsing Quality and Retrieval Quality Are Measured Apart
+      purpose: The OCR cascade from ingestion into answers, wrong retrieved values adopted over correct knowledge, three stages scored apart, the provenance record, and extraction checks before text counts as evidence
+      hash: 6d8dc6fca97a
+    - heading: Hard Documents and the Parser for Each
+      purpose: Nine document traits with their failures and fixture checks, four parser paths, pipeline tools against vision-language models by document type, two maker benchmarks that disagree, compression fidelity, and dated tools with their licenses
+      hash: da7e99e4d8c5
+    - heading: What Happens to Every Derived Copy
+      purpose: Six events and the behavior each needs from every derived copy, embeddings as copies, logical deletes and tombstones, a tested lineage sketch, index generations, sync and reconciliation, a freshness objective, and conflicts settled by authority and time
+      hash: dbd7f710c291
+    - heading: Permission-Sensitive Retrieval
+      purpose: An authorized search space against a late filter, the stages restricted text reaches first, extraction from context, caches keyed by permission scope, revocation latency, and existence leaks
+      hash: 99ad07479c8a
+    - heading: 'Question Contracts: Finding Evidence Does Not Prove Completeness'
+      purpose: Six question contracts with their coverage and evaluation, absence as a claim about a universe, an input manifest with statuses, aggregation in context against recursion, and adversarial fixtures
+      hash: 5592878790a4
+    - heading: 'Worked Example: A Supplier-Contract Repository Over One Quarter'
+      purpose: An illustrative quarter in which parsing checks, a find-every question, an amendment, a team move, and a deletion each test one part of the lifecycle
+      hash: 4bb87e8a1f09
+    - heading: 'Design Exercise: One Corpus, Three Contracts, and a Revocation'
+      purpose: One corpus answered by four candidates under three contracts, extraction scored by error type, and a revision, a revocation, and a deletion traced through every copy
+      hash: abcda0250575
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: 79f52496cdf3
 
 # Module 07: Frameworks
 
@@ -4520,8 +4587,8 @@
       purpose: Retrieval quality, generation faithfulness, answer correctness, and latency and cost, each with metrics and target values
       hash: 00dafb4201c8
     - heading: 8 Scenarios Before Production
-      purpose: Eight test scenarios, the happy path plus out-of-scope, ambiguous, multi-hop, temporal, adversarial, edge-case, and load tests
-      hash: 18e0ee67710b
+      purpose: Eight test scenarios, the happy path plus out-of-scope, ambiguous, multi-hop, temporal, adversarial, edge-case, and load tests, and fixtures for revised, revoked, and deleted documents
+      hash: 1f543b512f0b
     - heading: RAGAS Framework
       purpose: How RAGAS computes faithfulness, answer relevance, context precision, and context recall, with score interpretation
       hash: 95dc1740543c
@@ -4955,8 +5022,8 @@
       purpose: Linking spans across agent handoffs into one trace tree, delegation chain views, and per-agent comparison dashboards
       hash: cf5bd048d6fc
     - heading: Knowledge Base Freshness Monitoring
-      purpose: Staleness alerts on documents, retrieval coverage of user queries, and clustering failed queries to find content gaps
-      hash: f7f8148f7df6
+      purpose: Revision lag against a freshness objective measured with canary edits, retrieval coverage calibrated on labeled queries, and clustering failed queries to find content gaps
+      hash: a88ff03ab0d9
     - heading: Agent Health Scoring
       purpose: A weighted composite score over success, efficiency, cost, and safety, with a safety gate, traffic-light bands set from history, and trend alerts
       hash: 61f0b2bc1456
@@ -4965,7 +5032,7 @@
       hash: c08fb9024d17
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 9109c2e3d45e
+      hash: 016d2eb92428
 
 # Module 13: Deployment
 
@@ -5380,8 +5447,8 @@
       purpose: Instructions not to reveal the prompt, keeping keys and endpoints out of it, similarity-based leak detection, and a public and private split
       hash: fa4d891b1137
     - heading: Data Minimization and Retention
-      purpose: Context windowing, example retention periods for conversations, logs, and metrics, and deletion on request across stores, vector indexes, and caches
-      hash: 84539601eef3
+      purpose: Context windowing, example retention periods for conversations, logs, and metrics, and deletion on request across stores, vector indexes, caches, summaries, and backups, with a completion time to track
+      hash: f1dbe0470feb
     - heading: Encryption and Key Practices
       purpose: Encryption at rest, in transit, at the application level, and per field, with key separation, hardware security modules, and rotation
       hash: a1ea9a5f7e48
@@ -6913,11 +6980,11 @@
       purpose: Siloed, shared, and hybrid infrastructure, isolation by namespace, metadata, or encryption, and four ways data leaks across tenants
       hash: 68db77abf226
     - heading: Access Control for RAG
-      purpose: Document ACL metadata, chunk inheritance and combination risks, checks before retrieval, after it, and before generation, and identity integration
-      hash: b2fdd4b9c2bc
+      purpose: Document ACL metadata, chunk inheritance and combination risks, checks before retrieval, after it, and before generation, why a late filter exposes text to earlier stages, and identity sync that sets revocation latency
+      hash: 10604af00f7d
     - heading: Data Governance
-      purpose: Four classification levels, lineage for erasure requests and legal holds, retention enforced in the vector store, and PII detection, masking, and consent
-      hash: 0f4fb5692b84
+      purpose: Four classification levels, lineage for erasure requests and legal holds, retention through every derived copy and the copies outside the vector store, and PII detection, masking, and consent
+      hash: ce1939738ed9
     - heading: Audit and Compliance
       purpose: What query, access, and admin logs record, the GDPR, SOC 2, and HIPAA reports they feed, and anomaly signals of exfiltration
       hash: 48dcb608f668
@@ -7970,6 +8037,7 @@
     - a requirement to scan everything when the task asks for representative themes
   dependencies:
     - problem-framing-and-baselines
+    - knowledge-ingestion-and-lifecycle
 - id: card-behavioral-signal-is-a-hypothesis-about-quality
   kind: card
   source_path: context/cards/Behavioral_Signal_Is_a_Hypothesis_About_Quality.md

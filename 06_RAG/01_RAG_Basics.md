@@ -48,7 +48,7 @@ Before a RAG system can answer questions, the knowledge base must be prepared. T
 
 The first stage is document collection. These can be files in formats: PDF, Word, HTML, Markdown, text files. They can also be data from databases, APIs, and content management systems.
 
-The second stage is text extraction. Textual content is extracted from heterogeneous formats. Preserving structure and metadata is important here: headings, authors, dates, categories.
+The second stage is text extraction. Textual content is extracted from heterogeneous formats. Preserving structure and metadata is important here: headings, authors, dates, categories. A retriever returns what extraction wrote, so a misread number or a dropped negation passes silently into answers, and extraction quality is measured on its own (Module 06, Knowledge Ingestion and Lifecycle).
 
 The third stage is chunking. Documents are split into appropriately sized parts. Chunk size and splitting strategy affect retrieval quality.
 

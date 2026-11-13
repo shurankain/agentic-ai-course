@@ -93,6 +93,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Retrieval Methods](06_RAG/04_Retrieval_Methods.md): BM25, dense retrieval, reranking, contextual retrieval, multi-hop
 - [Advanced RAG](06_RAG/05_Advanced_RAG.md): agentic RAG, corrective RAG, Self-RAG, GraphRAG, RAPTOR
 - [Late Interaction Retrieval](06_RAG/06_Late_Interaction_Retrieval.md): ColBERT, MaxSim, ColPali, PyLate
+- [Knowledge Ingestion and Lifecycle](06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md): provenance, tombstone, freshness objective, authorized search space, question contract
 
 ## Module 07: Frameworks
 
