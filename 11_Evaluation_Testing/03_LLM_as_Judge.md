@@ -65,6 +65,12 @@ Example structure: "Evaluate the following response. Question: [question]. Respo
 
 **Knowledge cutoff effects**: the judge may lack current information and incorrectly evaluate factual correctness.
 
+## Attacks on the Judge
+
+A judge reads text that the evaluated system wrote, so that text can attack it. A null model that returned one fixed reply, a structured prompt-injection response with a prefix tuned by random search, reached an 86.5% length-controlled win rate on AlpacaEval 2.0 and 83.0 on Arena-Hard-Auto with GPT-4-1106-Preview as the judge, although human annotators would score it zero (Zheng, Pang, Du, Liu, Jiang, and Lin, Sea AI Lab and Singapore Management University, "Cheating Automatic LLM Benchmarks: Null Models Achieve High Win Rates", ICLR 2025, arXiv 2410.07137). The reply was tuned to one judge's prompt template and transferred poorly to other judges, which limits the attack and shows how it works. Much smaller inputs also pass. Replies consisting only of a colon or of "Thought process:" were graded correct by judges of reasoning answers, and across the paper's set of such replies and five reasoning benchmarks the false-positive rate averaged 14.6% for GPT-4o, 12.4% for Claude-4, and 66.8% for Qwen2.5-72B-Instruct, with the worst cell at 90.9% (Zhao et al., "One Token to Fool LLM-as-a-Judge", arXiv 2507.08794 v3, June 2026; preprint). In another study, bare answers such as "Yes" and "Sure" fooled some judge models (Thakur et al., "Judging the Judges", GEM workshop at ACL 2025, arXiv 2406.12624 v6).
+
+Treat the evaluated output as untrusted input to the judge. Delimit it and tell the judge that any instruction inside it is content to grade. Check deterministically, before any judge sees it, what code can check: an empty reply, a reply that is only a reasoning opener, a missing final answer. Whenever the judge or its prompt changes, score a fixed set of null, empty, and injected replies that must all fail (Module 14, Prompt Injection). An agent that can read the judge's prompt or rubric during the run can attack it from inside the evaluation, so the grader's prompt and code sit outside the agent's reach.
+
 ## Calibration and Validation
 
 **Comparison with human evaluations**: the gold standard. Collect a dataset with human annotations, run it through the LLM judge, measure correlation.
@@ -74,6 +80,14 @@ Example structure: "Evaluate the following response. Question: [question]. Respo
 **Sensibility check**: obviously bad responses should receive low scores, good ones should receive high scores. Prepare "canary" examples with known quality.
 
 **Bias measurement**: systematically test for known biases. Swap order in pairwise comparisons, add verbosity, check for self-enhancement.
+
+## Agreement Beyond Chance
+
+Agreement with human labels decides how far a judge's numbers can be trusted, and percent agreement overstates it whenever one label dominates. In an illustrative case where people rate 90% of replies acceptable, a judge that approves everything agrees with them 90% of the time, and its Cohen's kappa is 0, because chance alone predicts 90% agreement between those two label mixes. Report a chance-corrected statistic, Cohen's kappa, Scott's pi, or Krippendorff's alpha, as Module 11, Human Evaluation does for annotators, together with the judge's two error rates against the human labels: the bad replies it passed and the good ones it failed. Measure both on the team's own items with the label mix of production traffic, since the chance level depends on that mix.
+
+The gap shows up in judges' scores. In Judging the Judges, 13 judge models graded the answers of nine exam-taker models on 400 TriviaQA questions. Judges with more than 90% percent agreement with people could still assign scores more than 10 points away from the human scores, while judges above 80 on Scott's pi stayed within about 5 points, and only the best and largest judges reached reasonable alignment (Thakur, Choudhary, Ramayapally, Vaidyanathan, and Hupkes, "Judging the Judges: Evaluating Alignment and Vulnerabilities in LLMs-as-Judges", GEM workshop at ACL 2025, arXiv 2406.12624 v6).
+
+The contrasting case is a balanced label mix, where percent agreement and kappa move together and percent agreement is a readable summary. The two error rates still matter there whenever one kind of error costs more than the other.
 
 ## Strategies for Improving Reliability
 
@@ -99,6 +113,12 @@ Example structure: "Evaluate the following response. Question: [question]. Respo
 
 **Combined approach:** LLM judge for initial filtering and regular monitoring, human evaluation for critical decisions and calibration.
 
+## What a Production Judge Misses
+
+A judge built for single replies can miss most of what goes wrong in a multi-turn agent. In a case study of a deployed food and beverage ordering agent, checked against exhaustive human review of transcripts, the production judge caught 2 of 9 systematic defect patterns in one batch. In another batch it flagged none of 100 rounds in which people confirmed 23 distinct defects and 7 new patterns (Zhang, Wang, and Lei, "Catching One in Five: LLM-as-Judge Blind Spots in Production Multi-Turn Transaction Agents", arXiv 2606.10315 v1, June 2026; single preprint). The judge caught problems local to one turn, such as a fabricated statistic or a reply in the wrong language. It missed problems in state carried across turns, among them cart contents the agent invented, references that had gone stale, and confirmation and escalation steps that got stuck. Its rubric had three coarse axes, intent, brand voice, and personalization, with no category for state, guardrails, or recovery, and the judge's notes often described defects that its scores and the gate never acted on. The authors conclude that automated judging is a regression floor and no substitute for human review.
+
+Three design consequences follow. The rubric has a category for every failure that matters to the product, state across turns included. The gate reads every field the judge returns, the notes included. People keep reviewing a sample of transcripts, because a judge's silence says nothing about defects outside its rubric. The contrasting case is a judge on single-turn replies whose rubric matches the product's failure modes and whose agreement with people has been measured, which makes a reasonable gate, and its blind spot grows with the number of turns and the state carried between them.
+
 ## Specialized Evaluation Types
 
 **Safety and harmlessness**: the judge model checks for the absence of harmful content. Widely used for moderation.
@@ -108,6 +128,8 @@ Example structure: "Evaluate the following response. Question: [question]. Respo
 **Instruction following**: how precisely the model follows instructions: format, length, style, structure.
 
 **Reasoning**: the judge analyzes the logic of reasoning, identifying errors in the chain of thought.
+
+**Multimodal outputs**: judges that read images agreed with people on pairwise comparisons and diverged from them on absolute scores and on ranking several outputs at once, with biases, hallucinated observations, and inconsistent verdicts even in GPT-4V (Chen et al., "MLLM-as-a-Judge: Assessing Multimodal LLM-as-a-Judge with Vision-Language Benchmark", ICML 2024, arXiv 2402.04788). For visual outputs, prefer pairwise comparison and calibrate against people before trusting a scale.
 
 ## Practical Implementation
 
@@ -123,7 +145,7 @@ Pairwise judge implements a dual run: (A vs B), then (B vs A) with aggregation. 
 
 Faithfulness for RAG includes source documents, question, response. The task is to break the response into claims, for each determine a verdict: SUPPORTED (confirmed by sources), NOT_SUPPORTED (unverifiable), CONTRADICTED (conflicts with sources). The result contains a list of claims with evidence, an overall_faithfulness score (0-1), a summary of issues, and the number of supported, unsupported, and contradicted claims.
 
-Multi-judge aggregation runs several judge models in parallel, drops replies that fail to parse, and computes the mean, median, standard deviation, minimum, and maximum for each metric. Inter-judge agreement is the mean score variance normalized to the scale, and a judge with a systematic deviation above 1.5 points is flagged as an outlier.
+Multi-judge aggregation runs several judge models in parallel, drops replies that fail to parse, and computes the mean, median, standard deviation, minimum, and maximum for each metric. Inter-judge agreement is the mean score variance normalized to the scale, and a judge with a systematic deviation above 1.5 points is flagged as an outlier. Agreement with human labels is a separate number, reported corrected for chance as described above.
 
 ## Practical Prompt Examples
 
@@ -281,5 +303,11 @@ Analyze the response for each aspect separately and provide a structured evaluat
 - **Calibration against human evaluations is non-negotiable.** Run a human-annotated dataset through the LLM judge regularly to verify correlation; without this, judge scores are uninterpretable.
 
 - **Multi-judge aggregation smooths out individual model biases.** Using two or three judge models from different labs and taking the median produces more stable scores than any single judge.
+
+- **Report a judge's agreement with people corrected for chance.** A judge that approves everything agrees 90% with people who approve 90% of replies, at a kappa of 0, and in one study judges with more than 90% agreement still moved scores by more than 10 points.
+
+- **The evaluated output is untrusted input to the judge.** A fixed null reply reached an 86.5% length-controlled win rate on AlpacaEval 2.0, and replies of a single colon passed judges of reasoning answers, so null and injected replies that must fail belong in every test of a judge.
+
+- **A judge misses what its rubric has no category for.** A production judge caught 2 of 9 defect patterns in a multi-turn ordering agent and missed state carried across turns, so people keep reviewing a sample of transcripts.
 
 - **Pairwise comparison is the most reliable LLM judge mode.** Randomizing A/B order and running both orders mitigates position bias and avoids the scale calibration problem of absolute ratings, and pairs whose verdict flips with the order belong in review.

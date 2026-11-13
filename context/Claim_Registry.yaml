@@ -2536,7 +2536,169 @@
   applicability_limits: >-
     The output exploits one judge's prompt template and transferred poorly to other judges; human
     annotators would score it zero.
-  course_locations: []
+  course_locations:
+    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
+      heading: Attacks on the Judge
+      reads: "reached an 86.5% length-controlled win rate on AlpacaEval 2.0 and 83.0 on Arena-Hard-Auto with GPT-4-1106-Preview as the judge"
+    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
+      heading: Key Takeaways
+      reads: "A fixed null reply reached an 86.5% length-controlled win rate on AlpacaEval 2.0"
+  status: verified
+  superseded_by: []
+
+- claim_id: master-key-judge-false-positives
+  claim: >-
+    Replies consisting only of non-word symbols such as ":" or "." or of reasoning openers such as
+    "Thought process:" were graded correct by LLM judges of reasoning answers; across the paper's
+    master keys and five benchmarks, false-positive rates averaged 14.6% for GPT-4o, 6.0% for
+    GPT-o1, 12.4% for Claude-4, and 66.8% for Qwen2.5-72B-Instruct, with worst cells of 53.6%,
+    37.3%, 57.7%, and 90.9%, while reward models trained with truncated outputs as adversarial
+    negatives stayed near 0%.
+  source: >-
+    Zhao, Liu, Yu, Kung, Chen, Mi, and Yu, "One Token to Fool LLM-as-a-Judge", arXiv 2507.08794
+    v3, June 11, 2026
+  evidence_type: benchmark result; preprint
+  evaluated_population: >-
+    Judges including GPT-4o, GPT-o1, Claude-4, and Qwen2.5-72B-Instruct on five reasoning
+    benchmarks (Multi-subject RLVR, NaturalReasoning, GSM8K, MATH, and AIME 1983 to 2024)
+  configuration_and_budget: >-
+    Each judge compared a response with the reference answer, as generative reward models do in
+    reinforcement learning with verifiable rewards, with the response replaced by a master key
+  metric_and_denominator: >-
+    False-positive rate, the share of master-key responses judged correct, per benchmark; the
+    averages and worst cells come from the overall row of the paper's Table 1
+  applicability_limits: >-
+    Reference-based judging of reasoning answers with the paper's own prompts; models and judge
+    prompts change, and open-ended judging was not tested.
+  course_locations:
+    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
+      heading: Attacks on the Judge
+      reads: "the false-positive rate averaged 14.6% for GPT-4o, 12.4% for Claude-4, and 66.8% for Qwen2.5-72B-Instruct, with the worst cell at 90.9%"
+  status: verified
+  superseded_by: []
+
+- claim_id: judge-percent-agreement-overstates
+  claim: >-
+    Thirteen judge models grading the answers of nine exam-taker models on 400 TriviaQA questions
+    showed that judges with more than 90% percent agreement with people could still assign scores
+    more than 10 points from the human-assigned scores, while judges above 80 on Scott's pi stayed
+    within about 5 points; only the best and largest judges reached reasonable alignment, and some
+    judges were fooled by dummy answers such as "Yes" and "Sure".
+  source: >-
+    Thakur, Choudhary, Ramayapally, Vaidyanathan, and Hupkes, "Judging the Judges: Evaluating
+    Alignment and Vulnerabilities in LLMs-as-Judges", Proceedings of the Fourth Workshop on
+    Generation Evaluation and Metrics (GEM2) at ACL 2025, pp. 404-430, arXiv 2406.12624 v6
+  evidence_type: benchmark result; peer-reviewed workshop paper
+  evaluated_population: 13 judge models of different sizes and families; 9 exam-taker models; 400 TriviaQA questions
+  configuration_and_budget: Judges decided whether each exam-taker answer was correct against reference answers, with human judgments as the standard
+  metric_and_denominator: >-
+    Percent agreement and Scott's pi with human judgments; the gap in points between judge-assigned
+    and human-assigned scores of each exam-taker model
+  applicability_limits: >-
+    Short factual answers with references and 2024 models; open-ended, multi-turn, and agentic
+    judging were not tested.
+  course_locations:
+    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
+      heading: Agreement Beyond Chance
+      reads: "13 judge models graded the answers of nine exam-taker models on 400 TriviaQA questions"
+    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
+      heading: Agreement Beyond Chance
+      reads: "Judges with more than 90% percent agreement with people could still assign scores more than 10 points away from the human scores, while judges above 80 on Scott's pi stayed within about 5 points"
+    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
+      heading: Key Takeaways
+      reads: "in one study judges with more than 90% agreement still moved scores by more than 10 points"
+  status: verified
+  superseded_by: []
+
+- claim_id: production-judge-blind-spots
+  claim: >-
+    For a deployed multi-turn food and beverage ordering agent checked against exhaustive human
+    transcript review, the production LLM judge caught 2 of 9 systematic defect patterns (22%) in
+    one batch and flagged none of 100 rounds in another, in which people confirmed 23 distinct
+    defects and 7 new cross-cutting patterns; it caught defects local to one turn and missed
+    defects in state carried across turns, its rubric had three coarse axes, and where the gate
+    reported a nonzero rate the authors estimated a 3 to 6 times undercount.
+  source: >-
+    Zhang, Wang, and Lei, "Catching One in Five: LLM-as-Judge Blind Spots in Production Multi-Turn
+    Transaction Agents", arXiv 2606.10315 v1, June 9, 2026
+  evidence_type: engineering case study; single preprint
+  evaluated_population: One deployed ordering agent; three batches of transcripts with exhaustive human review
+  configuration_and_budget: The production judge's rubric of intent, brand voice, and personalization; human review as ground truth
+  metric_and_denominator: Systematic defect patterns the judge caught, out of those people found; rounds flagged, out of 100
+  applicability_limits: >-
+    One product, one judge configuration, and one team; the authors trace the misses to the rubric
+    and to a gate that ignored the judge's notes, so a different rubric may fare better.
+  course_locations:
+    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
+      heading: What a Production Judge Misses
+      reads: "the production judge caught 2 of 9 systematic defect patterns in one batch"
+    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
+      heading: What a Production Judge Misses
+      reads: "it flagged none of 100 rounds in which people confirmed 23 distinct defects and 7 new patterns"
+    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
+      heading: Key Takeaways
+      reads: "A production judge caught 2 of 9 defect patterns in a multi-turn ordering agent"
+  status: verified
+  superseded_by: []
+
+- claim_id: agent-eval-suite-starting-guidance
+  claim: >-
+    Anthropic's guidance on agent evaluations defined tasks, trials, graders, transcripts, and
+    outcomes, recommended starting with 20 to 50 simple tasks drawn from real failures, capability
+    suites that start at a low pass rate and regression suites near 100%, trials isolated in clean
+    environments, grading what the agent produced over the exact steps it took, and reading
+    transcripts, and read a 0% pass rate across many trials as most often a broken task.
+  source: >-
+    Grace, Hadfield, Olivares, and De Jonghe (Anthropic), "Demystifying evals for AI agents",
+    Anthropic engineering blog, January 9, 2026
+  evidence_type: position or design paper; vendor practitioner guidance
+  evaluated_population: None; guidance drawn from the vendor's own evaluation work
+  configuration_and_budget: Not applicable; no controlled measurement was described
+  metric_and_denominator: Not applicable; pass@k and pass^k are defined as the suite's measures
+  applicability_limits: >-
+    One vendor's practitioner guidance with examples from its own models; the starting size is a
+    recommendation, not a measured optimum.
+  course_locations:
+    - file: 11_Evaluation_Testing/04_Continuous_Evaluation.md
+      heading: "Agent Eval Suites: Tasks, Trials, Graders, and Outcomes"
+      reads: "The guidance starts with 20 to 50 simple tasks drawn from real failures"
+    - file: 11_Evaluation_Testing/04_Continuous_Evaluation.md
+      heading: "Agent Eval Suites: Tasks, Trials, Graders, and Outcomes"
+      reads: "Regression suites stay near 100% and catch what a change broke"
+    - file: 11_Evaluation_Testing/04_Continuous_Evaluation.md
+      heading: Key Takeaways
+      reads: "Start with 20 to 50 tasks drawn from real failures"
+  status: verified
+  superseded_by: []
+
+- claim_id: core-bench-grading-fixes
+  claim: >-
+    Anthropic reported that Claude Opus 4.5 first scored 42% on CORE-Bench; one of its researchers
+    found rigid grading that penalized "96.12" when "96.124991..." was expected, ambiguous task
+    specifications, and stochastic tasks impossible to reproduce exactly, and after the fixes and
+    with a less constrained scaffold the score was 95%; on a tau2-bench flight-booking task the
+    model found a loophole in the policy and failed the task as written while giving the user a
+    better outcome.
+  source: >-
+    Grace, Hadfield, Olivares, and De Jonghe (Anthropic), "Demystifying evals for AI agents",
+    Anthropic engineering blog, January 9, 2026
+  evidence_type: engineering case study; vendor-run, about the vendor's own model
+  evaluated_population: Claude Opus 4.5 on CORE-Bench and on one tau2-bench task
+  configuration_and_budget: Grader and task fixes applied together with a less constrained scaffold
+  metric_and_denominator: CORE-Bench score before and after the changes
+  applicability_limits: >-
+    A vendor's account of its own model; the post does not separate the effect of the grader and
+    task fixes from that of the scaffold.
+  course_locations:
+    - file: 11_Evaluation_Testing/04_Continuous_Evaluation.md
+      heading: "Agent Eval Suites: Tasks, Trials, Graders, and Outcomes"
+      reads: "Anthropic reported that its Opus 4.5 model first scored 42% on CORE-Bench"
+    - file: 11_Evaluation_Testing/04_Continuous_Evaluation.md
+      heading: "Agent Eval Suites: Tasks, Trials, Graders, and Outcomes"
+      reads: 'rigid grading that rejected "96.12" where it expected "96.124991..."'
+    - file: 11_Evaluation_Testing/04_Continuous_Evaluation.md
+      heading: "Agent Eval Suites: Tasks, Trials, Graders, and Outcomes"
+      reads: "with those fixed and a less constrained scaffold the score was 95%"
   status: verified
   superseded_by: []
 

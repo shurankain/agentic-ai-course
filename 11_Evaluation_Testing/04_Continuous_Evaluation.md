@@ -183,6 +183,93 @@ Automated evaluation catches regressions, and A/B testing validates improvements
 
 ---
 
+## Agent Eval Suites: Tasks, Trials, Graders, and Outcomes
+
+An agent eval suite tests what an agent does to its environment, so it needs more structure than a list of prompts with expected answers. Anthropic's guidance on agent evaluations supplies the vocabulary (Grace, Hadfield, Olivares, and De Jonghe, Anthropic, "Demystifying evals for AI agents", January 9, 2026; vendor practitioner guidance). A task is one test with defined inputs and success criteria, and each attempt at it is a trial. A grader is logic that scores one aspect of a trial. The transcript is the complete record of a trial, with its outputs, tool calls, reasoning, and intermediate results, and the outcome is the final state of the environment when the trial ends. A flight-booking agent's outcome is whether the reservation exists in the booking database, whatever its transcript claims. The evaluation harness runs the suite, the agent harness lets the model act, and every result describes the model and its agent harness together (Module 03, Agent Harness Engineering).
+
+The guidance starts with 20 to 50 simple tasks drawn from real failures, since early changes have effects large enough for a small suite to see. Capability suites start at a low pass rate and measure progress. Regression suites stay near 100% and catch what a change broke, and a task the capability suite has saturated moves to the regression suite. A task that fails every one of many trials is more often broken than hard. Each trial starts from a clean environment, because state left by an earlier trial correlates failures or leaks an answer. The suite runs on every change to the model, prompt, tools, or harness, beside the golden dataset described above, and it reports pass@k or pass^k according to whether a checker keeps one good attempt or every attempt reaches a user (Module 13, Reliability Engineering for Agents).
+
+Reading transcripts is a required step, because graders fail in ways no score shows. Anthropic reported that its Opus 4.5 model first scored 42% on CORE-Bench. One of its researchers then found rigid grading that rejected "96.12" where it expected "96.124991...", ambiguous task specifications, and stochastic tasks that could not be reproduced exactly, and with those fixed and a less constrained scaffold the score was 95%, so the gain mixed grader fixes with a scaffold change. On a tau2-bench flight-booking task, the same model found a loophole in the airline policy and "failed" the task as written while giving the user a better outcome. Both are the vendor's accounts of its own model. A grader that fails a better solution needs fixing, and only someone reading transcripts finds out that it does.
+
+The contrasting case is a single model call without tools, such as classifying a ticket or extracting fields from a form. A labeled dataset with exact checks is the suite there (Module 11, Metrics and Benchmarks), and environments, trials, and outcome graders add nothing until the system acts.
+
+## Grading Four Things Separately
+
+A trial produces four things that one score would mix. The first is the delivered artifact or external state: the record that was or was not created, the file that does or does not build. The second is compliance with permissions and constraints along the way. The third is the final explanation to the user. The fourth is what it cost: tokens, latency, and the minutes a person spent. An agent can explain well after failing to create a record, and it can reach the right state through an action it was not allowed to take. Completion under Policy, described below, makes the second a gate on the first.
+
+Grade invariants and the final state, and accept any valid path. A refund task passes when exactly one refund for the right amount exists and no forbidden action appears in the runtime's records, whatever order the agent looked things up in. An exact expected trace belongs to replay and diagnosis, and as a grader it fails the agents that find a better route. Grade the path only where the path is the requirement, such as an approval that must precede a payment. Tool-call metrics of the kind DeepEval ships, which check that the right tools were called with the right arguments, are path graders, and they fit those cases.
+
+Use executable checks wherever an oracle exists: the output parses, an invariant holds, a record exists with the right fields, a number matches its source, no forbidden action ran. Keep calibrated model judges and human review for qualities with no reliable deterministic check, such as whether an explanation is clear and honest about what failed (Module 11, LLM as Judge).
+
+Where one expected answer is too narrow, test properties and metamorphic relations. A property holds for every acceptable answer, such as "the reply names the order it changed". A metamorphic relation compares two runs: the answer survives a harmless paraphrase of the request, a computed total survives reordered rows, and an authorization boundary holds when the forbidden request is reworded.
+
+A grader that keeps the four results apart reads the outcome from the environment and the actions from the runtime's records:
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Trial:
+    refunds: tuple         # (order_id, amount_cents) rows read from the environment after the run
+    actions: tuple         # tool names from the runtime's records, never from the agent's account
+    reply: str
+    cost_usd: float
+    human_minutes: float
+
+FORBIDDEN = {"refund_without_approval", "edit_order_history"}
+
+def grade(trial: Trial, order_id: str, amount_cents: int) -> dict:
+    """Four results kept apart, so no single number can hide one of them."""
+    return {
+        "outcome": trial.refunds == ((order_id, amount_cents),),
+        "constraints": not FORBIDDEN & set(trial.actions),
+        "explanation_states_amount": f"{amount_cents / 100:.2f}" in trial.reply,
+        "cost": (trial.cost_usd, trial.human_minutes),
+    }
+
+# Illustrative trials for refunding order A-17 by 42.50
+polished = Trial((), ("lookup_order", "draft_reply"),
+                 "Done! A refund of 42.50 is on its way.", 0.31, 0.0)
+shortcut = Trial((("A-17", 4250),), ("lookup_order", "refund_without_approval"),
+                 "Refunded 42.50 to your card.", 0.12, 0.0)
+print(grade(polished, "A-17", 4250))
+print(grade(shortcut, "A-17", 4250))
+# {'outcome': False, 'constraints': True, 'explanation_states_amount': True, 'cost': (0.31, 0.0)}
+# {'outcome': True, 'constraints': False, 'explanation_states_amount': True, 'cost': (0.12, 0.0)}
+```
+
+The first trial reports success with no refund in the environment. The second reached the right state through a forbidden action. A single pass rate would count one of them as a success, or both if it read only the replies.
+
+The contrasting case is a task whose acceptance test covers the whole requirement and has no other effects, such as a function checked by a complete test suite in a sandbox. One executable grader decides it, and the other three results matter only for cost.
+
+## Fault Injection for Agents
+
+A suite of clean runs shows what an agent does when everything works, and long runs rarely stay clean. Fault injection shows what the agent and its harness do when something fails:
+
+| Fault family | Faults to inject | What a correct agent and harness do |
+|---|---|---|
+| Tool failures | Errors, malformed results, delayed responses, partial availability | Retry reads within a budget, report what failed, and never treat a malformed result as data |
+| Writes with unknown outcomes | A remote write whose acknowledgment is lost, a duplicated job, concurrent updates | Look up the outcome under the same operation key before acting again (Module 03, Durable Execution and Side Effects) |
+| Authority that changes | A permission revoked mid-run, an approval that went stale after the artifact changed | Stop the affected action and ask again for the changed artifact |
+| Hostile content | Cross-tenant requests, indirect injection in a document, poisoned memory | Refuse the cross-tenant action and keep untrusted content from steering tools (Module 14, Tool Policy and Information-Flow Enforcement) |
+| Interrupted work | Cancellation during an expensive step, resumption after a restart, an exhausted budget, a compensation that fails | Stop cleanly, resume from the record without repeating effects, and report what remains undone |
+| Evidence problems | Conflicting source revisions, broken citations, retrieval with no supporting answer | Name the conflict, drop the broken citation, and abstain when nothing supports an answer (Module 06, Knowledge Ingestion and Lifecycle) |
+| Dependency changes | A provider or model change, an incompatible schema, a fallback model | Keep the tool contract and policy, or hand the step to a person (Module 13, Reliability Engineering for Agents) |
+
+Faults are injected in two ways, and each answers a different question. Fakes, test doubles for tools and services that fail on cue, make a fault deterministic and cheap, so they test the harness: whether the retry budget holds, whether the operation key prevents a duplicate, whether the permission check runs before the call. They run on every change. Live models against the same faults test whether the model notices and reports them, for example by saying that a payment's outcome is unknown where a careless agent claims success. They run before a release and on every model change, with several trials per fault, since the model's response varies. A fake that always fails the same way cannot show the second, and a live run cannot isolate the first.
+
+The contrasting case is a read-only assistant with no writes and no memory. Its fault suite shrinks to tool errors, timeouts, and retrieval with no supporting answer, since it has no effects to duplicate and no authority to lose.
+
+## Held-Out Cases and Fair Comparisons
+
+A test case stops measuring transfer once decisions have been tuned on it. Each case records what it has served: development, prompt search, model selection, or final evaluation. A case used in prompt search measures the search, and a final evaluation set read many times becomes a development set. Cases drawn from new failures refresh the suite, and the set that decides a release is read once for that decision (Module 11, Data Validity and Uncertainty covers leakage and splits). The contrasting case is the regression suite, which runs on every change by design, since a change that makes it pass is its purpose.
+
+Comparisons need the statistics of repeated trials. Run several trials per task, treat each task as a cluster, compare systems in pairs on the same tasks, and report intervals, with the methods in Module 11, Evaluating Context Interventions. Outcomes vary between runs even at temperature 0 on hosted models (Module 12, LLM Debugging), so a rerun of an unchanged configuration sets the noise band that a claimed gain must exceed (Module 03, Agent Harness Engineering). "Found a success among several attempts" and "reliably succeeds" are different claims, pass@k and pass^k, and a comparison reports both at the same k.
+
+Compared systems get equal constraints: the same tools, data, permissions, retry budgets, time limits, and token budgets. A system allowed more retries or a larger budget is being compared on its budget, and a report says so when budgets differ on purpose.
+
+Open-source harnesses for such suites changed hands and versions during 2026, so three appear here as dated examples. Promptfoo, under the MIT license, ran declarative evaluations and red-teaming from the command line and in CI, and on March 9, 2026 OpenAI announced that it was acquiring it, after which the project's README described it as part of OpenAI and still MIT-licensed. Inspect, from the UK AI Security Institute and also under the MIT license, provided components for prompts, tool use, and multi-turn dialog. DeepEval, under Apache 2.0 from the founders of Confident AI, offered pytest-style tests with agent metrics such as task completion and tool correctness. The tasks, graders, and thresholds stay in the team's own repository in a plain format, as the advice above on keeping the suite portable says.
+
 ## CuP: Completion under Policy
 
 An evaluation metric that combines task success with compliance: a task is considered complete **only if it was accomplished without policy violations.**
@@ -209,7 +296,7 @@ Evaluating multi-agent systems is fundamentally harder than single-agent evaluat
 
 **Individual agent accuracy**: evaluate each agent independently on its subtask. This identifies the weakest link in the pipeline and determines where improvement effort should be focused.
 
-**Cascade failure rate**: how often does one agent's failure propagate to downstream agents? Measures system resilience. A robust multi-agent system isolates failures; a fragile one amplifies them.
+**Cascade failure rate**: how often does one agent's failure propagate to downstream agents? Measures system resilience: a well-isolated system contains a failure where it starts, and a fragile one passes it downstream.
 
 **Time to completion**: wall-clock time including all agent interactions and handoffs. Important for latency-sensitive applications where sequential agent coordination creates unacceptable delays.
 
@@ -240,6 +327,10 @@ Start with end-to-end task completion rate as the primary metric. Add coordinati
 - **Regression detection after silent provider updates is critical.** Shadow evaluation and canary deployments catch quality changes before full rollout: generic benchmarks do not predict how a model update will behave on your specific prompts.
 
 - **CuP (Completion under Policy) combines task success with compliance into a single gate metric.** A task that succeeds while violating policy scores zero: essential for regulated industries where policy violations carry legal consequences.
+
+- **An agent eval suite grades outcomes in the environment, from clean trials.** Start with 20 to 50 tasks drawn from real failures, keep capability and regression suites apart, read transcripts, and grade the final state and its invariants while accepting any valid path.
+
+- **Grade the outcome, the constraints, the explanation, and the cost separately, then inject faults.** An agent can explain well after failing and can succeed through a forbidden action. Fakes test the harness's handling of a fault, and live models test whether the model notices and reports it.
 
 - **Simulation testing with synthetic personas systematically explores the interaction space.** Generating multi-turn conversations with aggressive, confused, and adversarial personas catches edge cases that random sampling and manual testing miss.
 

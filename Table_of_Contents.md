@@ -1108,12 +1108,15 @@
   - Verbosity bias
   - Position bias
   - Sycophancy
+- Attacks on the judge: a fixed null reply, single-token replies, and the judged output as untrusted input
 - Calibration and validation
+- Agreement beyond chance: kappa against percent agreement, and the judge's two error rates
 - Reliability improvement strategies
   - Multi-judge, chain-of-thought, self-consistency
   - Randomized position, criteria decomposition, confidence estimation, reference grounding
 - When to use LLM-as-Judge
-- Specialized evaluation types
+- What a production judge misses: defects in state carried across turns
+- Specialized evaluation types, multimodal judges included
 - Practical implementation: criteria, parsing, pairwise and multi-judge aggregation
 - Practical judge prompts: single rating, pairwise comparison, and multi-aspect evaluation
 
@@ -1128,6 +1131,11 @@
   - Coverage sampling
   - Practical starting point: 5-10% random, 100% for high-risk
 - **Simulation Testing with Synthetic Personas** (Maxim AI, DeepEval)
+- Agent eval suites: tasks, trials, graders, transcripts, and outcomes
+  - Capability and regression suites, clean trials, and transcripts read as a required step
+  - Grading outcome, constraints, explanation, and cost apart, with a tested grader sketch
+  - Fault injection with fakes and with live models
+  - Held-out cases, paired comparisons under equal budgets, and open-source harnesses as dated examples
 - **CuP: Completion under Policy**: task success + policy compliance
 - A/B testing
 - A/B test metrics

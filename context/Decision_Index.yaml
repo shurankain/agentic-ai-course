@@ -4402,7 +4402,10 @@
     adds generated evaluation steps and probability-weighted scores. Its biases toward its own
     style, length, position, and the text's stance are measured against human labels and reduced
     with swapped-order runs, criteria decomposition, and judges from other model families, and
-    stated confidence stays uncalibrated until checked.
+    stated confidence stays uncalibrated until checked. Agreement with people is reported
+    corrected for chance, the judged output is treated as untrusted input that null and injected
+    replies test, and the rubric covers every failure the product cares about, state across turns
+    included.
   topics:
     - G-Eval
     - sycophancy
@@ -4412,17 +4415,23 @@
     - multi-judge
     - self-enhancement bias
     - reference grounding
+    - null model
+    - Cohen's kappa
+    - untrusted input
   use_when:
     - scoring thousands of outputs where human review of each one is too slow
     - writing a judge prompt with anchored scale points and JSON output
     - a pairwise judge flips its verdict when the two answers swap places
     - deciding whether a judge's scores or stated confidence can gate a release
+    - reporting a judge's agreement with human labels, or testing it against replies built to fool it
+    - a judge gates a multi-turn agent whose failures sit in state carried across turns
   avoid_using_as:
     - a replacement for human labels when calibrating or validating the judge
     - evidence that judge scores are reproducible or that stated confidence is calibrated
     - a reliable verdict on rare domain facts the judge model may not know
   dependencies:
     - human-evaluation
+    - prompt-injection
   sections:
     - heading: LLM-as-Judge Concept
       purpose: A strong model scoring another model's output, placed between human review and text metrics, with its advantages and its biases
@@ -4442,27 +4451,36 @@
     - heading: LLM Judge Biases
       purpose: A judge's preference for its own style, for length, and for one position, plus sycophancy and knowledge-cutoff errors
       hash: 2b949ae34d70
+    - heading: Attacks on the Judge
+      purpose: A fixed null reply winning most comparisons, single-token replies passing judges of reasoning answers, and the judged output handled as untrusted input with null and injected replies that must fail
+      hash: 0b402ab8567b
     - heading: Calibration and Validation
       purpose: Four checks before trusting a judge, against human labels, repeated runs, canary examples, and deliberate bias probes
       hash: edf4ed21ac1a
+    - heading: Agreement Beyond Chance
+      purpose: Why percent agreement overstates a judge when one label dominates, a kappa of 0 at 90% agreement, the two error rates, and judges whose scores moved despite high agreement
+      hash: e10d75031157
     - heading: Strategies for Improving Reliability
       purpose: Multiple judges, reasoning first, self-consistency, swapped-order runs, criteria decomposition, confidence checks, and reference grounding, with flipped pairs sent to review
       hash: 09aa96ee7ad7
     - heading: When to Use LLM-as-Judge
       purpose: Tasks a model judge suits, such as style, format, and CI regression checks, and tasks that need people
       hash: fcd403439cfc
+    - heading: What a Production Judge Misses
+      purpose: A deployed ordering agent's judge that caught 2 of 9 defect patterns and missed state across turns, and three consequences for the rubric, the gate, and human review
+      hash: 7852bda98adb
     - heading: Specialized Evaluation Types
-      purpose: Judges for safety, faithfulness to retrieved documents, instruction following, and reasoning errors
-      hash: 5f753ef9c078
+      purpose: Judges for safety, faithfulness to retrieved documents, instruction following, reasoning errors, and multimodal outputs, where pairwise verdicts agreed with people and absolute scores did not
+      hash: 66c9b186825a
     - heading: Practical Implementation
-      purpose: Prose walkthrough of judge code covering criteria with anchors, prompt assembly, JSON parsing, a dual-run pairwise judge, claim-level faithfulness, and multi-judge aggregation
-      hash: a6e26dc97815
+      purpose: Prose walkthrough of judge code covering criteria with anchors, prompt assembly, JSON parsing, a dual-run pairwise judge, claim-level faithfulness, and multi-judge aggregation, with agreement with people reported apart
+      hash: 5d2290cadd30
     - heading: Practical Prompt Examples
       purpose: Three judge prompt templates for a single rating on a ten-point scale, a pairwise comparison, and a five-aspect assessment
       hash: 2bb5b740be14
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 706c5e0995d9
+      hash: 44b0f11f2ba0
 - id: continuous-evaluation
   kind: lesson
   source_path: 11_Evaluation_Testing/04_Continuous_Evaluation.md
@@ -4471,7 +4489,10 @@
     Production quality is watched through sampled evaluation with alert thresholds, and changes
     are compared in user-randomized A/B tests read with confidence intervals and corrections for
     multiple comparisons. A golden dataset gates CI, shadow and canary runs catch silent
-    provider model changes, and CuP counts a task complete only when no policy was violated.
+    provider model changes, and CuP counts a task complete only when no policy was violated. An
+    agent eval suite grades the final state, constraints, explanation, and cost of clean trials
+    apart, injects faults through fakes and live models, protects held-out cases, and compares
+    systems in pairs under equal budgets.
   topics:
     - A/B testing
     - guardrail metrics
@@ -4481,16 +4502,26 @@
     - Completion under Policy
     - synthetic personas
     - coordination overhead
+    - capability suite
+    - regression suite
+    - fault injection
+    - metamorphic relation
   use_when:
     - deciding what share of production traffic to sample for quality evaluation
     - running an A/B test on a prompt or model change and reading its result
     - a provider model alias or snapshot can change under a deployed system
     - an agent can finish a task while breaking a policy along the way
+    - building an eval suite for an agent that changes external state, with graders and fault injection
+    - comparing two agent configurations on the same tasks with repeated trials and equal budgets
   avoid_using_as:
     - a current account of provider model retirements or evaluation platforms
     - sourced values for its sampling rates, alert thresholds, golden-set sizes, or overhead limits
+    - a current account of evaluation tools, which it names as dated examples
   dependencies:
     - llm-as-judge
+    - agent-harness-engineering
+    - evaluating-context-interventions
+    - reliability-engineering-for-agents
   sections:
     - heading: From One-Time Evaluation to Continuous Monitoring
       purpose: Why a pre-release evaluation is insufficient once drift, user expectations, and dependency updates move quality in production
@@ -4534,15 +4565,27 @@
     - heading: Simulation Testing with Synthetic Personas
       purpose: A three-step persona simulation for user-facing agents, with persona types, scenario counts, and when to run it
       hash: cd9060302e6f
+    - heading: 'Agent Eval Suites: Tasks, Trials, Graders, and Outcomes'
+      purpose: The vocabulary of agent evaluation, 20 to 50 starting tasks from real failures, capability and regression suites, clean trials, transcripts read as a required step, and a single model call as the contrasting case
+      hash: f137c648caf3
+    - heading: Grading Four Things Separately
+      purpose: Outcome, constraints, explanation, and cost graded apart, final state over an exact trace, executable checks before judges, properties and metamorphic relations, and a tested grader sketch
+      hash: 85651db7e8f0
+    - heading: Fault Injection for Agents
+      purpose: Seven fault families with what a correct agent and harness do, fakes that test the harness against live models that test the model, and a read-only assistant as the contrasting case
+      hash: 6f97f4e961a7
+    - heading: Held-Out Cases and Fair Comparisons
+      purpose: A record of what each case served, repeated trials compared in pairs against a rerun noise band, pass@k beside pass^k, equal budgets, and three open-source harnesses as dated examples
+      hash: 7610b07885c5
     - heading: 'CuP: Completion under Policy'
       purpose: A metric that scores a task complete only if it succeeded without any policy violation, and why regulated settings need it
       hash: b4400122a462
     - heading: Multi-Agent Evaluation
       purpose: System-level metrics such as coordination overhead and cascade failure rate, four testing approaches, and where to start measuring
-      hash: 33f793964270
+      hash: d395bb20e723
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 784c42c78be4
+      hash: 7ce14f57579a
 - id: rag-evaluation
   kind: lesson
   source_path: 11_Evaluation_Testing/05_RAG_Evaluation.md
