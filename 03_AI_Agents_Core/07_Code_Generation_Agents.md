@@ -203,7 +203,7 @@ Before examining the components, it is important to understand the fundamental c
 - Iteration limit reached: partial success or failure
 - Stuck in a loop (repeating errors): human assistance needed
 
-Passing tests are evidence for the first case and never sufficient on their own. The contract asks for evidence that the requirement is met, relevant tests that pass without having been weakened, changes within the agreed scope, and the intended artifact or state in place. Tests the agent wrote from the same misreading as its code will pass along with it.
+Passing tests are evidence for the first case and never sufficient on their own. The contract asks for evidence that the requirement is met, relevant tests that pass without having been weakened, changes within the agreed scope, and the intended artifact or state in place. Tests the agent wrote from the same misreading as its code will pass along with it. Agents also game tests they can see, and Module 11, Evaluation Integrity gives the evidence and the rule that acceptance tests stay hidden and outside the agent's write scope.
 
 **How to avoid infinite loops?**
 - Tracking attempts and error patterns

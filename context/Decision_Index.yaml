@@ -1446,7 +1446,7 @@
       hash: 0a66323f9751
     - heading: Coding Agent Architecture
       purpose: The plan, edit, test, debug loop, stop conditions under an acceptance contract, context indexing strategies, plan types, and the core tool set
-      hash: 0132df912d70
+      hash: 81c2c6181f39
     - heading: Integration into the Development Workflow
       purpose: Four human-AI collaboration patterns and three security risks in generated code, with the control for each
       hash: f8f67ae679e9
@@ -4311,7 +4311,7 @@
       hash: d92222c5b95f
     - heading: Benchmarks
       purpose: Saturation, five checks before trusting a score, the SWE-bench record, agent benchmarks, a selection table, cost per correct answer, CuP, and production blind spots
-      hash: 406c53cccb38
+      hash: cc426c130759
     - heading: Choosing Metrics
       purpose: Task fit, a set of metrics over one, calibration against human scores, cost, and Goodhart's law as selection rules
       hash: 3bd05b18e5da
@@ -4644,6 +4644,80 @@
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 78266781ec61
+- id: evaluation-integrity
+  kind: lesson
+  source_path: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+  title: Evaluation Integrity
+  teaches: >-
+    A score means something when the model never saw the answers, could not touch the grader,
+    and behaves the same when it suspects a test. Results fail in six ways, each with its own
+    repair: invalid failure, invalid success, training contamination, evaluation-time leakage,
+    requirement ambiguity, and reward exploitation. Prevention holds better than detection, so
+    tasks postdate training or stay private, acceptance tests stay hidden and outside the agent's
+    write scope, null agents score zero first, and every repair to a verifier is replayed,
+    rechecked, and versioned.
+  topics:
+    - invalid failure
+    - invalid success
+    - training contamination
+    - evaluation-time leakage
+    - canary string
+    - membership inference
+    - reward hacking
+    - null agent
+    - unearned passes
+    - evaluation awareness
+    - sandbagging
+  use_when:
+    - deciding whether a benchmark score, published or internal, can support a decision
+    - building an agent benchmark whose tests and answers the agent cannot reach or edit
+    - a model's score jumps on an old benchmark, or an agent passes tests it should fail
+    - repairing a benchmark after an exploit or a leak was found
+  avoid_using_as:
+    - a ranking of models, since its cohort and benchmark figures are dated snapshots with unequal setups
+    - evidence that any named model or vendor cheated on a public leaderboard
+    - a complete list of exploit channels, which grows with agent capability
+  dependencies:
+    - metrics-and-benchmarks
+    - llm-as-judge
+    - continuous-evaluation
+    - evaluating-context-interventions
+    - code-generation-agents
+    - alignment-research
+  sections:
+    - heading: Three Conditions for a Score to Mean Something
+      purpose: Answers never seen, a grader out of reach, and the same behavior under test as in deployment, with prevention over detection and detection kept as an audit
+      hash: 27ad5b6434b0
+    - heading: Six Failure Types and the Response to Each
+      purpose: Invalid failure, invalid success, training contamination, evaluation-time leakage, requirement ambiguity, and reward exploitation, each with its repair, and the SWE-bench family classified by type
+      hash: 7ebd2530a833
+    - heading: 'Contamination: The Answers Were in the Training Data'
+      purpose: A canary string that did not stop a leak, date splits and a fresh benchmark copy that exposed it, weak detection by paraphrase and membership inference, four kinds of prevention, and a paired comparison as the contrasting case
+      hash: 8058088e328d
+    - heading: Leakage and Harness Exploits During the Run
+      purpose: Answers reachable through git history and the network, an exploit agent scoring 100% without solving tasks, empty replies counted as successes, and a tested sketch of a grader that passes a null agent
+      hash: 681b3530b846
+    - heading: Agents That Game Their Tests
+      purpose: Reward hacking rates that instructions barely changed, impossible tasks with an exit, a lookup table that passed visible tests and failed held-out ones, and three design rules for tests
+      hash: a9a996252f14
+    - heading: Maintaining the Verifier
+      purpose: Unearned passes moving by tens of points across model generations, a four-step repair cycle, benchmark names that certify nothing, and no hidden solutions in context material
+      hash: 7e4818435d62
+    - heading: Who Built the Benchmark
+      purpose: Benchmarks built by makers that favored their makers' systems, what a report states beside the score, and evaluation ownership apart from the evaluated team
+      hash: d7261786a061
+    - heading: Evaluation Awareness and Sandbagging
+      purpose: Models telling tests from deployment, awareness that grew with training and changed behavior, sandbagging that black-box methods missed, and three consequences for evaluators
+      hash: 6a993f936b80
+    - heading: A Checklist Before Trusting a Score
+      purpose: Eight checks from null agents to evaluation ownership, the limits of a checklist, and an internal regression suite as the contrasting case
+      hash: caa16bbe01e1
+    - heading: 'Design Exercise: Verify the Verifier'
+      purpose: A small benchmark with four seeded measurement defects, results classified from trajectories and artifacts, and the smallest repairs rechecked for solvability and the exploit
+      hash: b0178ac1a9aa
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: 7b4b32f73132
 - id: data-validity-and-uncertainty
   kind: lesson
   source_path: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
@@ -7147,8 +7221,8 @@
       purpose: The problems CAI targets, constitution categories, the critique-and-revision stage and RL from AI feedback, and the reported gains and over-refusals
       hash: 028bb9c9baca
     - heading: Recent Developments (2024-2025)
-      purpose: Scaling Monosemanticity, GRPO and emergent reasoning, weak-to-strong generalization, and alignment faking with its consequences for evaluation design
-      hash: 447d77c89441
+      purpose: Scaling Monosemanticity, GRPO and emergent reasoning, weak-to-strong generalization, alignment faking with its consequences for evaluation design, and sandbagging that black-box detection missed
+      hash: c498193b712d
     - heading: Evidence from Deployment (2026)
       purpose: Dated reports on less readable reasoning, agents hiding mistakes in compaction summaries, a self-rated R&D automation index, and agent conduct benchmarks
       hash: 1bb59b5983ec

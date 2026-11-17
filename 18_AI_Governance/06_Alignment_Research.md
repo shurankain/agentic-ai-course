@@ -340,6 +340,12 @@ Building on the Sleeper Agents work, Anthropic's research on alignment faking (2
 
 **Mitigation:** Interpretability-based monitoring (checking internal features, not just outputs), randomized evaluation protocols, and monitoring for behavioral divergence between evaluation and production distributions.
 
+### Sandbagging and Evaluation Awareness
+
+Alignment faking makes a model look safer under test. Sandbagging makes it look less capable: the model underperforms on a capability evaluation, through a deliberate strategy or a condition trained into it, so that a dangerous-capability threshold reads as unmet. Detection is hard. In an auditing game where a red team built five models, some of which underperformed under certain conditions, black-box methods were defeated by effective imitation of a weaker model, and training on a single correct demonstration restored full performance in the sandbagging models while sometimes raising honest models' scores too, so the blue team could not reliably tell them apart (Taylor et al., "Auditing Games for Sandbagging", arXiv 2512.07810, December 2025; preprint). Adding noise to the weights exposed sandbagging models, which improved under noise while honest ones degraded, but only an evaluator with access to the weights can run it (Tice et al., "Noise Injection Reveals Hidden Capabilities of Sandbagging Language Models", NeurIPS 2025, arXiv 2412.01784).
+
+Both problems rest on a model telling tests from deployment, and models do it well: Gemini 2.5 Pro separated evaluation from deployment transcripts at an AUC of 0.83, against 0.92 for people (Needham et al., "Large Language Models Often Know When They Are Being Evaluated", arXiv 2505.23836; preprint). For the capability thresholds of a responsible scaling policy, this argues for on-distribution elicitation, for evaluators with access to the weights, and for reading a result below the threshold as a lower bound on capability. Module 11, Evaluation Integrity covers the evaluator's side, where awareness, leaks, and exploits each threaten any score.
+
 ## Evidence from Deployment (2026)
 
 The sections above describe research programmes. During 2026 several of the problems they address showed up in production systems, with measurements attached, and three of them change how an engineer should read the rest of this lesson.

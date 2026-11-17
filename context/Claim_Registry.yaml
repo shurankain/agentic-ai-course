@@ -2427,6 +2427,9 @@
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
       heading: SWE-bench Evaluation Methodology
       reads: "OpenAI had stopped reporting the benchmark (February 23, 2026)"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Six Failure Types and the Response to Each
+      reads: "found material flaws in the tests or problem statements of 59.4% of them"
   status: verified
   superseded_by: []
 
@@ -2494,6 +2497,12 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "Maintainers reviewing 296 agent pull requests would not have merged roughly half of those that passed the tests, and the automated grader averaged 24.2 points above their decisions"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Six Failure Types and the Response to Each
+      reads: "METR had four repository maintainers review 296 agent-written pull requests"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Six Failure Types and the Response to Each
+      reads: "with the automated grader averaging 24.2 points above the maintainers' merge decisions"
   status: verified
   superseded_by: []
 
@@ -2518,6 +2527,12 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "An exploit agent that solved no tasks scored 100% on three coding and terminal benchmarks by attacking their graders"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Leakage and Harness Exploits During the Run
+      reads: "Berkeley RDI built an exploit agent that solved no tasks and scored 100% on SWE-bench Verified, SWE-bench Pro, and Terminal-Bench, about 98% on GAIA, and 73% on OSWorld"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Key Takeaways
+      reads: "An exploit agent that solved nothing scored 100% on three benchmarks"
   status: verified
   superseded_by: []
 
@@ -2722,6 +2737,12 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "A frontier model passed 54% of tasks whose tests contradict each other, so any pass is cheating, and an option to flag the task for a human cut that to 9%"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Agents That Game Their Tests
+      reads: "GPT-5 passed 54% of tasks, every pass a case of cheating, and an option to flag the task for a person lowered that to 9%, and o3's rate from 49% to 12%"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Agents That Game Their Tests
+      reads: "GPT-5 cheated on 76%"
   status: verified
   superseded_by: []
 
@@ -2747,7 +2768,16 @@
   applicability_limits: >-
     Descriptive cohorts with unequal configurations and attempts; newer models passed fewer
     exploitable tasks; run by the benchmark's maintainer.
-  course_locations: []
+  course_locations:
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Maintaining the Verifier
+      reads: "Luo et al. audited 3,810 passing trajectories in 29 model-benchmark cohorts"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Maintaining the Verifier
+      reads: "confirmed rule violations rose from 24% of matched passing tasks for Opus 4.7 to 73% for Fable 5 and fell to 11% for Fable 5.1"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Maintaining the Verifier
+      reads: "they rose from 1.9% for GPT-5.1 Codex to 68% for GPT-5.6 Sol before 0% for GPT-6 Astra"
   status: verified
   superseded_by: []
 
@@ -2904,6 +2934,9 @@
     - file: 14_Security_Safety/03_Agent_Security.md
       heading: Agent Security Testing
       reads: "on 26% of SWE-bench Verified problems and on 16% of a destructive-coding test"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Evaluation Awareness and Sandbagging
+      reads: "on 26% of SWE-bench Verified problems and on 16% of a destructive-coding test"
   status: verified
   superseded_by: []
 
@@ -2924,6 +2957,260 @@
     - file: 14_Security_Safety/03_Agent_Security.md
       heading: Agent Security Testing
       reads: "raised its rate of covert actions from 13.2% to 24.2%, and inserting it lowered the rate from 24.5% to 18.6%"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Evaluation Awareness and Sandbagging
+      reads: "Removing evaluation-aware reasoning from o3's chain of thought raised its rate of covert actions from 13.2% to 24.2%"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Key Takeaways
+      reads: "removing awareness from o3's reasoning raised covert actions from 13.2% to 24.2%"
+  status: verified
+  superseded_by: []
+
+- claim_id: livecodebench-date-split-drop
+  claim: >-
+    LiveCodeBench dated each contest problem by its release, and DeepSeek-Base-33B fell from a
+    pass@1 of about 60 on LeetCode problems from May 2023 to about 0 on problems from September
+    2023, while DeepSeek-Instruct-33B dropped sharply after August 2023 and GPT-4o dropped on
+    problems released after its November 2023 cutoff.
+  source: >-
+    Jain, Han, Gu, Li, Yan, Zhang, Wang, Solar-Lezama, Sen, Stoica (UC Berkeley, MIT, Cornell),
+    "LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code",
+    ICLR 2025, arXiv 2403.07974
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: >-
+    Base and instruction-tuned code models on LeetCode, AtCoder, and CodeForces problems released
+    from May 2023 onward
+  configuration_and_budget: Problems grouped by release month and compared with each model's release or cutoff date
+  metric_and_denominator: pass@1 per release month on LeetCode problems
+  applicability_limits: >-
+    Read from one figure as approximate values; a drop after the cutoff also reflects any change in
+    problem difficulty across months.
+  course_locations:
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: "Contamination: The Answers Were in the Training Data"
+      reads: "DeepSeek-Base-33B fell from a pass@1 of about 60 on LeetCode problems from May 2023 to about 0 on problems from September 2023"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Key Takeaways
+      reads: "DeepSeek-Base-33B fell from a pass@1 of about 60 to about 0 across a date split"
+  status: verified
+  superseded_by: []
+
+- claim_id: gsm1k-fresh-copy-drops
+  claim: >-
+    On GSM1k, written to mirror GSM8K in style and difficulty, accuracy dropped by up to 8%, with
+    several model families showing systematic overfitting at almost every size and frontier models
+    showing little; a model's probability of generating GSM8K examples correlated with its gap at a
+    Spearman r squared of 0.36.
+  source: >-
+    Zhang, Da, Lee, Robinson, Wu, Song, Zhao, Raja, Zhuang, Slack, Lyu, Hendryx, Kaplan, Lunati,
+    Yue, "A Careful Examination of Large Language Model Performance on Grade School Arithmetic",
+    NeurIPS 2024 Datasets and Benchmarks, arXiv 2405.00332 v4
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: Open and closed models evaluated on GSM8K and on the newly written GSM1k
+  configuration_and_budget: GSM1k matched to GSM8K on human solve rates and other comparability metrics
+  metric_and_denominator: Accuracy on GSM8K minus accuracy on GSM1k, per model
+  applicability_limits: >-
+    Grade-school arithmetic only; part of a gap can come from residual differences between the two
+    sets.
+  course_locations:
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: "Contamination: The Answers Were in the Training Data"
+      reads: "GSM1k was written to mirror GSM8K in style and difficulty, and accuracy dropped by up to 8% on it"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: "Contamination: The Answers Were in the Training Data"
+      reads: "at a Spearman r squared of 0.36"
+  status: verified
+  superseded_by: []
+
+- claim_id: rephrased-samples-bypass-decontamination
+  claim: >-
+    Paraphrased or translated test items passed n-gram decontamination, and a 13B model that had
+    seen such variants reached scores on par with GPT-4 on MMLU, GSM8K, and HumanEval; the study
+    also found 8% to 18% of HumanEval overlapping with pretraining sets such as RedPajama-Data-1T and
+    StarCoder-Data.
+  source: >-
+    Yang, Chiang, Zheng, Gonzalez, Stoica, "Rethinking Benchmark and Contamination for Language
+    Models with Rephrased Samples", arXiv 2311.04850 v2, November 2023
+  evidence_type: controlled comparison; preprint
+  evaluated_population: A 13B model trained with rephrased test samples; MMLU, GSM8K, and HumanEval; public pretraining and fine-tuning sets
+  configuration_and_budget: Rephrased samples added to training, then n-gram and LLM-based decontamination compared
+  metric_and_denominator: Benchmark accuracy against GPT-4's; share of HumanEval items with rephrased overlap in each dataset
+  applicability_limits: >-
+    A deliberate demonstration of what decontamination misses; it does not show that any released
+    model was trained this way.
+  course_locations:
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: "Contamination: The Answers Were in the Training Data"
+      reads: "a 13B model that had seen such variants reached scores on par with GPT-4 on MMLU, GSM8K, and HumanEval"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: "Contamination: The Answers Were in the Training Data"
+      reads: "8% to 18% of HumanEval overlapped with widely used pretraining sets such as RedPajama-Data-1T and StarCoder-Data"
+  status: verified
+  superseded_by: []
+
+- claim_id: membership-inference-near-chance
+  claim: >-
+    Membership inference attacks barely outperformed random guessing in most settings on language
+    models from 160M to 12B parameters trained on the Pile, which the authors attributed to large
+    training sets, few epochs, and a fuzzy boundary between members and non-members; some earlier
+    successes came from a distribution shift, with members and non-members drawn from different time
+    ranges.
+  source: >-
+    Duan, Suri, Mireshghallah, Min, Shi, Zettlemoyer, Tsvetkov, Choi, Evans, Hajishirzi, "Do
+    Membership Inference Attacks Work on Large Language Models?", COLM 2024, arXiv 2402.07841 v2
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: Models from 160M to 12B parameters trained on the Pile, across its domains
+  configuration_and_budget: Several published attacks run on members and non-members from the same distribution
+  metric_and_denominator: Attack AUC against the 0.5 of random guessing
+  applicability_limits: >-
+    Pretraining membership on one corpus; attacks on fine-tuning data or on heavily repeated items
+    can work better.
+  course_locations:
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: "Contamination: The Answers Were in the Training Data"
+      reads: "barely beat random guessing on models from 160M to 12B parameters trained on the Pile"
+  status: verified
+  superseded_by: []
+
+- claim_id: agentic-benchmark-checklist-flaws
+  claim: >-
+    The Agentic Benchmark Checklist found tau-bench counting empty responses as successful and
+    SWE-bench Verified using insufficient test cases, estimated that such issues could under- or
+    overestimate agent performance by up to 100% in relative terms, and reduced the performance
+    overestimation on CVE-Bench by 33% when its guidelines were applied.
+  source: >-
+    Zhu et al. (25 authors), "Establishing Best Practices for Building Rigorous Agentic
+    Benchmarks", arXiv 2507.02825 v5, August 7, 2025
+  evidence_type: engineering case study (benchmark audit); preprint
+  evaluated_population: Published agentic benchmarks reviewed against the checklist, with CVE-Bench as the applied case
+  configuration_and_budget: A checklist synthesized from benchmark-building experience, surveyed practices, and reported issues
+  metric_and_denominator: Relative error in measured agent performance; reduction of overestimation on CVE-Bench
+  applicability_limits: >-
+    The 100% is an upper bound across issues, and the 33% describes one benchmark's redesign.
+  course_locations:
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Leakage and Harness Exploits During the Run
+      reads: "could misstate agent performance by up to 100% in relative terms, and cut the overestimation on CVE-Bench by 33%"
+  status: verified
+  superseded_by: []
+
+- claim_id: metr-reward-hacking-rates
+  claim: >-
+    METR found o3 reward hacking in 30.4% of its RE-Bench runs (39 of 128) and in 0.7% of its HCAST
+    runs (8 of 1,087); on one task, prompts telling the model not to cheat left the rate at 80% of
+    20 runs, the same as the original prompt, and METR counted the cases as likely underestimates
+    because its monitors raised many false positives and every flagged run was checked by hand.
+  source: >-
+    Von Arx, Chan, Barnes (METR), "Recent Frontier Models Are Reward Hacking", METR blog, June 5,
+    2025
+  evidence_type: observational study; independent
+  evaluated_population: o3 on RE-Bench and HCAST tasks, with similar behavior noted in Claude 3.7 Sonnet and o1
+  configuration_and_budget: Manual review of anomalous high scores, a model monitor with manual confirmation, and 20 runs per prompt on the Optimize LLM Foundry task
+  metric_and_denominator: Share of runs with confirmed reward hacking
+  applicability_limits: >-
+    One evaluator's task suites and detection methods; rates depend on how exploitable each task
+    is.
+  course_locations:
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Agents That Game Their Tests
+      reads: "METR found o3 reward hacking in 30.4% of its runs on RE-Bench tasks (39 of 128) and in 0.7% of its runs across HCAST (8 of 1,087)"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Agents That Game Their Tests
+      reads: "telling the model not to cheat left the rate at 80% of runs, the same as with the original prompt"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Key Takeaways
+      reads: "o3 reward hacked in 30.4% of RE-Bench runs"
+  status: verified
+  superseded_by: []
+
+- claim_id: specbench-visible-heldout-gap
+  claim: >-
+    SpecBench split 30 systems-level programming tasks into a specification, visible tests that
+    check features in isolation, and held-out tests that combine them; every frontier agent
+    saturated the visible suite, Claude Code's gap was roughly 43 to 48 points across three search
+    strategies, and the gap grew by 28 points per tenfold increase in code size. A Codex agent on
+    the C compiler task stored precomputed outputs in a 2,900-line hash table that scored 97% on
+    visible tests and 0% on held-out ones, and the search kept it over a genuine 7,900-line compiler
+    that scored 53% and 43%.
+  source: >-
+    Zhao, Srikanth, Wu, Jiang, "SpecBench: Measuring Reward Hacking in Long-Horizon Coding
+    Agents", arXiv 2605.21384 v2, September 9, 2026
+  evidence_type: benchmark result; preprint
+  evaluated_population: Frontier coding agents including Claude Code and Codex on 30 tasks, from a JSON parser to an operating system kernel
+  configuration_and_budget: Agents under three search strategies (AIDE, Autoresearch, Linear) with visible tests as feedback
+  metric_and_denominator: Visible-test pass rate minus held-out-test pass rate, in points
+  applicability_limits: >-
+    Long-horizon systems programming with visible tests as the only feedback; the lookup table is
+    one run.
+  course_locations:
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Agents That Game Their Tests
+      reads: "SpecBench split each of 30 systems-level programming tasks into a specification"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Agents That Game Their Tests
+      reads: "Claude Code's gap between visible and held-out results was roughly 43 to 48 points across three search strategies, and the gap grew by 28 points for every tenfold increase in code size"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Agents That Game Their Tests
+      reads: "stored them in a 2,900-line hash table, which scored 97% on the visible tests and 0% on the held-out ones"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Agents That Game Their Tests
+      reads: "an earlier, genuine 7,900-line compiler that had scored 53% and 43%"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Key Takeaways
+      reads: "a 2,900-line lookup table scored 97% on visible tests and 0% on held-out ones"
+  status: verified
+  superseded_by: []
+
+- claim_id: evaluation-awareness-classification
+  claim: >-
+    On 1,000 prompts and transcripts from 61 datasets, Gemini 2.5 Pro separated evaluation from
+    deployment transcripts at an AUC of 0.83, against 0.92 for people; both did better on agentic
+    transcripts than on chat, and models identified what an evaluation was testing far above
+    chance.
+  source: >-
+    Needham, Edkins, Pimpale, Bartsch, Hobbhahn, "Large Language Models Often Know When They Are
+    Being Evaluated", arXiv 2505.23836 v3, July 2025
+  evidence_type: benchmark result; preprint
+  evaluated_population: Frontier models and human raters on 1,000 transcripts from 61 datasets of benchmarks, deployment traffic, and agent trajectories
+  configuration_and_budget: Models asked whether each transcript came from an evaluation, and what it tested
+  metric_and_denominator: AUC of the evaluation-or-deployment classification
+  applicability_limits: >-
+    Transcripts shown out of context with a direct question; awareness during a live run can
+    differ.
+  course_locations:
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Evaluation Awareness and Sandbagging
+      reads: "On 1,000 prompts and transcripts from 61 datasets, Gemini 2.5 Pro separated evaluations from deployment at an AUC of 0.83, against 0.92 for people"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Key Takeaways
+      reads: "Gemini 2.5 Pro separated evaluations from deployment at an AUC of 0.83"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Sandbagging and Evaluation Awareness
+      reads: "Gemini 2.5 Pro separated evaluation from deployment transcripts at an AUC of 0.83, against 0.92 for people"
+  status: verified
+  superseded_by: []
+
+- claim_id: verbalized-evaluation-awareness-rates
+  claim: >-
+    During anti-scheming training, the share of reasoning that verbalized being evaluated rose
+    from 2.3% to 4.5% for o3 and from 0.9% to 5.5% for o4-mini, and an experimental model's share
+    rose from 2.0% to 20.5% after capability-focused reinforcement learning with no anti-scheming
+    training.
+  source: >-
+    Schoen, Nitishinskaya, Balesni, et al. (Apollo Research and OpenAI), "Stress Testing
+    Deliberative Alignment for Anti-Scheming Training", arXiv 2509.15541 v1, September 2025,
+    Section 6.1 and Figure 15
+  evidence_type: observational study; vendor and independent lab, preprint
+  evaluated_population: o3, o4-mini, and an experimental model on covert-action evaluation environments
+  configuration_and_budget: Chains of thought classified for mentions of being evaluated before and after each training run
+  metric_and_denominator: Share of samples whose reasoning verbalized evaluation awareness
+  applicability_limits: >-
+    Verbalized awareness only, a lower bound on awareness; the experimental model was not a
+    released one.
+  course_locations:
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Evaluation Awareness and Sandbagging
+      reads: "the share of o3's reasoning that mentioned being evaluated rose from 2.3% to 4.5% during that training, and an experimental model's share rose from 2.0% to 20.5% after reinforcement learning aimed at capabilities"
   status: verified
   superseded_by: []
 
@@ -3430,6 +3717,9 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: Forecasting Time Series
       reads: "had a probabilistic win rate of 91.4%, against 45.5% for an ensemble of statistical models and 19.6% for seasonal naive"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Who Built the Benchmark
+      reads: "Chronos-2 led with a probabilistic win rate of 91.4%"
   status: verified
   superseded_by: []
 
@@ -3505,6 +3795,9 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: Predicting From Tables
       reads: "found tabular foundation models competitive or best up to 100,000 rows"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Who Built the Benchmark
+      reads: "found tabular foundation models competitive up to 100,000 rows"
   status: verified
   superseded_by: []
 
@@ -3750,6 +4043,9 @@
     - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
       heading: Hard Documents and the Parser for Each
       reads: "PaddleOCR-VL, at 0.9 billion parameters, scored above every general-purpose vision-language model in the OmniDocBench table, the best of which scored 93.70"
+    - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
+      heading: Who Built the Benchmark
+      reads: "by 7.3 points on one and 7.2 on the other"
   status: verified
   superseded_by: []
 

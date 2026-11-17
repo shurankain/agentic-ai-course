@@ -137,6 +137,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [LLM as Judge](11_Evaluation_Testing/03_LLM_as_Judge.md): G-Eval, position bias, calibration and validation, Cohen's kappa, null model
 - [Continuous Evaluation](11_Evaluation_Testing/04_Continuous_Evaluation.md): A/B testing, regression detection, agent eval suite, fault injection, completion under policy
 - [RAG Evaluation](11_Evaluation_Testing/05_RAG_Evaluation.md): BEIR, FreshStack, RAGAS, evaluation without ground truth
+- [Evaluation Integrity](11_Evaluation_Testing/06_Evaluation_Integrity.md): contamination, evaluation-time leakage, reward hacking, verifier, sandbagging
 - [Data Validity and Uncertainty](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md): leakage, selective labels, behavioral signals, label noise, calibration
 - [Evaluating Context Interventions](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md): context intervention, AGENTS.md, skill, noise band, inappropriate activation
 

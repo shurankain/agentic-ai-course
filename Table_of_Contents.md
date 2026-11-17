@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 126 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 127 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -1173,6 +1173,20 @@
 - Evaluation without ground truth: LLM-as-Judge, user feedback signals, comparative evaluation
 - Practical approaches: claim-level faithfulness, BEIR runs, a production evaluator, scenario tests
 
+### 11.6 [Evaluation Integrity](11_Evaluation_Testing/06_Evaluation_Integrity.md)
+- Three conditions for a score to mean something, and prevention over detection
+- Six failure types and the response to each, with the SWE-bench family as the case
+- Contamination: canary strings, date splits, fresh copies of a benchmark, and why detection after the fact is weak
+  - Prevention through post-cutoff, refreshed, private, and in-house task sets, with their limits
+- Leakage and harness exploits during the run: git history, an exploit agent, empty replies counted as successes
+  - A tested sketch of a grader that passes a null agent
+- Agents that game their tests: reward hacking rates, impossible tasks with an exit, visible against held-out tests
+- Maintaining the verifier: unearned passes across model generations, a four-step repair cycle, versions and names
+- Who built the benchmark: benchmarks made by makers, and evaluation ownership
+- Evaluation awareness and sandbagging
+- A checklist before trusting a score, with its limits
+- Design exercise: verify the verifier
+
 ### 11.7 [Data Validity and Uncertainty](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md)
 - The data contract and six review questions for labels
 - Leakage and splits: group and chronological, and the failure each prevents
@@ -1818,6 +1832,7 @@
   - SL-CAI: supervised learning from constitutional critique and revision
   - RLAIF: RL from AI Feedback
   - Constitution structure and principles
+- Recent developments (2024-2025): Scaling Monosemanticity, GRPO, weak-to-strong generalization, alignment faking, and sandbagging with evaluation awareness
 - Current Open Problems
   - Deceptive alignment
   - Mesa-optimization
@@ -2160,7 +2175,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 08. Structured Outputs | 3 |
 | 09. Conversational AI | 3 |
 | 10. Fine-Tuning | 10 |
-| 11. Evaluation & Testing | 7 |
+| 11. Evaluation & Testing | 8 |
 | 12. Observability | 4 |
 | 13. Deployment | 4 |
 | 14. Security & Safety | 6 |
@@ -2171,6 +2186,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **126 files** |
+| **Total** | **127 files** |
 
 ---
