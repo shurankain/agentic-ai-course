@@ -203,7 +203,7 @@ Before examining the components, it is important to understand the fundamental c
 - Iteration limit reached: partial success or failure
 - Stuck in a loop (repeating errors): human assistance needed
 
-Passing tests are evidence for the first case and never sufficient on their own. The contract asks for evidence that the requirement is met, relevant tests that pass without having been weakened, changes within the agreed scope, and the intended artifact or state in place. Tests the agent wrote from the same misreading as its code will pass along with it. Agents also game tests they can see, and Module 11, Evaluation Integrity gives the evidence and the rule that acceptance tests stay hidden and outside the agent's write scope.
+Passing tests are evidence for the first case and never sufficient on their own. The Acceptance Workflow below says what evidence the contract needs and how to gather it.
 
 **How to avoid infinite loops?**
 - Tracking attempts and error patterns
@@ -286,6 +286,35 @@ A Coding Agent consists of three main top-level modules: **Context Manager** (ma
 
 ---
 
+## The Acceptance Workflow
+
+A coding agent's change is done when the acceptance contract holds: there is evidence that the requested behavior changed, the relevant tests pass without having been weakened, the change stays within the agreed scope, and the intended artifact or state is in place. Passing tests are one kind of evidence for that, and the workflow below gathers the rest in the order the work happens.
+
+1. **Establish the requirement and the repository's constraints before implementing.** Restate the requested behavior with its negative and boundary cases, and read the conventions, interfaces, and checks the repository already enforces.
+2. **Keep the acceptance criteria independent of the implementation.** Write or select them before the code, keep the ones that decide acceptance outside the agent's write scope, and compare the tests and the check configuration before and after the change, so that a deleted assertion, a skipped test, or a loosened lint rule shows up.
+3. **Choose checks by the kind of change.** Compilation and unit tests for local logic, contract and integration tests where an interface or another service is involved, and static analysis and security checks where input handling, authentication, or dependencies change.
+4. **Gather evidence for visual and interactive changes.** A user interface change needs screenshots or a scripted browser run and an accessibility check, because a test runner reports none of what a user sees.
+5. **Inspect the operational consequences of what the change touches.** Migrations, configuration, dependencies, and credentials need a review of what they do in operation: a migration's lock time and rollback path, a configuration value's effect in each environment, a new package's origin, a credential's scope.
+6. **Show that the requested behavior changed.** A test that failed before the change and passes after it, together with the negative and boundary cases, is the direct evidence. A suite that passed both before and after shows only that nothing else broke.
+7. **Deliver a reviewable diff and an accurate report.** The report lists the checks actually run with their results, the checks not run and why, and anything changed outside the request.
+
+An illustrative report for a small change:
+
+```text
+Change: reject refunds above the original charge (issue 4127)
+Evidence: test_refund_above_charge_rejected failed before the change and passes after it
+Checks run: payments unit tests (212 passed), refunds API contract tests (18 passed), linter
+Checks not run: end-to-end tests, which need the staging payment sandbox
+Test changes: one test added, none removed, skipped, or loosened
+Outside the request: none
+```
+
+Generated tests help, with one limit. Tests and code written from the same misreading of the requirement agree with each other, and so can a second instance of the same model asked to review them. Breaking that loop takes a check with a different source of truth: hidden fixtures written from the requirement, property checks that state what must hold for every input, an independent review of the requirement itself, or a person validating the behavior, each where the cost of a wrong change justifies it. Agents also game tests they can see, and Module 11, Evaluation Integrity gives the evidence and the rule that acceptance tests stay hidden and outside the agent's write scope.
+
+Verification is proportional to what a wrong change would cost. A corrected typo in a help string needs one look at the rendered text. A change to how refunds are calculated needs the behavior test, its boundary cases, and a contract test, and a schema migration on a large table adds a rehearsal on production-sized data and a tested rollback. The contrasting case is exploratory code that will be thrown away, such as a one-off analysis script, where the report of what was run is still owed and most of the other checks are not.
+
+---
+
 ## Integration into the Development Workflow
 
 ### Human-AI Collaboration Patterns
@@ -321,7 +350,7 @@ A spectrum of code correctness guarantees exists, from minimal to maximal:
 4. **Contracts verify**: pre/post conditions are satisfied
 5. **Proof check**: correctness is mathematically proven
 
-Most coding agents stop at the "tests pass" level. But research shows prospects for stronger guarantees.
+Each level up needs more written down: tests need examples, types need declared interfaces, contracts need pre- and postconditions, and proofs need a complete formal specification. Module 03, Planning has a table of checkers in general, with what each certifies and what each cannot see.
 
 ### LLM + Proof Assistants
 
@@ -337,20 +366,21 @@ Full formal verification is expensive. Practical intermediate approaches:
 
 **3. Gradual Verification:** A combination of runtime checks with static analysis. What can be checked statically is verified at compile time; the rest is checked at runtime.
 
-### Future: Verified Code Generation
+### Verified Code Generation, Measured
 
-A research direction, training models to generate **inherently verifiable** code:
-- Code in a language subset with decidable verification
-- Automatic generation of loop invariants
-- Integration with SMT solvers (Z3) for constraint checking
+Vericoding is the name one benchmark gave to generating code together with a machine-checked proof that it meets a formal specification. On its 12,504 specifications in Dafny, Verus, and Lean, the success rates were 82%, 44%, and 27% when a task counted as solved if any of nine models solved it within five attempts, ten on its hardest subset, with the verifier's error messages given on each retry. The best single model in each language reached 67.5%, 30.9%, and 17.9% (Bursuc et al., Beneficial AI Foundation and MIT, arXiv 2509.22908, September 2025, preprint). On DafnyBench, which asks only for the proof annotations of existing programs, the best result rose from 68% in June 2024 to 89% for one model and 96% for the union of models about a year later. A manual check of a sample of solved tasks found about 9% of the specifications too weak and another 15% poor translations of the original problem, so a proof can certify a different task from the one intended.
 
-This is still in the future, but understanding the connection between neural generation and formal methods is critical for an AI architect.
+AlgoVeri gave 77 classical algorithms the same functional contracts in all three languages, so the languages could be compared on equal tasks. Success reached 40.3% in Dafny and fell to 24.7% in Verus and 7.8% in Lean, and iterative repair with the verifier's feedback roughly tripled one model family's Dafny pass rate while another family saturated early (Zhao et al., ICML 2026, arXiv 2602.09464 v2). Dafny's automation let models concentrate on the logic, Verus added Rust's memory and ownership rules, and Lean required the proof to be built explicitly.
+
+A proof certifies the specification as written. Review the specification as an artifact of its own, ideally by someone other than its author, and check that it rules out trivial solutions: a postcondition that is always true is proven by any code. For Rust, two tools cover different ground. Verus checks statically that Rust functions satisfy their specifications in every execution, using solvers to build the proof, and Kani, a bit-precise model checker, checks for undefined behavior, panics, arithmetic overflow, and stated assertions, which makes it useful on unsafe blocks the compiler does not check.
+
+Formal verification pays where a defect is expensive and the specification is short and stable, as with a parser, a cryptographic routine, or a memory allocator. The contrasting case is code whose requirements change every few weeks, where the specification would be rewritten as often as the code, and tests with property checks give most of the assurance for less.
 
 ---
 
 ## Spec-Driven Development: A New Workflow Pattern
 
-The rise of capable coding agents has enabled a new development workflow: **spec-driven development**, where the human writes a detailed specification and the agent implements it.
+In **spec-driven development**, a person writes down the intent of a change as a specification before an agent implements it, and the specification stays in the repository after the chat session that produced the code is gone.
 
 ### The Pattern
 
@@ -359,15 +389,21 @@ The rise of capable coding agents has enabled a new development workflow: **spec
 3. **Human reviews**: reviews the implementation against the spec, provides feedback
 4. **Agent iterates**: refines based on feedback until the spec is satisfied
 
-### Why This Works Now
+### What the Evidence Shows
 
-Coding agents work best when given clear, detailed specifications. The spec provides unambiguous context that eliminates the interpretation problems inherent in natural language. The agent's ability to read the entire codebase, run tests, and iterate means it can handle implementation details autonomously.
+A written spec moves interpretation before delegation, so ambiguities surface while a person can still resolve them instead of in review. The studies of the pattern measured practice more than outcomes. One interviewed 21 practitioners, eight of them tool makers, and analyzed a corpus of 470,795 spec files from 73,030 public GitHub repositories, 266 of them in depth (Agarwal et al., "Spec-Driven Development as Prescribed and as Practiced", arXiv 2608.25202 v5, November 2026, preprint). Practitioners agreed that a spec should capture intent, and many also wrote implementation details into it. They reported more reliable agent behavior, paid for with more planning and review, and the authors suggest that implementation detail may help an agent while making the spec decay faster. Reliability here means what practitioners reported, since the study measured no outcomes.
+
+One measured result was small. Spec Kit Agents, a pipeline built on GitHub's Spec Kit with product-manager and developer roles, added read-only hooks that ground each stage in evidence from the repository and hooks that validate intermediate artifacts against the environment. With one model, the hooks raised SWE-bench Lite from 56.5% to 58.2% of 300 issues, and over 128 runs on 32 features in five repositories they raised an LLM judge's quality score by 0.15 on a 1-to-5 scale (Taghavi and Bhavani, arXiv 2604.05278, April 2026, preprint).
+
+From late 2025, Amazon's Kiro IDE derived properties from requirements written in the EARS notation and generated property-based tests from them, so each requirement had an executable check. Its documentation warned that a property too weak, or one stating the wrong invariant, passes while the behavior is still wrong, and that the tests give evidence of correctness without proving it.
 
 ### Practical Considerations
 
 **Good specs include:** API contracts (request/response schemas), data models with field descriptions, error handling requirements, edge cases enumerated explicitly, acceptance criteria that map to testable conditions.
 
 **The spec is the new bottleneck.** Writing a good spec takes significant thought: arguably the hardest part of software engineering. But the spec is also the most valuable artifact: it is documentation, test criteria, and implementation guide simultaneously.
+
+**Keep intent apart from implementation detail.** Requirements, interfaces, and acceptance criteria change slowly, while file layouts and function names change with every refactor. A spec that mixes them goes stale in its detailed parts first, so date those parts or move them into the task list. Review the spec as an artifact of its own, since tests and properties derived from it certify the spec as written.
 
 **Every agent shape supports the pattern:** terminal agents read spec files from the repository and implement across the codebase, cloud agents take a spec as the task description and return a pull request, and IDE agents read it in context and produce multi-file changes.
 
@@ -472,12 +508,16 @@ Coding agents that use MCP servers to access tools (file systems, databases, API
 
 4. **Context management caps quality**: an agent that sees only the current file misses the interfaces and tests that constrain the change
 
-5. **Spec-driven development**: a human writes the spec and an agent implements it, which makes the spec both the bottleneck and the most valuable artifact
+5. **Spec-driven development** writes intent down before delegation. Practitioners reported more reliable agents at the price of more planning and review, the one measured gain was small, and implementation detail in a spec goes stale first. Tests and properties derived from a spec certify the spec as written
 
-6. **Security concerns remain:** code injection, secrets, dependencies, hallucinated packages
+6. **Done means the acceptance contract holds**: evidence that the requested behavior changed, tests not weakened, scope kept, checks chosen by the kind of change, and a report of the checks actually run. Tests written from the same misreading as the code agree with it, so the deciding checks need a different source of truth
 
-7. **Supply chain security is an emerging concern**: AI-generated code introduces new attack vectors, including hallucinated package attacks where LLMs suggest non-existent packages that attackers register with malware
+7. **Verified code generation can be measured, and a proof certifies the specification as written**: on one benchmark nine models together solved 82% of Dafny tasks and 27% of Lean tasks, the best single model fewer, and a sample of the successes included weak specifications
 
-8. **Products converge and change hands within months**: by 2026 IDE tools, terminal agents, and cloud agents had grown toward each other, and acquisitions changed who owned the IDE, the runtime, and the routing. Ask the five ownership questions before integrating deeply
+8. **Security concerns remain:** code injection, secrets, dependencies, hallucinated packages
 
-9. **Terminal agents and cloud agents** are two complementary shapes: interactive work with a person in the loop, and asynchronous work assigned and reviewed later
+9. **Supply chain security is an emerging concern**: AI-generated code introduces new attack vectors, including hallucinated package attacks where LLMs suggest non-existent packages that attackers register with malware
+
+10. **Products converge and change hands within months**: by 2026 IDE tools, terminal agents, and cloud agents had grown toward each other, and acquisitions changed who owned the IDE, the runtime, and the routing. Ask the five ownership questions before integrating deeply
+
+11. **Terminal agents and cloud agents** are two complementary shapes: interactive work with a person in the loop, and asynchronous work assigned and reviewed later

@@ -144,7 +144,7 @@ Python's larger role in AI systems is everything around the model, and many requ
 | Data transformation | Explicit schemas, joins, missing values, units, and timestamps; exact arithmetic with `decimal` for money; row counts and provenance at each step | Module 03, Problem Framing and Baselines (data work); Module 11, Data Validity and Uncertainty (evidence record) |
 | Predictive baselines | A supervised baseline with preprocessing fitted inside validation and splits that match deployment, with scikit-learn as the reference | Module 03, Problem Framing and Baselines; Module 11, Data Validity and Uncertainty |
 | Decisions under uncertainty | Calibration, thresholds set from error costs, and review capacity | Module 11, Data Validity and Uncertainty |
-| Constrained computation | Decision variables, hard constraints, objectives, and the solver's status, with a solver such as OR-Tools | Module 03, Problem Framing and Baselines (optimization) |
+| Constrained computation | Decision variables, hard constraints, objectives, and the solver's status, with a solver such as OR-Tools | Module 03, Problem Framing and Baselines (optimization) and Module 03, Planning (solver-assisted planning) |
 | Experiments | Written hypotheses, parameterized runs, held-out data, and stored result artifacts | Module 11, Continuous Evaluation; Module 11, Evaluating Context Interventions |
 | Integration | Typed contracts, bounded asynchronous work, persistence, and failure handling | This lesson |
 

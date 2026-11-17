@@ -1200,6 +1200,12 @@
     - file: 02_Prompt_Engineering/04_Prompt_Optimization.md
       heading: When Self-Critique Works
       reads: "self-critique lowered accuracy on graph coloring from 16% to 2% and raised Blocksworld planning from 40% to 55%, while a sound external verifier raised the same tasks to 34% to 38% and 60% to 87%"
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: Plan Validation and Optimization
+      reads: "self-critique lowered accuracy on graph coloring from 16% to 2% and on Mystery Blocksworld from 4% to 0%, and raised it on Blocksworld from 40% to 55%"
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: Plan Validation and Optimization
+      reads: "A sound external verifier raised graph coloring to between 34% and 38% and Blocksworld to between 60% and 87%"
   status: verified
   superseded_by: []
 
@@ -1213,13 +1219,19 @@
     2511.09378 v2, May 15, 2026
   evidence_type: benchmark result; independent, preprint
   evaluated_population: Seven LLMs and three classical planners on 8 domains of 45 tasks, standard and obfuscated
-  configuration_and_budget: One attempt per task; planners given 30 minutes and 8 GiB per task
+  configuration_and_budget: One attempt per task; planners given 30 minutes, one CPU core, and 8 GiB per task
   metric_and_denominator: Tasks solved out of 360, where solved means VAL accepts the plan
   applicability_limits: >-
     Satisficing planning only; plan cost and optimal, temporal, and numeric planning were not
     tested, and energy was not measured; two authors co-developed a baseline planner; the model
     often recognized the domain in obfuscated tasks.
-  course_locations: []
+  course_locations:
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: Plan Validation and Optimization
+      reads: "On 360 new tasks in eight domains from the learning track of the 2023 International Planning Competition, with VAL checking every plan, Gemini 3.1 Pro solved 245 against 234 for the best planner tested, and 231 when the domains' names were obfuscated"
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: Plan Validation and Optimization
+      reads: "The planners ran on one CPU core with 8 GiB of memory"
   status: verified
   superseded_by: []
 
@@ -1245,6 +1257,9 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "were 94.4% solvable and 24.8% equivalent to the ground truth"
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: Formalize, Then Solve
+      reads: "were 96.1% parseable and 94.4% solvable, and 24.8% were equivalent to the intended problem"
   status: verified
   superseded_by: []
 
@@ -1304,6 +1319,9 @@
     - file: GLOSSARY.md
       heading: Glossary
       reads: "OR-Tools CP-SAT distinguishes OPTIMAL, FEASIBLE, INFEASIBLE, MODEL_INVALID, and UNKNOWN"
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: The Solver's Status Is Part of the Answer
+      reads: "UNKNOWN means a limit stopped the search before it found a solution or proved that none exists"
   status: verified
   superseded_by: []
 
@@ -1337,6 +1355,231 @@
     - file: 04_Multi_Agent_Systems/05_MAS_Consensus_and_Reliability.md
       heading: Failure Evidence Across Frameworks and Configurations
       reads: "raised ChatDev's success on 32 programming tasks from 25.0% to 40.6%"
+  status: verified
+  superseded_by: []
+
+- claim_id: planbench-o1-preview-plan-validity
+  claim: >-
+    In September 2024, prompted zero-shot on PlanBench, OpenAI's o1-preview produced valid plans
+    for 97.8% of 600 Blocksworld problems, 52.8% of 600 Mystery Blocksworld problems with
+    disguised names, and 23.63% of 110 larger Blocksworld problems needing 20 to 40 steps. Given
+    100 Blocksworld problems altered to have no solution, it identified 27% as unsolvable and
+    returned a full plan for 54%. Per 100 problems it cost $42.12 against $1.80 for GPT-4, about
+    23 times as much, while Fast Downward solved all 600 standard problems in 0.265 seconds each
+    on average.
+  source: >-
+    Valmeekam, Stechly, Kambhampati (Arizona State), "LLMs Still Can't Plan; Can LRMs? A
+    Preliminary Evaluation of OpenAI's o1 on PlanBench", arXiv 2409.13373 v1, September 20, 2024
+  evidence_type: benchmark result; independent, preprint
+  evaluated_population: o1-preview and o1-mini against earlier models on PlanBench Blocksworld and Mystery Blocksworld, with Fast Downward as the classical reference
+  configuration_and_budget: Zero-shot prompts; costs at the API prices of September 2024; Fast Downward on the same 600 standard problems
+  metric_and_denominator: Share of problems with a plan the validator accepted, out of 600, 110, or 100 problems
+  applicability_limits: >-
+    Blocksworld variants only, run by the benchmark's authors, who also proposed the LLM-Modulo
+    alternative; preview models of one vendor; costs depend on the prices of the time.
+  course_locations:
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: LLM as a General-Purpose Planner
+      reads: "produced valid plans for 97.8% of the standard problems, 52.8% of the disguised ones, and 23.6% of 110 larger problems that needed 20 to 40 steps"
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: LLM as a General-Purpose Planner
+      reads: "Given 100 Blocksworld problems altered so that no plan existed, it said so for 27% and returned a full plan, necessarily wrong, for 54%"
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: LLM as a General-Purpose Planner
+      reads: "Per problem it cost about 23 times as much as GPT-4 in the same study, while Fast Downward, a classical planner, solved all 600 standard problems in 0.265 seconds each on average"
+  status: verified
+  superseded_by: []
+
+- claim_id: llm-modulo-travel-planning
+  claim: >-
+    On the 180 validation queries of TravelPlanning in sole-planning mode, an LLM-Modulo planner
+    with format, hard-constraint, and commonsense critics raised GPT-4-Turbo's final pass rate
+    from 4.4% to 20.6%, 4.6 times the baseline, and GPT-3.5-Turbo's from 0% to 5%.
+  source: >-
+    Gundawar, Verma, Guan, Valmeekam, Bhambri, Kambhampati (Arizona State), "Robust Planning with
+    LLM-Modulo Framework: Case Study in Travel Planning", arXiv 2405.20625 v1, May 31, 2024,
+    workshop paper
+  evidence_type: controlled comparison; preprint by the framework's authors
+  evaluated_population: GPT-4-Turbo and GPT-3.5-Turbo on the TravelPlanning validation set, against direct, chain-of-thought, ReAct, and Reflexion baselines
+  configuration_and_budget: >-
+    Sole-planning mode, with the reference information supplied in the prompt; up to 10
+    iterations of backprompting; critics built from the benchmark's hard and commonsense
+    constraints, plus a format critic
+  metric_and_denominator: Final pass rate, the share of 180 queries whose plan satisfied every hard and commonsense constraint
+  applicability_limits: >-
+    The critics reused the benchmark's own evaluation constraints, so the planner was corrected
+    against the rules that scored it; sole-planning mode removes tool use; validation set only,
+    in one study by the framework's authors.
+  course_locations:
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: Plan Validation and Optimization
+      reads: "On its 180 validation queries, in the benchmark's sole-planning mode, where the relevant listings are handed to the model, GPT-4-Turbo's final pass rate rose from 4.4% to 20.6%, 4.6 times the baseline, with up to 10 rounds of feedback"
+  status: verified
+  superseded_by: []
+
+- claim_id: llm-plus-p-formalize-then-plan
+  claim: >-
+    On seven domains from past planning competitions with 20 tasks each, GPT-4 translating
+    natural-language problems into PDDL problem files for Fast Downward produced optimal plans for
+    most tasks, while GPT-4 planning directly failed to produce feasible plans for most; most
+    failures were problem files missing an initial condition, and without an example problem in
+    context the translations failed.
+  source: >-
+    Liu, Jiang, Zhang, Liu, Zhang, Biswas, Stone, "LLM+P: Empowering Large Language Models with
+    Optimal Planning Proficiency", arXiv 2304.11477 v3, September 27, 2023
+  evidence_type: benchmark result; preprint by the method's authors
+  evaluated_population: GPT-4 at temperature 0 on Blocksworld, Barman, Floortile, Grippers, Storage, Termes, and Tyreworld
+  configuration_and_budget: >-
+    A domain PDDL file written by a human expert and one example problem with its PDDL in
+    context; Fast Downward with an optimal and a satisficing alias, 200 seconds per search
+  metric_and_denominator: Share of the 20 tasks per domain with an optimal plan, with correct but suboptimal plans counted apart for the baselines
+  applicability_limits: >-
+    The domain file was given, so the model wrote problem files only; one model; small task sets
+    generated by the authors.
+  course_locations:
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: Formalize, Then Solve
+      reads: "LLM+P did this on seven domains from past planning competitions, with 20 tasks each"
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: Formalize, Then Solve
+      reads: "GPT-4 wrote the PDDL problem file from a natural-language description, Fast Downward searched for a plan within 200 seconds"
+  status: verified
+  superseded_by: []
+
+- claim_id: formalizer-outperforms-direct-planning
+  claim: >-
+    Generating the complete PDDL representation from descriptions at several levels of
+    naturalness, most sufficiently large models formalized better than they planned directly and
+    were robust to lexical perturbation, and performance fell as the descriptions became more
+    natural-sounding.
+  source: >-
+    Huang, Zhang (Drexel University), "On the Limit of Language Models as Planning Formalizers",
+    ACL 2025 long papers, pages 4880-4904, DOI 10.18653/v1/2025.acl-long.242, arXiv 2412.09879 v4
+  evidence_type: benchmark result; independent, peer-reviewed
+  evaluated_population: Open and closed models of several sizes on classical planning domains described at several levels of naturalness
+  configuration_and_budget: The model writes the complete PDDL, a planner solves it, and a validator checks the plan, against the same models planning directly
+  metric_and_denominator: Share of problems for which the generated PDDL led to a valid plan, against the share of valid direct plans
+  applicability_limits: >-
+    Classical planning domains; models of late 2024 and early 2025; "large enough" is no fixed
+    size, and the advantage did not hold for every model.
+  course_locations:
+    - file: 03_AI_Agents_Core/04_Planning.md
+      heading: Formalize, Then Solve
+      reads: "Most sufficiently large models formalized better than they planned directly, their formalizations held up when names were changed, and accuracy fell as the descriptions read more like the way people write"
+  status: verified
+  superseded_by: []
+
+- claim_id: spec-driven-development-practice
+  claim: >-
+    Interviews with 21 practitioners, eight of them tool makers, a thematic analysis of Reddit
+    discussions, and an analysis of 266 repositories drawn from a corpus of 470,795 spec files in
+    73,030 public GitHub repositories found that practitioners agreed specs should capture intent
+    while many also wrote implementation details into them, and that they reported more reliable
+    agent behavior alongside greater planning and review costs.
+  source: >-
+    Agarwal, Singhal, Macvean, Vasilescu, Breaux, "Spec-Driven Development as Prescribed and as
+    Practiced", arXiv 2608.25202 v5, November 16, 2026
+  evidence_type: observational study (interviews, discussions, and repository analysis); preprint
+  evaluated_population: 21 practitioners and the SpecMine corpus of public GitHub repositories
+  configuration_and_budget: Semi-structured interviews, a thematic analysis of Reddit discussions, and repository mining; versions from v1 of August 25, 2026 to v5
+  metric_and_denominator: Qualitative themes from interviews and posts; counts of spec files and repositories
+  applicability_limits: >-
+    Reliability and cost are practitioners' reports; no outcome such as defect rate or delivery
+    time was measured; public repositories only.
+  course_locations:
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: What the Evidence Shows
+      reads: "One interviewed 21 practitioners, eight of them tool makers, and analyzed a corpus of 470,795 spec files from 73,030 public GitHub repositories, 266 of them in depth"
+  status: verified
+  superseded_by: []
+
+- claim_id: spec-kit-agents-grounding-hooks
+  claim: >-
+    In Spec Kit Agents, a multi-agent spec-driven pipeline built on GitHub's Spec Kit, read-only
+    probing hooks and artifact validation hooks raised SWE-bench Lite Pass@1 from 56.5% to 58.2%
+    of 300 issues, and raised an LLM judge's composite quality score by 0.15 on a 1-to-5 scale
+    across 128 runs on 32 features in five repositories, with 99.7% to 100% repository-level test
+    compatibility.
+  source: >-
+    Taghavi, Bhavani, "Spec Kit Agents: Context-Grounded Agentic Workflows", arXiv 2604.05278 v1,
+    April 7, 2026
+  evidence_type: benchmark result; preprint
+  evaluated_population: One base model, MiniMax-M2.5, run through the Claude Code CLI on SWE-bench Lite and on 32 features in five repositories
+  configuration_and_budget: Four configurations (baseline, augmented, full, full-augmented); Claude Opus 4.6 as the judge for quality scores
+  metric_and_denominator: Pass@1 over 300 SWE-bench Lite issues; mean composite judge score on a 1-to-5 scale over 128 runs
+  applicability_limits: >-
+    One base model, a small gain on one benchmark, and a quality score from an LLM judge; the
+    authors' affiliations are not stated.
+  course_locations:
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: What the Evidence Shows
+      reads: "the hooks raised SWE-bench Lite from 56.5% to 58.2% of 300 issues, and over 128 runs on 32 features in five repositories they raised an LLM judge's quality score by 0.15 on a 1-to-5 scale"
+  status: verified
+  superseded_by: []
+
+- claim_id: vericoding-benchmark-results
+  claim: >-
+    On 12,504 formal specifications (3,029 in Dafny, 2,334 in Verus, 7,141 in Lean), counting a
+    task as solved if any of nine off-the-shelf models solved it, vericoding success rates were
+    82% in Dafny, 44% in Verus, and 27% in Lean, and the best single model per language reached
+    67.5%, 30.9%, and 17.9%. On DafnyBench the best result rose from 68% in June 2024 to 89% for
+    one model and 96% for the model union. A manual audit of a sample of successes found about 9%
+    of the specifications too weak and 15% poorly translated.
+  source: >-
+    Bursuc, Ehrenborg, Lin, Astefanoaei, Chiosa, Kukovec, Singh, Butterley, Bizid, Dougherty,
+    Zhao, Tan, Tegmark (Beneficial AI Foundation and MIT), "A benchmark for vericoding: formally
+    verified program synthesis", arXiv 2509.22908 v1, September 26, 2025
+  evidence_type: benchmark result; preprint
+  evaluated_population: Nine models, Claude Opus 4.1 and GPT-5 among them, on specifications in Dafny, Verus, and Lean; DafnyBench's 782 tasks for the verification-only comparison
+  configuration_and_budget: >-
+    Five attempts per task, ten on the BigNum subset, each retry given the verifier's error
+    messages; automated checks against weakened postconditions
+  metric_and_denominator: Share of specifications for which a model produced code and proof that the verifier accepted, as a union over models and per model
+  applicability_limits: >-
+    Union rates overstate any single model; 6,174 of the tasks were new and the rest came from
+    existing sources, partly translated by models; the audit sampled five successes per language
+    and source.
+  course_locations:
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: Verified Code Generation, Measured
+      reads: "On its 12,504 specifications in Dafny, Verus, and Lean, the success rates were 82%, 44%, and 27% when a task counted as solved if any of nine models solved it within five attempts, ten on its hardest subset"
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: Verified Code Generation, Measured
+      reads: "The best single model in each language reached 67.5%, 30.9%, and 17.9%"
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: Verified Code Generation, Measured
+      reads: "the best result rose from 68% in June 2024 to 89% for one model and 96% for the union of models about a year later"
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: Verified Code Generation, Measured
+      reads: "found about 9% of the specifications too weak and another 15% poor translations of the original problem"
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: Key Takeaways
+      reads: "nine models together solved 82% of Dafny tasks and 27% of Lean tasks"
+  status: verified
+  superseded_by: []
+
+- claim_id: algoveri-aligned-verification
+  claim: >-
+    On AlgoVeri, 77 classical algorithms given identical functional contracts in Dafny, Verus,
+    and Lean, the best Dafny result was 40.3% (Gemini-3 Flash), while results fell to 24.7% in
+    Verus and 7.8% in Lean; iterative repair roughly tripled Gemini-3's Dafny pass rates, while
+    GPT-OSS saturated early.
+  source: >-
+    Zhao, Yang, Li, He, Li, Jin, Veeravalli, Gupta, Arora, "AlgoVeri: An Aligned Benchmark for
+    Verified Code Generation on Classical Algorithms", ICML 2026, arXiv 2602.09464 v2, June 3,
+    2026
+  evidence_type: benchmark result; independent, peer-reviewed
+  evaluated_population: Frontier and open models, Gemini-3 Flash and GPT-OSS among them, on 77 algorithms in three languages
+  configuration_and_budget: Identical contracts across the three languages; iterative repair rounds with verifier feedback
+  metric_and_denominator: Share of the 77 algorithms whose code and proof the verifier accepted, per language
+  applicability_limits: Classical textbook algorithms only; 77 tasks; models of early 2026.
+  course_locations:
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: Verified Code Generation, Measured
+      reads: "AlgoVeri gave 77 classical algorithms the same functional contracts in all three languages"
+    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
+      heading: Verified Code Generation, Measured
+      reads: "Success reached 40.3% in Dafny and fell to 24.7% in Verus and 7.8% in Lean"
   status: verified
   superseded_by: []
 

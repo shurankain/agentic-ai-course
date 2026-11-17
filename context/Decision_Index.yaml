@@ -999,7 +999,7 @@
       hash: 71d5ae86c09d
     - heading: 'Optimization: The Model Formulates and the Solver Solves'
       purpose: Why the model writes the formulation and a solver solves it, with evidence on direct solving, evolutionary search, and solver statuses
-      hash: 8ab13fe71baa
+      hash: b92d2a748fcc
     - heading: 'Causal Questions: Identification Before Estimation'
       purpose: Estimand, graph, identification, estimation, and refutation in that order, and the four artifacts called an explanation
       hash: 75fed4bdb1ab
@@ -1222,26 +1222,36 @@
   title: Planning
   teaches: >-
     Planning breaks a task into atomic, measurable subtasks, organizes them as a hierarchy or
-    HTN, and draws on classical planning, GOAP, and model-based RL. A language model can draft
-    and repair plans, though its predicted outcomes stay hypotheses until a tool or execution
-    confirms them, and a failed step calls for retry, modify, alternative, or replan.
+    HTN, and draws on classical planning, GOAP, and model-based RL. A language model drafts
+    plans and a sound checker decides: self-critique lowered accuracy where a verifier with a
+    domain model raised it, a planner certifies the PDDL it was handed, and a solver's status
+    says how far its search got. Hard constraints and preferences stay apart with the authority
+    behind each, and a failed step calls for retry, modify, alternative, or replan.
   topics:
     - task decomposition
     - Hierarchical Task Networks
     - partial-order planning
     - GOAP
+    - LLM-Modulo
+    - PDDL
+    - solver status
+    - hard constraints
     - world model
     - replanning
     - fail-fast
     - dependency analysis
   use_when:
     - a multi-step task must be broken into subtasks with explicit dependencies
+    - deciding whether a plan is accepted on a checker's verdict or on a model's critique
+    - a planning request could be translated into PDDL or a constraint model for a planner or solver
+    - a schedule, migration, or allocation has hard constraints, preferences, and a solver result to report
     - a plan step fails and the agent must choose between retry, fix, fallback, or a new plan
     - deciding whether a reasoning model can plan internally or the task needs an explicit planner
     - independent steps could run in parallel and a failure policy is needed
   avoid_using_as:
-    - evidence that language models plan reliably, since it cites no measurement of plan quality
+    - evidence that frontier models plan as well as classical planners in general, since its comparison covers satisficing tasks with one attempt each
     - an implementation guide for HTN, GOAP, or partial-order planners, which it only sketches
+    - a solver tutorial, since its sketch enumerates assignments and only mirrors the status meanings
     - a tested threshold for when a reasoning model can replace an explicit planner
   dependencies:
     - agent-architectures
@@ -1259,20 +1269,29 @@
       purpose: Boolean world state, actions with preconditions, effects, and cost, A* plan search, and where GOAP fits inside an LLM agent
       hash: 497adf38be87
     - heading: Planning with LLMs
-      purpose: Why language models can plan from natural language, the five parts of a planning prompt, and how to validate and reorder generated plans
-      hash: 3ecfb313bce2
+      purpose: Why language models can plan from natural language, PlanBench failure and cost figures, the parts of a planning prompt, what each checker certifies, self-critique against a sound verifier, the LLM-Modulo loop, and validator-checked models against classical planners
+      hash: e8a2bcb11964
+    - heading: Formalize, Then Solve
+      purpose: LLM+P with a human-written domain file, formalization by larger models, solvable PDDL translations that were wrong, and how to test a formalization apart from its plan
+      hash: e7a5a8bcc56b
+    - heading: Solver-Assisted Planning
+      purpose: The propose, check, and revise loop for schedules and allocations, hard constraints and preferences with their authority, the five CP-SAT statuses with a tested sketch, and checking the modeled world against the real one
+      hash: 8cfffe587c64
     - heading: Relationship Between Planning and Reinforcement Learning
       purpose: Model-free and model-based RL as analogies for agents, the LLM as an unverified world model, MCTS, and which approach suits which task
-      hash: 7890efa67dbf
+      hash: f3a16998ff38
     - heading: Adaptive Planning
       purpose: Four replanning strategies with when to use and avoid each, incremental refinement, and when a reasoning model can plan internally
       hash: b8fe3fcd9189
     - heading: Parallel Execution
       purpose: Three kinds of step dependency, a leveled DAG for parallel steps, fail-fast and fail-safe policies, and the limits on concurrency
       hash: fca5216130d2
+    - heading: 'Design Exercise: A Migration Schedule With a Constraint Checker'
+      purpose: Four cases for a migration schedule, a missing duration, two feasible trade-offs, an injected time limit, and a window narrowed after approval, with what a reviewer checks
+      hash: b708c394c676
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 42dbeb5fe74b
+      hash: 08b33026931a
 - id: memory-systems
   kind: lesson
   source_path: 03_AI_Agents_Core/05_Memory_Systems.md
@@ -1406,14 +1425,19 @@
   title: Code Generation Agents
   teaches: >-
     Code generation is program synthesis from an ambiguous natural-language specification, run
-    as a plan, edit, test, debug loop that stops on an acceptance contract, since tests alone
-    can pass a wrong change. Benchmarks saturate fast and mean little without their harness, and
-    tools are compared on context, data handling, and ownership.
+    as a plan, edit, test, debug loop that stops when an acceptance contract holds, with the
+    evidence gathered in seven steps, since tests written from the same misreading as the code
+    pass with it. A proof certifies the specification as written, spec-driven development trades
+    planning and review for reported reliability, benchmarks saturate fast, and tools are compared
+    on context, data handling, and ownership.
   topics:
     - program synthesis
     - SWE-bench Verified
     - acceptance contract
+    - acceptance workflow
     - context management
+    - vericoding
+    - property-based testing
     - spec-driven development
     - terminal agents
     - Architect/Editor dual-role pattern
@@ -1421,12 +1445,14 @@
   use_when:
     - choosing an IDE tool, terminal agent, or cloud agent for a development team
     - deciding when a coding agent's change is done and what evidence beyond passing tests it needs
+    - deciding whether to ask for formally verified code and what a proof would certify
+    - writing a specification for an agent to implement and deciding what to keep in it
     - quoting or comparing coding benchmark scores in a design or tool evaluation
     - an agent installs dependencies, runs plugins, or writes files that host tools later execute
   avoid_using_as:
     - a current ranking of coding tools or benchmark leaders, since its scores and ownership facts are dated
     - evidence that orchestrating agent fleets multiplies developer output, which it asserts without measurement
-    - a working method for formally verifying generated code, which it frames as research
+    - a tutorial for Dafny, Verus, Lean, or Kani, which it names with their measured results only
   dependencies: []
   sections:
     - heading: Evolution of AI in Software Development
@@ -1446,16 +1472,19 @@
       hash: 0a66323f9751
     - heading: Coding Agent Architecture
       purpose: The plan, edit, test, debug loop, stop conditions under an acceptance contract, context indexing strategies, plan types, and the core tool set
-      hash: 81c2c6181f39
+      hash: 63711d617817
+    - heading: The Acceptance Workflow
+      purpose: Seven steps from requirement to report, an illustrative completion report, checks with a different source of truth than the code, and verification in proportion to the cost of a wrong change
+      hash: 0b30633b21cd
     - heading: Integration into the Development Workflow
       purpose: Four human-AI collaboration patterns and three security risks in generated code, with the control for each
       hash: f8f67ae679e9
     - heading: Connection to Formal Verification
-      purpose: Five levels of correctness guarantee, proof assistants as a direction, and contracts, property-based tests, and gradual verification as practical steps
-      hash: e1fc2c9f9ade
+      purpose: Five levels of correctness guarantee, proof assistants, practical approximations, measured vericoding and AlgoVeri results with weak specifications, and Verus and Kani for Rust
+      hash: 9e93d4f3fb92
     - heading: 'Spec-Driven Development: A New Workflow Pattern'
-      purpose: Four steps from a human-written spec to an agent implementation, what a good spec contains, and why the spec becomes the bottleneck
-      hash: 30e103234139
+      purpose: Four steps from spec to implementation, what practitioners reported and the one measured gain, property-based tests derived from requirements, and keeping intent apart from implementation detail
+      hash: c859ad079b5b
     - heading: 'Terminal Agents: A New Category'
       purpose: Why terminal agents reach the whole repository, account-based access as an operational risk, Aider's architect and editor split, and composing IDE, terminal, and cloud agents
       hash: dfa298d2b359
@@ -1473,7 +1502,7 @@
       hash: 5cd066914f10
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 622126557dbe
+      hash: 4f4d5d34dfef
 - id: process-reward-models
   kind: lesson
   source_path: 03_AI_Agents_Core/08_Process_Reward_Models.md
@@ -3302,7 +3331,7 @@
       hash: 9baa88740798
     - heading: 'Beyond Model Calls: The Computational Repertoire'
       purpose: Data transformation, baselines, decisions under uncertainty, solvers, and experiments mapped to the lessons that teach them, without a GPU
-      hash: a752f8a76656
+      hash: 1e0f56b13fb1
     - heading: 'Supply Chain as Practice: Pins, Hashes, and Provenance'
       purpose: Hashes, digests, and commit pins as checks, what package provenance shows and does not, and the two LiteLLM compromises as dated cases
       hash: 2c34fd3d9247

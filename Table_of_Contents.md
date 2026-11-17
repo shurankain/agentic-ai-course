@@ -323,8 +323,12 @@
 - Hierarchical planning
 - GOAP algorithm (Goal-Oriented Action Planning)
 - Planning with LLMs, and how often their plans failed a validator on PlanBench (2023, 2024)
+- Plan validation: what each checker certifies, self-critique against a sound verifier, the LLM-Modulo loop, and frontier models against classical planners with VAL (2026)
+- Formalize, then solve: LLM+P, formalization accuracy, and PDDL translations that were solvable and wrong
+- Solver-assisted planning: hard constraints and preferences with their authority, the five CP-SAT statuses, and a tested status sketch
 - Adaptive planning
 - Parallel execution
+- Design exercise: a migration schedule with a constraint checker
 
 ### 03.5 [Memory Systems](03_AI_Agents_Core/05_Memory_Systems.md)
 - Types of memory
@@ -382,6 +386,9 @@
   - Sandboxed execution
   - Git-based changes
   - Review before commit
+- **The acceptance workflow**: seven steps from requirement to report, proportional verification, and checks with a different source of truth than the code
+- **Formal verification, measured**: vericoding and AlgoVeri results, a proof certifying the specification as written, Verus and Kani for Rust
+- **Spec-driven development**: what practitioners reported, the one measured gain, and property-based tests derived from requirements
 - **Terminal agents**: Gemini CLI's account-based cutoff as a migration lesson (June 2026) and Aider's Architect/Editor pattern
 - **Vertical integration**: the SpaceX and Cursor deal, closed August 14, 2026, put IDE, runtime, routing, telemetry, and compute under one owner. The five contract questions, with OpenAI's announced Cursor cutoff as a worked exit-path case
 - **Synchronous and asynchronous agents**: when multi-agent coding helps and when one agent suffices

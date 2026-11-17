@@ -16,6 +16,7 @@ Lesson sections, in the order a design usually needs them:
 - [Module 03, Problem Framing and Baselines: A Decision Procedure for Choosing the Formulation](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#a-decision-procedure-for-choosing-the-formulation)
 - [Module 03, Problem Framing and Baselines: Prediction](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#prediction-events-series-and-tables), for forecasters, series, and tables
 - [Module 03, Problem Framing and Baselines: Optimization](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#optimization-the-model-formulates-and-the-solver-solves)
+- [Module 03, Planning: Solver-Assisted Planning](../../03_AI_Agents_Core/04_Planning.md#solver-assisted-planning), for schedules, migrations, and allocations with hard constraints and preferences
 - [Module 03, Problem Framing and Baselines: Causal Questions](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#causal-questions-identification-before-estimation)
 - [Module 03, Problem Framing and Baselines: Data Work](../../03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md#data-work-governed-figures-and-judgments-over-many-records), for semantic layers, per-record pipelines, and what a total or a claim of absence must account for
 - [Module 06, Knowledge Ingestion and Lifecycle: Question Contracts](../../06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md#question-contracts-finding-evidence-does-not-prove-completeness), when the records are documents and some may fail to parse

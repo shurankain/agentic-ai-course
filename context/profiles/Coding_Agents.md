@@ -11,6 +11,7 @@ Cards:
 Lesson sections:
 
 - [Module 03, Code Generation Agents: Coding Agent Architecture](../../03_AI_Agents_Core/07_Code_Generation_Agents.md#coding-agent-architecture) and [Integration into the Development Workflow](../../03_AI_Agents_Core/07_Code_Generation_Agents.md#integration-into-the-development-workflow)
+- [Module 03, Code Generation Agents: The Acceptance Workflow](../../03_AI_Agents_Core/07_Code_Generation_Agents.md#the-acceptance-workflow), before reporting a change as done
 - [Module 03, Code Generation Agents: AI Coding Agent Supply Chain Security](../../03_AI_Agents_Core/07_Code_Generation_Agents.md#ai-coding-agent-supply-chain-security)
 - [Module 03, Agent Architectures: Agent Loop Essentials](../../03_AI_Agents_Core/02_Agent_Architectures.md#agent-loop-essentials)
 - [Module 03, Agent Harness Engineering: Repository Instructions and Documentation as Context](../../03_AI_Agents_Core/11_Agent_Harness_Engineering.md#repository-instructions-and-documentation-as-context) and [Long-Running Work](../../03_AI_Agents_Core/11_Agent_Harness_Engineering.md#long-running-work-handoffs-resets-and-evaluators), for instruction files, documentation tools, and multi-session builds
