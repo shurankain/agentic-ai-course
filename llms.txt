@@ -111,6 +111,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Structured Output Techniques](08_Structured_Outputs/01_Structured_Output_Techniques.md): guarantee levels, constrained decoding, JSON Schema, TOON, decision models
 - [Data Extraction](08_Structured_Outputs/02_Data_Extraction.md): extraction tasks, ambiguity, scaling extraction, validation loop
 - [Validation and Error Handling](08_Structured_Outputs/03_Validation_and_Error_Handling.md): validation levels, retries, feedback loops, edge cases
+- [Semantic Pipelines](08_Structured_Outputs/04_Semantic_Pipelines.md): semantic operator, cascade, gold algorithm, rewrite directive, run-to-run variance
 
 ## Module 09: Conversational AI
 

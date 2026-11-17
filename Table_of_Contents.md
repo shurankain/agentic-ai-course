@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 128 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 129 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -869,6 +869,16 @@
 - Handling edge cases
 - Logging and monitoring
 - Validation with retries, stage by stage, and self-checking
+
+### 08.4 [Semantic Pipelines](08_Structured_Outputs/04_Semantic_Pipelines.md)
+- The shape: declarative semantic operators over records, each defined by a gold algorithm, against an agent loop per record
+- Cascades with guarantees: proxy and oracle, thresholds learned on an oracle-labeled sample, targets relative to the oracle, and a tested binomial rule
+- Rewriting the pipeline: DocETL's rewrite directives and plan evaluation, and Abacus as a cost-based optimizer
+- Semantic operators in data warehouses as dated examples, and the NULLs a function returns for records it could not process
+- Run-to-run variance at temperature 0, and the rules for recording and reporting results
+- Evaluating against two references, with coverage, traceability, and stability
+- When not to build a semantic pipeline
+- Design exercise: three builds of one support report
 
 ---
 
@@ -2191,7 +2201,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 05. MCP Protocol | 5 |
 | 06. RAG | 8 |
 | 07. Frameworks | 7 |
-| 08. Structured Outputs | 3 |
+| 08. Structured Outputs | 4 |
 | 09. Conversational AI | 3 |
 | 10. Fine-Tuning | 10 |
 | 11. Evaluation & Testing | 8 |
@@ -2205,6 +2215,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **128 files** |
+| **Total** | **129 files** |
 
 ---

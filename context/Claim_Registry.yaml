@@ -4830,6 +4830,164 @@
   status: verified
   superseded_by: []
 
+# Semantic pipelines
+
+- claim_id: lotus-semantic-operators-guarantees
+  claim: >-
+    LOTUS specified each semantic operator by a gold algorithm and optimized plans under recall and
+    precision targets relative to it that held with probability 1 - delta, with default targets of
+    0.9 and a delta of 0.2, so a target held with probability 0.8 by default. On FEVER
+    fact-checking the optimized program scored 91.0 against 91.2 for the unoptimized one, 99.8% of
+    its accuracy, with batched execution 1.7 times faster (190.0 s against 329.1 s). On BioDEX, a
+    join whose gold algorithm was estimated at 6,092,500 LLM calls ran with 5,290, about 1,000
+    times fewer, while another table in the paper reported 5,644 calls for it.
+  source: >-
+    Patel, Jha, Pan, Gupta, Asawa, Guestrin, Zaharia, "Semantic Operators: A Declarative Model for
+    Rich, AI-based Data Processing", arXiv 2407.11418 v3, March 1, 2025
+  evidence_type: benchmark result; preprint by the system's authors
+  evaluated_population: LOTUS programs on fact-checking (FEVER), biomedical label linking (BioDEX), and other bulk-processing tasks
+  configuration_and_budget: Thresholds learned on an importance-weighted sample labeled by the oracle and proxy models, each with error delta/2; batched execution
+  metric_and_denominator: Task accuracy and execution time; LLM calls per plan
+  applicability_limits: >-
+    By the system's authors on tasks they chose; the gold join's call count is an estimate; two
+    tables in the paper disagree on the optimized join's calls.
+  course_locations:
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Cascades With Guarantees
+      reads: "On FEVER fact-checking, the optimized program scored 91.0 against 91.2 for the unoptimized one, 99.8% of its accuracy, and ran 1.7 times faster"
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Cascades With Guarantees
+      reads: "the gold algorithm was estimated at 6,092,500 model calls, and the plan LOTUS chose made 5,290, about 1,000 times fewer, with another table in the paper reporting 5,644 calls for the same join"
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Cascades With Guarantees
+      reads: "Its default targets were 0.9 with delta 0.2, so a target held with probability 0.8 unless the user asked for more"
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Key Takeaways
+      reads: "LOTUS kept 99.8% of its unoptimized accuracy on fact-checking at 1.7 times the speed, with default targets that held with probability 0.8"
+  status: verified
+  superseded_by: []
+
+- claim_id: supg-approximate-selection-guarantees
+  claim: >-
+    For selection queries answered with cheap proxy models and a limited number of oracle labels,
+    the authors gave algorithms that meet a minimum precision or recall target with high
+    probability, showed that existing approaches could catastrophically fail to satisfy such
+    targets, and reported up to 30 times better result quality.
+  source: >-
+    Kang, Gan, Bailis, Hashimoto, Zaharia, "Approximate Selection with Guarantees using Proxies",
+    PVLDB 2020, arXiv 2004.00827 v4, January 3, 2022
+  evidence_type: benchmark result; independent, peer-reviewed
+  evaluated_population: Selection queries over image and text datasets with proxy classifiers and an oracle
+  configuration_and_budget: A fixed budget of oracle labels on a sample of the data
+  metric_and_denominator: Attainment of the precision or recall target, and the quality of the returned set
+  applicability_limits: >-
+    Proxies and oracles of 2020; the guarantees assume the labeled sample comes from the same data
+    the query runs over.
+  course_locations:
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Cascades With Guarantees
+      reads: "and showed that earlier approaches could fail their precision and recall targets badly"
+  status: verified
+  superseded_by: []
+
+- claim_id: docetl-agentic-rewrites
+  claim: >-
+    DocETL's agent-applied rewrite directives, including document chunking, gleaning, multi-level
+    aggregation, projection synthesis, and duplicate key resolution, with candidate plans scored by
+    agent-written validation prompts and compared pairwise, produced plans 21% to 80% better on
+    task-specific accuracy metrics than strong baselines across four document tasks in the PVLDB
+    version; the arXiv abstract reports 25% to 80%, and the first arXiv version reported three
+    tasks.
+  source: >-
+    Shankar, Chambers, Shah, Parameswaran, Wu, "DocETL: Agentic Query Rewriting and Evaluation for
+    Complex Document Processing", PVLDB 18(9): 3035-3048, 2025, arXiv 2410.12189 v3, April 1, 2025
+  evidence_type: benchmark result; peer-reviewed, by the system's authors
+  evaluated_population: Legal contract analysis (CUAD), video game reviews, declassified articles, and biomedical classification (BioDEX)
+  configuration_and_budget: Candidate plans run on a data sample, with the top six compared pairwise
+  metric_and_denominator: Task-specific precision, recall, F1, and rank precision against baseline pipelines, LOTUS among them
+  applicability_limits: >-
+    By the system's authors on tasks they chose; the improvements are relative; plan choice rests
+    on LLM validators.
+  course_locations:
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Rewriting the Pipeline
+      reads: "Across four document analysis tasks, its plans scored 21% to 80% higher on task-specific metrics such as precision, recall, and F1 than strong baselines, LOTUS among them, in the journal version, while the arXiv abstract gives 25% to 80% and its first version reported three tasks"
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Key Takeaways
+      reads: "improved published pipelines by 21% to 80%"
+  status: verified
+  superseded_by: []
+
+- claim_id: abacus-cost-based-optimizer
+  claim: >-
+    Systems optimized by Abacus achieved 6.7% to 39.4% better quality and were 10.8 times cheaper
+    and 3.4 times faster than the next best system on biomedical and legal document processing
+    (BioDEX, CUAD) and multimodal question answering (MMQA).
+  source: >-
+    Russo et al., "Abacus: A Cost-Based Optimizer for Semantic Operator Systems", PVLDB 19(5):
+    1060-1073, 2026, arXiv 2505.14661 v3, February 3, 2026
+  evidence_type: benchmark result; peer-reviewed, by the system's authors
+  evaluated_population: Semantic operator systems on BioDEX, CUAD, and MMQA
+  configuration_and_budget: Physical operators sampled on a small set of validation examples, with optional prior beliefs, to estimate quality, cost, and latency
+  metric_and_denominator: Quality, cost, and latency relative to the next best system
+  applicability_limits: By the system's authors on three workloads; quality estimates rest on a small validation set.
+  course_locations:
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Rewriting the Pipeline
+      reads: "the plans it found scored 6.7% to 39.4% higher in quality and ran 10.8 times cheaper and 3.4 times faster than the next best system"
+  status: verified
+  superseded_by: []
+
+- claim_id: semantic-query-run-to-run-variance
+  claim: >-
+    At temperature 0, between 0.07% and 10.2% of rows changed their operator output over five
+    executions, depending on the model, and up to 24.0% on one extraction task; in SemBench's
+    published results 21% of text results changed quality between executions, including 12 of 50
+    cells on deterministic plans, and five executions did not settle 7 of 112 published text
+    comparisons. A fixed seed had no consistent effect, and a calibrated cascade kept its
+    guarantee while the rows it returned changed.
+  source: >-
+    Hassanzadeh, Subramanian (IBM), "Same Query, Different Answer: Run-to-Run Variance in Semantic
+    Query Processing", arXiv 2610.13823 v1, October 9, 2026
+  evidence_type: observational study (re-execution and reanalysis of published results); independent, preprint
+  evaluated_population: Workloads of SemBench, LRO-Bench, and UDA-Bench with open-weight and hosted models
+  configuration_and_budget: Five executions at temperature 0; SemBench's published five-execution results reanalyzed
+  metric_and_denominator: Share of rows whose operator output changed across executions; share of results whose quality changed
+  applicability_limits: >-
+    One preprint; the authors attribute the variance mainly to batching in the serving stack, and
+    changing the client's concurrency showed no detectable effect.
+  course_locations:
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Run-to-Run Variance
+      reads: "found that between 0.07% and 10.2% of rows changed their operator output over five executions, depending on the model, and up to 24.0% on one extraction task"
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Run-to-Run Variance
+      reads: "In SemBench's published results, 21% of text results changed quality between executions, including 12 of 50 cells on plans that were themselves deterministic, and five executions did not settle 7 of 112 published comparisons on text queries"
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Key Takeaways
+      reads: "Up to 10.2% of rows changed over five executions in one study"
+  status: verified
+  superseded_by: []
+
+- claim_id: warehouse-semantic-function-errors
+  claim: >-
+    Snowflake documented that its AI_CLASSIFY function returned NULL by default for an input it
+    could not process and let a multi-row query complete, with error details returned on request;
+    BigQuery documented that its managed AI functions returned a scalar value without additional
+    status information from the model; Databricks' ai_classify returned an error_message field.
+  source: Snowflake, BigQuery, and Databricks documentation of their AI SQL functions, read through Context7
+  evidence_type: official documentation
+  evaluated_population: Not applicable; documented function behavior
+  configuration_and_budget: Default arguments; documentation read on November 17, 2026
+  metric_and_denominator: Not applicable; documented behavior
+  applicability_limits: Function names, defaults, and error handling change between releases.
+  course_locations:
+    - file: 08_Structured_Outputs/04_Semantic_Pipelines.md
+      heading: Semantic Operators in Data Warehouses
+      reads: "Snowflake documented that its classification function returned NULL by default for a record it could not process and let the query complete"
+  status: verified
+  superseded_by: []
+
 # Optimization and program search
 
 - claim_id: optimization-benchmark-errors

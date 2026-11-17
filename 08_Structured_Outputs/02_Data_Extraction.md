@@ -58,6 +58,8 @@ Real-world texts are full of ambiguities. A good system handles them explicitly 
 
 **Deduplication.** Different documents describe the same entities differently: "Apple Inc.," "Apple," "Apple corporation": one entity. "Tim Cook," "Timothy D. Cook," "Apple CEO": one person. Entity resolution is a separate task. LLMs help by comparing descriptions and determining object identity.
 
+When one extraction runs over many documents, the work becomes a pipeline of semantic operators, and Module 08, Semantic Pipelines covers cascades with guarantees, plan rewriting, and the variance between runs.
+
 ## Multi-Modal Extraction
 
 Extraction is not limited to text. Vision-language models can extract structured data directly from images, PDFs, and scanned documents.

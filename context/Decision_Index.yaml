@@ -1005,7 +1005,7 @@
       hash: 75fed4bdb1ab
     - heading: 'Data Work: Governed Figures and Judgments Over Many Records'
       purpose: Semantic layers that fail closed, per-record pipelines that compute counts in code, the accounting a total or a claim of absence needs, and samples for main themes
-      hash: bdf12976e75c
+      hash: 5c0b7e9c9e43
     - heading: 'Worked Case: "Help Us Reduce Avoidable Customer Churn"'
       purpose: An illustrative churn request split into five questions, with the trap of reading risk as the benefit of an offer
       hash: afc9f7c1925b
@@ -2971,7 +2971,7 @@
       hash: b7e76858addc
     - heading: From Intent to a Governed Computation
       purpose: The model translating into the layer's vocabulary, eight checks from tenant scope to result provenance, and a tested sketch contrasting a naive query with a governed metric
-      hash: ed04482ed568
+      hash: f4bf2902a618
     - heading: 'When the Model Writes SQL: Layers of Control'
       purpose: Six layers for model-written SQL, row-level security that table owners bypass, statement timeouts, prompt-to-SQL injection and its four defenses, and a local public dataset as the contrasting case
       hash: 6a922ce6c112
@@ -3527,7 +3527,7 @@
       hash: 22236f370b0b
     - heading: Scaling Extraction
       purpose: Batching without mixing document contexts, incremental processing of new documents, and entity resolution across name variants
-      hash: ddd1f9a4ad36
+      hash: 80d24f5859d3
     - heading: Multi-Modal Extraction
       purpose: Why OCR fails on complex layouts, ColPali page-image retrieval with its benchmark comparison, and when vision extraction beats text extraction
       hash: fa7e127d62db
@@ -3590,6 +3590,75 @@
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: de5c102b5c80
+
+- id: semantic-pipelines
+  kind: lesson
+  source_path: 08_Structured_Outputs/04_Semantic_Pipelines.md
+  title: Semantic Pipelines
+  teaches: >-
+    One model judgment over many records is a pipeline of semantic operators run by code that
+    keeps a status for every record and computes the counts, with no agent loop per row. A
+    cascade's thresholds, learned on an oracle-labeled sample, make a precision or recall target
+    hold relative to the oracle, and agreement with the truth needs a human-labeled sample. Plan
+    rewrites can change the answer, warehouse functions can fail silently with NULLs, and outputs
+    vary between runs at temperature 0, so outputs are recorded and spreads reported.
+  topics:
+    - semantic operator
+    - gold algorithm
+    - cascade
+    - proxy
+    - oracle
+    - rewrite directive
+    - gleaning
+    - cost-based optimizer
+    - run-to-run variance
+    - decision margin
+    - entity resolution
+    - traceability
+  use_when:
+    - one model judgment must be applied to thousands or millions of records
+    - choosing between an agent loop, a fixed batch pipeline, and a declarative semantic pipeline
+    - setting cascade thresholds and the size of the labeled samples behind them
+    - using a data warehouse's semantic SQL functions for classification, filtering, or extraction
+    - rerunning a semantic pipeline and deciding how to report a result that changes between runs
+  avoid_using_as:
+    - a ranking of semantic query engines or warehouse functions, since its figures come from the systems' authors and vendors
+    - the current name or signature of a warehouse function, which it gives only as dated examples
+    - evidence that a cascade's output is correct, since its guarantees hold relative to the oracle
+  dependencies:
+    - problem-framing-and-baselines
+    - data-extraction
+    - structured-data-and-semantic-layers
+    - knowledge-ingestion-and-lifecycle
+    - evaluation-integrity
+  sections:
+    - heading: 'The Shape: Declarative Operators Over Records'
+      purpose: Six semantic operators with an example and a typical failure each, gold algorithms, why the shape can be optimized and counted, and a bounded agent inside the pipeline as the contrasting case
+      hash: 675187d85571
+    - heading: Cascades With Guarantees
+      purpose: Proxy and oracle, thresholds learned on an oracle-labeled sample, LOTUS results and default targets, guarantees relative to the oracle, a tested binomial rule, sample sizes for rare classes, and the cost arithmetic
+      hash: 79c3dd615193
+    - heading: Rewriting the Pipeline
+      purpose: DocETL's rewrite directives and validator-based plan choice, rewrites that change the answer, Abacus as a cost-based optimizer, and when an optimizer earns its search cost
+      hash: 1b32ea580843
+    - heading: Semantic Operators in Data Warehouses
+      purpose: Warehouse SQL functions for semantic operators as dated examples, NULLs for records a function could not process, and data that may not leave a processing boundary
+      hash: ec5e2072fab4
+    - heading: Run-to-Run Variance
+      purpose: Rows that change between executions at temperature 0, its causes in the serving stack, four rules for recording and reporting, and a stored one-time job as the contrasting case
+      hash: 72d56702f2c5
+    - heading: Evaluating a Semantic Pipeline
+      purpose: Agreement with the oracle and with the truth, seven measures from row-level precision to stability, summaries that hide dropped records, weakened questions, and fixtures
+      hash: f87c04d984d7
+    - heading: When Not to Build a Semantic Pipeline
+      purpose: Five cases that call for a bounded agent, a person, no pipeline, a governed computation, or a sample
+      hash: d2c3e71d7aa8
+    - heading: 'Design Exercise: Three Builds of One Support Report'
+      purpose: One support report built as an agent, a batch pipeline, and a semantic pipeline, tested on missed records, a changed strategy, duplicates, and a second execution
+      hash: 6be3c4686e7b
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: c83e412ad7c9
 
 # Module 09: Conversational AI
 

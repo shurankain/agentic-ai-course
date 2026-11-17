@@ -104,7 +104,7 @@ except LookupError as err:
 
 The naive query returns 159.00 against the governed 85.00, and each of its errors is one from the list above. The model's part in the governed path is the mapping from words to two names, `net_revenue` and `FY2025-Q4`. The tenant comes from the session, so an instruction planted in a retrieved document to report another tenant's revenue finds no parameter to change. Product semantic layers add dimensions, caching, and access policies on top, and the division of labor stays the same.
 
-The contrasting case is a question whose answer is a judgment over records, such as which complaints mention a safety issue. No metric defines it, and the design is a pipeline that applies one instruction to every record and counts with code, which Module 03, Problem Framing and Baselines describes under data work.
+The contrasting case is a question whose answer is a judgment over records, such as which complaints mention a safety issue. No metric defines it, and the design is a pipeline that applies one instruction to every record and counts with code, which Module 03, Problem Framing and Baselines describes under data work and Module 08, Semantic Pipelines covers in full.
 
 ## When the Model Writes SQL: Layers of Control
 
