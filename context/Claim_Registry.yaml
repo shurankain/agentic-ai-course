@@ -1142,6 +1142,15 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "a semantic layer answered correctly in 100% of runs, against 62.5% and 51.2% for text-to-SQL with two models"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Model the Data First
+      reads: "11 questions over a normalized insurance schema, with each question run 20 times"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Model the Data First
+      reads: "On the questions inside the layer's scope it answered correctly in 100% of runs with both models tested, against 62.5% and 51.2% for text-to-SQL given the entire schema"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Key Takeaways
+      reads: "text-to-SQL answered 51.2% to 62.5% of runs correctly"
   status: verified
   superseded_by: []
 
@@ -1172,6 +1181,9 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Data Work: Governed Figures and Judgments Over Many Records"
       reads: "by 17.2 to 23.2 points across three models"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Model the Data First
+      reads: "Adding a hand-written semantic-layer document of 8,969 characters to the schema prompt raised single-shot accuracy on 99 retail questions over 25 tables by 17.2 to 23.2 points across three models"
   status: verified
   superseded_by: []
 
@@ -4608,6 +4620,213 @@
     - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
       heading: What Happens to Every Derived Copy
       reads: "Vec2Text recovered 92% of 32-token inputs exactly and recovered full names from clinical notes"
+  status: verified
+  superseded_by: []
+
+# Structured data and semantic layers
+
+- claim_id: semantic-layer-modeled-project
+  claim: >-
+    On all 11 questions of the ACME Insurance set, dbt Labs' Semantic Layer scored 72.7% and
+    text-to-SQL 64.5% for both Claude Sonnet 4.6 and GPT-5.3 Codex, against 32.7% for text-to-SQL
+    with GPT-4 in November 2023. After three new dbt models joined tables and defined matching
+    semantic models, the Semantic Layer answered every question, correct in 98.2% (Claude Sonnet
+    4.6) and 100% (GPT-5.3 Codex) of runs, and text-to-SQL given the updated schema reached 90.0%
+    and 84.1%.
+  source: >-
+    Ganz and Perigaud (dbt Labs), "Semantic Layer vs. Text-to-SQL: 2026 Benchmark Update", dbt
+    Developer Blog, April 7, 2026
+  evidence_type: benchmark result; vendor-run
+  evaluated_population: The ACME Insurance question set (Sequeda et al., 2023), 11 questions, on the original normalized schema and on a remodeled dbt project
+  configuration_and_budget: 20 runs per question; text-to-SQL given the entire schema, updated with the new tables and relationships for the modeled project
+  metric_and_denominator: Share of runs with a correct result over all 11 questions
+  applicability_limits: >-
+    One small dataset in a vendor-designed comparison; the vendor built the modeled project for
+    these questions; results for a third model were weaker and are left out here.
+  course_locations:
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Model the Data First
+      reads: "Over all 11 questions the layer scored 72.7% and text-to-SQL 64.5%"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Model the Data First
+      reads: "Text-to-SQL with GPT-4 had scored 32.7% on the same questions in 2023"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Model the Data First
+      reads: "The layer then answered every question, at 98.2% and 100%, and text-to-SQL given the updated schema rose to 90.0% and 84.1%"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Key Takeaways
+      reads: "modeling the data raised text-to-SQL to 84.1% to 90.0%"
+  status: verified
+  superseded_by: []
+
+- claim_id: prompt-to-sql-injection-defenses
+  claim: >-
+    In applications built on LangChain's SQL chain and agent and tested with seven models,
+    prompt-to-SQL injections succeeded directly and indirectly, through text stored in the
+    database such as a job posting or a product review; an instruction in the prompt forbidding
+    writes was bypassed by a prompt claiming an earlier write had succeeded. Of four defenses, a
+    read-only database role blocked writes but applied per table and could not protect individual
+    records, and the authors called an auxiliary LLM guard a partial mitigation.
+  source: >-
+    Pedro, Castro, Carreira, Santos, "From Prompt Injections to SQL Injection Attacks: How
+    Protected is Your LLM-Integrated Web Application?", 47th IEEE/ACM International Conference on
+    Software Engineering (ICSE 2025), arXiv 2308.01990 v4, January 27, 2025
+  evidence_type: engineering case study (attacks and defenses on test applications); independent, peer-reviewed
+  evaluated_population: GPT-3.5, GPT-4, PaLM 2, Llama 2, Vicuna 1.3, Guanaco, and Tulu in a job-posting and an e-commerce test application
+  configuration_and_budget: Direct and indirect attack variants; defenses implemented as LangChain extensions
+  metric_and_denominator: Attack success per variant and model, and the attacks each defense stopped
+  applicability_limits: >-
+    One framework and models of 2023; attacks on the less stable models were confirmed only where
+    the chain ran reliably; GPT-4 resisted some variants.
+  course_locations:
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: "When the Model Writes SQL: Layers of Control"
+      reads: "studied prompt-to-SQL injection in applications built with LangChain and ran their attacks against seven models"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: "When the Model Writes SQL: Layers of Control"
+      reads: "An instruction in the prompt forbidding writes stopped a direct request and gave way to a prompt claiming that an earlier write had already succeeded"
+  status: verified
+  superseded_by: []
+
+- claim_id: bird-leaderboard-human-gap
+  claim: >-
+    On BIRD's execution-accuracy leaderboard the top entry, AskData from AT&T, dated October 22,
+    2026, scored 83.40% on the hidden test set and 78.49% on the development set, against 92.96% on
+    the test set for human performance by data engineers and database students. The maintainers
+    fixed the development-set errors they found on September 25, 2023 and released a cleaner
+    development split on November 13, 2025.
+  source: BIRD team, BIRD-SQL leaderboard and news on the project site
+  evidence_type: benchmark result; leaderboard of entries submitted by their authors
+  evaluated_population: Systems submitted to the BIRD leaderboard and a human baseline
+  configuration_and_budget: Hidden test set; leaderboard snapshot of November 17, 2026
+  metric_and_denominator: Execution accuracy, the share of questions whose generated SQL returns the gold result
+  applicability_limits: >-
+    A snapshot of a moving leaderboard; entries differ in models and methods; the benchmark's
+    labels carry documented noise.
+  course_locations:
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Benchmarks as Dated Evidence of the Gap
+      reads: "the top leaderboard entry in October 2026, from AT&T, reached 83.40% execution accuracy on the hidden test set, against 92.96% for data engineers and database students"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Benchmarks as Dated Evidence of the Gap
+      reads: "Its maintainers fixed errors in the development set in 2023 and released a cleaner development split in November 2025"
+  status: verified
+  superseded_by: []
+
+- claim_id: bird-label-noise
+  claim: >-
+    Noise in questions and gold queries was prevalent in BIRD, with amounts varying across
+    domains, and when models were evaluated on corrected gold queries, zero-shot baselines
+    surpassed state-of-the-art prompting methods.
+  source: >-
+    Wretblad, Gordh Riseby, Biswas, Ahmadi, Holmström, "Understanding the Effects of Noise in
+    Text-to-SQL: An Examination of the BIRD-Bench Benchmark", arXiv 2402.12243 v4, March 25, 2024
+  evidence_type: observational study (annotation review); independent, preprint
+  evaluated_population: Questions and gold SQL from BIRD's development set, reviewed by the authors
+  configuration_and_budget: Manual review of questions and gold queries; models evaluated on the original and the corrected gold SQL
+  metric_and_denominator: Share of noisy questions and gold queries; execution accuracy on original and corrected labels
+  applicability_limits: A preprint reviewing part of one benchmark's development set, before the cleaner split of 2025.
+  course_locations:
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Benchmarks as Dated Evidence of the Gap
+      reads: "an independent study found noisy questions and gold queries common in the dataset, with zero-shot baselines beating more elaborate prompting methods once the gold SQL was corrected"
+  status: verified
+  superseded_by: []
+
+- claim_id: spider2-enterprise-text-to-sql
+  claim: >-
+    Spider 2.0 comprised 632 real-world text-to-SQL workflow problems from enterprise database use
+    cases, over databases often holding more than 1,000 columns in systems such as BigQuery and
+    Snowflake and needing multiple SQL queries in various dialects; an agent framework built on
+    o1-preview solved 21.3% of the tasks, against 91.2% on Spider 1.0 and 73.0% on BIRD. The
+    project's site later stated that o1-preview solved 17.1%, and its leaderboard entries carried
+    no dates.
+  source: >-
+    Lei, Chen, Ye, Cao, Shin, Su, Suo, Gao, Hu, Yin, Zhong, Xiong, Sun, Liu, Wang, Yu, "Spider 2.0:
+    Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows", ICLR 2025 oral,
+    arXiv 2411.07763 v2, March 17, 2025, and the project site
+  evidence_type: benchmark result; independent, peer-reviewed
+  evaluated_population: Code agents and models on the benchmark's workflow tasks
+  configuration_and_budget: An agent framework with access to the database, its metadata, and dialect documentation; site read on November 17, 2026
+  metric_and_denominator: Share of tasks solved, judged by execution results
+  applicability_limits: >-
+    The task sets changed after publication, with 547 tasks in the Snowflake and Lite variants and
+    68 in the DBT variant; the paper's and the site's figures for o1-preview differ.
+  course_locations:
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Benchmarks as Dated Evidence of the Gap
+      reads: "632 tasks over databases that often hold more than 1,000 columns, in BigQuery and Snowflake, needing several SQL queries in different dialects"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Benchmarks as Dated Evidence of the Gap
+      reads: "an agent built on o1-preview solved 21.3% of the tasks, against 91.2% on Spider 1.0 and 73.0% on BIRD"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Benchmarks as Dated Evidence of the Gap
+      reads: "the project's site later gave 17.1% for o1-preview"
+  status: verified
+  superseded_by: []
+
+- claim_id: bird-interact-clarification
+  claim: >-
+    On BIRD-Interact's full suite of 600 tasks, each with ambiguous and follow-up sub-tasks and a
+    function-driven user simulator, GPT-5 completed 8.67% of tasks in the conversational
+    c-Interact setting and 17.00% in the agentic a-Interact setting.
+  source: >-
+    Huo et al., "BIRD-INTERACT: Re-imagining Text-to-SQL Evaluation for Large Language Models via
+    Lens of Dynamic Interactions", ICLR 2026 oral, arXiv 2510.05318 v3, March 24, 2026
+  evidence_type: benchmark result; independent, peer-reviewed
+  evaluated_population: Seven frontier models on BIRD-Interact-Full, 600 tasks, with a Lite suite of 300 tasks
+  configuration_and_budget: Fresh database instances, a simulated user, an interaction budget, deterministic decoding, one run per model
+  metric_and_denominator: Success rate, the share of the 600 tasks completed
+  applicability_limits: One run per model with a simulated user; the agentic setting rewarded exploring the database as well as asking.
+  course_locations:
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Benchmarks as Dated Evidence of the Gap
+      reads: "On its full suite of 600 tasks GPT-5 completed 8.67% in the conversational setting and 17.00% in the agentic one"
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Key Takeaways
+      reads: "GPT-5 completed 8.67% of BIRD-Interact's conversational tasks"
+  status: verified
+  superseded_by: []
+
+- claim_id: dsbench-data-analysis-agents
+  claim: >-
+    On DSBench, 466 data analysis tasks and 74 data modeling tasks drawn from competitions,
+    Kaggle's among them, the best agent solved 34.12% of the data analysis tasks and reached a
+    34.74% relative performance gap.
+  source: >-
+    Jing, Huang, Wang, Yao, Yu, Ma, Zhang, Du, Yu, "DSBench: How Far Are Data Science Agents from
+    Becoming Data Science Experts?", ICLR 2025, arXiv 2409.07703 v3, April 11, 2025
+  evidence_type: benchmark result; independent, peer-reviewed
+  evaluated_population: Models and agent systems of 2024 on the benchmark's tasks
+  configuration_and_budget: Task instructions with tables, images, and data files, answered by generated solutions
+  metric_and_denominator: Share of the 466 analysis tasks solved; relative performance gap on modeling tasks
+  applicability_limits: >-
+    Competition tasks with fixed answers, not a business's own data or definitions; the arXiv
+    abstract and the repository name the first task source differently.
+  course_locations:
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Benchmarks as Dated Evidence of the Gap
+      reads: "466 data analysis tasks and 74 modeling tasks drawn from competitions, Kaggle's among them, the best agent solved 34.12% of the analysis tasks"
+  status: verified
+  superseded_by: []
+
+- claim_id: mle-bench-medal-rates
+  claim: >-
+    On MLE-bench's 75 Kaggle competitions, the top five entries on the main leaderboard, dated
+    January to March 2026, earned any medal in 61.33% to 64.44% of competitions as a mean over
+    seeds, led by Famou-Agent 2.0 at 64.44%, and all five had grading reports available.
+  source: OpenAI, MLE-bench repository and leaderboard
+  evidence_type: benchmark result; leaderboard of entries submitted by their authors with grading reports
+  evaluated_population: Agent scaffolds with frontier models on the 75 competitions, 22 of them in the low-complexity split
+  configuration_and_budget: Mean and standard error of the any-medal percentage across seeds; leaderboard snapshot of November 17, 2026
+  metric_and_denominator: Share of the 75 competitions in which a submission earned a bronze, silver, or gold medal against the competition's human leaderboard
+  applicability_limits: >-
+    Kaggle competitions with fixed data and metrics; the repository had paused new submissions
+    while it worked on keeping them fair and comparable.
+  course_locations:
+    - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+      heading: Benchmarks as Dated Evidence of the Gap
+      reads: "75 Kaggle competitions graded against their human leaderboards, the top entries of early 2026 earned a medal in 61.33% to 64.44% of competitions"
   status: verified
   superseded_by: []
 

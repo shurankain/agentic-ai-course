@@ -984,7 +984,7 @@
       hash: fe251976ce41
     - heading: A Decision Procedure for Choosing the Formulation
       purpose: Nine ordered steps from naming the output to a per-record pipeline, and a closing check on the baseline, contamination, and who built the benchmark
-      hash: ac179566fc0e
+      hash: 3753d730611a
     - heading: Six Roles for the Language Model
       purpose: Solver, modeler, interface, search operator, context provider, or absent, and why the product need not inherit the assistant's loop
       hash: 2948b860280a
@@ -1005,7 +1005,7 @@
       hash: 75fed4bdb1ab
     - heading: 'Data Work: Governed Figures and Judgments Over Many Records'
       purpose: Semantic layers that fail closed, per-record pipelines that compute counts in code, the accounting a total or a claim of absence needs, and samples for main themes
-      hash: 794b44876ee1
+      hash: bdf12976e75c
     - heading: 'Worked Case: "Help Us Reduce Avoidable Customer Churn"'
       purpose: An illustrative churn request split into five questions, with the trap of reading risk as the benefit of an offer
       hash: afc9f7c1925b
@@ -1621,7 +1621,7 @@
       hash: 527d444c00e9
     - heading: Internal Enterprise Agents
       purpose: Code review agents per concern, data analysis agents that query a governed metric layer, and internal employee assistants with identity and audit
-      hash: 16753984dc9f
+      hash: f13956424cb5
     - heading: No-Code/Low-Code Agent Builders
       purpose: Visual workflow builders and AI app builders compared by self-hosting and database handling, and the security review generated apps need
       hash: 4d7503eac39b
@@ -2910,7 +2910,7 @@
       hash: 99ad07479c8a
     - heading: 'Question Contracts: Finding Evidence Does Not Prove Completeness'
       purpose: Six question contracts with their coverage and evaluation, absence as a claim about a universe, an input manifest with statuses, aggregation in context against recursion, and adversarial fixtures
-      hash: 5592878790a4
+      hash: 347d0220bd50
     - heading: 'Worked Example: A Supplier-Contract Repository Over One Quarter'
       purpose: An illustrative quarter in which parsing checks, a find-every question, an amendment, a team move, and a deletion each test one part of the lifecycle
       hash: 4bb87e8a1f09
@@ -2920,6 +2920,76 @@
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 79f52496cdf3
+
+- id: structured-data-and-semantic-layers
+  kind: lesson
+  source_path: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
+  title: Structured Data and Semantic Layers
+  teaches: >-
+    A query that runs proves only that it is valid SQL, so a figure from business data comes from
+    a governed computation: metrics defined once with an owner, which fail closed with an error,
+    while the model maps a question to an approved metric, period, and filters and asks when two
+    definitions match. Model-written SQL runs under layered controls, from a read-only role that
+    does not own the tables to bound parameters, validated structure, limits, and result checks.
+    Benchmarks are dated and use other definitions, and each answer carries its definition,
+    period, scope, and source, with a disagreeing document's figure reported beside it.
+  topics:
+    - semantic layer
+    - governed metric
+    - join fan-out
+    - fails closed
+    - text-to-SQL
+    - row-level security
+    - bound parameters
+    - query budget
+    - result provenance
+    - prompt-to-SQL injection
+    - BIRD
+    - Spider 2.0
+  use_when:
+    - answering a question about business data that asks for a figure someone will act on
+    - deciding whether to build a semantic layer or let a model write SQL over the tables
+    - letting an agent run SQL it wrote, and choosing the role, policies, and limits it runs under
+    - quoting text-to-SQL or data-science agent benchmark scores in a design or tool evaluation
+    - a table and a document give different figures for the same question
+  avoid_using_as:
+    - a ranking of text-to-SQL systems or semantic-layer products, since its leaderboard figures are dated
+    - evidence that semantic layers beat text-to-SQL in general, since both measured comparisons come from vendors
+    - a configuration guide for a specific database or warehouse, which it names only as examples
+  dependencies:
+    - problem-framing-and-baselines
+    - knowledge-ingestion-and-lifecycle
+    - tool-policy-enforcement
+    - agent-security
+    - evaluation-integrity
+  sections:
+    - heading: How a Query Returns a Plausible Wrong Number
+      purpose: Six ways a query that runs computes the wrong figure, from join fan-out to scope, and exploration by an analyst who reads every result as the contrasting case
+      hash: 365e7e7d6135
+    - heading: Model the Data First
+      purpose: What a semantic layer defines and how it fails closed, dbt's benchmark with its modeled project, Cube's semantic-layer document in the prompt, and when a metric earns a governed definition
+      hash: b7e76858addc
+    - heading: From Intent to a Governed Computation
+      purpose: The model translating into the layer's vocabulary, eight checks from tenant scope to result provenance, and a tested sketch contrasting a naive query with a governed metric
+      hash: ed04482ed568
+    - heading: 'When the Model Writes SQL: Layers of Control'
+      purpose: Six layers for model-written SQL, row-level security that table owners bypass, statement timeouts, prompt-to-SQL injection and its four defenses, and a local public dataset as the contrasting case
+      hash: 6a922ce6c112
+    - heading: Benchmarks as Dated Evidence of the Gap
+      purpose: BIRD against its human baseline and its label noise, Spider 2.0 on enterprise workflows, BIRD-Interact on clarification, DSBench and MLE-bench for data-science agents, and three readings
+      hash: 9db48a8b025c
+    - heading: Routing a Question to Its Authoritative Source
+      purpose: Four things an answer does when a governed table and documents disagree, and a question about a document itself as the contrasting case
+      hash: 1eeefe20b6e1
+    - heading: 'Worked Example: "How Much Did We Make Last Quarter?"'
+      purpose: An illustrative question resolved through a metric choice, a fiscal period, a session scope, a disagreeing deck, and an exploratory fallback
+      hash: d6f3aa7901ea
+    - heading: 'Design Exercise: One Question Over a Table and a Folder of Reports'
+      purpose: One churn question over a governed metric and quarterly reports, tested on two matching definitions, a missing metric, disagreement, an injected instruction, and a budget cap
+      hash: cc88889f7258
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: 3bb8098a4c56
 
 # Module 07: Frameworks
 
@@ -7340,7 +7410,7 @@
       hash: 2aab3e46f6de
     - heading: Enterprise Integration Patterns
       purpose: API gateways, RPA, read-only database access, event streams, and screen automation for connecting agents to existing systems, each wrappable as an MCP server
-      hash: d4cf8aed1b99
+      hash: 2e11edab0de0
     - heading: 'GDPR and Agents: The Vector DB Problem'
       purpose: Embeddings of personal data as personal data, GDPR duties for agents and vector stores, and building to the EU AI Act across borders
       hash: 26b18c5bc8a6

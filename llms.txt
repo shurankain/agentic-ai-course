@@ -94,6 +94,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Advanced RAG](06_RAG/05_Advanced_RAG.md): agentic RAG, corrective RAG, Self-RAG, GraphRAG, RAPTOR
 - [Late Interaction Retrieval](06_RAG/06_Late_Interaction_Retrieval.md): ColBERT, MaxSim, ColPali, PyLate
 - [Knowledge Ingestion and Lifecycle](06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md): provenance, tombstone, freshness objective, authorized search space, question contract
+- [Structured Data and Semantic Layers](06_RAG/08_Structured_Data_and_Semantic_Layers.md): semantic layer, governed metric, join fan-out, text-to-SQL, row-level security
 
 ## Module 07: Frameworks
 

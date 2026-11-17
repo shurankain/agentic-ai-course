@@ -174,6 +174,8 @@ Before choosing between retrieval, long context, and a pass over every document,
 | Confirm absence | A defined search universe and a procedure adequate for it | Evidence that the procedure covered the universe, with residual uncertainty stated |
 | Monitor change | Comparable source states over time | Change detection, freshness, and invalidation |
 
+When the specific fact is a figure computed from tables, such as revenue for a period, the authoritative record is a governed computation, which Module 06, Structured Data and Semantic Layers covers.
+
 "No matching result was retrieved" does not establish "no matching item exists". The first describes one search over one scope. The second is a claim about a universe, and it holds only when the universe was enumerated and every unit examined, or examined by a procedure whose miss rate was measured. Module 03, Problem Framing and Baselines states the general rule for totals, complete lists, and claims of absence, and the contracts above apply it to documents.
 
 Exhaustive analysis of documents keeps an input manifest, one row per document with its status: processed, failed, unsupported, or inaccessible. The answer reports the counts, and they add up to the manifest, as in "19 contracts with uncapped indemnity among 332 processed, with 5 scans that failed OCR and 3 password-protected files listed below". Parsing a document and interpreting it correctly are separate events, so a processed document can still be misread, and the extraction audit's error rate per document trait goes into the report beside the counts.

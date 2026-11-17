@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 127 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 128 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -746,6 +746,16 @@
 - Question contracts: six kinds of question and the coverage each needs, an input manifest, and adversarial fixtures
 - Worked example: a supplier-contract repository over one quarter
 - Design exercise: one corpus, three contracts, and a revocation
+
+### 06.8 [Structured Data and Semantic Layers](06_RAG/08_Structured_Data_and_Semantic_Layers.md)
+- How a query that runs returns a plausible wrong number: join fan-out, missing exclusions, date semantics, nulls, units, and scope
+- Model the data first: semantic layers that fail closed, a vendor benchmark with a modeled project, and a semantic-layer document in the prompt
+- From intent to a governed computation: eight checks, with a tested sketch that contrasts a naive query with a governed metric
+- When the model writes SQL: six layers of control, prompt-to-SQL injection, and row-level security that table owners bypass
+- Benchmarks as dated evidence: BIRD and its label noise, Spider 2.0, BIRD-Interact, DSBench, and MLE-bench
+- Routing a question to its authoritative source when a table and a document disagree
+- Worked example: "How much did we make last quarter?"
+- Design exercise: one question over a table and a folder of reports
 
 ---
 
@@ -2179,7 +2189,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 03. AI Agents Core | 13 |
 | 04. Multi-Agent Systems | 5 |
 | 05. MCP Protocol | 5 |
-| 06. RAG | 7 |
+| 06. RAG | 8 |
 | 07. Frameworks | 7 |
 | 08. Structured Outputs | 3 |
 | 09. Conversational AI | 3 |
@@ -2195,6 +2205,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **127 files** |
+| **Total** | **128 files** |
 
 ---
