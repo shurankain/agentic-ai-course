@@ -157,7 +157,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 
 ## Module 14: Security & Safety
 
-- [Prompt Injection](14_Security_Safety/01_Prompt_Injection.md): indirect injection, jailbreaking, OWASP Top 10, layered defense
+- [Prompt Injection](14_Security_Safety/01_Prompt_Injection.md): indirect injection, visual prompt injection, adaptive attack, OWASP Top 10, layered defense
 - [Data Protection](14_Security_Safety/02_Data_Protection.md): PII detection, masking, data minimization, retention, audit logging
 - [Agent Security](14_Security_Safety/03_Agent_Security.md): least privilege, sandboxing, agent identity, MCP security, incident patterns
 - [Moderation and Compliance](14_Security_Safety/04_Moderation_and_Compliance.md): input moderation, output moderation, misinformation, watermarking

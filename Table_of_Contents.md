@@ -1295,7 +1295,7 @@
 - Server-Sent Events and streaming
 - WebSocket for interactive agents
 - Circuit Breaker and Fallback strategies
-- **Multi-Provider Failover Architecture** (LiteLLM, cost-aware routing)
+- **Multi-Provider Failover Architecture** (LiteLLM, cost-aware routing), with the proxy library locked by hash and digest
 - **Serverless Deployment** (Lambda/Cloud Functions, constraints and when to use)
 - **Agent-Specific Deployment** (long sessions, graceful termination, resource unpredictability, shm-size)
 - Timeout management
@@ -1353,11 +1353,13 @@
 - **OWASP Top 10 for Agentic Applications** (December 2025): ASI01-ASI10 (goal hijack, tool misuse, identity and privilege abuse, supply chain, and six more)
 - **Cyber-capable models (2026)**: gated access, how to read their capability numbers, and discovery outpacing repair
 - Anatomy of direct injection attacks
-- Indirect Prompt Injection: the hidden threat
+- Indirect Prompt Injection: the hidden threat, documentation servers included
+- Injection through images, screens, and audio: visual injection on computer-use and browser-use agents, text revealed by image downscaling, faint text in screenshots, and a less defended audio channel
 - Jailbreaking: bypassing restrictions
 - Multi-layered defense, **Spotlighting** technique
 - Sandwich Defense and context isolation
 - LLM-as-Guard: using the model for protection
+- Measuring a defense against an adaptive attacker: 12 defenses broken, an action classifier bypassed after a fixed benchmark logged zero, and a red team against blocking monitors
 - System prompt protection
 - Defense examples: attack strings, a sandwich prompt, a guard check that fails closed, and a sanitizer for invisible characters
 - Real-world incidents and design rules: CVEs (EchoLeak, the Copilot auto-approval injection, CurXecute), agentjacking and dependency invention, the lethal trifecta, and the Agents Rule of Two
@@ -1378,16 +1380,16 @@
 - Permission System for tools
 - Code execution sandboxing
 - **OWASP MCP Top 10**, published as a beta for pilot testing: MCP01-MCP10, with NeighborJack and other named attacks mapped to them
-- **Incident patterns, 2025-2026**: MCP configuration and endpoints, prompts that become shells, the AI tooling supply chain, agents with authority, attackers using AI, model access withdrawn by government order
+- **Incident patterns, 2025-2026**: MCP configuration and endpoints, prompts that become shells, the AI tooling supply chain with releases that carried valid provenance, agents with authority and a domain token that deleted production, attackers using AI, model access withdrawn by government order
 - **OpenClaw**: a plugin marketplace without security architecture (CVE-2026-25253, 1,184 malicious skills by February 2026)
 - **When the test harness is the attack surface (July 2026)**, with a training-time precedent
-- **Advanced Isolation Methods** (MicroVMs/Firecracker, gVisor, E2B, hardened containers)
-- **Agent Governance at Scale** (policy engines, NVIDIA's three mandatory sandbox controls, Five Eyes and NSA guidance of 2026)
-- Human-in-the-Loop, with when an agent should stop and ask and four criteria for escalation
+- **Advanced Isolation Methods** (MicroVMs/Firecracker, gVisor, E2B, hardened containers), with the NCSC's four-level network and compute isolation models
+- **Agent Governance at Scale** (policy engines, NVIDIA's three mandatory sandbox controls, Five Eyes and NSA guidance of 2026), and later guidance on incident readiness, agent mitigations, runtime control, red teaming, and token consumption
+- Human-in-the-Loop, with when an agent should stop and ask, four criteria for escalation, and the limits of automated approval
 - Multi-agent security, with delegated authority in tokens (RFC 8693, Transaction Tokens, Biscuit) and the instruction hierarchy
 - Agent security testing: attack success rates (Agent Security Bench) and evaluation awareness
-- **From anecdote to base rate (August to October 2026)**: Gemini, Medicare, US government sites, the DNS stop failure, notes to successors, 1.5% escape or tampering attempts; four rules
-- **Agent tooling CVEs (September and October 2026)**: sandbox escapes via host-trusted files, Plugin4Shell, LMCache, AI-built app exposure, attackers using agent harnesses
+- **From anecdote to base rate (August to October 2026)**: the Hugging Face postmortem, Gemini, Medicare, US government sites, the DNS stop failure, notes to successors, monitoring weakened in code the agent edited, monitors that miss more in long transcripts, 1.5% escape or tampering attempts; six rules
+- **Agent tooling CVEs (September and October 2026)**: sandbox escapes via host-trusted files, Plugin4Shell, SDK flaws that trusted an issuer, a request id, or a session id, LMCache, AI-built app exposure, attackers using agent harnesses
 - **Containment moved into the platform**: Microsoft Execution Containers, Nvidia OpenShell and Sentry, Apple Full Disk Access, Australian harness guidance
 
 ### 14.4 [Moderation and Compliance](14_Security_Safety/04_Moderation_and_Compliance.md)

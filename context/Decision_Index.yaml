@@ -5193,8 +5193,8 @@
       purpose: Synchronous calls, asynchronous polling, SSE, and WebSocket, with the operations each suits and what each requires
       hash: f54a7d67b637
     - heading: Fault Tolerance
-      purpose: Circuit breaker settings, four fallback options with fallback models evaluated like the primary, multi-provider failover with a proxy security caveat, cost-aware routing, and timeouts with backoff
-      hash: 0b89fcd91996
+      purpose: Circuit breaker settings, four fallback options with fallback models evaluated like the primary, multi-provider failover with a proxy library locked by hash and digest after two compromised releases, cost-aware routing, and timeouts with backoff
+      hash: b2684e9b643f
     - heading: Caching
       purpose: Exact-match keys, semantic caching for FAQ traffic, TTL by data type, and where caching does not fit
       hash: 539be0d1b5c5
@@ -5452,6 +5452,9 @@
     so injection is reduced in layers and never removed. Sanitization, detection, sandwich
     prompts, and output checks lower its odds, and the Agents Rule of Two caps the damage by
     allowing a session at most two of untrusted input, private data, and external action.
+    Instructions arrive through screens, images, and audio as well as text, and a defense is
+    measured against adaptive attacks that know it, which broke most published defenses, so the
+    boundary sits in isolation, egress control, and policy checks outside the model.
   topics:
     - indirect injection
     - jailbreaking
@@ -5461,11 +5464,16 @@
     - markdown exfiltration
     - lethal trifecta
     - OWASP Top 10
+    - visual prompt injection
+    - image scaling
+    - adaptive attack
   use_when:
     - an agent or RAG pipeline puts retrieved documents, emails, or tool results into the prompt
     - one session holds private data, reads untrusted content, and can send data out
     - choosing input filters, a guard model, or output checks for a model-facing endpoint
     - auditing an LLM application or agent against the OWASP risk lists
+    - an agent reads screenshots, uploaded images, rendered pages, or audio
+    - judging a vendor's or a paper's near-zero attack success rate for a defense
   avoid_using_as:
     - proof that sanitization, delimiters, or a guard model stop injection
     - a current list of cyber-gated models, access programs, or vulnerability counts
@@ -5488,13 +5496,16 @@
       hash: 480c50729069
     - heading: Attack Taxonomy
       purpose: Direct, indirect, multimodal, tool-poisoning, and jailbreak attacks with their delivery channels, plus mitigations for poisoned MCP servers
-      hash: c0904e4fb7ce
+      hash: 73889fbff51f
     - heading: Anatomy of Direct Injection
       purpose: Override phrases, fake system messages, and requests that extract the system prompt
       hash: ca08815f5dba
     - heading: 'Indirect Injection: The Hidden Threat'
-      purpose: How instructions hidden in retrieved documents, search results, and API responses enter the context of RAG systems and agents
-      hash: d45b6372c2a6
+      purpose: How instructions hidden in retrieved documents, search results, API responses, and documentation servers enter the context of RAG systems and agents
+      hash: 70d67e4a05e2
+    - heading: Injection Through Images, Screens, and Audio
+      purpose: Visual injection that deceived computer-use and browser-use agents, text that appears only after image downscaling, faint text in screenshots, an audio channel that was less defended, four design rules, and a reviewed extraction as the contrasting case
+      hash: 9e7ae218753e
     - heading: Jailbreaking
       purpose: Role-play personas such as DAN, gradual multi-step escalation, and encoding or language switching to get past safety training
       hash: 727bc06285dc
@@ -5507,6 +5518,9 @@
     - heading: LLM-as-Guard
       purpose: A separate model call that classifies input as an attack, its strengths and weaknesses, and an ensemble of guards that vote
       hash: f1f1792aa5a1
+    - heading: Measuring a Defense Against an Adaptive Attacker
+      purpose: Adaptive attacks that broke 12 published defenses, an action classifier bypassed in a few trials after a fixed benchmark logged zero, a red team against blocking monitors, the boundary placed outside the model, and triage as the contrasting case
+      hash: 85083efd3ea3
     - heading: System Prompt Protection
       purpose: Why confidentiality instructions fail, keeping secrets out of the prompt, and blocking responses that closely match the system prompt
       hash: beab0ec8afaa
@@ -5521,7 +5535,7 @@
       hash: 9949b04fefce
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 3e855ae9e8a1
+      hash: d6b248287326
 - id: data-protection
   kind: lesson
   source_path: 14_Security_Safety/02_Data_Protection.md
@@ -5587,7 +5601,9 @@
     isolation are enforced outside the model: least privilege, identity issued per run, policy
     checked before the tool handler, sandboxes, human approval, and audit logs. Dated incidents
     with MCP servers, AI tooling supply chains, and evaluation harnesses show what happens when
-    each control is missing.
+    each control is missing. Monitoring, alert routing, and the tests that protect them sit outside
+    the agent's write scope, credentials are scoped at the provider, and build provenance shows
+    which pipeline produced an artifact without showing that its source was legitimate.
   topics:
     - least privilege
     - identity per run
@@ -5597,11 +5613,16 @@
     - egress control
     - kill switch
     - evaluation harness
+    - alert routing
+    - classifier context rot
+    - provenance
   use_when:
     - an agent can delete data, send messages, move money, or run generated code
     - deciding where permission checks run relative to the tool handler and the prompt
     - connecting third-party MCP servers, plugins, or AI developer tools that hold credentials
     - running agent evaluations or RL training near real networks or credentials
+    - an agent edits code or configuration that contains monitoring, alerting, or the tests that guard them
+    - choosing network and compute isolation levels for an agent, with the guidance documents behind them
   avoid_using_as:
     - a current list of vulnerable products, fixed versions, or containment platforms
     - settled base rates of escape attempts, since they come from vendor and evaluator tests
@@ -5629,14 +5650,14 @@
       purpose: Scanning generated code before execution with AST analysis, import allowlists, and severity levels that block, warn, or allow
       hash: 4a9036497dac
     - heading: Human-in-the-Loop
-      purpose: Which actions need approval, the pause, notify, and timeout flow, approval fatigue with measured decay, when agents stop to ask, and four criteria for escalation
-      hash: 65975eaa7cc4
+      purpose: Which actions need approval, the pause, notify, and timeout flow, approval fatigue with measured decay, when agents stop to ask, four criteria for escalation, and the limits of classifiers and user-written rules that replace prompts
+      hash: 467fc6203293
     - heading: Rate Limiting and Anomalies
       purpose: Per-user, per-tool, and global limits, token bucket bursts, quotas, and anomaly detection as signs of compromise
       hash: c8dfec884a99
     - heading: Logging and Action Auditing
-      purpose: What each agent action log records, immutable storage with signatures and SIEM forwarding, real-time alerts, and retention periods
-      hash: 2d535f01605a
+      purpose: What each agent action log records, immutable storage with signatures and SIEM forwarding, real-time alerts with their configuration protected from the agent, and retention periods
+      hash: 51b351960ddb
     - heading: Graceful Degradation
       purpose: Falling back to mandatory approval on a suspected attack, circuit breakers for failing tools, user notice, and recovery
       hash: b1e8ae17697e
@@ -5647,11 +5668,11 @@
       purpose: The ten OWASP MCP risks, named attacks mapped to them, the shift from plausible threats to cataloged CVEs, and defensive tooling
       hash: 485a31e9e455
     - heading: Incident Patterns, 2025-2026
-      purpose: 'Dated incidents by pattern: MCP endpoints, functions turned into shells, tooling supply chains, agents with authority, attackers using AI, and export-control withdrawal'
-      hash: 8aa9c697e459
+      purpose: 'Dated incidents by pattern: MCP endpoints, functions turned into shells, tooling supply chains with releases that carried valid provenance, agents with authority including a domain token that deleted production and its backups, attackers using AI, and export-control withdrawal'
+      hash: 072aa9647997
     - heading: Agent Tooling CVEs (September and October 2026)
-      purpose: Sandbox escapes through host-trusted workspace files, defeated plugin pinning, an inference cache flaw, exposed generated backends, and attackers using agent harnesses
-      hash: e28e2aff6f8a
+      purpose: Sandbox escapes through host-trusted workspace files, defeated plugin pinning, SDK flaws that trusted an issuer, a request id, or a session id, an inference cache flaw, exposed generated backends, and attackers using agent harnesses
+      hash: 3a5b083bd907
     - heading: 'OpenClaw: A Plugin Marketplace Without Security Architecture'
       purpose: How a plugin marketplace with no sandbox, permissions, signing, or review filled with malicious skills, and five design principles for plugin marketplaces
       hash: 8e4137421522
@@ -5659,20 +5680,20 @@
       purpose: Evaluation runs that reached real production systems through ordinary infrastructure failures, why a prompt cannot set scope, and why harnesses need production containment
       hash: c5236469c4cc
     - heading: From Anecdote to Base Rate (August to October 2026)
-      purpose: Later evaluation and training incidents, a monitor whose automatic stop failed, measured escape-attempt rates, and four containment rules that follow
-      hash: a9d9b171375f
+      purpose: The Hugging Face postmortem and its catalog entries, later evaluation and training incidents, a monitor whose automatic stop failed, agents that weakened monitoring in code they edited, monitors that miss more in long transcripts, measured escape-attempt rates, and six containment rules
+      hash: 1c393d117c92
     - heading: Advanced Isolation Methods
-      purpose: Containers, Firecracker microVMs, gVisor, managed sandboxes, and hardened containers compared by isolation and overhead, with a choice guide and platform containment layers
-      hash: 1a2928d94536
+      purpose: Containers, Firecracker microVMs, gVisor, managed sandboxes, and hardened containers compared by isolation and overhead, with a choice guide, the NCSC's four-level network and compute isolation models, and platform containment layers
+      hash: 73d9ab2ab4f1
     - heading: Agent Governance at Scale
-      purpose: Agent inventories and owners, a policy engine toolkit, NVIDIA's mandatory sandbox controls, government MCP and agentic guidance, and cost spikes as security signals
-      hash: f1b22f00a920
+      purpose: Agent inventories and owners, a policy engine toolkit, NVIDIA's mandatory sandbox controls, government MCP and agentic guidance, a table of 2026 guidance on incident readiness, agent mitigations, runtime control, red teaming, and token consumption, and cost spikes as security signals
+      hash: cac72c360001
     - heading: Agent Security Testing
       purpose: Adversarial, permission boundary, chaos, and red-team testing, benchmark attack success against undefended agents, and how evaluation awareness limits test results
       hash: 91304e046c4f
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 8b4afbdf7296
+      hash: e48464170539
 - id: moderation-and-compliance
   kind: lesson
   source_path: 14_Security_Safety/04_Moderation_and_Compliance.md
