@@ -1768,6 +1768,9 @@
     - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
       heading: Evidence on Context Files, Skills, Indexes, and Playbooks
       reads: "At 32K tokens, 11 of 13 models scored at or below half their short-context score"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Why a Larger Window Does Not Settle It
+      reads: "at 32K tokens, 11 of 13 models scored at or below half their short-context score, with GPT-4o falling from 99.3 to 69.7"
   status: verified
   superseded_by: []
 
@@ -1826,6 +1829,15 @@
     - file: 06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md
       heading: "Question Contracts: Finding Evidence Does Not Prove Completeness"
       reads: "scored 58.0 at recursion depth 1"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Four Ways to Reach the Material
+      reads: "A recursive model raised OOLONG-Pairs from 0.1 to 58.0"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Recursive Language Models
+      reads: "base GPT-5 scored 0.1 F1 at 32K tokens and the recursive model 58.0 at depth 1"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Key Takeaways
+      reads: "A recursive model raised OOLONG-Pairs from 0.1 to 58.0"
   status: verified
   superseded_by: []
 
@@ -1854,6 +1866,18 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "Masking all but the last 10 observations cut an agent's cost roughly in half against the unmanaged agent and matched LLM summarization"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Managing a Long Agent Run
+      reads: "masking all but the last 10 observations solved 54.8% of tasks at about half the raw agent's cost, against 53.4% for the raw agent and 53.8% for LLM summarization"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Managing a Long Agent Run
+      reads: "With Gemini 2.5 Flash, both techniques lowered the solve rate"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Four Ways to Reach the Material
+      reads: "Masking matched summaries at about half the raw cost"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Key Takeaways
+      reads: "Masking matched summaries at about half the raw cost"
   status: verified
   superseded_by: []
 
@@ -1884,6 +1908,9 @@
     - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
       heading: Evidence on Context Files, Skills, Indexes, and Playbooks
       reads: "ACE scored 67.3 on FiNER, a financial entity benchmark, against 70.7 for the base model"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Managing a Long Agent Run
+      reads: "monolithic rewriting shrank an agent's context from 18,282 tokens to 122 in one step, and accuracy fell from 66.7 to 57.1, below the 63.7 baseline"
   status: verified
   superseded_by: []
 
@@ -1910,6 +1937,12 @@
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "cut billed input tokens by roughly 38% on a 75-tool benchmark and raised cost by roughly 8% where turns need one or two sequential calls"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Code as Action
+      reads: "Its documentation reported roughly 38% fewer billed input tokens with unchanged accuracy on a 75-tool benchmark, and roughly 8% higher cost with unchanged scores on tau2-bench"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Four Ways to Reach the Material
+      reads: "About 8% higher cost with code on tau2-bench, vendor-run"
   status: verified
   superseded_by: []
 
@@ -2245,6 +2278,312 @@
     - file: 14_Security_Safety/06_Tool_Policy_Enforcement.md
       heading: Who Writes the Policy
       reads: "Participants set 114 of their 140 rules to \"ask\""
+  status: verified
+  superseded_by: []
+
+# Context as computation
+
+- claim_id: rlm-long-input-results
+  claim: >-
+    On BrowseComp-Plus with 1,000 documents (6M to 11M tokens), base GPT-5 scored 0.0, often
+    hitting input limits, while a Recursive Language Model on GPT-5 at depth 1 scored 91.3 at a mean
+    cost of $0.99 per query, against 70.5 at $0.57 for a compaction agent, about 1.7 times the
+    cost; OOLONG rose from 44.0 to 56.0 and CodeQA from 24.0 to 62.0. Coding agents that searched
+    the input as files scored 94.0 (OpenCode with GPT-5) and 84.0 (Claude Code with Claude Opus
+    4.1) on BrowseComp-Plus and 4.8 and 6.5 on OOLONG-Pairs. The median run cost less than the base
+    model's and the mean more; without a warning line one model attempted thousands of sub-calls;
+    Qwen3-Coder fell on OOLONG from 48.0 at depth 1 to 26.0 at depth 2.
+  source: Zhang, Kraska, Khattab (MIT CSAIL), "Recursive Language Models", arXiv 2512.24601 v3, May 11, 2026
+  evidence_type: benchmark result; independent, preprint
+  evaluated_population: GPT-5 as root model with GPT-5-mini sub-calls, and Qwen3-Coder, on BrowseComp-Plus, OOLONG, OOLONG-Pairs, and CodeQA
+  configuration_and_budget: Prompt held as a variable in a Python REPL; sequential blocking sub-calls
+  metric_and_denominator: Task accuracy or F1 per benchmark; mean cost per query
+  applicability_limits: >-
+    The paper's text and table differ on the size of the OOLONG gain; costs have a long tail;
+    replications found recursion hurting on lookups and on inputs that fit.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Recursive Language Models
+      reads: "base GPT-5 scored 0.0, often because the input exceeded its limits, while the recursive model scored 91.3, at about 1.7 times the mean cost of an agent that compacted its context and scored 70.5"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Recursive Language Models
+      reads: "OOLONG rose from 44.0 to 56.0 and CodeQA from 24.0 to 62.0"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Recursive Language Models
+      reads: "OpenCode with GPT-5 scored 94.0 on BrowseComp-Plus and 4.8 on OOLONG-Pairs, and Claude Code with Claude Opus 4.1 scored 84.0 and 6.5"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Recursive Language Models
+      reads: "More depth hurt Qwen3-Coder on OOLONG, from 48.0 at depth 1 to 26.0 at depth 2"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Four Ways to Reach the Material
+      reads: "Coding agents searching the input as files scored 94.0 and 84.0 on BrowseComp-Plus"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Four Ways to Reach the Material
+      reads: "where the same file-searching agents scored 4.8 and 6.5"
+  status: verified
+  superseded_by: []
+
+- claim_id: rlm-reproduction-overthinking
+  claim: >-
+    Reproducing Recursive Language Models with DeepSeek v3.2 and Kimi K2, depth 1 raised DeepSeek
+    v3.2 on OOLONG from 0.0 to 42.1 and lowered Kimi K2 from 86.6 to 60.0, with depth 2 at 33.7 and
+    55.0. On S-NIAH, DeepSeek v3.2 fell from 100.0 to 85.0 at depth 1 and 70.0 at depth 2, and Kimi
+    K2 from 100.0 to 90.0 at depth 1, while DeepSeek v3.2's time per query on S-NIAH rose from 3.6 s
+    to 89.3 s and 344.5 s.
+  source: >-
+    Wang, "Think, But Don't Overthink: Reproducing Recursive Language Models", arXiv 2603.02615 v1,
+    March 3, 2026
+  evidence_type: benchmark result; independent, single-author preprint
+  evaluated_population: DeepSeek v3.2 and Kimi K2 on S-NIAH and OOLONG
+  configuration_and_budget: Pure model, Recursive Language Model at depth 1, and at depth 2
+  metric_and_denominator: Accuracy per benchmark and time per query
+  applicability_limits: A single-author reproduction on two open models; times on OOLONG were reported only for single samples.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Recursive Language Models
+      reads: "At depth 1, DeepSeek v3.2 rose on OOLONG from 0.0 to 42.1 while Kimi K2 fell from 86.6 to 60.0, and depth 2 scored below depth 1 for both"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Recursive Language Models
+      reads: "On a needle-in-a-haystack lookup, DeepSeek v3.2 fell from 100 to 85 at depth 1 and to 70 at depth 2, and its time per query rose from 3.6 seconds to 89.3 and 344.5"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Four Ways to Reach the Material
+      reads: "Recursion lowered a needle-in-a-haystack score from 100 to 85 for DeepSeek v3.2 in a reproduction"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Key Takeaways
+      reads: "a reproduction saw a lookup fall from 100 to 85"
+  status: verified
+  superseded_by: []
+
+- claim_id: rlm-uncertainty-program-search
+  claim: >-
+    For contexts within the model's window, below about 131K tokens, Recursive Language Models
+    often scored below the base model; under GPT-5, adding sub-calls lowered LongBench-v2 CodeQA
+    from 65.2 to 59.5 and BrowseComp-Plus from 89.7 to 86.0. SRLM, which samples eight candidate
+    programs in parallel and selects by self-consistency, reasoning length, and verbalized
+    confidence, beat a single recursive run by up to 22.6 points, for Qwen3-Coder-480B on
+    BrowseComp-Plus from 37.1% to 59.7%, at similar wall-clock time.
+  source: >-
+    Alizadeh, Shojaee, Cho, Farajtabar (Apple), "Recursive Language Models Meet Uncertainty: The
+    Surprising Effectiveness of Self-Reflective Program Search for Long Context", arXiv 2603.15653
+    v1, March 7, 2026
+  evidence_type: benchmark result; independent, preprint
+  evaluated_population: GPT-5 and Qwen3-Coder-480B on BrowseComp-Plus, LongBench-v2 CodeQA, and other long-context benchmarks
+  configuration_and_budget: Eight trajectories run in parallel; a 600-second limit per trajectory step
+  metric_and_denominator: Accuracy per benchmark; wall-clock time
+  applicability_limits: The paper describes the direction of its selection score inconsistently; the 22.6-point gain is one model on one benchmark.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Recursive Language Models
+      reads: "below about 131K tokens, recursion often scored below the base model, and that under GPT-5 adding sub-calls to the REPL lowered CodeQA from 65.2 to 59.5 and BrowseComp-Plus from 89.7 to 86.0"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Recursive Language Models
+      reads: "beat a single recursive run by up to 22.6 points for one model at similar wall-clock time"
+  status: verified
+  superseded_by: []
+
+- claim_id: codeact-executable-actions
+  claim: >-
+    Across 17 LLMs, CodeAct, which uses executable Python code as the agent's action space,
+    outperformed JSON and text actions with up to 20% higher success rate on API-Bank and a newly
+    curated benchmark.
+  source: >-
+    Wang, Chen, Yuan, Zhang, Li, Peng, Ji, "Executable Code Actions Elicit Better LLM Agents", ICML
+    2024, arXiv 2402.01030 v4, June 7, 2024
+  evidence_type: controlled comparison; independent, peer-reviewed
+  evaluated_population: 17 LLMs on API-Bank and a benchmark curated by the authors
+  configuration_and_budget: Code, JSON, and text action formats over the same tools
+  metric_and_denominator: Task success rate
+  applicability_limits: Models and tools of 2023 and early 2024; the gain varied by model.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Code as Action
+      reads: "CodeAct reported up to 20% higher success than JSON or text actions across 17 models on API-Bank and a benchmark of its own"
+  status: verified
+  superseded_by: []
+
+- claim_id: advanced-tool-use-vendor-results
+  claim: >-
+    Anthropic reported that programmatic tool calling lowered average token usage from 43,588 to
+    27,297 on complex research tasks, a 37% reduction, with internal knowledge retrieval accuracy
+    rising from 25.6% to 28.5% and GIA benchmarks from 46.5% to 51.2%; that its Tool Search Tool
+    raised accuracy on MCP evaluations from 49% to 74% for Claude Opus 4 and from 79.5% to 88.1%
+    for Claude Opus 4.5; and that tool use examples raised accuracy on complex parameter handling
+    from 72% to 90%.
+  source: Anthropic, "Introducing advanced tool use on the Claude Developer Platform", engineering post, November 24, 2025
+  evidence_type: benchmark result; vendor-run
+  evaluated_population: Internal evaluations of undisclosed size
+  configuration_and_budget: Not disclosed beyond the feature compared
+  metric_and_denominator: Average tokens per task and accuracy
+  applicability_limits: >-
+    Vendor-run internal evaluations; the post's 85% token reduction for tool search does not match
+    its own example figures.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Code as Action
+      reads: "Anthropic reported that programmatic tool calling lowered average usage from 43,588 to 27,297 tokens on complex research tasks, a 37% reduction, with accuracy on internal knowledge retrieval rising from 25.6% to 28.5%"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Code as Action
+      reads: "raised accuracy on MCP evaluations from 49% to 74% for one model and from 79.5% to 88.1% for another"
+  status: verified
+  superseded_by: []
+
+- claim_id: programmatic-calling-bfcl
+  claim: >-
+    Programmatic tool calling matched or exceeded native JSON tool calling in 11 of 14 models on
+    BFCL v4 and in 13 of 14 under parallel fan-out, with the GPT-5.6 family 10.6% above the JSON
+    baseline, and held stable under context-rot conditions where the baseline degraded 2.3% on
+    average.
+  source: Patel, Sen, Lumer, Subbiah, "The Bitter Lesson of Tool Calling", arXiv 2608.06370 v1, August 6, 2026
+  evidence_type: benchmark result; independent, preprint
+  evaluated_population: 14 models on BFCL v4
+  configuration_and_budget: Programmatic and native JSON tool calling, sequential and with parallel fan-out
+  metric_and_denominator: BFCL v4 accuracy per model
+  applicability_limits: One preprint; the abstract does not say whether the 10.6% and 2.3% figures are absolute or relative.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Code as Action
+      reads: "Across 14 models on BFCL v4, programmatic calling matched or beat native JSON calling in 11, and in 13 under parallel fan-out"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Key Takeaways
+      reads: "found code matching or beating JSON calls in 11 of 14 models"
+  status: verified
+  superseded_by: []
+
+- claim_id: execute-code-only-ablation
+  claim: >-
+    Restricting Claude Code and Codex CLI to a single execute_code MCP tool left pass rates
+    statistically tied with tool-rich setups on synthetic computation and SWE-bench Mini tasks, and
+    the code-only arm was cheaper than or statistically tied with its cheapest tool-rich rival in
+    three of four cells; on SWE-bench with Claude it was directionally 14.4% costlier, not
+    significant.
+  source: >-
+    Yang, Yu, Desell, "When Does Restricting a Coding Agent to execute_code Help? A Regime x
+    Agent-Design Ablation", Agentic Software Engineering (SE 3.0) workshop at KDD 2026,
+    non-archival, arXiv 2607.10569 v1, July 12, 2026
+  evidence_type: controlled comparison; independent, workshop
+  evaluated_population: Claude Code and OpenAI Codex CLI on synthetic computation tasks and SWE-bench Mini
+  configuration_and_budget: Baseline, bash-only, and code-only arms, with model, harness, and prompts held fixed
+  metric_and_denominator: Pass rate and cost per task
+  applicability_limits: A non-archival workshop paper on small task sets; the authors attributed the costlier cell to failed runs.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Code as Action
+      reads: "found pass rates statistically tied with the tool-rich setups, and the code-only arm cheaper than or tied with its cheapest rival in three of four cells, with the fourth directionally 14.4% costlier and not significant"
+  status: verified
+  superseded_by: []
+
+- claim_id: programmatic-calling-documented-limits
+  claim: >-
+    Anthropic's programmatic tool calling documentation listed tools provided by its MCP connector,
+    and its computer use and browser use toolsets, among the tools that cannot be called
+    programmatically, and stated that a tool call whose result does not arrive within about 4
+    minutes raises a TimeoutError inside the running code, after which Claude typically retries the
+    call.
+  source: Anthropic, "Programmatic tool calling", Claude Platform documentation
+  evidence_type: official documentation
+  evaluated_population: Not applicable; documented product behavior
+  configuration_and_budget: Documentation read on November 17, 2026
+  metric_and_denominator: Not applicable; documented behavior
+  applicability_limits: Product behavior that changes between releases.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Code as Action
+      reads: "Anthropic's documentation described the model's code retrying a tool call whose result had not arrived within about four minutes"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Code as Action
+      reads: "in Anthropic's implementation tools provided through its MCP connector could not be called programmatically"
+  status: verified
+  superseded_by: []
+
+- claim_id: context-folding-trained
+  claim: >-
+    With a 32K active context, Seed-OSS-36B trained with FoldGRPO to fold its context solved 62.0%
+    of 150 BrowseComp-Plus tasks and 58.0% of 500 SWE-bench Verified tasks, against 54.0% and 57.4%
+    for the same model trained with GRPO as a 327K ReAct agent and 47.8% and 55.2% for that agent
+    untrained, while the folding agent before training scored 42.0% and 49.2%.
+  source: >-
+    Sun, Lu, Ling, Liu, Yao, Yang, Chen, "Scaling Long-Horizon LLM Agent via Context-Folding", arXiv
+    2510.11967 v1, October 13, 2025
+  evidence_type: controlled comparison; preprint
+  evaluated_population: Seed-OSS-36B-Instruct on BrowseComp-Plus (150 tasks) and SWE-bench Verified (500 tasks)
+  configuration_and_budget: A 32K active context with up to 10 folds; ReAct baselines at 32K and 327K; reinforcement learning with GRPO and FoldGRPO
+  metric_and_denominator: Pass@1
+  applicability_limits: >-
+    One base model and 150 BrowseComp-Plus tasks; ReAct agents on larger models in the same table
+    scored higher, GPT-5 at 79.3% and 71.8%.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Managing a Long Agent Run
+      reads: "With a 32K active context, a 36B model trained with reinforcement learning to fold solved 62.0% of 150 BrowseComp-Plus tasks and 58.0% of 500 SWE-bench Verified tasks, against 54.0% and 57.4% for the same model trained as a ReAct agent with a 327K context, while the folding agent before training scored 42.0% and 49.2%"
+  status: verified
+  superseded_by: []
+
+- claim_id: context-editing-vendor-results
+  claim: >-
+    Anthropic reported that combining its memory tool with context editing, which automatically
+    clears stale tool calls and results as an agent nears its token limits, improved performance on
+    an internal agentic-search evaluation by 39% over baseline and context editing alone by 29%, and
+    that in a 100-turn web search evaluation context editing reduced token consumption by 84%.
+  source: Anthropic, "Managing context on the Claude Developer Platform", September 29, 2025
+  evidence_type: benchmark result; vendor-run
+  evaluated_population: Internal evaluations of undisclosed size
+  configuration_and_budget: Not disclosed
+  metric_and_denominator: Relative performance against a baseline; token consumption
+  applicability_limits: Vendor-run, with relative figures and no absolute scores.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Managing a Long Agent Run
+      reads: "improved an internal agentic-search evaluation by 29%, and by 39% together with a memory tool, and cut token use by 84% over a 100-turn web search evaluation"
+  status: verified
+  superseded_by: []
+
+- claim_id: chroma-context-rot
+  claim: >-
+    Across 18 LLMs, performance varied significantly with input length even on simple tasks at
+    fixed difficulty; a single distractor reduced performance relative to the needle alone, lower
+    needle-question similarity made the decline with length steeper, and models performed better
+    on shuffled haystacks than on logically structured ones.
+  source: >-
+    Hong, Troynikov, Huber (Chroma), "Context Rot: How Increasing Input Tokens Impacts LLM
+    Performance", Chroma technical report, July 14, 2025
+  evidence_type: benchmark result; technical report by a retrieval vendor
+  evaluated_population: 18 models, GPT-4.1, Claude 4, Gemini 2.5, and Qwen3 models among them
+  configuration_and_budget: Needle-in-a-haystack variants, a repeated-words task, and conversational question answering at increasing lengths
+  metric_and_denominator: Accuracy by input length
+  applicability_limits: Synthetic tasks; not every model ran every experiment; the authors did not establish a mechanism for the structure effect.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Why a Larger Window Does Not Settle It
+      reads: "Chroma tested 18 models in 2025 and found that performance changed markedly with input length even on simple tasks held at fixed difficulty"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Key Takeaways
+      reads: "Accuracy fell with input length at fixed difficulty across 18 models"
+  status: verified
+  superseded_by: []
+
+- claim_id: long-horizon-search-context-rot
+  claim: >-
+    Search agents under long contexts gave up or returned uncertain wrong answers well before the
+    window was full. For GLM-4.7 on BrowseComp, length-triggered summarization cut such inconclusive
+    search failures from 58.2% of trajectories to 1.4% and raised accuracy from 33.8% to 49.0%,
+    while tool calls rose from 27.7 to 62.8 and 41.6% of trajectories ended without an answer. For
+    Qwen3.5-397B-A17B, a 32K threshold scored 46.6% accuracy and 2.4% inconclusive failures against
+    45.0% and 20.2% for 64K, with 57.7 against 41.7 tool calls and 38.0% against 16.0% unanswered.
+  source: >-
+    Xia, Wang, Huang, Liu, "Diagnosing and Mitigating Context Rot in Long-horizon Search", arXiv
+    2606.29718 v3, October 25, 2026
+  evidence_type: benchmark result; independent, preprint
+  evaluated_population: GLM-4.7, GLM-5.0, Qwen3.5-397B-A17B, and MiniMax-M2.5 on BrowseComp, BrowseComp-Plus, and xbench-DeepSearch
+  configuration_and_budget: ReAct agents with and without context management; terminal states classified by an LLM judge that agreed with human labels on 98.7% of 300 trajectories
+  metric_and_denominator: Accuracy, share of trajectories ending in inconclusive search, tool calls per task, and share unanswered
+  applicability_limits: One preprint; the two threshold figures come from different models; the judge is itself a model.
+  course_locations:
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Why a Larger Window Does Not Settle It
+      reads: "summarizing the history whenever it passed a length threshold cut those failures from 58.2% of trajectories to 1.4% and raised accuracy from 33.8% to 49.0%, while tool calls rose from 27.7 to 62.8 per task and 41.6% of trajectories ended without an answer"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Why a Larger Window Does Not Settle It
+      reads: "a 32K threshold beat a 64K one on accuracy, 46.6% against 45.0%, and on inconclusive searches, with more tool calls and more unfinished runs"
   status: verified
   superseded_by: []
 
@@ -2624,6 +2963,9 @@
     - file: 04_Multi_Agent_Systems/02_MAS_Patterns.md
       heading: Writing a Subagent Brief
       reads: "return a condensed summary, often 1,000 to 2,000 tokens"
+    - file: 02_Prompt_Engineering/06_Context_as_Computation.md
+      heading: Managing a Long Agent Run
+      reads: "returns a condensed summary, often 1,000 to 2,000 tokens"
   status: verified
   superseded_by: []
 

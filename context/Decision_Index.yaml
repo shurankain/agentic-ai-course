@@ -907,8 +907,8 @@
       purpose: The model as processor and the context window as working memory, and why only the context is visible within one step
       hash: ba7d9e0f5eb3
     - heading: The Lost-in-the-Middle Problem
-      purpose: Why position in the context changes what the model uses, and where to place instructions, constraints, and retrieved documents
-      hash: 276b008d748f
+      purpose: Position as one of several effects on what a model uses in a long context, beside length, distractors, and low literal overlap, and where to place instructions, constraints, and retrieved documents
+      hash: d912afd7bc9e
     - heading: Four Context Engineering Strategies
       purpose: Write, select, compress, and isolate, each with its problem and techniques, including file memory, reranking, hierarchical summaries, and agent splits
       hash: 6cf7c186c389
@@ -945,6 +945,72 @@
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 503e95e89376
+
+- id: context-as-computation
+  kind: lesson
+  source_path: 02_Prompt_Engineering/06_Context_as_Computation.md
+  title: Context as Computation
+  teaches: >-
+    A larger window does not settle long input, since accuracy falls with length, distractors,
+    and low literal overlap, so a task starts with the cheapest access mode that works: plain
+    context for lookups that fit, retrieval or file search when few parts matter, code when every
+    item matters, and recursive sub-calls only for semantic work across many parts, with budgets,
+    limits, provenance, and an aggregation check. Code as action cuts tokens on many-call tasks,
+    and a long run is bounded by masking, then summaries, then folding in a trained model.
+  topics:
+    - context rot
+    - access mode
+    - recursive language model
+    - REPL
+    - sub-call
+    - code as action
+    - programmatic tool calling
+    - observation masking
+    - context folding
+    - context editing
+    - aggregation check
+  use_when:
+    - a task's input is too large or too dense for one pass, such as a repository, an archive, or a log
+    - choosing between plain context, retrieval, code, and recursive sub-calls for one question
+    - an agent makes many tool calls or receives large tool results that the model does not need to read
+    - a long agent run fills its context with observations, and the history needs a policy
+    - setting limits, budgets, and checks for a recursive or code-executing agent
+  avoid_using_as:
+    - evidence that recursive language models beat base models in general, since replications found them worse on lookups and on inputs that fit
+    - a guide to any vendor's code execution or context management API, which it cites only as dated documentation
+    - a measurement of a team's own tasks, since its figures come from specific models, benchmarks, and scaffolds
+  dependencies:
+    - context-engineering
+    - knowledge-ingestion-and-lifecycle
+    - memory-systems
+    - agent-harness-engineering
+    - durable-execution-and-side-effects
+    - tool-policy-enforcement
+  sections:
+    - heading: Three Problems, Three Different Fixes
+      purpose: Long input, long horizon, and cross-episode learning told apart, with the fix each needs and where code as action and subagents help
+      hash: dcfeff4de143
+    - heading: Why a Larger Window Does Not Settle It
+      purpose: Accuracy falling with length, distractors, and low literal overlap, searches that give up before the window is full, summarization thresholds, and a short clean input as the contrasting case
+      hash: dc020342b33b
+    - heading: Four Ways to Reach the Material
+      purpose: Direct context, retrieval, programmatic inspection, and recursive processing with the question and failure for each, and a table of starting points with dated evidence
+      hash: 7ef5a9feed1f
+    - heading: Recursive Language Models
+      purpose: The prompt as a REPL variable, results on long and aggregation-heavy inputs, two replications, costs and limits, a tested sketch with budget, depth, provenance, and an aggregation check
+      hash: 22f1b51d735b
+    - heading: Code as Action
+      purpose: Programs whose calls reach the tools, CodeAct and vendor token figures, independent comparisons, retried writes and excluded tools, and a short sequential chain as the contrasting case
+      hash: 6d280cb90f11
+    - heading: Managing a Long Agent Run
+      purpose: Observation masking, summaries as a write path and context collapse, trained context folding, provider context editing, subagent summaries, and the order to try them in
+      hash: 6d227e441ca4
+    - heading: 'Design Exercises: Typed Calls Against Code, and One Corpus Four Ways'
+      purpose: Typed calls against sandboxed code on five measures with a retried write, and one corpus answered four ways with every document accounted for
+      hash: 5d3a42218c1d
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: b2fcccfa4490
 
 # Module 03: AI Agents Core
 
@@ -2910,7 +2976,7 @@
       hash: 99ad07479c8a
     - heading: 'Question Contracts: Finding Evidence Does Not Prove Completeness'
       purpose: Six question contracts with their coverage and evaluation, absence as a claim about a universe, an input manifest with statuses, aggregation in context against recursion, and adversarial fixtures
-      hash: 347d0220bd50
+      hash: 6a46320bde31
     - heading: 'Worked Example: A Supplier-Contract Repository Over One Quarter'
       purpose: An illustrative quarter in which parsing checks, a find-every question, an amendment, a team move, and a deletion each test one part of the lifecycle
       hash: 4bb87e8a1f09
@@ -3043,7 +3109,7 @@
       hash: a4666bcfc0e0
     - heading: 'Programmatic Prompt Optimization: DSPy'
       purpose: How DSPy tunes prompts against a metric, how the metric's feedback decides the optimizer, and Recursive Language Models for long inputs
-      hash: 7bd781d6ba77
+      hash: f020d52074a2
     - heading: Red Flags When Choosing
       purpose: Six warning signs, from choosing by popularity to state that cannot be exported and features that only fill a model gap
       hash: 612d81d67b2e

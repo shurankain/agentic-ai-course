@@ -33,11 +33,11 @@ The context window holds the task-visible working set. The model also draws on p
 
 ## The Lost-in-the-Middle Problem
 
-Before diving into strategies, it is essential to understand a counterintuitive property of LLMs: they process information at the **beginning and end** of the context window better than in the middle. This "Lost-in-the-Middle" effect (Liu et al., 2023) means that position in the context influences model attention more than semantic relevance.
+Before diving into strategies, it helps to know how models use a long context. They use information at the **beginning and end** of the context better than information in the middle, the "Lost-in-the-Middle" effect (Liu et al., 2023). Position is one of several such effects: accuracy also falls as the input grows at fixed difficulty, and it falls faster when distractors are present or when the question shares few words with the passage that answers it.
 
 The practical implication is architectural: critical instructions belong at the start of the context (system prompt), key constraints should be repeated at the end (the "sandwich" pattern), and important retrieved documents should not be buried between less relevant ones. When assembling context for an agent, the ordering of information is not cosmetic. It directly affects the quality of reasoning.
 
-The effect does not wait for long contexts. With 20 retrieved documents, about 4K tokens, GPT-3.5-Turbo answered 75.8% of questions correctly when the relevant document came first and 53.8% when it sat tenth, and extended-context models showed the same drop (Liu et al., "Lost in the Middle", TACL 2024, arXiv 2307.03172). Newer models reduced the effect by amounts that differ between models, so measure it at the lengths you use. For long-context applications, hierarchical summarization or progressive disclosure (loading detail on demand) outperforms simply concatenating all available text.
+The effect does not wait for long contexts. With 20 retrieved documents, about 4K tokens, GPT-3.5-Turbo answered 75.8% of questions correctly when the relevant document came first and 53.8% when it sat tenth, and extended-context models showed the same drop (Liu et al., "Lost in the Middle", TACL 2024, arXiv 2307.03172). Newer models reduced the effect by amounts that differ between models, so measure it at the lengths you use. Module 02, Context as Computation gives the evidence on length and distractors and compares plain context with retrieval, code, and recursive processing for inputs that are too long or too dense.
 
 ---
 

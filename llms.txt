@@ -52,6 +52,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Agent Prompts](02_Prompt_Engineering/03_Agent_Prompts.md): system prompts, tool descriptions, reflection prompts, injection resistance
 - [Prompt Optimization](02_Prompt_Engineering/04_Prompt_Optimization.md): prompt testing, A/B tests, DSPy, prompt compression, prompt sensitivity
 - [Context Engineering](02_Prompt_Engineering/05_Context_Engineering.md): WSCI, token budget management, anti-patterns, LLM wiki
+- [Context as Computation](02_Prompt_Engineering/06_Context_as_Computation.md): context rot, recursive language model, code as action, observation masking, context folding
 
 ## Module 03: AI Agents Core
 

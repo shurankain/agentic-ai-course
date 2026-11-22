@@ -19,6 +19,7 @@ Lesson sections:
 - [Module 06, Knowledge Ingestion and Lifecycle: Question Contracts](../../06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md#question-contracts-finding-evidence-does-not-prove-completeness), for complete lists, comparisons, and claims of absence over documents
 - [Module 06, Structured Data and Semantic Layers: Routing a Question to Its Authoritative Source](../../06_RAG/08_Structured_Data_and_Semantic_Layers.md#routing-a-question-to-its-authoritative-source), when a table and a document give different figures
 - [Module 02, Context Engineering: The Lost-in-the-Middle Problem](../../02_Prompt_Engineering/05_Context_Engineering.md#the-lost-in-the-middle-problem)
+- [Module 02, Context as Computation: Four Ways to Reach the Material](../../02_Prompt_Engineering/06_Context_as_Computation.md#four-ways-to-reach-the-material), when an input is too long or too dense for one pass
 - [Module 11, RAG Evaluation: RAG Evaluation Dimensions](../../11_Evaluation_Testing/05_RAG_Evaluation.md#rag-evaluation-dimensions) and [8 Scenarios Before Production](../../11_Evaluation_Testing/05_RAG_Evaluation.md#8-scenarios-before-production)
 - [Module 18, Enterprise RAG: Access Control for RAG](../../18_AI_Governance/04_Enterprise_RAG.md#access-control-for-rag)
 

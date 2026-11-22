@@ -113,7 +113,7 @@ DSPy, from Stanford NLP, treats prompts as parameters of a program and tunes the
 
 DSPy has no single default optimizer. Its documentation frames the choice by the bottleneck (instructions, demonstrations, or weights), the compute budget, and the shape of the metric. GEPA (Genetic-Pareto; Agrawal et al., arXiv 2507.19457, ICLR 2026) reflects in natural language on execution traces and reads textual feedback returned by the metric. COPRO and MIPROv2 treat the metric as a single number, and on the same budget they can do better than GEPA when the metric returns no feedback.
 
-DSPy also implements Recursive Language Models (Zhang, Kraska, and Khattab, arXiv 2512.24601) as `dspy.RLM`. The long input stays in a Python REPL as variables, the model sees only their names, types, and short previews, and it writes code to inspect them and calls a sub-model on the pieces it selects. Module 02, Prompt Optimization covers the optimizers in more depth.
+DSPy also implements Recursive Language Models (Zhang, Kraska, and Khattab, arXiv 2512.24601) as `dspy.RLM`. The long input stays in a Python REPL as variables, the model sees only their names, types, and short previews, and it writes code to inspect them and calls a sub-model on the pieces it selects. Module 02, Context as Computation covers when recursion helps and when it hurts. Module 02, Prompt Optimization covers the optimizers in more depth.
 
 ---
 

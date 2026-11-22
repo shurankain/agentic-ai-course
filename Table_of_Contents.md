@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 129 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 130 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -250,6 +250,15 @@
 - Token-Optimized Output Formats (TOON: roughly 40% fewer tokens than formatted JSON on its own benchmark)
 - The LLM Wiki Pattern (Karpathy, April 2026): anti-RAG for curated knowledge
 - MCP as Context Engineering Infrastructure (2024-2025)
+
+### 02.6 [Context as Computation](02_Prompt_Engineering/06_Context_as_Computation.md)
+- Three problems: long input, long horizon, and learning across episodes
+- Why a larger window does not settle it: context rot, distractors, low literal overlap, and searches that give up early
+- Four ways to reach the material, with the question to ask and the failure to test for each, and a table of starting points
+- Recursive language models: the prompt as a REPL variable, results and two replications, costs and limits, and a tested sketch with budget, depth, provenance, and an aggregation check
+- Code as action: CodeAct, vendor token figures, independent comparisons, and the limits for retried writes and excluded tools
+- Managing a long agent run: observation masking, summaries as a write path, context folding, and provider context editing
+- Design exercises: typed calls against code, and one corpus four ways
 
 ---
 
@@ -2195,7 +2204,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | Section | Files |
 |---------|-------|
 | 01. LLM Fundamentals | 10 |
-| 02. Prompt Engineering | 5 |
+| 02. Prompt Engineering | 6 |
 | 03. AI Agents Core | 13 |
 | 04. Multi-Agent Systems | 5 |
 | 05. MCP Protocol | 5 |
@@ -2215,6 +2224,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **129 files** |
+| **Total** | **130 files** |
 
 ---
