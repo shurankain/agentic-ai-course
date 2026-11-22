@@ -2587,6 +2587,248 @@
   status: verified
   superseded_by: []
 
+# Multimodal agents
+
+- claim_id: vidore-v3-retrieval-and-grounding
+  claim: >-
+    ViDoRe V3 comprised 26,000 pages and 3,099 human-verified queries, each available in 6
+    languages, from 10 industry corpora. Visual retrievers outperformed textual ones of comparable
+    size, the best visual retriever at 59.8 NDCG@10 against 51.0 for the best textual one; queries
+    about tables and images were harder, and mixed-content pages scored lowest. On hard queries a
+    hybrid pipeline answered 54.7% correctly against 52.1% for the textual and 54.5% for the visual
+    pipeline, and the best pipeline overall, with image context, scored 66.7% against 64.9% for the
+    best text-only one. In visual grounding, human annotators agreed at an F1 of 0.602, while two
+    models scored 0.089 and 0.065, marked the same page as the annotators 16% to 17% of the time,
+    and left 26% to 27% of the annotated pages unmarked.
+  source: >-
+    Loison et al. (Illuin Technology, NVIDIA, CentraleSupelec), "ViDoRe V3: A Comprehensive
+    Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios", arXiv 2601.08620
+    v2, April 21, 2026
+  evidence_type: benchmark result; preprint by the benchmark's builders
+  evaluated_population: Visual and textual retrievers and generation pipelines, with Gemini 3 Pro, GPT-5.2, and Qwen3-VL among the models
+  configuration_and_budget: Retrieval scored by NDCG@10; generation with oracle and retrieved context; model bounding boxes compared with human ones
+  metric_and_denominator: NDCG@10; answer accuracy on all and on hard queries; F1 of model boxes against human boxes
+  applicability_limits: >-
+    Built by organizations that also build some of the retrievers tested; two models in the
+    grounding test.
+  course_locations:
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: Grounding an Answer in the Original Artifact
+      reads: "Human annotators agreed with each other at an F1 of 0.602, while the two models tested scored 0.089 and 0.065, marked the same page as the annotators only 16% to 17% of the time, and left 26% to 27% of the pages the annotators had marked without any box"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Multimodal Retrieval: What Visual Pipelines Measured"
+      reads: "ViDoRe V3 built a multilingual retrieval benchmark from 10 industry corpora: 26,000 pages and 3,099 human-verified queries, each available in 6 languages"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Multimodal Retrieval: What Visual Pipelines Measured"
+      reads: "with the best visual retriever at 59.8 NDCG@10 against 51.0 for the best textual one"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Multimodal Retrieval: What Visual Pipelines Measured"
+      reads: "On hard queries a hybrid pipeline answered 54.7% correctly, against 52.1% for the textual pipeline and 54.5% for the visual one, and the best pipeline overall gave the generator page images, at 66.7% against 64.9% for the best text-only configuration"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: Key Takeaways
+      reads: "the boxes models drew agreed with human annotators at an F1 of 0.065 to 0.089, against 0.602 between people"
+    - file: 06_RAG/06_Late_Interaction_Retrieval.md
+      heading: What ColPali Changes, and What It Costs
+      reads: "On ViDoRe V3, built from 26,000 pages and 3,099 queries in 6 languages"
+  status: verified
+  superseded_by: []
+
+- claim_id: colpali-storage-pooling-indexing
+  claim: >-
+    ColPali represented a page with about 1,024 patch vectors, a memory footprint of 257.5 KB per
+    page in float16 against 8.60 KB for BGE-M3 and 3.00 KB for BM25; with a pool factor of 3 the
+    number of vectors fell by 66.7% while 97.8% of retrieval performance was kept, with the
+    text-dense Shift dataset degrading more; offline indexing took 0.39 s per page against 7.22 s
+    for an Unstructured pipeline with captioning.
+  source: >-
+    Faysse, Sibille, Wu, Omrani, Viaud, Hudelot, Colombo, "ColPali: Efficient Document Retrieval
+    with Vision Language Models", ICLR 2025, arXiv 2407.01449 v6, February 28, 2025
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: ColPali, BGE-M3, BM25, and parsing pipelines on the original ViDoRe benchmark
+  configuration_and_budget: Embedding sizes per page; indexing latency averaged per page; pooling by clustering neighboring patch vectors
+  metric_and_denominator: KB per page; seconds per page; share of retrieval performance kept after pooling
+  applicability_limits: >-
+    Measured on the original ViDoRe benchmark and the authors' hardware; text-dense pages lose more
+    under pooling.
+  course_locations:
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Multimodal Retrieval: What Visual Pipelines Measured"
+      reads: "ColPali kept about 1,024 patch vectors per page, 257.5 KB in 16-bit floats against 8.60 KB for the dense text model BGE-M3"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Multimodal Retrieval: What Visual Pipelines Measured"
+      reads: "Pooling neighboring vectors in groups of three removed 66.7% of them while keeping 97.8% of retrieval quality, with text-dense pages losing more"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Multimodal Retrieval: What Visual Pipelines Measured"
+      reads: "It indexed a page in 0.39 seconds against 7.22 for a parsing pipeline with captioning"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: Key Takeaways
+      reads: "a ColPali page took 257.5 KB against 8.60 KB for a dense text vector"
+    - file: 06_RAG/06_Late_Interaction_Retrieval.md
+      heading: What ColPali Changes, and What It Costs
+      reads: "so a page was indexed in 0.39 seconds against 7.22 for a parsing pipeline with captioning"
+    - file: 06_RAG/06_Late_Interaction_Retrieval.md
+      heading: What ColPali Changes, and What It Costs
+      reads: "About 1,024 patch vectors per page took 257.5 KB in 16-bit floats, against 8.60 KB for the dense model BGE-M3 and 3.00 KB for BM25"
+    - file: 06_RAG/06_Late_Interaction_Retrieval.md
+      heading: What ColPali Changes, and What It Costs
+      reads: "pooling neighboring vectors in groups of three removed 66.7% of them while keeping 97.8% of retrieval quality"
+  status: verified
+  superseded_by: []
+
+- claim_id: multimodal-embedding-reembedding
+  claim: >-
+    Google's Gemini API documentation stated that the embedding spaces of gemini-embedding-001 and
+    gemini-embedding-2 are incompatible and that upgrading to gemini-embedding-2 requires
+    re-embedding all existing data, and it listed text, image, video, audio, and PDF as that
+    model's inputs.
+  source: Google, Gemini API embeddings documentation
+  evidence_type: official documentation
+  evaluated_population: Not applicable; documented product behavior
+  configuration_and_budget: Documentation read on November 23, 2026
+  metric_and_denominator: Not applicable; documented behavior
+  applicability_limits: Product behavior that changes between releases.
+  course_locations:
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Multimodal Retrieval: What Visual Pipelines Measured"
+      reads: "Google documented that the embedding space of its multimodal model was incompatible with that of its earlier text-only model, so an upgrade meant re-embedding every stored item"
+    - file: 06_RAG/03_Embeddings_and_Vector_Stores.md
+      heading: Kinds of Embedding Models
+      reads: "Google documented that the space of its multimodal embedding model was incompatible with that of its earlier text-only model, so an upgrade meant re-embedding every stored item"
+  status: verified
+  superseded_by: []
+
+- claim_id: screenspot-pro-grounding
+  claim: >-
+    ScreenSpot-Pro spans 23 applications across five industries and three operating systems, with
+    high-resolution screenshots and expert annotations; the best existing model reached 18.9%, and
+    ScreenSeekeR, a cascaded visual search guided by a planner's knowledge of the interface,
+    reached 48.1% without additional training.
+  source: >-
+    Li, Meng, Lin, Luo, Tian, Ma, Huang, Chua, "ScreenSpot-Pro: GUI Grounding for Professional
+    High-Resolution Computer Use", arXiv 2504.07981 v1, April 4, 2025
+  evidence_type: benchmark result; independent, preprint
+  evaluated_population: GUI grounding models available in early 2025
+  configuration_and_budget: Locating a target element from an instruction on one screenshot
+  metric_and_denominator: Share of targets located correctly
+  applicability_limits: Results at the benchmark's release; later models are not covered.
+  course_locations:
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Screens: Locating Controls"
+      reads: "ScreenSpot-Pro collected high-resolution screenshots from 23 applications across five industries and three operating systems"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Screens: Locating Controls"
+      reads: "The best model at the benchmark's release located 18.9% of the targets, and ScreenSeekeR, a cascaded search that used a planner's knowledge of the interface to zoom into likely regions, reached 48.1% without extra training"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: Key Takeaways
+      reads: "The best model at a benchmark's release located 18.9% of targets and a zoomed search 48.1%"
+    - file: 03_AI_Agents_Core/06_Computer_Use_Agents.md
+      heading: The Coordinate Accuracy Problem
+      reads: "ScreenSpot-Pro gathered high-resolution screenshots from 23 applications across five industries and three operating systems"
+    - file: 03_AI_Agents_Core/06_Computer_Use_Agents.md
+      heading: The Coordinate Accuracy Problem
+      reads: "At its release the best model located 18.9% of the targets, and a cascaded search that zoomed into regions a planner judged likely reached 48.1% without extra training"
+  status: verified
+  superseded_by: []
+
+- claim_id: video-mme-v2-group-scoring
+  claim: >-
+    Under Video-MME-v2's group-based non-linear scoring, Gemini-3-Pro scored 49.4 against 66.1%
+    average per-question accuracy, a gap of 16.7 points, and Gemini-3-Flash 42.5 against 61.1%,
+    while human experts scored 90.7, with 94.9% plain accuracy; the dataset was annotated by 12
+    annotators and 50 reviewers over 3,300 human-hours.
+  source: >-
+    Fu et al., "Video-MME-v2: Towards the Next Stage in Benchmarks for Comprehensive Video
+    Understanding", arXiv 2604.05015 v1, April 6, 2026
+  evidence_type: benchmark result; independent, preprint
+  evaluated_population: Frontier and open models and human experts
+  configuration_and_budget: A tri-level hierarchy of related questions; models that accept audio and the human experts given raw audio
+  metric_and_denominator: Group-based non-linear score; per-question accuracy
+  applicability_limits: One benchmark and a scoring rule designed by its authors.
+  course_locations:
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Video: Scoring Related Questions Together"
+      reads: "Gemini-3-Pro averaged 66.1% accuracy per question and 49.4 under group scoring, Gemini-3-Flash 61.1% and 42.5, and human experts 94.9% and 90.7"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Video: Scoring Related Questions Together"
+      reads: "with 12 annotators, 50 reviewers, and 3,300 hours of annotation"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: "Video: Scoring Related Questions Together"
+      reads: "per-question accuracy overstated the best model's understanding by about 17 points"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: Key Takeaways
+      reads: "Group scoring lowered the best model from 66.1% per question to 49.4, against 90.7 for human experts"
+    - file: 20_Architecture_Research/03_Multimodal_Architectures.md
+      heading: Measuring Video Understanding
+      reads: "Under that scoring Gemini-3-Pro fell from 66.1% accuracy per question to 49.4, while human experts scored 90.7"
+  status: verified
+  superseded_by: []
+
+- claim_id: screenshot-token-costs-documented
+  claim: >-
+    For one 1920x1080 image, Anthropic's documentation listed 1,560 tokens on its standard tier,
+    after downsizing to 1456x819, and 2,691 tokens on its high-resolution tier; OpenAI's documented
+    rules gave 1,105 tokens for tile-based models at high detail and about 2,448 for patch-based
+    models at high detail, 2,040 patches times a 1.2 multiplier; Google's documentation for its
+    newer Gemini models listed 280, 560, 1,120, and 2,240 tokens per image at its low, medium,
+    high, and ultra-high media resolution settings. A run that kept 50 such screenshots would
+    therefore carry from about 14,000 to about 135,000 image tokens.
+  source: Anthropic, OpenAI, and Google API documentation on image input
+  evidence_type: official documentation, with the OpenAI counts derived from its documented rules
+  evaluated_population: Not applicable; documented billing rules
+  configuration_and_budget: Documentation read on November 23, 2026; one 1920x1080 image
+  metric_and_denominator: Billed image input tokens per image
+  applicability_limits: >-
+    Formulas change between model generations; the OpenAI figures are computed from the documented
+    rules, not quoted.
+  course_locations:
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: What an Image Costs
+      reads: "| Anthropic, standard tier, resized to 1456x819 | 1,560 |"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: What an Image Costs
+      reads: "| Anthropic, high-resolution tier on newer models | 2,691 |"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: What an Image Costs
+      reads: "| OpenAI, tile-based models at high detail | 1,105 by the documented rule |"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: What an Image Costs
+      reads: "| OpenAI, patch-based models at high detail | about 2,448 by the documented rule |"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: What an Image Costs
+      reads: "| Google Gemini, by media resolution setting | 280, 560, 1,120, or 2,240 |"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: What an Image Costs
+      reads: "A 50-step computer-use run that keeps every screenshot in its context therefore carries between about 14,000 and 135,000 image tokens before any text"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: Key Takeaways
+      reads: "One 1080p screenshot ranged from 280 to 2,691 tokens across providers and settings"
+    - file: 03_AI_Agents_Core/10_Resource_Optimization.md
+      heading: Images in the Budget
+      reads: "One 1920 by 1080 screenshot cost from 280 to 2,691 tokens across the major providers' documented settings in November 2026"
+  status: verified
+  superseded_by: []
+
+- claim_id: livekit-turn-handling-controls
+  claim: >-
+    LiveKit's Agents documentation set out turn handling as separate stages with their own options:
+    turn detection with a minimum endpointing delay of 0.5 seconds and a maximum of 3.0 seconds by
+    default; interruption handling with an adaptive mode that tells real interruptions from
+    backchannel acknowledgments, a minimum interruption duration, and a false-interruption timeout
+    of 2.0 seconds after which interrupted speech can resume; and preemptive generation, on by
+    default, which starts generation when a final transcript arrives before the turn is confirmed.
+  source: LiveKit, Agents documentation on turn handling, read through Context7
+  evidence_type: official documentation
+  evaluated_population: Not applicable; documented framework behavior
+  configuration_and_budget: Documentation read on November 23, 2026
+  metric_and_denominator: Not applicable; documented defaults
+  applicability_limits: Defaults are a starting point for tuning and change between releases.
+  course_locations:
+    - file: 09_Conversational_AI/03_Voice_and_Multimodality.md
+      heading: "Voice Timing: Turns, Interruptions, and What the User Heard"
+      reads: "LiveKit's turn-handling documentation, an implementation reference, exposes them as separate settings"
+  status: verified
+  superseded_by: []
+
 # Delegation, authority, and side effects
 
 - claim_id: multi-agent-scaling-by-task
@@ -3182,6 +3424,12 @@
     - file: 14_Security_Safety/01_Prompt_Injection.md
       heading: Key Takeaways
       reads: "Instructions in rendered screens deceived browser-use agents in up to 100% of cases on some platforms"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: Images, Screens, and Audio as Attack Surfaces
+      reads: "instructions injected into screen content deceived computer-use agents up to 51% of the time and browser-use agents up to 100% on some platforms"
+    - file: 09_Conversational_AI/04_Multimodal_Agents.md
+      heading: Key Takeaways
+      reads: "Injected screen content deceived computer-use agents up to 51% of the time"
   status: verified
   superseded_by: []
 

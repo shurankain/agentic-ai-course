@@ -1462,8 +1462,8 @@
       purpose: The computer, text editor, and bash tools, the screenshot-to-action loop, OSWorld and WebArena trends with their caveats, and tool versions tied to models
       hash: 206333623e23
     - heading: 'Screen Understanding: How Models "See" UI'
-      purpose: How vision models process screenshots, four sources of coordinate error and four fixes, how OSWorld scores tasks, and accessibility trees, hybrids, and WebMCP
-      hash: f58a084a0afe
+      purpose: How vision models process screenshots, four sources of coordinate error and four fixes, ScreenSpot-Pro grounding on professional software, how OSWorld scores tasks, and accessibility trees, hybrids, and WebMCP
+      hash: 1d8e280d762a
     - heading: Capabilities and Limitations
       purpose: Repetitive tasks, visible feedback, and exploration as strengths, and speed, coordinates, missing state, unusual UI, and misread elements as limits
       hash: b4a197d8cf69
@@ -1730,8 +1730,8 @@
       purpose: Tiers and routing strategies, a published two-stage router and the limits of its labels, router ownership, the parts to build, and a three-way test
       hash: 790539f6fbce
     - heading: Token Budgeting
-      purpose: Why agents need token caps, a per-session allocation by component, adaptive budgets with a hard cap, and checks before and after generation
-      hash: d46e534b6579
+      purpose: Why agents need token caps, screenshots as a large share of a budget, a per-session allocation by component, adaptive budgets with a hard cap, and checks before and after generation
+      hash: 128e7263b923
     - heading: Caching Strategies
       purpose: Semantic caching and where it fails, TTL tiers for responses, provider prompt caching, and why static content goes first in every call
       hash: 6b7fd31e9de9
@@ -2705,8 +2705,8 @@
       purpose: Contrastive training, dimensionality trade-offs, contextual handling of polysemy, and input length limits that truncate long text
       hash: 8dadd88c641b
     - heading: Choosing an Embedding Model
-      purpose: Criteria of domain quality, dimensionality, speed, language, and cost, three kinds of models, and when a specialized model beats a general one
-      hash: d9589625025c
+      purpose: Criteria of domain quality, dimensionality, speed, language, and cost, three kinds of models, multimodal models whose upgrade requires re-embedding, and when a specialized model beats a general one
+      hash: c8390295b255
     - heading: Vector Stores
       purpose: Why approximate search is needed, HNSW, IVF, and product quantization parameters, four kinds of stores, and selection by scale, filtering, updates, and operations
       hash: d52fafd3b563
@@ -2905,8 +2905,8 @@
       purpose: 'The ColBERT lineage as dated examples: ColBERTv2''s compression and distillation, Jina-ColBERT-v2''s languages and length, and GTE-ModernColBERT''s model card results'
       hash: 1e2b81319019
     - heading: 'ColPali: Vision + Late Interaction'
-      purpose: Embedding PDF pages as images with patch vectors and MaxSim to skip OCR, layout, and table extraction, and the ColQwen2 successor
-      hash: 95e9e1b23699
+      purpose: Embedding PDF pages as images with patch vectors and MaxSim, faster indexing against about 30 times the storage of a dense vector, pooling, ViDoRe V3 results, and the ColQwen2 successor
+      hash: 31f9c489a274
     - heading: 'PyLate: Production-Ready Library'
       purpose: A library from LightOn that wraps ColBERT-style models with a unified API, batching, storage, and vector store integration
       hash: 9393857dc677
@@ -3595,8 +3595,8 @@
       purpose: Batching without mixing document contexts, incremental processing of new documents, and entity resolution across name variants
       hash: 80d24f5859d3
     - heading: Multi-Modal Extraction
-      purpose: Why OCR fails on complex layouts, ColPali page-image retrieval with its benchmark comparison, and when vision extraction beats text extraction
-      hash: fa7e127d62db
+      purpose: Why OCR fails on complex layouts, ColPali page-image retrieval with its benchmark comparison, why extraction still has to read and check each value, and when vision extraction beats text extraction
+      hash: 4f24dbee4dc2
     - heading: Extraction with a Validation Loop
       purpose: A three-stage contract extractor that extracts, checks date logic, and feeds the specific errors back for re-extraction
       hash: 95944c3880d3
@@ -3856,20 +3856,24 @@
   teaches: >-
     A voice agent is either a pipeline of speech recognition, a language model, and synthesis,
     which is transparent and swappable, or a native speech-to-speech model with lower latency
-    and preserved prosody, and a hybrid keeps a parallel transcript. Latency, barge-in, session
-    limits, two-meter pricing, biometric privacy, and voice-cloning misuse shape the design.
+    and preserved prosody, and a hybrid keeps a parallel transcript. End-of-turn detection,
+    interruption handling, and speculative generation are separate controls, the agent keeps what
+    the user heard apart from what it generated, and an interruption undoes no completed action.
+    Latency, session limits, two-meter pricing, biometric privacy, and voice cloning shape the rest.
   topics:
     - speech-to-speech
     - barge-in
     - full-duplex
     - end-of-utterance detection
+    - preemptive generation
+    - backchannel
     - session limits
-    - cross-modal reference resolution
     - voice cloning
     - cost per resolved call
   use_when:
     - building a phone or voice agent and choosing a pipeline or a native speech-to-speech model
     - a voice agent's response delay or interruption handling feels unnatural to callers
+    - a voice agent is interrupted mid-reply or starts work before the user's turn has ended
     - a voice agent triggers tools or destructive actions that need spoken confirmation
     - comparing voice platforms or deciding whether to build a voice stack or buy one
   avoid_using_as:
@@ -3889,12 +3893,9 @@
     - heading: Voice Agent Architecture
       purpose: The five pipeline stages, barge-in with echo separation, and a latency budget set against human turn gaps and network delay guidance
       hash: 7917ee3b0935
-    - heading: Computer Vision in Conversational Systems
-      purpose: Vision-language models in support conversations, the levels of visual understanding where errors carry forward, weak spatial reasoning, and image-generation risks
-      hash: eaf68cac09f3
-    - heading: Multimodal Agents
-      purpose: Integrating modalities with cross-modal reference resolution, choosing the response modality by context, and compressing multimodal memory while keeping references
-      hash: a4502a6a3b2c
+    - heading: 'Voice Timing: Turns, Interruptions, and What the User Heard'
+      purpose: End of turn, interruptions, and speculative work as separate controls, what the user heard against what the model generated, a tested sketch, and a design exercise with a delayed tool
+      hash: 2532d54f0033
     - heading: MCP Integration for Voice Agents
       purpose: Voice models calling MCP tools, with latency budgets, spoken confirmation for destructive actions, speech-friendly results, and spoken error messages
       hash: d2e3fddfa74e
@@ -3909,7 +3910,81 @@
       hash: ee4c6eeca4ff
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 6a5494105714
+      hash: 28d497bf3c60
+
+- id: multimodal-agents
+  kind: lesson
+  source_path: 09_Conversational_AI/04_Multimodal_Agents.md
+  title: Multimodal Agents
+  teaches: >-
+    An agent that reads images, documents, screens, or video keeps every reported value tied to
+    its page, region or cell, unit, and revision, and scores recognition, layout, extraction, and
+    answers separately, since models pointed at their evidence poorly. Visual retrieval beat text
+    retrieval on visually rich pages at a large storage cost, screen grounding and video
+    understanding scored far below people, images cost hundreds to thousands of tokens, and text
+    inside images, screens, and audio is untrusted input.
+  topics:
+    - vision-language model
+    - cross-modal reference resolution
+    - provenance
+    - visual retrieval
+    - pooling
+    - GUI grounding
+    - frame of reference
+    - group scoring
+    - image tokens
+    - attack surface
+  use_when:
+    - an agent reads scans, tables, charts, or screenshots and reports values from them
+    - choosing between text, visual, and hybrid retrieval for a collection of document pages
+    - an agent clicks on screens of professional software and needs to locate controls
+    - evaluating an agent that answers questions about video
+    - estimating the token cost of screenshots in a computer-use run
+  avoid_using_as:
+    - a current price list or token formula for any provider, since its figures are dated documentation
+    - a ranking of vision models, retrievers, or embedding services
+    - a guide to the defenses against visual prompt injection, which Module 14 covers
+  dependencies:
+    - voice-and-multimodality
+    - knowledge-ingestion-and-lifecycle
+    - late-interaction-retrieval
+    - computer-use-agents
+    - context-as-computation
+    - prompt-injection
+  sections:
+    - heading: What a Vision-Language Model Adds to a Conversation
+      purpose: Images read in the context of a question, levels of understanding where a low-level error carries into the answer, weak spatial relations, and image-generation risks
+      hash: 3a398bdf01d5
+    - heading: Combining Modalities in One Conversation
+      purpose: Cross-modal reference resolution, choosing the reply's modality by situation, and compressing multimodal context while keeping links to the originals
+      hash: 105b95542560
+    - heading: Grounding an Answer in the Original Artifact
+      purpose: Provenance for every normalized value, observed labels against inferred trends, stages scored apart, models that boxed their evidence poorly, fixtures, and a tested check that fails a right total over wrong cells
+      hash: 9956fbfe6d76
+    - heading: 'Multimodal Retrieval: What Visual Pipelines Measured'
+      purpose: ViDoRe V3 results for visual, textual, and hybrid pipelines, ColPali's storage, pooling, and indexing time, and embedding upgrades that require re-embedding
+      hash: 95f4993f3014
+    - heading: 'Screens: Locating Controls'
+      purpose: ScreenSpot-Pro at release and a cascaded zoom search, coordinates in the frame of the resized image, and accessibility APIs and selectors as alternatives
+      hash: a856f944337e
+    - heading: 'Video: Scoring Related Questions Together'
+      purpose: Group scoring of related video questions against per-question accuracy and human experts, and single-moment retrieval as the contrasting case
+      hash: 8aa30c3bb2cb
+    - heading: What an Image Costs
+      purpose: Tokens for one 1080p screenshot by provider and setting as documented, the image load of a long computer-use run, and how to count and reduce it
+      hash: 5dd38ba86955
+    - heading: Evaluating Multimodal Outputs
+      purpose: Stage-wise scoring on the project's document types and judges that see the image
+      hash: 39be4bc11e6e
+    - heading: Images, Screens, and Audio as Attack Surfaces
+      purpose: Instructions injected through screens, images, and audio, with a pointer to the evidence and design rules in Module 14
+      hash: de425b5f3ca8
+    - heading: 'Design Exercise: Evidence From Scans, Tables, and Charts'
+      purpose: Annotated pages of one document type scored on recognition, table structure, interpretation, and calculation, with fixtures and a right total over wrong cells failing
+      hash: 63df4a10a204
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: d34cba78d998
 
 # Module 10: Fine-Tuning
 
@@ -8042,8 +8117,8 @@
       purpose: Continuous soft tokens against discrete VQ-VAE codebook tokens, and why only the discrete kind lets an LLM generate images
       hash: bb8de250d7e7
     - heading: Video Understanding Challenges
-      purpose: Token volume and redundancy in video, frame sampling, 3D convolution, temporal and factorized attention, video LLMs, and temporal grounding
-      hash: 87a2cf1738e8
+      purpose: Token volume and redundancy in video, frame sampling, 3D convolution, temporal and factorized attention, video LLMs, temporal grounding, and group scoring in Video-MME-v2
+      hash: a670661f9ae7
     - heading: Native Multimodal Architectures (2024-2025)
       purpose: Dated cases of the move to native multimodality, audio as a modality, image and video generation, diffusion for text, and native training cost
       hash: e30505e85494

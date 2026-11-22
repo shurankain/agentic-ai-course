@@ -84,6 +84,8 @@ Embedding models come in three kinds, and the names inside each kind change fast
 
 **Small sentence-transformer models** such as all-MiniLM-L6-v2 remain useful where latency and memory matter more than the last points of quality.
 
+Hosted and open-weight models alike can be multimodal, mapping text, images, video, audio, and PDF pages into one space so that a text query can retrieve a chart or a clip. Google documented that the space of its multimodal embedding model was incompatible with that of its earlier text-only model, so an upgrade meant re-embedding every stored item (Gemini API documentation, read November 2026). Module 09, Multimodal Agents compares visual and text retrieval on document pages.
+
 For non-English applications, test multilingual capability directly. A model trained mostly on English produces poor results on other languages, so look for explicit multilingual training or a model specialized for your target language.
 
 ### Specialization vs. Versatility

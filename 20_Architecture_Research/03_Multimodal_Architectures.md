@@ -188,6 +188,10 @@ Challenges: Memory for long videos, temporal grounding (where in the video is th
 
 "At what moment does the dog catch the ball?": requires understanding the question, localizing in time, answering with a timestamp. This is harder than image Q&A, reasoning about time is needed.
 
+### Measuring Video Understanding
+
+Per-question accuracy overstated what video models understood. Video-MME-v2 grouped related questions, from gathering visual details through modeling change over time to reasoning across modalities, and gave full credit only for a consistently answered group. Under that scoring Gemini-3-Pro fell from 66.1% accuracy per question to 49.4, while human experts scored 90.7 (Fu et al., arXiv 2604.05015, April 2026), and the authors traced the errors to visual aggregation and temporal modeling, which then limited higher-level reasoning. Module 09, Multimodal Agents covers what this means for evaluating an agent that watches video.
+
 ## Native Multimodal Architectures (2024-2025)
 
 The field has undergone a fundamental shift from adapter-based to native multimodal models.

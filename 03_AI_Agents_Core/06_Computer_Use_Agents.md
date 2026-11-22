@@ -129,6 +129,8 @@ Interactive UI elements are automatically numbered on the screenshot. Instead of
 **4. Iterative Refinement**
 The agent performs an action, captures the result, and if the click did not work (verified by checking the UI change), the model sees the feedback and adjusts the coordinates. Usually 2-3 attempts are sufficient for successful interaction even with small elements.
 
+**Measured grounding on professional software.** ScreenSpot-Pro gathered high-resolution screenshots from 23 applications across five industries and three operating systems, with small targets in dense interfaces. At its release the best model located 18.9% of the targets, and a cascaded search that zoomed into regions a planner judged likely reached 48.1% without extra training (Li et al., arXiv 2504.07981, April 2025). Coordinates also need a frame: Anthropic documented that Claude returns coordinates relative to the image after resizing, so they are scaled back to the screen before the click. Module 09, Multimodal Agents covers grounding and the token cost of screenshots.
+
 ### OSWorld: How It Measures
 
 OSWorld (Xie et al., NeurIPS 2024, arXiv 2404.07972) runs agents in real virtual machines on 369 tasks across operating-system work, office applications, daily applications such as a browser and a mail client, professional tools such as VS Code and GIMP, and workflows that span more than one application. Each task has an execution-based checker that inspects the final state of the machine, so success is binary per task and the path to it does not count. Agents in the original paper failed mainly on grounding UI elements and on operational knowledge of the applications.

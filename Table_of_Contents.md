@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 130 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 131 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -916,14 +916,23 @@
   - Speech-to-Text
   - Text-to-Speech
 - Voice agent architecture
-- Computer vision in conversational systems
-- Multimodal agents
+- **Voice timing**: end of turn, interruptions, speculative work, what the user heard against what the model generated, with a tested sketch and a design exercise
 - **MCP Integration for Voice Agents** (latency budgets, speech-friendly tool responses)
 - **Native speech-to-speech**: the Realtime API's history, full duplex and the second meter, session limits, and leaderboards against your own calls
 - Latency against human turn gaps (Stivers et al., 2009) and ITU-T G.114
 - Voice interface design specifics
 - Security and ethics of multimodal systems
 - **Buying a voice stack**: four kinds of provider, total cost per resolved call, the build-or-buy crossover, and emotion detection under the EU AI Act
+
+### 09.4 [Multimodal Agents](09_Conversational_AI/04_Multimodal_Agents.md)
+- What a vision-language model adds to a conversation, and combining modalities in one conversation
+- Grounding an answer in the original artifact: provenance for every value, stages scored apart, models that pointed at their evidence poorly, and a tested check that fails a right total over wrong cells
+- Multimodal retrieval: ViDoRe V3, ColPali's storage and pooling, and embedding upgrades that require re-embedding
+- Screens: ScreenSpot-Pro and the coordinate frame after resizing
+- Video: scoring related questions together (Video-MME-v2)
+- What an image costs: tokens for one 1080p screenshot by provider and setting, as documented in November 2026
+- Evaluating multimodal outputs, and images, screens, and audio as attack surfaces
+- Design exercise: evidence from scans, tables, and charts
 
 ---
 
@@ -2211,7 +2220,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 06. RAG | 8 |
 | 07. Frameworks | 7 |
 | 08. Structured Outputs | 4 |
-| 09. Conversational AI | 3 |
+| 09. Conversational AI | 4 |
 | 10. Fine-Tuning | 10 |
 | 11. Evaluation & Testing | 8 |
 | 12. Observability | 4 |
@@ -2224,6 +2233,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **130 files** |
+| **Total** | **131 files** |
 
 ---

@@ -109,6 +109,10 @@ Without controls, an agent can spend an unlimited number of tokens:
 - Excessive context
 - Repeated failed attempts
 
+### Images in the Budget
+
+Screenshots and page images can dominate an agent's budget. One 1920 by 1080 screenshot cost from 280 to 2,691 tokens across the major providers' documented settings in November 2026, so a 50-step computer-use run that keeps every screenshot carries tens of thousands of image tokens before any text. Count images with the provider's token-counting API, choose the resolution per task, and drop screenshots the agent has already acted on. Module 09, Multimodal Agents gives the figures by provider and setting.
+
 ### Budget Allocation Strategy
 
 **Per-Call Context Budget (illustrative):**

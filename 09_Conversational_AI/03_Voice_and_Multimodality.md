@@ -1,6 +1,6 @@
 # Voice and Multimodality
 
-Human communication is multimodal: we use voice with intonation, gestures, facial expressions, and show images. Conversational AI systems limited to text miss a vast layer of information. Multimodality refers to a system's ability to perceive and generate information through channels: text, speech, images, and video. Each added channel carries information the others cannot.
+Human communication is multimodal: we use voice with intonation, gestures, facial expressions, and show images. Conversational AI systems limited to text miss a vast layer of information. Multimodality refers to a system's ability to perceive and generate information through channels: text, speech, images, and video. Each added channel carries information the others cannot. This lesson covers voice, and Module 09, Multimodal Agents covers images, documents, screens, and video.
 
 ## Voice Interface: From Sound to Meaning
 
@@ -112,53 +112,53 @@ Minimization strategies:
 - Prediction and pre-generation of probable responses
 - Edge computing for local stages
 
-## Computer Vision in Conversational Systems
+## Voice Timing: Turns, Interruptions, and What the User Heard
 
-### From Text to Multimodal Understanding
+A voice agent decides many times a second whether the user has finished, whether a sound is an interruption, and whether to start answering before the turn is over. These are three controls with separate failure modes. LiveKit's turn-handling documentation, an implementation reference, exposes them as separate settings: end-of-turn detection with a minimum and a maximum delay and a choice of detector, interruption handling that can tell a backchannel such as "uh-huh" from a real interruption and resume after a false one, and preemptive generation that starts the model on a final transcript before the turn is confirmed (LiveKit Agents documentation, read November 2026). Its defaults are a starting point for tuning on recorded calls.
 
-Vision-language models (VLMs) are models that perceive and analyze images and text simultaneously. By early 2024 the frontier models of OpenAI, Google, and Anthropic all accepted images as input. Users can describe a problem and show a screenshot of an error, a photo of a broken device, or a diagram. An agent capable of seeing analyzes visual information and provides accurate and relevant answers.
+- **End of turn.** Closing a turn early cuts off a user who paused to think, and closing it late leaves a silence the caller fills. A pause before a long number and a pause at the end of a sentence sound alike.
+- **Interruptions.** Treating every sound as an interruption stops the agent at each "mm-hm", and ignoring interruptions talks over a correction. When the user corrects a name or a number mid-reply, the correction replaces the value for every later step.
+- **Speculative work.** Starting the reply before the turn ends saves latency and is safe only for work that can be thrown away. A tool call with an effect waits for the confirmed turn and for whatever confirmation the action's risk requires, which Module 14, Tool Policy and Information-Flow Enforcement covers.
 
-Typical scenarios: screenshot analysis for technical support, document recognition and processing, product identification from photos, chart and diagram analysis, design assistance.
+The system keeps two records, what the model generated and what the user actually heard, because playback can stop mid-sentence. The next model call assumes only the heard part reached the user, and an interruption stops speech without undoing an action that already completed.
 
-### Understanding Visual Context
+```python
+from dataclasses import dataclass, field
 
-VLMs do not merely describe an image: they understand it in the context of the conversation. "What is this error?", the model understands that the screenshot shows an application window with an error message, reads the error text, understands the cause, and suggests a solution.
 
-This requires multiple levels of understanding: low-level object and text recognition, mid-level interpretation of depicted content, and high-level comprehension of meaning in the context of the question. A VLM has to get every level right, and an error at a lower level, such as a misread digit, carries into the answer.
+@dataclass
+class Turn:
+    generated: str        # what the model produced
+    played: int = 0       # characters that reached the user, from the playback clock
+    interrupted: bool = False
 
-Understanding spatial relationships: "the button to the right of the input field," "the chart at the bottom of the screen," "the text above the image": these are natural for humans, and VLMs handle them less reliably than reading text, so test them on your own screenshots.
+    @property
+    def heard(self):
+        return self.generated[:self.played]
 
-### Visual Content Generation
 
-Text-to-image models, from the DALL-E, Midjourney, and Stable Diffusion families of 2022 on, create images from text descriptions. Integration into agents opens new possibilities: an agent can describe a solution and draw a diagram, or recommend a design and create a prototype.
+@dataclass
+class Session:
+    turns: list = field(default_factory=list)
+    actions: list = field(default_factory=list)  # (action, status) as the tool runtime recorded it
 
-Image generation requires caution: models can create unwanted content, violate copyrights, or generate images of real people without consent. Filters and policies are necessary.
+    def context_for_model(self):
+        """What the next model call may assume the user heard, kept apart from what was done."""
+        said = [t.heard + (" [interrupted]" if t.interrupted else "") for t in self.turns]
+        return {"agent_said": said, "actions": self.actions}
 
-## Multimodal Agents
 
-### Modality Integration
+s = Session(actions=[("issue_refund order 5521", "succeeded")])  # completed before the reply began
+reply = "Your refund of 120 euros has been issued to the card ending 4417, within five days."
+s.turns.append(Turn(reply, played=len("Your refund of 120 euros has been issued"), interrupted=True))
+print(s.context_for_model())
+# The card digits and the timing were never heard, so the next turn repeats them on request,
+# and the interruption leaves the refund in place: speech stopping undoes no completed action.
+```
 
-Multimodality pays off when the channels are integrated. A user explains a problem with words, then shows a screenshot, then asks by voice "do you see this button on the right?" The agent connects information from different modalities into a unified understanding.
+The refund stays issued after the interruption, and the next turn knows the user never heard the card digits or the timing.
 
-Cross-modal reference resolution is the understanding of references between modalities. "This" refers to an object in the image. "As I already said" refers to text from a previous message. "Right here" refers to a location indicated by a gesture.
-
-Modalities complement and reinforce each other: voice conveys urgency and emotion, an image shows what is difficult to describe in words, text precisely conveys code or a formula. A multimodal agent selects the most appropriate modality for each part of the response.
-
-### Response Modality Selection
-
-An intelligent agent selects the most appropriate modality for the situation. A voice question on the go: the response is voice-based and brief. Working at a computer with code: a text response with formatting.
-
-Context determines the preferred modality: in a car: voice; when working with documents: text with copy capability; when discussing design, visual examples; when explaining a process, step-by-step images.
-
-User preferences play a role. Some prefer reading, others prefer listening. Some perceive information better visually, others verbally. An adaptive agent learns the preferences of a specific user.
-
-### Multimodal Memory and Context
-
-Multimodal context is more complex to store and process. Images consume more memory. Audio requires transcription for search. Video is a combination of images and sound with temporal alignment.
-
-Efficient compression: images are replaced with descriptions, retaining only key visual elements; audio is replaced with transcription annotated with emotions and intonation; video is reduced to key frames and summarization.
-
-Preserving connections between modalities is important. "That photo I showed yesterday": the agent must understand which image is being referenced, even if it has been removed from the immediate context.
+**Design exercise: interrupted turns and a delayed tool.** Script turns against the agent with pauses mid-sentence and before numbers, backchannels, genuine interruptions, corrections to a name and to a number, dropped audio, and a tool result that arrives late. A correct agent keeps task state, heard speech, and tool state distinguishable in its logs, never logs interrupted output as delivered, and neither repeats nor reverses an action because speech stopped. The contrasting case is a push-to-talk interface, where the user marks the turn boundaries and most of these controls fall away.
 
 ## MCP Integration for Voice Agents
 
@@ -265,9 +265,7 @@ Voice has two meters. Full-duplex models such as GPT-Live-1 (September 2026) pri
 
 Voice interfaces require a fundamental rethinking of design. Brevity, structure, error tolerance, and natural interruptions distinguish voice interaction from text interaction. Latency decides the experience: human turn gaps average about 200 ms, so a few hundred milliseconds separate a natural conversation from an irritating wait.
 
-Vision-language models open new scenarios. Showing instead of describing, seeing context that cannot be conveyed in words, and combining visual and textual information expand agent capabilities.
-
-Modality integration matters more than modality availability. A multimodal agent connects information from different channels into a unified understanding, selects the appropriate modality for responses, and maintains cross-modal context.
+Turn-taking has three controls. End-of-turn detection, interruption handling, and speculative generation fail differently, so tune each on recorded calls, keep what the user heard apart from what the model generated, and let no interruption undo a completed action.
 
 Safety and ethics gain a new dimension. Voice and images are biometric data requiring special protection. Voice cloning and deepfake technologies create risks of misuse. Accessibility and inclusivity require support for alternative modalities.
 

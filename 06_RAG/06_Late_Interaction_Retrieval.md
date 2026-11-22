@@ -147,17 +147,19 @@ ColPali processes a PDF page as an image:
 3. **Output:** grid of patch embeddings (Late Interaction representation)
 4. **Retrieval:** MaxSim between text query and visual patches
 
-### Advantages
+### What ColPali Changes, and What It Costs
 
-ColPali eliminates the multi-step document processing pipeline that has been the primary source of errors in PDF retrieval. By treating each page as an image, it avoids OCR errors, layout detection failures, and table extraction problems in a single architectural decision. The practical benefits are summarized below.
+ColPali removes the parsing steps from indexing: no OCR, layout detection, or table extraction runs before retrieval, so a page was indexed in 0.39 seconds against 7.22 for a parsing pipeline with captioning (Faysse et al., ICLR 2025, arXiv 2407.01449 v6). The cost moves to storage. About 1,024 patch vectors per page took 257.5 KB in 16-bit floats, against 8.60 KB for the dense model BGE-M3 and 3.00 KB for BM25, and pooling neighboring vectors in groups of three removed 66.7% of them while keeping 97.8% of retrieval quality, with text-dense pages losing more.
 
-| Aspect | Traditional Pipeline | ColPali |
-|--------|---------------------|---------|
-| OCR | Required | Not needed |
-| Tables | Problematic | Native |
-| Charts | Lost | Preserved |
-| Pipeline | 5+ steps | 1 step |
-| Latency | High | Low |
+On ViDoRe V3, built from 26,000 pages and 3,099 queries in 6 languages, visual retrievers beat textual ones of comparable size, queries about tables and images stayed harder than queries about text, and a hybrid of visual and text retrieval answered hard queries best (Loison et al., arXiv 2601.08620 v2, April 2026). Retrieving the right page is not reading its values, so extraction from the retrieved image keeps its own checks, which Module 09, Multimodal Agents covers.
+
+| Aspect | Text pipeline with OCR | ColPali |
+|--------|------------------------|---------|
+| Parsing before indexing | OCR, layout, and table extraction | None |
+| Indexing time per page, in the ColPali paper | 7.22 s with captioning | 0.39 s |
+| Storage per page, in the ColPali paper | 8.60 KB for a dense vector | 257.5 KB, about a third of that after pooling |
+| Tables and charts | Depend on the parser | Retrieved from the image, and still harder than text |
+| Values for an answer | Text that can be checked against the page | Read from the image, and checked the same way |
 
 ### ColQwen2 (2024)
 
