@@ -101,7 +101,7 @@ Which actions require HITL depends on the domain and risk appetite. Common categ
 
 HITL implementation: pause execution, notify the human with action context, wait for approve/reject, timeout with default action (usually reject).
 
-UX is critical for adoption. If approval requests are too frequent or uninformative, people start approving everything automatically (approval fatigue). Context should be sufficient for decision-making but not overwhelming.
+UX is critical for adoption. If approval requests are too frequent or uninformative, people start approving everything automatically (approval fatigue). Context should be sufficient for decision-making but not overwhelming. Module 09, Agent Task Interfaces covers what a request shows, the record an approval becomes, bound to one action and one artifact revision, and how a reviewer's catch rate is measured.
 
 Async approval allows a human to approve an action later. The agent saves state and can continue after receiving approval. Important for non-real-time scenarios.
 

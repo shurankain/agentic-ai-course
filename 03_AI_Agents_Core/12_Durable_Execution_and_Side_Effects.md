@@ -55,7 +55,7 @@ Some effects cannot be undone at all: a sent message, a published post, a record
 
 A run that lasts days meets a deployment of new code. A durable engine that replays a run's history against changed workflow code can take a different branch from the original run, so engines that replay require changes to be versioned, with old runs finishing on the old path or migrating explicitly. Journaled data needs schema versions so that a new worker can read entries an old one wrote. Model and prompt changes count as code changes here, since a resumed run that calls a new model can plan differently from the steps already recorded.
 
-Cancellation stops future work and reverses nothing already done. A cancellation is honored at a safe boundary, between steps and never in the middle of a write, and the record of the cancelled run says which effects happened, which were compensated, and which stay in place. A user who cancels a refund batch halfway keeps the refunds already issued, unless the design runs compensations for them.
+Cancellation stops future work and reverses nothing already done. A cancellation is honored at a safe boundary, between steps and never in the middle of a write, and the record of the cancelled run says which effects happened, which were compensated, and which stay in place. A user who cancels a refund batch halfway keeps the refunds already issued, unless the design runs compensations for them. Module 09, Agent Task Interfaces covers how the interface states this before and after the click, and how it shows an unknown outcome.
 
 ## Durable Execution Engines
 

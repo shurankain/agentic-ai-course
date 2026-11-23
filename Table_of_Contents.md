@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 131 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 132 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -933,6 +933,16 @@
 - What an image costs: tokens for one 1080p screenshot by provider and setting, as documented in November 2026
 - Evaluating multimodal outputs, and images, screens, and audio as attack surfaces
 - Design exercise: evidence from scans, tables, and charts
+
+### 09.5 [Agent Task Interfaces](09_Conversational_AI/05_Agent_Task_Interfaces.md)
+- Task status as an application model: states set by the runtime from recorded events, outcome unknown after a timed-out write, and protocol task states as a floor
+- Showing the artifact and the exact operation first: explanations that raised acceptance whether or not the AI was right, reasoning that rarely mentioned a planted hint, and OWASP's agentic guidance on previews
+- Approval bound to the action: the approval record, precedents in payment authentication, protected branches, and saved plans, the check in the runtime, scope, expiry, and approval fatigue
+- Progress, disconnected clients, and notifications; accessible status messages and time limits (WCAG 2.2)
+- Cancellation and undo, drafts with revisions, and resumption that checks the world again
+- The human's responsibility: four operating models of review, planted errors, sample sizes, human oversight in the EU AI Act, and named owners
+- Agent-to-interface protocols as dated examples (AG-UI 1.0, A2UI 0.9, MCP Apps), and when a chat reply is enough
+- Worked example with a tested approval check, and a design exercise: an approved draft, edited and published
 
 ---
 
@@ -2220,7 +2230,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 06. RAG | 8 |
 | 07. Frameworks | 7 |
 | 08. Structured Outputs | 4 |
-| 09. Conversational AI | 4 |
+| 09. Conversational AI | 5 |
 | 10. Fine-Tuning | 10 |
 | 11. Evaluation & Testing | 8 |
 | 12. Observability | 4 |
@@ -2233,6 +2243,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **131 files** |
+| **Total** | **132 files** |
 
 ---

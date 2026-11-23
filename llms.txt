@@ -120,6 +120,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Conversation Design](09_Conversational_AI/02_Conversation_Design.md): fallbacks, persona, error recovery, conversation metrics
 - [Voice and Multimodality](09_Conversational_AI/03_Voice_and_Multimodality.md): speech-to-speech, voice agent architecture, full duplex, preemptive generation, voice stack
 - [Multimodal Agents](09_Conversational_AI/04_Multimodal_Agents.md): vision-language model, provenance, visual retrieval, GUI grounding, image tokens
+- [Agent Task Interfaces](09_Conversational_AI/05_Agent_Task_Interfaces.md): task status, approval record, artifact revision, review by exception, AG-UI
 
 ## Module 10: Fine-Tuning
 

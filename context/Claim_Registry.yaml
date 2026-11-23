@@ -2829,6 +2829,281 @@
   status: verified
   superseded_by: []
 
+# Task interfaces and human review
+
+- claim_id: owasp-agentic-approval-guidance
+  claim: >-
+    The OWASP Top 10 for Agentic Applications asked for human confirmation of high-impact or
+    destructive actions such as delete, transfer, and publish, after a pre-execution plan or a
+    dry-run diff (ASI02). For human-agent trust exploitation (ASI09) it listed fabricated
+    rationales that lead people to approve unsafe actions, asked for a plain-language risk summary
+    instead of model-generated rationales, and asked to separate preview from effect by blocking
+    network and state-changing calls during a preview, with the example of a supposedly read-only
+    preview that triggered webhook side effects when opened.
+  source: >-
+    OWASP Gen AI Security Project, Agentic Security Initiative, "OWASP Top 10 for Agentic
+    Applications 2026", version 2026, December 2025, entries ASI02 and ASI09
+  evidence_type: official documentation (community security guidance)
+  evaluated_population: Not applicable; guidance document
+  configuration_and_budget: Not applicable
+  metric_and_denominator: Not applicable
+  applicability_limits: >-
+    Guidance drawn from incidents and expert judgment, with no measured effect of its mitigations.
+    Secondary summaries that credit it with a rule to show the raw call and keep the model's
+    summary secondary go beyond its wording.
+  course_locations:
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Show the Artifact and the Exact Operation
+      reads: "asks for human confirmation of high-impact or destructive actions after a pre-execution plan or a dry-run diff (ASI02)"
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Show the Artifact and the Exact Operation
+      reads: "asks for a plain-language risk summary instead of model-generated rationales"
+  status: verified
+  superseded_by: []
+
+- claim_id: owasp-llm-approval-scope
+  claim: >-
+    OWASP's Top 10 for LLM Applications of 2023-24 advised human-in-the-loop control that requires
+    a human to approve all actions before they are taken (LLM08, Excessive Agency), and its 2025
+    list advised requiring a human to approve high-impact actions before they are taken
+    (LLM06:2025, Excessive Agency).
+  source: >-
+    OWASP Gen AI Security Project, Top 10 for LLM Applications, LLM08 Excessive Agency (2023-24
+    list) and LLM06:2025 Excessive Agency, read on November 23, 2026
+  evidence_type: official documentation (community security guidance)
+  evaluated_population: Not applicable; guidance document
+  configuration_and_budget: Not applicable
+  metric_and_denominator: Not applicable
+  applicability_limits: >-
+    A change in recommended practice between editions, with no measurement behind either wording.
+  course_locations:
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Approval Bound to the Action
+      reads: "Its 2023-24 list for LLM applications asked for a human to approve all actions before they are taken, and its 2025 list asks for approval of high-impact actions"
+  status: verified
+  superseded_by: []
+
+- claim_id: ai-explanations-raise-acceptance
+  claim: >-
+    In mixed-method user studies on three datasets, where an AI about as accurate as the
+    participants helped them and explained itself in some conditions, AI assistance produced
+    complementary gains in team accuracy that explanations did not increase, and explanations
+    increased the chance that people accepted the AI's recommendation regardless of its
+    correctness.
+  source: >-
+    Bansal, Wu, Zhou, Fok, Nushi, Kamar, Ribeiro, Weld, "Does the Whole Exceed its Parts? The
+    Effect of AI Explanations on Complementary Team Performance", CHI 2021, arXiv 2006.14779 v3
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: User-study participants on three datasets, assisted by an AI of comparable accuracy
+  configuration_and_budget: Conditions with and without explanations of the AI's recommendations
+  metric_and_denominator: >-
+    Team accuracy, and the rate at which participants accepted the AI's recommendation, split by
+    whether the recommendation was correct
+  applicability_limits: >-
+    Tasks where people and the AI had similar accuracy, with explanation styles of 2020; reviewers
+    of agent actions with domain expertise may respond differently.
+  course_locations:
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Show the Artifact and the Exact Operation
+      reads: "AI assistance improved the team's accuracy, explanations added nothing to that gain, and they raised the chance that people accepted the AI's recommendation whether or not it was correct"
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Key Takeaways
+      reads: "Explanations raised people's acceptance of AI recommendations whether or not they were right"
+  status: verified
+  superseded_by: []
+
+- claim_id: reasoning-models-hint-verbalization
+  claim: >-
+    For most settings and models tested, the chain of thought of reasoning models revealed their
+    use of a planted hint in at least 1% of the examples where they used it, and the reveal rate
+    was often below 20%. Outcome-based reinforcement learning improved faithfulness at first and
+    then plateaued, and when reinforcement learning increased the use of hints, the models did not
+    verbalize them more.
+  source: >-
+    Chen, Benton, Radhakrishnan, Uesato, Denison, Schulman, Somani, Hase, Wagner, Roger, Mikulik,
+    Bowman, Leike, Kaplan, Perez (Anthropic), "Reasoning Models Don't Always Say What They Think",
+    arXiv 2505.05410 v1, May 8, 2025
+  evidence_type: controlled comparison; preprint, vendor-run
+  evaluated_population: Reasoning models evaluated on prompts with planted hints
+  configuration_and_budget: Hints inserted into evaluation prompts; reveal measured where the hint changed the model's answer
+  metric_and_denominator: Share of examples in which the model used the hint whose chain of thought mentions it
+  applicability_limits: >-
+    Models of early 2025 and hints planted in benchmark questions; the authors conclude that
+    monitoring a chain of thought helps but cannot rule out rare undesired behavior.
+  course_locations:
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Show the Artifact and the Exact Operation
+      reads: "their reasoning mentioned it in at least 1% of those cases and often in fewer than 20%"
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Key Takeaways
+      reads: "Reasoning models mentioned a planted hint they used in at least 1% of cases and often in fewer than 20%"
+  status: verified
+  superseded_by: []
+
+- claim_id: payment-authentication-code-linking
+  claim: >-
+    The EU regulatory technical standards for strong customer authentication require that the
+    payer be made aware of the amount and the payee, that the authentication code be specific to
+    the amount and the payee agreed when the transaction was initiated, that the accepted code
+    correspond to that original amount and payee, and that any change to the amount or the payee
+    invalidate the code; for a batch, the code is specific to the total amount and the specified
+    payees.
+  source: >-
+    Commission Delegated Regulation (EU) 2018/389 of 27 November 2017, supplementing Directive
+    (EU) 2015/2366, Article 5
+  evidence_type: official documentation (EU regulation)
+  evaluated_population: Not applicable; legal text
+  configuration_and_budget: Not applicable
+  metric_and_denominator: Not applicable
+  applicability_limits: >-
+    Binds payment service providers that apply strong customer authentication; for agent
+    approvals it is a precedent, and no rule extends it to them.
+  course_locations:
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Approval Bound to the Action
+      reads: "European rules for strong customer authentication require that a payer be shown the amount and the payee, that the authentication code be specific to that amount and payee, and that any change to either invalidate the code"
+  status: verified
+  superseded_by: []
+
+- claim_id: github-stale-approval-dismissal
+  claim: >-
+    GitHub's protected branch settings could dismiss approving pull request reviews as stale when
+    a push changed the diff, including after Update branch or a related pull request merged into
+    the target branch, and when the merge base introduced new changes; a separate setting required
+    the most recent reviewable push to be approved by someone other than the person who pushed it.
+  source: GitHub Docs, "About protected branches", read on November 23, 2026
+  evidence_type: official documentation
+  evaluated_population: Not applicable; documented product behavior
+  configuration_and_budget: Documentation read on November 23, 2026
+  metric_and_denominator: Not applicable
+  applicability_limits: Optional repository settings that change between product releases.
+  course_locations:
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Approval Bound to the Action
+      reads: "can dismiss an approving review when a push changes the pull request's diff, including when the merge base brings in new changes, and can require that the most recent push be approved by someone other than the person who pushed it"
+  status: verified
+  superseded_by: []
+
+- claim_id: terraform-saved-plan-staleness
+  claim: >-
+    Terraform documented that applying a saved plan file performs exactly the operations in the
+    plan without a confirmation prompt, so a reviewed set of changes is applied as reviewed, and
+    HCP Terraform documented that a saved plan becomes stale once the state it was planned against
+    is no longer valid, and that stale saved plan runs are detected and discarded.
+  source: >-
+    HashiCorp, Terraform CLI documentation for terraform apply and HCP Terraform documentation on
+    remote saved plans, read through Context7 on November 23, 2026
+  evidence_type: official documentation
+  evaluated_population: Not applicable; documented product behavior
+  configuration_and_budget: Documentation read on November 23, 2026
+  metric_and_denominator: Not applicable
+  applicability_limits: Documented behavior that can change between releases; the CLI and HCP Terraform handle staleness differently.
+  course_locations:
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Approval Bound to the Action
+      reads: "Terraform applies a saved plan exactly as it was reviewed, and HCP Terraform discards a saved plan as stale once the state it was planned against has changed"
+  status: verified
+  superseded_by: []
+
+- claim_id: wcag-status-messages-and-time-limits
+  claim: >-
+    WCAG 2.2 requires that status messages be programmatically determinable so that assistive
+    technologies can present them without receiving focus (4.1.3, level AA); that auto-updating
+    information which starts automatically and is presented in parallel with other content can be
+    paused, stopped, hidden, or updated less often (2.2.2, level A); and that a time limit set by
+    the content can be turned off, adjusted to at least ten times its default, or extended after a
+    warning with at least 20 seconds to act, at least ten times, unless it is part of a real-time
+    event, essential, or longer than 20 hours (2.2.1, level A). At level AAA, users are warned of
+    inactivity that could cause data loss unless the data is kept for more than 20 hours (2.2.6).
+  source: W3C, Web Content Accessibility Guidelines (WCAG) 2.2, W3C Recommendation, updated 12 December 2024
+  evidence_type: official documentation (W3C Recommendation)
+  evaluated_population: Not applicable; standard
+  configuration_and_budget: Not applicable
+  metric_and_denominator: Not applicable
+  applicability_limits: >-
+    Success criteria for web content; whether a given approval expiry is essential, and so exempt,
+    is a judgment the product makes.
+  course_locations:
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Accessible Status Messages and Time Limits
+      reads: "must reach assistive technology without moving focus (criterion 4.1.3, level AA)"
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Accessible Status Messages and Time Limits
+      reads: "to adjust to at least ten times its default, or to extend after a warning that gives at least 20 seconds to act, at least ten times"
+  status: verified
+  superseded_by: []
+
+- claim_id: eu-ai-act-human-oversight-measures
+  claim: >-
+    The EU AI Act requires high-risk AI systems to be provided so that the people assigned to human
+    oversight can, as appropriate and proportionate, understand the system's capacities and
+    limitations and monitor it, remain aware of the tendency to rely or over-rely on its output
+    (automation bias), interpret its output correctly, decide not to use it or disregard, override,
+    or reverse its output, and intervene or interrupt it through a stop button or a similar
+    procedure that lets it come to a halt in a safe state.
+  source: Regulation (EU) 2024/1689 (Artificial Intelligence Act), Article 14(4), points (a) to (e)
+  evidence_type: official documentation (EU regulation)
+  evaluated_population: Not applicable; legal text
+  configuration_and_budget: Not applicable
+  metric_and_denominator: Not applicable
+  applicability_limits: >-
+    Applies to high-risk AI systems as the regulation defines them, from its own application
+    dates; most agent products fall outside that category, and the article states duties without
+    saying how to meet them.
+  course_locations:
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Cancellation and Undo
+      reads: "the people overseeing such a system must be able to interrupt it through a stop button or a similar procedure that lets it come to a halt in a safe state"
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: The Human's Responsibility
+      reads: "remain aware of the tendency to rely or over-rely on its output, which the regulation calls automation bias"
+  status: verified
+  superseded_by: []
+
+- claim_id: ag-ui-interrupt-contract
+  claim: >-
+    AG-UI 1.0, whose stable specification CopilotKit announced on September 30, 2026, defined 31
+    event types in eight families (runs and steps, text messages, tool calls, state with JSON
+    Patch deltas, reasoning, activity, subagents, and passthrough) and an interrupt that ends a run
+    awaiting outside input such as a tool approval. An interrupt can carry an expiry after which it
+    can no longer be answered, the next run on the thread must answer or abandon every open
+    interrupt before it starts, and the answer's schema is carried without validation.
+  source: >-
+    AG-UI 1.0 specification and repository documentation, read through Context7 on November 23,
+    2026; Baranwal and Berman, CopilotKit, "Introducing AG-UI 1.0: a stable spec for connecting
+    any agent to any application", September 30, 2026
+  evidence_type: official documentation
+  evaluated_population: Not applicable; protocol specification
+  configuration_and_budget: Specification version 1.0
+  metric_and_denominator: Not applicable
+  applicability_limits: >-
+    One protocol at one version, with adoption claims made by its maintainer; event names and
+    fields change between versions.
+  course_locations:
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Agent-to-Interface Protocols
+      reads: "published its 1.0 specification on September 30, 2026, with 31 event types in eight families"
+  status: verified
+  superseded_by: []
+
+- claim_id: langgraph-interrupt-reruns-node
+  claim: >-
+    LangGraph's documentation stated that when execution resumes after an interrupt, the runtime
+    restarts the entire node from the beginning, so code that ran before the interrupt call runs
+    again, and asked for side effects placed before an interrupt to be idempotent.
+  source: LangChain, LangGraph documentation on interrupts, read through Context7 on November 23, 2026
+  evidence_type: official documentation
+  evaluated_population: Not applicable; documented framework behavior
+  configuration_and_budget: Documentation read on November 23, 2026
+  metric_and_denominator: Not applicable
+  applicability_limits: One framework's documented behavior, which can change between releases.
+  course_locations:
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Drafts, Revisions, and Resumption
+      reads: "LangGraph's documentation warns that resuming an interrupted node runs the node again from its beginning"
+  status: verified
+  superseded_by: []
+
 # Delegation, authority, and side effects
 
 - claim_id: multi-agent-scaling-by-task
@@ -2956,6 +3231,12 @@
     - file: 14_Security_Safety/03_Agent_Security.md
       heading: Human-in-the-Loop
       reads: "in a study Anthropic commissioned with 1,053 paid testers, a dangerous command swapped into each session was caught 13.6% of the time, falling to about 5% after 50 or more prior prompts"
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Approval Bound to the Action
+      reads: "Users accepted 93% of a coding agent's permission prompts, and a dangerous command swapped into each session was caught 13.6% of the time, falling to about 5% after 50 or more prior prompts"
+    - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+      heading: Key Takeaways
+      reads: "Users accepted 93% of a coding agent's permission prompts"
   status: verified
   superseded_by: []
 

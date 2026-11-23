@@ -2,7 +2,7 @@
 
 ## The Art of Dialogue
 
-Technology is only half the equation. You can build a flawless infrastructure, but if the conversations are poorly designed, users will be frustrated. Conversation design is the art of creating pleasant, efficient, and human-like interactions. It has more in common with scriptwriting than with programming, and it depends on empathy for the user.
+Technology is only half the equation. You can build a flawless infrastructure, but if the conversations are poorly designed, users will be frustrated. Conversation design is the art of creating pleasant, efficient, and human-like interactions. It has more in common with scriptwriting than with programming, and it depends on empathy for the user. A conversation is one interface to an agent. Work that runs past a single reply, waits for approvals, and changes records in other systems needs a task interface as well, which Module 09, Agent Task Interfaces covers.
 
 ## Conversation Flows
 
@@ -137,7 +137,7 @@ Knowing the history, you can offer relevant suggestions: "You often fly to Berli
 
 Beyond fallback strategies, a well-designed dialog system has patterns for recovering from specific error types without restarting the conversation.
 
-**Misinterpretation recovery.** The agent acted on a wrong interpretation. The user says "No, that's not what I meant." The agent should: acknowledge the error ("I apologize for the misunderstanding"), discard the incorrect action's results (rollback), re-prompt with explicit options ("Let me try again: did you mean X or Y?"), and not repeat the same interpretation. Implementation: track failed interpretations in session state and exclude them from future classification candidates.
+**Misinterpretation recovery.** The agent acted on a wrong interpretation. The user says "No, that's not what I meant." The agent should: acknowledge the error ("I apologize for the misunderstanding"), reverse the incorrect action where a real compensating operation exists and say which of its effects stay in place (Module 09, Agent Task Interfaces), re-prompt with explicit options ("Let me try again: did you mean X or Y?"), and not repeat the same interpretation. Implementation: track failed interpretations in session state and exclude them from future classification candidates.
 
 **Partial information recovery.** The agent collected 4 out of 5 required slots, then the user said something confusing. Do not restart from scratch: confirm what is known ("I have your departure from London to Paris on Tuesday, business class. I just need to confirm, how many passengers?") and collect only the missing piece. Users abandon conversations when forced to repeat information.
 

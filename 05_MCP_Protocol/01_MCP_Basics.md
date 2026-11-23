@@ -174,7 +174,7 @@ In January 2026 MCP Apps became the first official MCP extension. A tool can poi
 
 This blurs the line between a tool call and an application. An MCP server for a database is no longer limited to returning query results as text. It can return an interactive table with sorting, filtering, and pagination. A monitoring MCP server can return a live chart. A workflow MCP server can return an approval form with Accept/Reject buttons.
 
-A server can then ship its own interface along with its data, and a host gains interactive results without custom frontend work for each integration. The sandbox is not optional: the HTML comes from the server, so the host has to treat it as untrusted content.
+A server can then ship its own interface along with its data, and a host gains interactive results without custom frontend work for each integration. The sandbox is not optional: the HTML comes from the server, so the host has to treat it as untrusted content. An approval form drawn by a server is untrusted for the same reason, since the server decides what the form says, so the host describes the action a person approves from the call it will execute (Module 09, Agent Task Interfaces).
 
 ## MCP Server Cards and Discovery
 

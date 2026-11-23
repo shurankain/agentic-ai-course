@@ -1895,8 +1895,8 @@
       purpose: Sagas whose compensations can fail, a failed compensation worked through, and gates before effects that cannot be reversed
       hash: 83147f4da047
     - heading: 'Runs That Outlive a Deployment: Versioning and Cancellation'
-      purpose: Versioning workflow code, schemas, models, and prompts for long runs, and cancellation at safe boundaries that reverses nothing already done
-      hash: 5bc84fc8d41e
+      purpose: Versioning workflow code, schemas, models, and prompts for long runs, and cancellation at safe boundaries that reverses nothing already done, with a pointer to how the interface reports it
+      hash: 7327a487054a
     - heading: Durable Execution Engines
       purpose: Event history and replay, deterministic code outside steps, idempotent steps, agent SDK integrations, and when an engine earns its place
       hash: 4c366bc10e8a
@@ -2316,8 +2316,8 @@
       purpose: How agents read data through resources, act through schema-described tools, and combine many connected servers in one task
       hash: 60ad436638e1
     - heading: 'MCP Apps: Interactive Results'
-      purpose: Tools that return sandboxed HTML interfaces through ui addresses, and why the host treats that HTML as untrusted content
-      hash: 7c56d12b2253
+      purpose: Tools that return sandboxed HTML interfaces through ui addresses, why the host treats that HTML as untrusted content, and why a server-drawn approval form cannot describe the action a person approves
+      hash: 4a0a966a9e50
     - heading: MCP Server Cards and Discovery
       purpose: Structured server descriptions readable without a session, domain-wide catalogs, and a registry that holds metadata without security review
       hash: 98e65d297b19
@@ -3814,8 +3814,8 @@
     - dialog-management
   sections:
     - heading: The Art of Dialogue
-      purpose: Why poorly designed conversations frustrate users even on sound infrastructure, and conversation design as closer to scriptwriting than programming
-      hash: a61d5991bcfc
+      purpose: Why poorly designed conversations frustrate users even on sound infrastructure, conversation design as closer to scriptwriting than programming, and task interfaces for work that outlives a reply
+      hash: '573679909657'
     - heading: Conversation Flows
       purpose: Linear flows, branching flows whose paths multiply with each branch point, and state graphs that allow movement in any direction
       hash: 0e92dc598db6
@@ -3838,8 +3838,8 @@
       purpose: Using names sparingly, remembering preferences, adapting to repeated choices, and history-based suggestions
       hash: f0fc0472cfe3
     - heading: Error Recovery in Depth
-      purpose: Recovering from a wrong interpretation, keeping collected slots after confusion, and refusals that always leave a next step
-      hash: 7a05c4c1aee1
+      purpose: Recovering from a wrong interpretation by reversing only what has a real compensating operation, keeping collected slots after confusion, and refusals that always leave a next step
+      hash: f8fff388afad
     - heading: Proactive Engagement
       purpose: When an agent should and should not start a suggestion, and in-conversation recommendations with a relevance threshold
       hash: ddf2997e3c31
@@ -3985,6 +3985,89 @@
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: d34cba78d998
+
+- id: agent-task-interfaces
+  kind: lesson
+  source_path: 09_Conversational_AI/05_Agent_Task_Interfaces.md
+  title: Agent Task Interfaces
+  teaches: >-
+    An agent task needs a status the runtime sets from recorded events, with outcome unknown shown
+    after a timed-out write, and an approval screen that shows the artifact or the exact operation
+    first, since explanations raised acceptance whether or not the AI was right. An approval is a
+    record bound to one action and artifact revision, with a scope and an expiry, checked by the
+    runtime just before the effect, so a later edit or a yes in chat authorizes nothing; cancel
+    reverses nothing done, and each workflow picks an operating model of review and measures it.
+  topics:
+    - task status
+    - outcome unknown
+    - approval record
+    - artifact revision
+    - digest
+    - scoped approval
+    - approval fatigue
+    - planted errors
+    - review by exception
+    - sampled review
+    - status messages
+    - interrupt
+  use_when:
+    - an agent drafts documents, messages, or changes that a person approves before they take effect
+    - designing the status, progress, and notification screens of an agent task that runs for minutes or days
+    - deciding what a cancel or undo control promises when some effects have already happened
+    - choosing between per-action approval, sampled review, and review by exception for an agent workflow
+    - connecting an agent back end to a web front end through an event protocol
+  avoid_using_as:
+    - a description of any protocol's current event names or fields, since the examples are dated
+    - legal advice on the EU AI Act or on payment authentication duties
+    - evidence that human review catches errors, since the measured catch rates were low
+  dependencies:
+    - conversation-design
+    - durable-execution-and-side-effects
+    - tool-policy-enforcement
+    - agent-security
+    - agent-harness-engineering
+    - agent-orchestration
+    - mcp-basics
+  sections:
+    - heading: Task Status as an Application Model
+      purpose: Nine task states with what the person sees and can do, transitions set from recorded events, outcome unknown after a timed-out write, and protocol task states as a floor
+      hash: 5f662e975358
+    - heading: Show the Artifact and the Exact Operation
+      purpose: Diffs, record sets, and resolved operations shown first, explanations that raised acceptance regardless of correctness, reasoning that rarely mentioned a planted hint, OWASP agentic guidance, and approval surfaces drawn by the application
+      hash: 5f8c045435dd
+    - heading: Approval Bound to the Action
+      purpose: The fields of an approval record, precedents in payment authentication, protected branches, and saved plans, the digest check in the runtime, scoped approvals, expiry, and approval fatigue with the four criteria for asking
+      hash: d416477b0417
+    - heading: Progress, Disconnection, and Notifications
+      purpose: Progress read from the task record, clients that reconnect through server-sent events and the record, and notifications limited to states that need a person
+      hash: 8e873c0bbd2a
+    - heading: Accessible Status Messages and Time Limits
+      purpose: WCAG 2.2 criteria for status messages, auto-updating content, adjustable time limits such as approval expiry, and inactivity timeouts that lose a draft
+      hash: 1cac711c2ed5
+    - heading: Cancellation and Undo
+      purpose: What a cancel control states before and after, the stop in the EU AI Act's human oversight, undo only with a real compensating operation, and a delay before an effect that cannot be reversed
+      hash: cf66fb4e02a1
+    - heading: Drafts, Revisions, and Resumption
+      purpose: Revisions with authors and version conflicts for shared drafts, and resumption that checks approvals, permissions, and revisions again, with a framework that reruns code before a pause
+      hash: a46651634962
+    - heading: The Human's Responsibility
+      purpose: What a reviewer can assess and what silence means, four operating models of review, burden, misses, overrides, waiting, planted errors and sample sizes, oversight duties in the EU AI Act, and named owners
+      hash: a7bdae4ba81e
+    - heading: Agent-to-Interface Protocols
+      purpose: What an agent-to-interface protocol carries, AG-UI 1.0 interrupts and A2UI as dated examples, and why the approval check stays in the runtime
+      hash: 26a29cd8f05f
+    - heading: When a Chat Reply Is Enough
+      purpose: Requests that need no task machinery, the four conditions that change the design, and high-volume low-consequence actions where sampled review replaces approval
+      hash: ef10b61452e9
+    - heading: 'Worked Example: An Approved Notice That Changed'
+      purpose: A tested standard-library check that refuses a publish of an edited revision, ignores a yes in chat, and expires an old approval
+      hash: fa43353b0541
+    - heading: 'Design Exercise: An Approved Draft, Edited and Published'
+      purpose: Five provoked situations, an edited draft, an unanswered request, a reconnect, a cancel mid-send, and a timeout, with what a correct design shows
+      hash: 093377cf70d0
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: 00882f80e330
 
 # Module 10: Fine-Tuning
 
@@ -5959,8 +6042,8 @@
       purpose: Scanning generated code before execution with AST analysis, import allowlists, and severity levels that block, warn, or allow
       hash: 4a9036497dac
     - heading: Human-in-the-Loop
-      purpose: Which actions need approval, the pause, notify, and timeout flow, approval fatigue with measured decay, when agents stop to ask, four criteria for escalation, and the limits of classifiers and user-written rules that replace prompts
-      hash: 467fc6203293
+      purpose: Which actions need approval, the pause, notify, and timeout flow, approval fatigue with measured decay, when agents stop to ask, four criteria for escalation, the limits of classifiers and user-written rules that replace prompts, and a pointer to approval records bound to one action
+      hash: 0695a6209f03
     - heading: Rate Limiting and Anomalies
       purpose: Per-user, per-tool, and global limits, token bucket bursts, quotas, and anomaly detection as signs of compromise
       hash: c8dfec884a99
@@ -6170,8 +6253,8 @@
     - agent-harness-engineering
   sections:
     - heading: Enforcement Immediately Before the Action
-      purpose: Checking each resolved call against current state just before the effect, and keeping the model's proposal and the policy decision as separate records
-      hash: a1b0c0e2d79d
+      purpose: Checking each resolved call against current state just before the effect, approvals as stored records bound to the exact action, and keeping the model's proposal and the policy decision as separate records
+      hash: 81597b3f8e1e
     - heading: 'Policy Engines: What the Evidence Shows'
       purpose: CaMeL, Progent, and AgentSpec with their benchmark results and setups, and general policy languages evaluated at agent gateways, which should fail closed
       hash: 5c0623996d41
