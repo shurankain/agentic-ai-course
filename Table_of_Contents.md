@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 132 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 133 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 
 ---
 
@@ -467,6 +467,7 @@
 - The 70/30 Hybrid Model Strategy (a cheap tier for volume, open-weight or hosted, and a frontier tier for complex reasoning)
 - **Agent billing: usage over seats**: why agent loops broke flat-rate pricing, with 2026 examples
 - **The routing layer is changing hands**: Cursor sold and a sale of OpenRouter agreed in one quarter; keep the routing policy and data in your own hands
+- **Cost per accepted task**: every cost of the workload, human review included, over the tasks that met their acceptance criteria, reported with the rejection, escalation, and unresolved rates
 
 ### 03.11 [Agent Harness Engineering](03_AI_Agents_Core/11_Agent_Harness_Engineering.md)
 - What the Model Proposes and What the Runtime Enforces: task progress, tool use, context, memory, delegation, completion
@@ -1295,6 +1296,7 @@
   - Cost per conversation
   - Resolution rate
   - User satisfaction
+  - Counter-metrics beside each business metric
 - Metrics collection architecture
 - Dashboards: from information to understanding
 - Alerting: balancing sensitivity and noise
@@ -1924,9 +1926,20 @@
 - Production case studies: Klarna (company-reported, hybrid pivot), Goldman Sachs and Devin, Air Canada, DPD, Chevrolet, Copilot oversharing, Shopify
 - Enterprise integration patterns: API gateway, RPA plus agent, direct database access, event-driven, screen scraping; MCP-first architecture
 - GDPR and agents: vector DB embeddings are personal data, Article 22, PII detection pipeline
-- Workforce impact: augmentation, new roles, the AI wage premium (PwC), developer productivity studies compared by design, population, and tool generation
+- Workforce impact: augmentation, new roles, the AI wage premium (PwC), and developer productivity in brief, with the studies in 18.8
 - Why agent projects fail: integration, scope and data, operating cost, pilots that never scale
 - CTO's checklist
+
+
+### 18.8 [Measuring AI Impact](18_AI_Governance/08_Measuring_AI_Impact.md)
+- What the studies measured: ten studies of AI and work by design, population, tool generation, and uncertainty, the patterns across them, and the two METR studies as a teaching case
+- Faster old work against more valuable work: METR's task-substitution bounds, Cadillac tasks, and an aggregate estimate adjusted for task success
+- Designs that can show cause: randomized trials, staged rollouts as a difference in differences, A/B tests with counter-metrics, interleaving (60x more sensitive at Amazon), switchback and shadow tests, and test duration against novelty
+- Frameworks and proxies: SPACE, DX Core 4, acceptance rate as perceived productivity, and success rates judged by a model
+- Review effort and waiting, and cost per accepted task (defined in 03.10)
+- People change: continued use by tenure, learning curves, and skill formation with AI assistance
+- Automation bias and deskilling: mammography, colonoscopy, critical thinking, insecure code, and cognitive forcing functions
+- The reporting rule, when a study is not worth running, a worked example with a tested difference-in-differences and cost sketch, and a design exercise: a faster report against a removed bottleneck
 
 ---
 
@@ -2239,10 +2252,10 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 15. GPU Architecture | 5 |
 | 16. Distributed Training | 5 |
 | 17. Production Inference | 7 |
-| 18. AI Governance | 7 |
+| 18. AI Governance | 8 |
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **132 files** |
+| **Total** | **133 files** |
 
 ---

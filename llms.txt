@@ -204,6 +204,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Governance Frameworks](18_AI_Governance/05_Governance_Frameworks.md): center of excellence, hub and spoke, approval workflows, change management, enforcement
 - [Alignment Research](18_AI_Governance/06_Alignment_Research.md): scalable oversight, debate, recursive reward modeling, Constitutional AI
 - [Enterprise AI Adoption](18_AI_Governance/07_Enterprise_AI_Adoption.md): adoption strategy, agent platforms, market numbers, GDPR, pilot to production
+- [Measuring AI Impact](18_AI_Governance/08_Measuring_AI_Impact.md): task substitution, difference in differences, counter-metric, automation bias, cost per accepted task
 
 ## Module 19: Practical Projects
 

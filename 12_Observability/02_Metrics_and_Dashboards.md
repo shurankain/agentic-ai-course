@@ -64,6 +64,8 @@ User Satisfaction (CSAT, NPS): direct feedback. Correlation with technical metri
 
 Retention and Engagement indicate the appeal of AI functionality.
 
+Every business metric needs a counter-metric that would move if the gain were bought somewhere else: resolution rate with the share of conversations reopened or repeated within a week, deflection with the satisfaction of customers who escalated anyway, and cost per conversation with the escalation rate. A rise in the first with a fall in the second is a trade, and a dashboard shows both side by side. Module 18, Measuring AI Impact covers the designs that tell an effect of the AI from a change in the traffic, and Module 03, Resource Optimization defines cost per accepted task.
+
 ## Metrics Collection Architecture
 
 Collection at multiple levels: application (request types, results), LLM integration (tokens, latencies, statuses), infrastructure (resources, queues, errors).

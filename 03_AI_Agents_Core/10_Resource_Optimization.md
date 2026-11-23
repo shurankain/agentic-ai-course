@@ -354,6 +354,20 @@ Progressive alert thresholds give the team time to react before budget exhaustio
 
 ---
 
+## Cost per Accepted Task
+
+The unit cost that decides whether an agent pays for itself is the cost per accepted task:
+
+```text
+cost per accepted task = total operating cost for the measured workload / tasks meeting the acceptance criteria
+```
+
+The numerator counts everything the workload consumed: provider calls with their billed reasoning tokens, retrieval, parsing, tool services, execution environments, failed and retried attempts, storage, observability, and the human time spent reviewing and reworking the output. The denominator counts tasks that passed the same acceptance check used in evaluation (Module 03, Agent Harness Engineering covers completion evidence), never tasks attempted or responses returned. Report it beside three rates, rejected, escalated to a person, and left unresolved, because a system can lower its apparent cost by refusing or deflecting hard work.
+
+A cost per query or per token can fall while the cost per accepted task rises, as when a cheaper model needs more retries or its drafts need more review. Where people check every output, review is often the largest term, and a change that cuts rework moves the figure more than a change of model. Module 18, Measuring AI Impact works an example with review time and a counter-metric.
+
+---
+
 ## Agent Distillation: From Expensive Prototype to Cheap Production
 
 A deployment strategy that connects cost optimization with fine-tuning: use an expensive model to build and validate an agent, then distill its behavior into a cheaper model.

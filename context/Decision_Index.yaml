@@ -1561,8 +1561,8 @@
       purpose: Dated examples of parallel coding agents, when multiple agents help versus one, and how synchronous and asynchronous agents divide work
       hash: 039d1ce03ccd
     - heading: The "1000x Developer" Reality
-      purpose: Measured productivity gains as modest and conditional, the orchestrator role, and a dated case of usage-based tools exhausting a budget
-      hash: dab8d1c2413f
+      purpose: Measured productivity gains as modest and conditional with a pointer to how they were measured, the orchestrator role, and a dated case of usage-based tools exhausting a budget
+      hash: 39521b495abb
     - heading: AI Coding Agent Supply Chain Security
       purpose: Hallucinated package attacks and mitigations, pins versus verification, the workspace as untrusted host input, AI-to-AI review, and MCP description injection
       hash: 5cd066914f10
@@ -1715,6 +1715,7 @@
     - exploration budget
     - agent distillation
     - usage-based billing
+    - cost per accepted task
   use_when:
     - routing requests across model tiers to cut cost without losing quality
     - an agent loop's token spend or reasoning cost is growing without a cap
@@ -1747,6 +1748,9 @@
     - heading: Monitoring Cost
       purpose: Four cost metrics with example alert thresholds, cost attribution dimensions, and budget alert levels that escalate to blocking
       hash: a2ad7cd0593a
+    - heading: Cost per Accepted Task
+      purpose: Every cost of a workload, human review included, over the tasks that passed their acceptance check, with the rejection, escalation, and unresolved rates beside it
+      hash: 05c88e421d97
     - heading: 'Agent Distillation: From Expensive Prototype to Cheap Production'
       purpose: Prototyping on a frontier model, then fine-tuning a smaller model on successful traces, per-step reasoning budgets, and when distillation pays
       hash: c54bc5ea94bf
@@ -5365,8 +5369,8 @@
       purpose: RAG retrieval and answer metrics, hallucination rate and how to measure it, and instruction compliance rate
       hash: f8c314a83f62
     - heading: Business Metrics and ROI
-      purpose: Cost per conversation, resolution rate and its vendor-specific definitions, satisfaction scores, and retention
-      hash: 3d5b74b3908f
+      purpose: Cost per conversation, resolution rate and its vendor-specific definitions, satisfaction scores, retention, and a counter-metric beside each business metric
+      hash: 377bb61d8963
     - heading: Metrics Collection Architecture
       purpose: Collection levels, pull versus push models, aggregation windows, and the cost of high-cardinality labels
       hash: 00a123397c93
@@ -7141,8 +7145,8 @@
       purpose: Reactive scaling on utilization or queue depth, predictive scaling from traffic cycles, and scale-to-zero with its cold-start cost
       hash: 9fbf2f5aa766
     - heading: Monitoring and Budgeting
-      purpose: Cost and efficiency metrics, alert thresholds for spend and performance, and hard limits, soft limits, and staged degradation as a budget fills
-      hash: 5de81325bdad
+      purpose: Cost and efficiency metrics with cost per accepted task as the deciding figure, alert thresholds for spend and performance, and hard limits, soft limits, and staged degradation as a budget fills
+      hash: a67ab2637228
     - heading: Serving MoE Models
       purpose: Memory against compute when serving mixture-of-experts models, multi-GPU placement, expert offloading, quantization, and the cache saving from MLA
       hash: 40361e5bbd34
@@ -7684,8 +7688,8 @@
       purpose: Survey evidence that agent deployment runs ahead of measured return, read with sample and sponsor, and a forecast of canceled agent projects
       hash: 60b5867a23c2
     - heading: Key Problems of Enterprise AI Adoption
-      purpose: 'Five adoption problems: AI security risks and a governance-first response, EU AI Act tiers, four levels of ROI, data readiness, and AI literacy'
-      hash: 033cb9a899f6
+      purpose: 'Five adoption problems: AI security risks and a governance-first response, EU AI Act tiers, four levels of ROI with a comparison group and counter-metrics, data readiness, and AI literacy'
+      hash: 2c8502e37f04
     - heading: AI Adoption Strategy
       purpose: Governance-first steps against shadow AI, a four-level governance maturity model, criteria for a first pilot, and what changes from pilot to production
       hash: b3257684d0af
@@ -7708,8 +7712,8 @@
       purpose: Embeddings of personal data as personal data, GDPR duties for agents and vector stores, and building to the EU AI Act across borders
       hash: 26b18c5bc8a6
     - heading: 'Workforce Impact: Augmentation, New Roles, and the Productivity Reality'
-      purpose: Augmentation evidence, roles created by agents, the wage premium for AI skills, and a table of developer productivity studies with design, population, and tool generation
-      hash: 142034411a22
+      purpose: Augmentation evidence, roles created by agents, the wage premium for AI skills, and developer productivity in brief, with the table of studies in Module 18, Measuring AI Impact
+      hash: b359c4942ced
     - heading: Why Agent Projects Fail
       purpose: Integration, scope and data quality, operating cost, and pilots that never scale as the usual causes, and five practices of projects that succeed
       hash: db40da0fccbe
@@ -7719,6 +7723,90 @@
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 82fb869a1b76
+
+- id: measuring-ai-impact
+  kind: lesson
+  source_path: 18_AI_Governance/08_Measuring_AI_Impact.md
+  title: Measuring AI Impact
+  teaches: >-
+    Studies of AI and work ran from a 19% slowdown to about a quarter more output because they
+    measured different things; a speedup on old tasks, the gain in value, and the speedup on new
+    tasks differ under task substitution. A credible measurement compares against a group without
+    the tool, pairs each throughput metric with a counter-metric, counts review and waiting time in
+    the cost per accepted task, runs long enough for learning and novelty, includes the cases where
+    the tool is wrong, and reports population, task type, tool generation, and design.
+  topics:
+    - task substitution
+    - Cadillac task
+    - difference in differences
+    - counter-metric
+    - interleaving
+    - switchback
+    - novelty effect
+    - SPACE
+    - DX Core 4
+    - acceptance rate
+    - review effort
+    - automation bias
+    - deskilling
+    - cost per accepted task
+  use_when:
+    - a team claims a productivity gain from an AI tool and the claim decides a budget or staffing plan
+    - planning how to evaluate the rollout of an assistant or agent across teams
+    - choosing metrics and counter-metrics for an AI feature's dashboard or business case
+    - a reviewer or clinician accepts AI suggestions and the effect of wrong suggestions is unknown
+    - reading a vendor's or a study's productivity number and deciding what it shows
+  avoid_using_as:
+    - a forecast of the productivity gain any organization will see
+    - a guide to statistical power and significance, which Module 11 covers
+    - evidence that AI tools raise or lower productivity in general
+  dependencies:
+    - enterprise-ai-adoption
+    - continuous-evaluation
+    - data-validity-and-uncertainty
+    - resource-optimization
+    - problem-framing-and-baselines
+    - agent-task-interfaces
+  sections:
+    - heading: What the Studies Measured
+      purpose: Ten studies of AI and work with design, population, tool generation, and uncertainty, four patterns across them, and the two METR studies as a teaching case
+      hash: f556a0d2d9b3
+    - heading: Faster Old Work and More Valuable Work
+      purpose: METR's ordering of old-task speedup, value, and new-task speedup, Cadillac tasks, an aggregate estimate cut by a task-success adjustment, and value as part of the unit of success
+      hash: 7a538d0936b6
+    - heading: Designs That Can Show Cause
+      purpose: Six designs with what each compares and its traps, difference in differences for staged rollouts, interleaving's sensitivity, switchbacks, test duration against novelty, and counter-metrics
+      hash: e16f51c12ef6
+    - heading: Frameworks and Proxies
+      purpose: SPACE's dimensions and its warning on activity metrics, DX Core 4's paired metrics, acceptance rate as perceived productivity, and success rates judged by a model
+      hash: 3ca0bd6df760
+    - heading: Review Effort and Waiting
+      purpose: An illustrative formula for review and rework time, waiting measured apart from effort, and work moved from implementation to reconstruction
+      hash: d950502a84e9
+    - heading: Cost per Accepted Task
+      purpose: What the cost per accepted task counts and the rates reported beside it, with a pointer to the full definition in Module 03
+      hash: 4528de9e13d4
+    - heading: People Change, and So Does the Effect
+      purpose: Continued use of a coding assistant by tenure, success rates that rose with months of use, and lower learning with AI assistance in a randomized trial
+      hash: 5dd2dbfcce48
+    - heading: Automation Bias and Deskilling
+      purpose: Radiologists misled by wrong AI suggestions, detection rates that fell after routine AI use, confidence and critical thinking, insecure code, and cognitive forcing functions
+      hash: 63d36826edc5
+    - heading: Reporting an Effect
+      purpose: The rule for reporting a productivity effect and what to add for savings, review, and duration
+      hash: c3d33a1ce67a
+    - heading: When a Study Is Not Worth Running
+      purpose: Cheap reversible adoptions that need no trial, decisions that justify a study, and high-stakes judgments where the measurement starts with errors
+      hash: 2b3ad6902496
+    - heading: 'Worked Example: A Staged Rollout With a Counter-Metric'
+      purpose: A tested sketch that computes a difference in differences for resolution speed and reopen rate, review hours, and cost per accepted ticket
+      hash: 608fad407fd1
+    - heading: 'Design Exercise: A Faster Report Against a Removed Bottleneck'
+      purpose: Two rollouts of one assistant, more reports against a shorter decision lead time, measured by the decisions they serve
+      hash: c0ab9707bea7
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: a3372e44da04
 
 # Module 19: Practical Projects
 

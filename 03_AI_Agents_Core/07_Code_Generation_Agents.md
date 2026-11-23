@@ -447,7 +447,7 @@ Single-agent coding handles most tasks well, but certain scenarios benefit from 
 
 The phrase "1000x developer" has entered the discourse, but the reality is more nuanced than the marketing.
 
-**Measured individual gains are modest and conditional.** Controlled studies through mid-2026 ranged from a 19% slowdown for experienced developers working in their own mature codebases (METR, 2025) to about a quarter more completed pull requests in field experiments, with the largest gains for less experienced developers. Module 18, Enterprise AI Adoption collects the studies with their designs, populations, and tool generations. Typing code got faster, and the thinking, architecture, debugging, and review still took human time.
+**Measured individual gains are modest and conditional.** Controlled studies published up to July 2026 ranged from a 19% slowdown for experienced developers working in their own mature codebases (METR, 2025) to about a quarter more completed pull requests in field experiments, with the largest gains for less experienced developers. Module 18, Measuring AI Impact collects the studies with their designs, populations, and tool generations, and the designs that can show whether a tool helped. Typing code got faster, and the thinking, architecture, debugging, and review still took human time.
 
 **The real multiplier comes from orchestrating agent fleets.** Instead of one developer using one agent, a developer assigns tasks to multiple autonomous agents running in parallel, each working on a different file, feature, or repository. The output is not "writing code 1000x faster" but "managing systems that write code", a coordination challenge more than a coding challenge.
 

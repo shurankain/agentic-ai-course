@@ -90,6 +90,7 @@ To effectively measure the return on investment from AI adoption, metrics need t
 
 - Start with use cases where ROI is easy to measure (categories 1-2)
 - Establish baseline metrics BEFORE adoption
+- Compare against teams that do not have the tool yet, and pair each metric with a counter-metric (Module 18, Measuring AI Impact)
 - Define success criteria in advance: how will we know it works?
 - Create a dashboard for tracking AI metrics
 
@@ -423,24 +424,7 @@ Module 03, Code Generation Agents covers how developers work with coding agents.
 
 **The warning signal.** When employers prefer hiring people who already have AI skills to retraining their own staff, "AI augments workers" turns into a hiring filter. For organizations, the window for upskilling narrows: a talent gap left open gets harder and more expensive to close the longer it waits.
 
-**Developer productivity: what the studies measured.** Published estimates of what AI does to developer productivity run from a 19% slowdown to roughly a quarter more output, and most of the spread comes from what each study measured, on whom, and with which tools. A randomized trial that times a fixed task answers a different question from a field experiment that counts pull requests, and both differ from a survey that asks people how much faster they feel. The tools also changed fast: the earliest field experiments here used autocomplete, the latest used command-line agents. The table lists the main studies through mid-2026 with their design, population, tool generation, and uncertainty. Read each row as a measurement of one setup.
-
-| Study | Design and population | Tool generation | Result |
-|---|---|---|---|
-| METR (Becker, Rush, Barnes, Rein; arXiv 2507.09089, July 2025) | Randomized trial, 16 experienced open-source developers, 246 tasks in mature repositories they knew well | Early 2025: Cursor Pro with Claude 3.5 and 3.7 Sonnet | Tasks took 19% longer with AI allowed (95% CI +2% to +39%); developers had forecast 24% faster and afterwards believed they had been 20% faster |
-| METR follow-up (blog post, February 24, 2026) | Same design, 57 developers, 800+ tasks | Late 2025, including agents | Estimates of 18% and 4% faster, both intervals including zero; METR called the data unreliable, because developers declined to join without AI and 30% to 50% withheld tasks they did not want to do without it |
-| Cui, Demirer, Jaffe, Musolff, Peng, Salz (working paper, 2024-2025) | Three randomized field experiments at Microsoft, Accenture, and a Fortune 100 manufacturer, 4,867 developers | GitHub Copilot code completion, 2022-2023 | Weekly completed pull requests up 26.08% (SE 10.3%); short-tenure developers up 27% to 39%, long-tenure 8% to 13% |
-| Paradis et al., Google (arXiv 2410.12944, 2024) | Randomized trial, 96 Google engineers, one complex enterprise task | Three internal AI features, summer 2024 | About 21% less time on the task, with a wide confidence interval |
-| Brynjolfsson, Li, Raymond (Quarterly Journal of Economics, 2025) | Staggered rollout, 5,172 customer-support agents | A GPT-based chat assistant, 2020-2021 | Issues resolved per hour up 15% on average and 36% in the lowest-skill quintile; no speed gain for the most skilled, whose quality measures dipped slightly |
-| Dell'Acqua et al. (Organization Science, 2026; working paper 2023) | Randomized experiment, 758 BCG consultants | GPT-4, 2023 | Inside the model's competence: 12.2% more tasks, 25.1% faster, quality up 32% on average; on a task chosen to fall outside it, correct answers dropped from 84.5% to 60% and 70.6% |
-| Murphy-Hill, Butler, Savelieva, Microsoft (arXiv 2607.01418, July 2026) | Observational, tens of thousands of engineers | Claude Code and GitHub Copilot CLI, early 2026 | Adopters merged about 24% more pull requests than estimated without the tools, sustained over four months; the authors note that a merged pull request is a proxy for output |
-| He, Miller, Agarwal, Kästner, Vasilescu, Carnegie Mellon (MSR 2026, arXiv 2511.04427) | Difference-in-differences, Cursor-adopting open-source projects against matched controls | Cursor, 2024-2025 | A large velocity gain that faded, with lasting rises in static-analysis warnings and code complexity that slowed later work |
-| DORA (Google Cloud, State of AI-assisted Software Development, September 2025) | Survey, nearly 5,000 technology professionals | Whatever respondents used, 2025 | Over 80% believed AI had raised their productivity; AI adoption correlated with higher delivery throughput and with lower delivery stability |
-| Anthropic, internal study (December 2, 2025) | Survey of 132 engineers and researchers, interviews, usage logs | Claude Code, 2025 | Self-reported use in 59% of work and a 50% productivity gain; only 0% to 20% of work could be fully delegated; 27% of AI-assisted work would not have been done otherwise |
-
-The spread has a structure. METR's task-substitution model (blog post, May 8, 2026) shows that, under its stated assumptions, the speedup measured on the pre-AI task mix is at most the gain in value produced, which in turn is at most the speedup measured on the post-AI mix. A study that times the old tasks and a study that counts what people ship afterwards therefore bracket the value gain from opposite sides, and Anthropic's finding that 27% of AI-assisted work would not otherwise have been done is the substitution the model describes. Across the table, gains were largest for less experienced workers and for tasks inside the model's competence, and they turned negative outside it. Self-reports ran ahead of measurements. Output volume rose in some studies while quality and stability fell.
-
-Report a productivity effect with its population, task type, tool generation, and study design, and pair it with a quality or stability counter-metric. A single multiplier for "developer productivity" carries none of these.
+**Developer productivity: what the studies measured.** Published estimates of what AI does to developer productivity ran from a 19% slowdown for experienced developers in their own mature codebases to about 26% more completed pull requests in field experiments, and most of the spread came from what each study measured, on whom, with which tools, and with what design. Gains were largest for less experienced workers and for tasks inside the model's competence, self-reports ran ahead of measurements, and output volume rose in some studies while quality and stability fell. Module 18, Measuring AI Impact holds the table of studies, the designs that can show cause, and the rule for reporting an effect with its population, task type, tool generation, design, and a quality or stability counter-metric.
 
 ## Why Agent Projects Fail
 

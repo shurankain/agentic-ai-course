@@ -4634,13 +4634,19 @@
     tasks they would have done anyway and leaves quality and new work unmeasured. METR's later post (February 24,
     2026) called the finding outdated for later tools.
   course_locations:
-    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
-      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: What the Studies Measured
       reads: "Tasks took 19% longer with AI allowed (95% CI +2% to +39%)"
-    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
-      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: What the Studies Measured
       reads: "developers had forecast 24% faster and afterwards believed they had been 20% faster"
     - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: Key Takeaways
+      reads: "a 19% slowdown for experienced developers in their own mature codebases"
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "a 19% slowdown for experienced developers in their own mature codebases"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
       heading: Key Takeaways
       reads: "a 19% slowdown for experienced developers in their own mature codebases"
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
@@ -4673,11 +4679,11 @@
     sign convention; weak evidence about the size of the change, which does not reverse the
     2025 result for its setting.
   course_locations:
-    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
-      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: What the Studies Measured
       reads: "Estimates of 18% and 4% faster, both intervals including zero"
-    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
-      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: What the Studies Measured
       reads: "30% to 50% withheld tasks they did not want to do without it"
   status: verified
   superseded_by: []
@@ -4700,10 +4706,16 @@
     Code completion from 2022-2023; pull requests count output and miss quality; wide uncertainty
     in the pooled estimate.
   course_locations:
-    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
-      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: What the Studies Measured
       reads: "Weekly completed pull requests up 26.08% (SE 10.3%)"
     - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: Key Takeaways
+      reads: "about 26% more completed pull requests in field experiments"
+    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
+      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+      reads: "about 26% more completed pull requests in field experiments"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
       heading: Key Takeaways
       reads: "about 26% more completed pull requests in field experiments"
     - file: context/01_Decision_Principles.md
@@ -4727,8 +4739,8 @@
     One firm and one task type. The 2023 working paper reported 5,179 agents, 14%, and 34%;
     cite the published figures.
   course_locations:
-    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
-      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: What the Studies Measured
       reads: "Issues resolved per hour up 15% on average and 36% in the lowest-skill quintile"
   status: verified
   superseded_by: []
@@ -4750,11 +4762,11 @@
     Consulting tasks designed for the study. The 2023 working paper said quality rose over 40%;
     the published figure is 32%.
   course_locations:
-    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
-      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: What the Studies Measured
       reads: "12.2% more tasks, 25.1% faster, quality up 32% on average"
-    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
-      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: What the Studies Measured
       reads: "correct answers dropped from 84.5% to 60% and 70.6%"
   status: verified
   superseded_by: []
@@ -4772,8 +4784,8 @@
   metric_and_denominator: Development velocity, static-analysis warnings, and code complexity over time
   applicability_limits: Open-source projects; adoption was not randomized.
   course_locations:
-    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
-      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: What the Studies Measured
       reads: "A large velocity gain that faded"
   status: verified
   superseded_by: []
@@ -4791,8 +4803,8 @@
   metric_and_denominator: Share of respondents reporting higher productivity; correlations with delivery metrics
   applicability_limits: Self-report and correlation; no causal estimate.
   course_locations:
-    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
-      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: What the Studies Measured
       reads: "Over 80% believed AI had raised their productivity"
   status: verified
   superseded_by: []
@@ -4815,8 +4827,8 @@
     The ordering holds under the model's assumptions; it explains why studies of old tasks and
     studies of new output disagree without measuring either.
   course_locations:
-    - file: 18_AI_Governance/07_Enterprise_AI_Adoption.md
-      heading: "Workforce Impact: Augmentation, New Roles, and the Productivity Reality"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Faster Old Work and More Valuable Work
       reads: "the speedup measured on the pre-AI task mix is at most the gain in value produced"
   status: verified
   superseded_by: []
@@ -4840,6 +4852,393 @@
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
       heading: What the Category Does
       reads: "found about 40% of the 1,689 resulting programs vulnerable"
+  status: verified
+  superseded_by: []
+
+- claim_id: metr-cadillac-tasks-illustration
+  claim: >-
+    METR's post illustrated task substitution with a software example in which uplift was +33% on
+    the old tasks and +50% on the new tasks, with the uplift in value between the two depending on
+    how substitutable the tasks were, and a more extreme example spanning +67%, +124%, and +200%. It
+    called a task done only because AI made it cheap, with a much lower uplift in value, a Cadillac
+    task, argued that Tamkin and McCrory's aggregate estimate for Claude was likely too high because
+    of substitution within task groups, and noted that perceived uplift, expectations, and the
+    subjective division of work into tasks could reverse the inequalities in practice.
+  source: >-
+    METR (Cunningham, Whitfill), "Task Substitution and Uplift", blog post with a technical note,
+    May 8, 2026
+  evidence_type: position or design paper (conceptual analysis with illustrative numbers); independent
+  evaluated_population: None; illustrative examples
+  configuration_and_budget: Numbers chosen by the authors to illustrate the bounds
+  metric_and_denominator: Uplift on old tasks, uplift on new tasks, and uplift in value
+  applicability_limits: >-
+    The figures illustrate the model and measure nothing; the ordering holds only under the model's
+    assumptions.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Faster Old Work and More Valuable Work
+      reads: "In the post's illustrative software example the uplift was +33% on the old tasks and +50% on the new ones"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Faster Old Work and More Valuable Work
+      reads: "The authors call the extreme case a Cadillac task"
+  status: verified
+  superseded_by: []
+
+- claim_id: claude-conversation-productivity-estimate
+  claim: >-
+    Anthropic estimated from Claude.ai conversations that Claude reduced the time of individual
+    tasks by about 80%, and that universal adoption of then-current models over ten years could
+    raise US labor productivity growth by 1.8 percentage points a year; the authors said the figure
+    was not a forecast and did not count time spent outside the conversation, such as validating
+    the output.
+  source: >-
+    Tamkin, McCrory (Anthropic), "Estimating AI productivity gains from Claude conversations",
+    November 25, 2025
+  evidence_type: derivation (model-estimated task times aggregated with economic weights); vendor-run
+  evaluated_population: Claude.ai conversations mapped to occupational tasks
+  configuration_and_budget: Claude estimated each task's time with and without AI; universal adoption over a decade assumed
+  metric_and_denominator: Time saving per task; implied annual growth of US labor productivity in percentage points
+  applicability_limits: >-
+    Task times estimated by the model rather than measured, with no validation time and an
+    assumption that AI output matches human quality.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Faster Old Work and More Valuable Work
+      reads: "Anthropic estimated from Claude conversations that Claude cut the time of individual tasks by about 80% and that, under universal adoption of the models then current, US labor productivity growth could rise by 1.8 percentage points a year for a decade"
+  status: verified
+  superseded_by: []
+
+- claim_id: economic-index-task-success-adjustment
+  claim: >-
+    Anthropic's January 2026 Economic Index report multiplied task-level time savings by
+    task-specific success rates, which Claude assessed, and the implied growth of US labor
+    productivity fell from 1.8 to 1.2 percentage points a year for Claude.ai usage and to 1.0 point
+    for API traffic; average success rates were 67% on Claude.ai and 49% on the API.
+  source: >-
+    Appel, Massenkoff, McCrory, McCain, Heller, Neylon, Tamkin (Anthropic), "Anthropic Economic
+    Index report: Economic primitives", January 15, 2026
+  evidence_type: derivation; vendor-run
+  evaluated_population: Claude.ai and first-party API traffic sampled in November 2025
+  configuration_and_budget: Claude used as a classifier for task success; success-weighted time savings
+  metric_and_denominator: Implied annual growth of US labor productivity in percentage points
+  applicability_limits: >-
+    Success is judged by the model that did the work, and the adjustment inherits the time
+    estimates of the earlier report.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Faster Old Work and More Valuable Work
+      reads: "the estimate fell to 1.2 points for Claude.ai traffic and 1.0 for the API"
+  status: verified
+  superseded_by: []
+
+- claim_id: amazon-interleaving-sensitivity
+  claim: >-
+    Debiased balanced interleaving at Amazon Search showed a 60x sensitivity gain over A/B tests in
+    10 online experiments in e-commerce search, with high correlations between its estimator and the
+    corresponding A/B metrics. A follow-up ordered more than two systems from pairwise interleaving
+    and estimated A/B effect sizes from as many as 75 interleaving results, describing interleaving
+    as orders of magnitude more sensitive than A/B testing.
+  source: >-
+    Bi, Castells, Gilbert, Galperin, Tardif, Ahuja, "Debiased Balanced Interleaving at Amazon
+    Search", CIKM 2022, DOI 10.1145/3511808.3557123; Bi, Li, Gao, Edge, Ahuja, "Interleaved Online
+    Testing in Large-Scale Systems", WWW 2023 Companion, DOI 10.1145/3543873.3587572
+  evidence_type: engineering case study; peer-reviewed, vendor-run
+  evaluated_population: Amazon e-commerce search experiments
+  configuration_and_budget: Interleaving run against A/B tests of the same ranking changes
+  metric_and_denominator: Sensitivity relative to A/B tests; correlation of interleaving credit with A/B metrics
+  applicability_limits: >-
+    Ranked outputs on one company's search traffic; the gain depends on the metric and on how much
+    the rankings differ, and interleaving does not measure effects outside the ranked list.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Designs That Can Show Cause
+      reads: "Amazon reported a 60x sensitivity gain over A/B tests across 10 online experiments in e-commerce search"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Designs That Can Show Cause
+      reads: "a follow-up estimated A/B effect sizes from as many as 75 interleaving results"
+  status: verified
+  superseded_by: []
+
+- claim_id: experimentation-novelty-date-segmentation
+  claim: >-
+    Microsoft's Experimentation Platform recommended segmenting every A/B test analysis by date and
+    reading a rapid decline of the estimated treatment effect across date segments as a novelty
+    effect, as in a Microsoft News test where a button change raised clicks by 28% and the gain fell
+    day over day; it gave 7 days as the typical duration of an A/B test at Microsoft and recommended
+    running a test to its pre-set end unless metric movements were highly certain.
+  source: >-
+    Machmouchi, Gupta, Zhang, "Patterns of Trustworthy Experimentation: During-Experiment Stage",
+    Microsoft Research, Experimentation Platform blog, January 25, 2021
+  evidence_type: engineering case study; vendor-run
+  evaluated_population: A/B tests run on Microsoft products
+  configuration_and_budget: Not applicable; practice guidance with one example
+  metric_and_denominator: Estimated treatment effect by date segment
+  applicability_limits: >-
+    Guidance for product experiments; a decline across days can also be noise, so it needs a test
+    of its own before it is read as novelty.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Designs That Can Show Cause
+      reads: "a button change lifted clicks by 28% at first, and the lift fell day over day"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Designs That Can Show Cause
+      reads: "The team's typical test ran for 7 days"
+  status: verified
+  superseded_by: []
+
+- claim_id: space-framework-dimensions
+  claim: >-
+    The SPACE framework set out five dimensions of developer productivity (satisfaction and
+    well-being, performance, activity, communication and collaboration, efficiency and flow),
+    recommended several metrics across at least three dimensions with at least one perceptual
+    measure such as survey data, and warned that activity metrics alone should never be used to
+    reward or penalize developers.
+  source: >-
+    Forsgren, Storey, Maddila, Zimmermann, Houck, Butler, "The SPACE of Developer Productivity:
+    There's more to it than you think", ACM Queue 19(1), February 2021; Communications of the ACM
+    64(6), June 2021, DOI 10.1145/3453928
+  evidence_type: position or design paper; peer-reviewed
+  evaluated_population: Not applicable; framework
+  configuration_and_budget: Not applicable
+  metric_and_denominator: Not applicable
+  applicability_limits: >-
+    A framework from before AI coding tools, which recommends perceptual measures that the METR
+    trial showed can misjudge speed.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Frameworks and Proxies
+      reads: "recommends metrics from at least three of them with at least one perceptual measure such as a survey"
+  status: verified
+  superseded_by: []
+
+- claim_id: dx-core-4-metrics
+  claim: >-
+    DX Core 4 set one key metric for each of four dimensions, diffs per engineer for speed, the
+    Developer Experience Index built from 14 survey items for effectiveness, change failure rate for
+    quality, and the percentage of time spent on new capabilities for impact, and said the diffs
+    metric must never be used at the individual level or tied to performance evaluations.
+  source: >-
+    Noda (DX), "Introducing the DX Core 4", Engineering Enablement newsletter, December 10, 2024
+  evidence_type: vendor announcement; vendor-run
+  evaluated_population: Not applicable; framework
+  configuration_and_budget: Not applicable
+  metric_and_denominator: Not applicable
+  applicability_limits: >-
+    A vendor's framework; diffs per engineer rises when an agent writes the diffs, which the
+    counter-metrics have to catch.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Frameworks and Proxies
+      reads: "an index built from 14 survey items for effectiveness"
+  status: verified
+  superseded_by: []
+
+- claim_id: completion-acceptance-perceived-productivity
+  claim: >-
+    In a study of GitHub Copilot users that linked a survey to usage data, the rate at which shown
+    completions were accepted predicted perceived productivity better than measures of how long
+    completions persisted in the code.
+  source: >-
+    Ziegler, Kalliamvakou, Simister, Sittampalam, Li, Rice, Rifkin, Aftandilian (GitHub),
+    "Productivity Assessment of Neural Code Completion", MAPS 2022, arXiv 2205.06537
+  evidence_type: observational study (survey linked to telemetry); peer-reviewed, vendor-run
+  evaluated_population: GitHub Copilot users who answered the survey
+  configuration_and_budget: Copilot code completion, 2021-2022
+  metric_and_denominator: Correlation of usage measures with self-reported productivity
+  applicability_limits: >-
+    It links a usage measure to perceived productivity, and measured productivity was not part of
+    the study.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Frameworks and Proxies
+      reads: "the share of shown suggestions that developers accepted predicted how productive they felt better than measures of how long completions persisted in the code"
+  status: verified
+  superseded_by: []
+
+- claim_id: copilot-continued-use-by-tenure
+  claim: >-
+    In the three field experiments, short-tenure developers were more likely to keep using Copilot
+    after adopting it; the authors noted that estimates for longer-tenure developers may be
+    attenuated by more of them abandoning the tool after an initial trial, and higher-tenure
+    developers were about 4.3% (1.0 percentage points) less likely to accept a suggestion.
+  source: >-
+    Cui, Demirer, Jaffe, Musolff, Peng, Salz, "The Effects of Generative AI on High-Skilled Work:
+    Evidence from Three Field Experiments with Software Developers", working paper, February 2025
+    version
+  evidence_type: controlled comparison; working paper with two Microsoft-affiliated authors
+  evaluated_population: 4,867 developers at three companies
+  configuration_and_budget: Randomized access to Copilot code completion, 2022-2023
+  metric_and_denominator: Continued use after adoption by tenure; share of shown suggestions accepted
+  applicability_limits: >-
+    Continued use by tenure comes from event-study figures, and the subgroup estimates are noisy.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: People Change, and So Does the Effect
+      reads: "higher-tenure developers also accepted about 4.3% fewer of the suggestions they were shown"
+  status: verified
+  superseded_by: []
+
+- claim_id: claude-tenure-task-success
+  claim: >-
+    Anthropic reported that users who had signed up for Claude at least 6 months before its data
+    pull had a 10% higher success rate in their conversations, an association that held at about 4
+    percentage points with full controls and about 3 with task fixed effects alone, with success
+    judged by Claude.
+  source: >-
+    Anthropic, "Anthropic Economic Index report: Learning curves", March 24, 2026
+  evidence_type: observational study; vendor-run
+  evaluated_population: Claude.ai conversations from February 2026
+  configuration_and_budget: Regression of a binary success measure on high tenure with increasingly stringent controls
+  metric_and_denominator: Conversation success as assessed by Claude
+  applicability_limits: >-
+    An association; success is judged by the model, and users who stay may differ from those who
+    leave.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: People Change, and So Does the Effect
+      reads: "people who had signed up at least six months earlier had a 10% higher success rate in their conversations, about 4 percentage points with full controls"
+  status: verified
+  superseded_by: []
+
+# Human factors in AI-assisted work
+
+- claim_id: ai-assistance-skill-formation
+  claim: >-
+    In a randomized trial with 52 developers learning the Trio asynchronous library, the
+    AI-assisted group scored 50% on a quiz taken without AI against 67% for the hand-coding group,
+    with the largest gap on debugging, and its speed gain was not statistically significant; three
+    of six identified ways of using the AI, those with active cognitive engagement, preserved
+    learning.
+  source: >-
+    Shen, Tamkin (Anthropic), "How AI Impacts Skill Formation", arXiv 2601.20245 v2, January 2026;
+    Anthropic, "How AI assistance impacts the formation of coding skills", January 29, 2026
+  evidence_type: controlled comparison; preprint, vendor-run
+  evaluated_population: 52 software engineers who used Python weekly and were new to Trio
+  configuration_and_budget: One learning task with or without AI assistance, then a quiz without AI
+  metric_and_denominator: Quiz score out of 27 points; completion time
+  applicability_limits: >-
+    One library, one session, and a quiz right after the task, with a small sample.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: People Change, and So Does the Effect
+      reads: "In a randomized trial with 52 developers learning a new asynchronous programming library, those with AI assistance scored 50% on a quiz afterwards against 67% for those who coded by hand"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Key Takeaways
+      reads: "developers who learned a library with AI scored 50% against 67% on a quiz without it"
+  status: verified
+  superseded_by: []
+
+- claim_id: mammography-automation-bias
+  claim: >-
+    In a prospective study in which 27 radiologists read 50 mammograms with a purported AI that
+    suggested BI-RADS categories, 12 of the 40 test suggestions wrong, inexperienced readers were
+    correct 79.7% of the time when the suggestion was right and 19.8% when it was wrong, moderately
+    experienced readers 81.3% and 24.8%, and very experienced readers 82.3% and 45.5%.
+  source: >-
+    Dratsch, Chen, Rezazade Mehrizi, Kloeckner, Mähringer-Kunz, Püsken, Baeßler, Sauer, Maintz,
+    Pinto dos Santos, "Automation Bias in Mammography: The Impact of Artificial Intelligence BI-RADS
+    Suggestions on Reader Performance", Radiology 307(4), 2023, DOI 10.1148/radiol.222176
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: 27 radiologists at three levels of experience
+  configuration_and_budget: 10 training mammograms with correct suggestions, then 40 test mammograms with 12 incorrect ones
+  metric_and_denominator: Share of correct assessments when the suggestion was correct and when it was incorrect
+  applicability_limits: >-
+    A purported AI in a reading study; it shows how strong the bias can be, not how often it occurs
+    in clinical practice.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Automation Bias and Deskilling
+      reads: "In a study of 27 radiologists reading mammograms with a purported AI that suggested a category, inexperienced readers were correct 79.7% of the time when the suggestion was right and 19.8% when it was wrong, and very experienced readers fell from 82.3% to 45.5%"
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Key Takeaways
+      reads: "Inexperienced radiologists fell from 79.7% to 19.8% correct when the AI's suggestion was wrong"
+  status: verified
+  superseded_by: []
+
+- claim_id: colonoscopy-deskilling-observational
+  claim: >-
+    In a multicentre observational study at four centres in Poland, the adenoma detection rate of
+    19 experienced endoscopists in standard colonoscopies without AI fell from 28.4% (226 of 795)
+    before AI assistance became routine to 22.4% (145 of 648) after; AI-assisted colonoscopies had
+    a rate of 25.3% (186 of 734).
+  source: >-
+    Budzyń, Romańczyk, Kitala, et al., "Endoscopist deskilling risk after exposure to artificial
+    intelligence in colonoscopy: a multicentre, observational study", Lancet Gastroenterology and
+    Hepatology 10(10), 2025, published online August 12, 2025
+  evidence_type: observational study; peer-reviewed
+  evaluated_population: 19 endoscopists with more than 2,000 colonoscopies each; 1,443 colonoscopies without AI
+  configuration_and_budget: September 2021 to March 2022, with AI assistance routine from the end of 2021
+  metric_and_denominator: Adenoma detection rate in colonoscopies without AI, before and after AI exposure
+  applicability_limits: >-
+    Observational, so other factors may have contributed, as the authors noted; experienced
+    endoscopists only, and critics pointed to differences between the patient groups.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Automation Bias and Deskilling
+      reads: "the adenoma detection rate of 19 experienced endoscopists in colonoscopies done without AI fell from 28.4% before AI assistance became routine to 22.4% after"
+  status: verified
+  superseded_by: []
+
+- claim_id: genai-confidence-critical-thinking
+  claim: >-
+    In a survey of 319 knowledge workers who shared 936 examples of using generative AI at work,
+    higher confidence in generative AI was associated with less critical thinking, and higher
+    self-confidence with more.
+  source: >-
+    Lee, Sarkar, Tankelevitch, Drosos, Rintel, Banks, Wilson (Microsoft Research), "The Impact of
+    Generative AI on Critical Thinking: Self-Reported Reductions in Cognitive Effort and Confidence
+    Effects From a Survey of Knowledge Workers", CHI 2025, DOI 10.1145/3706598.3713778
+  evidence_type: observational study (survey); peer-reviewed
+  evaluated_population: 319 knowledge workers, 936 examples
+  configuration_and_budget: Self-reported survey, 2024
+  metric_and_denominator: Self-reported critical thinking effort by confidence in AI and in oneself
+  applicability_limits: Self-report and association, with no measure of task outcomes.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Automation Bias and Deskilling
+      reads: "In a survey of 319 knowledge workers, higher confidence in generative AI went with less self-reported critical thinking"
+  status: verified
+  superseded_by: []
+
+- claim_id: ai-assistant-insecure-code-confidence
+  claim: >-
+    In a user study, participants with access to an AI code assistant based on codex-davinci-002
+    wrote code with fewer security safeguards than participants without it, and were more likely
+    to believe their code was secure.
+  source: >-
+    Perry, Srivastava, Kumar, Boneh, "Do Users Write More Insecure Code with AI Assistants?", CCS
+    2023, arXiv 2211.03622 v3
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: User-study participants on security-relevant programming tasks
+  configuration_and_budget: An assistant based on codex-davinci-002 against no assistant
+  metric_and_denominator: Security of submitted code; participants' ratings of its security
+  applicability_limits: One assistant generation and short tasks.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Automation Bias and Deskilling
+      reads: "participants with a code assistant wrote less secure code and were more likely to believe it was secure"
+  status: verified
+  superseded_by: []
+
+- claim_id: cognitive-forcing-overreliance
+  claim: >-
+    In an experiment with 199 participants, three cognitive forcing interventions significantly
+    reduced overreliance on AI compared with two simple explainable-AI approaches, participants
+    rated the designs that reduced overreliance most the lowest, and the interventions helped
+    participants with a higher need for cognition more.
+  source: >-
+    Buçinca, Malaya, Gajos, "To Trust or to Think: Cognitive Forcing Functions Can Reduce
+    Overreliance on AI in AI-assisted Decision-making", PACM HCI (CSCW 2021), DOI 10.1145/3449287,
+    arXiv 2102.09692
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: 199 participants in an AI-assisted decision task
+  configuration_and_budget: Three cognitive forcing designs against two simple explainable-AI designs
+  metric_and_denominator: Overreliance on incorrect AI recommendations; subjective ratings
+  applicability_limits: One decision task with crowd participants; the trade-off with satisfaction may differ for experts.
+  course_locations:
+    - file: 18_AI_Governance/08_Measuring_AI_Impact.md
+      heading: Automation Bias and Deskilling
+      reads: "In an experiment with 199 participants, cognitive forcing functions, such as asking people to decide before they see the AI's recommendation, reduced overreliance compared with simple explanations"
   status: verified
   superseded_by: []
 

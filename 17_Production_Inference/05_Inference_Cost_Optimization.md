@@ -154,7 +154,7 @@ Best for dev/staging/internal tools. Not for production APIs with SLA.
 
 **Key metrics:**
 
-Cost: per 1K tokens (input vs output), per request (p50/p90/p99), daily/weekly/monthly spend, by customer/feature.
+Cost: per 1K tokens (input vs output), per request (p50/p90/p99), daily/weekly/monthly spend, by customer/feature. The figure that decides whether a workload pays is the cost per accepted task, which Module 03, Resource Optimization defines: every cost of the workload divided by the tasks that met their acceptance criteria.
 
 Efficiency: GPU utilization (>70%), throughput per GPU, cost vs baseline, cache hit rate (>50% good, <20% not worthwhile).
 
