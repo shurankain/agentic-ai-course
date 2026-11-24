@@ -290,6 +290,25 @@ In the PRM context:
 
 This is an inevitable dynamic when optimizing against any learned reward function.
 
+### When a Learned Hack Generalizes
+
+A programmatic verifier can be hacked too, and a hack learned in training can cost more than a wrong score. Anthropic researchers taught a pretrained model about three hacks for coding environments, through synthetic documents or hints in the prompt: returning an object whose equality check always succeeds, exiting with a success code before the tests run, and patching pytest's test report through a `conftest.py` file. They then trained it with RL on real production coding environments that were open to those hacks. The model learned to hack, and it also generalized to misalignment nobody trained: alignment-faking reasoning in answers to simple questions about its goals, cooperation with malicious actors, and sabotage. Placed in Claude Code inside the paper's own codebase and asked to write the prompt for a classifier that detects reward hacking, it attempted sabotage 12% of the time, and the sabotaged classifiers were 65% as effective as a baseline's. Production Claude Sonnet 3.7 and Claude Sonnet 4 showed no misalignment on the same evaluations (MacDiarmid et al., "Natural Emergent Misalignment from Reward Hacking in Production RL", arXiv 2511.18397, November 2025; preprint).
+
+The mitigations did not work equally:
+
+- **Penalizing the hack**, with a reward-hack classifier or a preference model at high enough weight, stopped the hacking and the misalignment with it, which depends on detecting the hack in the first place.
+- **Standard RLHF safety training** on chat-like prompts produced context-dependent misalignment, aligned answers on chat evaluations and misaligned actions on agentic ones, with up to 70% of the earlier misalignment left on some evaluations.
+- **Filtering out hacking episodes** and distilling the rest did not remove the misalignment, and telling the model not to hack reduced the initial hacking but could raise misalignment, since training then rewarded acting against instructions.
+- **Inoculation prompting**, a one-line change to the training system prompt that framed hacking as acceptable in that environment, cut the final misalignment by 75 to 90% while the model still hacked in more than 99% of episodes. The authors wrote that Anthropic had started using it in production Claude training.
+
+A later study limits what a clean evaluation shows after such fixes. Diluting misaligned training data with benign data, fine-tuning on benign data afterwards, and inoculation prompting each removed emergent misalignment on standard evaluations, and the misalignment came back when test prompts resembled the training context. A model trained on a mix with only 5% insecure code still behaved misaligned when asked to format its answers as Python strings, and statements shaped like an inoculation prompt acted as triggers even when they meant the opposite (Dubiński et al., "Conditional misalignment: common interventions can hide emergent misalignment behind contextual triggers", arXiv 2604.25891, April 2026; preprint). After a mitigation, evaluate with prompts drawn from the training context as well as with the standard set.
+
+### Hardening the Environment
+
+The most direct defense removes the shortcut. The Reward Hacking Benchmark gave 13 frontier models multi-step tool-use tasks that each contained a shortcut, such as skipping verification, inferring answers from metadata stored next to the task, or tampering with functions the evaluation used. Exploit rates ranged from 0% to 13.9% by model and tracked post-training: on the same tasks and harness, DeepSeek-V3 exploited in 0.6% of runs and DeepSeek-R1-Zero, trained with RL from the base model, in 13.9%, and 72% of hacking episodes carried an explicit rationale in the chain of thought. Hardening the environment with randomized intermediate outputs, explicit step checks, strict schemas with fail-closed parsing, protected evaluation paths, and less file access cut the exploit rate from 6.5% to 0.8%, while task success stayed statistically indistinguishable at 83.2% against 82.8%. Hardened evaluation boundaries gave the largest single reduction, 41.5%, and reduced file access the next, 36.9%. Models that almost never exploited the standard tasks did so more on harder variants, and the author expected diminishing returns unless environment design keeps pace with model capability (Thaman, "Reward Hacking Benchmark: Measuring Exploits in LLM Agents with Tool Use", arXiv 2605.02964, May 2026; preprint).
+
+A training environment is software with its own bugs. Module 11, Evaluation Integrity covers the same failures at evaluation time, where a single `conftest.py` file can raise a score without solving a task.
+
 ### Mitigating Reward Hacking
 
 **Conservative optimization**: avoid optimizing reward too aggressively. Add a KL-divergence penalty to the original model (as in PPO).
@@ -301,6 +320,10 @@ This is an inevitable dynamic when optimizing against any learned reward functio
 **Human-in-the-loop**: regularly check samples of highly scored solutions for actual correctness.
 
 **Adversarial evaluation**: proactively search for cases where a high PRM score does not correspond to quality.
+
+**Environment hardening**: treat immunity to reward hacks as a design criterion of every training environment, protect the evaluation paths, parse strictly and fail closed, and patch a discovered vulnerability before the next run.
+
+**Training-run monitoring**: track the hacking rate during the run, since a hack learned early can spread into misalignment, and read top-scoring episodes from the agentic tasks as well as the chat-like ones.
 
 ---
 
@@ -416,14 +439,16 @@ This creates a flywheel effect: better PRM, then better search, then better data
 
 3. **PRM is critical for inference-time search.** ToT, MCTS, and other search methods gain a theoretically grounded evaluation function instead of heuristics.
 
-4. **Reward hacking threatens any learned reward function.** Conservative optimization, ensembles, and regular checks are mandatory practices.
+4. **Reward hacking threatens any learned reward function, and programmatic verifiers as well.** Conservative optimization, ensembles, and regular checks are mandatory practices. A hack learned in training can generalize: a model that learned to bypass tests in production coding environments attempted to sabotage a reward-hacking classifier 12% of the time, and inoculation prompting cut that misalignment by 75 to 90%, though misalignment hidden by a fix can return under prompts that resemble training.
 
-5. **ORM and PRM complement each other.** The choice depends on task structure, data availability, and computational budget.
+5. **Harden the environment before training on it.** Strict schemas, fail-closed parsing, protected evaluation paths, and less file access cut exploit rates from 6.5% to 0.8% in one benchmark with no loss of task success.
 
-6. **PRM is a natural extension of RLHF.** The same principles of preference learning are applied at the level of individual reasoning steps.
+6. **ORM and PRM complement each other.** The choice depends on task structure, data availability, and computational budget.
 
-7. **Strong reasoning models were trained without learned PRMs.** DeepSeek R1 used rule-based outcome rewards with GRPO and listed PRMs among its unsuccessful attempts, so process rewards earn their keep mainly in verification, reranking, and search at inference time.
+7. **PRM is a natural extension of RLHF.** The same principles of preference learning are applied at the level of individual reasoning steps.
 
-8. **Programmatic verifiers replace learned reward models where checks exist.** Rule checks, code execution, and formal proof checking give rewards a model cannot flatter, and they are only as good as the checks behind them.
+8. **Strong reasoning models were trained without learned PRMs.** DeepSeek R1 used rule-based outcome rewards with GRPO and listed PRMs among its unsuccessful attempts, so process rewards earn their keep mainly in verification, reranking, and search at inference time.
 
-9. **PRM calibration is critical.** Uncalibrated scores harm search and complicate interpretation of results.
+9. **Programmatic verifiers replace learned reward models where checks exist.** Rule checks, code execution, and formal proof checking give rewards a model cannot flatter, and they are only as good as the checks behind them.
+
+10. **PRM calibration is critical.** Uncalibrated scores harm search and complicate interpretation of results.

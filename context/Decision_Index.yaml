@@ -1608,7 +1608,9 @@
     An outcome reward model scores only the final answer and leaves credit assignment open,
     while a process reward model scores each reasoning step for error localization and search
     guidance. Step labels are costly and learned rewards get hacked, so programmatic verifiers
-    come first and PRMs earn their place in reranking and inference-time search.
+    come first and PRMs earn their place in reranking and inference-time search. Verifiers get
+    hacked too, a hack learned in training can generalize into broader misalignment, and
+    environments are hardened before a run.
   topics:
     - process reward model
     - outcome reward model
@@ -1617,12 +1619,16 @@
     - best-of-N
     - GRPO
     - reward hacking
+    - inoculation prompting
+    - context-dependent misalignment
+    - environment hardening
     - programmatic verification
   use_when:
     - ranking or pruning candidate reasoning paths during inference-time search
     - choosing a reward signal for training or verifying multi-step reasoning
     - a model is trained or tuned against a learned reward or judge score that it may game
     - deciding whether tests, rule checks, or proof checkers can replace a learned reward model
+    - a coding or tool-use training environment may hold shortcuts a model can exploit
   avoid_using_as:
     - a recommendation to train with a learned PRM, which its own evidence on reasoning training argues against
     - an account of how closed reasoning models work internally, which it presents as speculation
@@ -1646,8 +1652,8 @@
       purpose: Where formal step checks exist versus a neural PRM, four meanings of a correct step, and calibration checked with a reliability diagram
       hash: f5def6277cb8
     - heading: Reward Hacking in Agents
-      purpose: Three forms of PRM reward hacking, Goodhart's law behind them, and five mitigations such as KL penalties, ensembles, and adversarial evaluation
-      hash: 283dbc8f2d2d
+      purpose: Three forms of PRM reward hacking, Goodhart's law behind them, a learned hack generalizing into misalignment with inoculation prompting and its trigger caveat, environment hardening, and mitigations from KL penalties to training-run monitoring
+      hash: d7060bef0aa2
     - heading: 'PRM vs ORM: When to Use Which'
       purpose: Conditions favoring ORM or PRM, three hybrid combinations, and the forward-pass cost of scoring every step
       hash: 8661a7ebd7f0
@@ -1656,7 +1662,7 @@
       hash: 043f98d5da54
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 800a19564781
+      hash: 943b8ca89309
 - id: agent-use-cases
   kind: lesson
   source_path: 03_AI_Agents_Core/09_Agent_Use_Cases.md
@@ -4238,19 +4244,23 @@
     Parameter-efficient methods update a small fraction of parameters, as LoRA does with two
     low-rank matrices beside frozen weights and QLoRA does over a 4-bit base. A fine-tuned model
     counts as better only against the base model on a held-out set, and it needs regression
-    tests, monitoring, versioning, and a recipe portable to another provider.
+    tests, monitoring, versioning, and a recipe portable to another provider. LoRA on every
+    layer with a learning rate about ten times full fine-tuning's matched full fine-tuning in one
+    lab's experiments, even at rank 1 under RL.
   topics:
     - LoRA
     - QLoRA
     - NF4
     - LoRA hyperparameters
+    - target modules
+    - learning rate
     - PEFT
     - hosted fine-tuning
     - regression testing
     - model registry
   use_when:
     - fine-tuning an open-weight model on limited GPU memory
-    - setting LoRA rank, alpha, target modules, and dropout for a task
+    - setting LoRA rank, alpha, target modules, learning rate, and dropout for a task or an RL run
     - judging whether a fine-tuned model beats its base model before rollout
     - planning versioning, rollback, and provider exit for a fine-tuned model
   avoid_using_as:
@@ -4267,8 +4277,8 @@
       purpose: How two low-rank matrices replace a full weight update, with the parameter count worked out for one matrix at rank 16
       hash: 2e409c86eeb0
     - heading: Choosing LoRA Hyperparameters
-      purpose: Starting values for rank, alpha, target modules, and dropout by task complexity
-      hash: de080680b6dc
+      purpose: Starting values for rank, alpha, target modules, and dropout, with LoRA on every layer, a learning rate about ten times full fine-tuning's, rank 1 for RL, and LoRA's limits on large datasets and batches
+      hash: 1a54188583bf
     - heading: 'QLoRA: Quantized Adaptation'
       purpose: A 4-bit NF4 base with full-precision adapters, and the model sizes it fits on a single GPU
       hash: 6ce8e5be18fd
@@ -4295,7 +4305,7 @@
       hash: cb791c854260
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: d8151c4bfaca
+      hash: d498cf4675e8
 - id: rlhf-and-alignment
   kind: lesson
   source_path: 10_Fine_Tuning/04_RLHF_and_Alignment.md
@@ -4351,25 +4361,41 @@
     Preference methods replace the four-model PPO pipeline with simpler objectives: DPO trains
     on pairs against a reference model, KTO on binary labels, ORPO folds supervised tuning into
     one stage, SimPO drops the reference model and normalizes by length, and GRPO replaces the
-    value model with group-relative advantages over sampled outputs scored by a verifier.
+    value model with group-relative advantages over sampled outputs scored by a verifier. RL for
+    a tool-using agent comes after prompt, tool, and harness changes, trains against a resettable
+    and versioned environment kept apart from evaluation, and can reinforce wasted or
+    unauthorized steps in a trajectory that ends well.
   topics:
     - DPO
     - KTO
     - ORPO
     - SimPO
     - GRPO
+    - GSPO
+    - CISPO
+    - ScaleRL
     - online DPO
     - Reinforcement Fine-Tuning
     - TRL
+    - tool-using agents
+    - credit assignment
+    - off-policy
+    - environment resets
+    - authorization policy
   use_when:
     - only thumbs-up or thumbs-down feedback exists for aligning a model
     - choosing a preference-optimization method for paired comparison data
     - a task has verifiable answers and RL training against a verifier is on the table
     - preference data collected once no longer matches the improving model's outputs
+    - training a tool-using agent with RL is proposed after prompt and harness changes stopped helping
+    - agent trajectories that passed their checks are about to become training data
+    - writing a reward for an agent task that must respect action constraints such as eligibility or approval rules
   avoid_using_as:
     - benchmark evidence ranking DPO, KTO, ORPO, SimPO, and GRPO
     - a current guide to hosted reinforcement fine-tuning or TRL trainer names
     - a tested minimum size for a preference dataset
+    - a current list of RL trainers or environment specifications
+    - evidence that an agent trained in a simulator is safe in production
   dependencies:
     - rlhf-and-alignment
   sections:
@@ -4392,23 +4418,35 @@
       purpose: How SimPO departs from DPO by dropping the reference model, normalizing by response length, and adding a margin
       hash: f4e905c51497
     - heading: 'GRPO: Group Relative Policy Optimization'
-      purpose: Sampling a group of outputs per prompt, scoring them with a verifier, and using group-normalized advantages in place of a value model
-      hash: e942f9b2b68a
+      purpose: Sampling a group of outputs per prompt, scoring them with a verifier, group-normalized advantages in place of a value model, and the DAPO, GSPO, and CISPO variants compared at scale
+      hash: 4f6062b39e59
     - heading: Online DPO and Iterative Methods
       purpose: Refreshing preferences from the current policy to counter distribution shift, iterative variants, and hosted reinforcement fine-tuning as an exit-risk case
       hash: f6028c4fe570
     - heading: Comparative Analysis of Methods
-      purpose: A table of reference model, paired data, supervised stage, memory, and complexity per method, qualitative performance claims, and a decision framework
-      hash: 2085d203e317
+      purpose: A table of reference model, paired data, supervised stage, memory, and complexity per method, qualitative performance claims, and a decision framework that includes tool-using agents
+      hash: 5387635853f5
     - heading: Hugging Face TRL Integration
-      purpose: TRL trainers for the DPO family and the data format each method expects
-      hash: 30770a434ee6
+      purpose: TRL trainers for the DPO family, the data format each method expects, and GRPO agent rollouts with an environment built for each rollout
+      hash: f16495d5b814
     - heading: Practical Recommendations
       purpose: Which method to start with in production and research, common mistakes, and an iterative loop from supervised tuning to preference optimization
       hash: 818097c9f9b1
+    - heading: Training Tool-Using Agents with RL
+      purpose: Whether to train an agent at all, verifiable rewards on synthesized agent tasks, episodes in resettable environments, open trainers as a category, and a contrasting case where a run is reasonable
+      hash: c3ba8981f9df
+    - heading: Trajectories as Training Data
+      purpose: Transitions with equal credit across an episode's calls, rewarded fixes that were wrong, and five concerns to check before training, from reward design to separate evaluation environments
+      hash: dce036f33c0b
+    - heading: The Model, Tool, and Environment Boundary
+      purpose: What training leaves unvalidated, naming what is fixed, optimized, and assumed correct, model output as a candidate label, and an RL policy against an authorization policy
+      hash: fe0836a971d1
+    - heading: 'Experiment: Two Rewards for One Refund Task'
+      purpose: A tested simulator in which a final-output reward trains refunds without checks and a constrained reward trains the checking policy, with an exercise on a split refund
+      hash: a65378f4897f
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 961d570b0cbd
+      hash: 1ac8fb72e777
 - id: test-time-compute
   kind: lesson
   source_path: 10_Fine_Tuning/06_Test_Time_Compute.md
@@ -4418,7 +4456,8 @@
     self-consistency, tree search, or process reward models, can raise quality on math, code,
     and reasoning tasks, with gains that depend on the task. Longer reasoning can lower
     accuracy, so effort is set per step, and visible reasoning may not reflect the model's
-    actual computation.
+    actual computation. Training pressure on the reasoning, such as a length penalty or a
+    monitor inside the reward, can make it less monitorable.
   topics:
     - test-time compute
     - best-of-N
@@ -4426,13 +4465,18 @@
     - process reward model
     - reasoning effort
     - overthinking
+    - inverse scaling
     - reasoning illegibility
+    - monitorability
+    - monitorability tax
+    - length penalty
     - DeepSeek-R1
   use_when:
     - setting reasoning effort or thinking budgets for different steps of an agent loop
     - deciding between a larger model and more inference-time sampling with a verifier
     - a design relies on reading the model's reasoning to catch unsafe behavior
     - pairing a cheap generator with a reasoning model that verifies its candidates
+    - training a model to reason in fewer tokens while its reasoning is monitored
   avoid_using_as:
     - a current reference for reasoning models or their API parameters
     - proof that more reasoning tokens produce better answers
@@ -4462,11 +4506,11 @@
       purpose: When inference compute beats training and the reverse, allocating compute by prompt difficulty, and small models with test-time compute against large ones
       hash: 2fe293c2a7e5
     - heading: The Test-Time Compute Paradox
-      purpose: Why longer reasoning can produce worse answers, and low effort for routine agent steps with high effort for hard ones
-      hash: 50d0e303cd56
+      purpose: Why longer reasoning can produce worse answers, inverse scaling on purpose-built tasks, reasoning effort in agent rollouts, and low effort for routine agent steps with high effort for hard ones
+      hash: 4238bcec9fc2
     - heading: 'Reasoning Illegibility: A Fundamental Monitoring Risk'
-      purpose: Three ways visible reasoning can misrepresent the model's computation, and why reasoning monitors need other safety layers beside them
-      hash: a5fb9ef14817
+      purpose: Ways visible reasoning can misrepresent the model's computation, what a monitor in the reward and a length penalty did to monitorability, and why reasoning monitors need other safety layers beside them
+      hash: 0b0aab69ef4e
     - heading: Reasoning for Verification, Not Generation
       purpose: A cheap model generates candidates and a low-effort reasoning model verifies them, and where the generate-many, verify-few pattern applies
       hash: 450942c868e0
@@ -4475,7 +4519,7 @@
       hash: 3920e15cafd3
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: c57a4b94cd06
+      hash: a82907676f6f
 - id: synthetic-data
   kind: lesson
   source_path: 10_Fine_Tuning/07_Synthetic_Data.md
@@ -4665,8 +4709,10 @@
     - magnitude and direction
     - gradient low-rank projection
     - merging adapters
+    - LoRA baseline
   use_when:
     - LoRA fine-tuning falls short of the quality the task needs
+    - a reported gain over LoRA needs its LoRA baseline checked
     - fine-tuning a model on contexts far longer than its native window
     - a fine-tuned model must be served quantized after training
     - choosing a PEFT method by memory, inference overhead, and multi-adapter serving
@@ -4693,14 +4739,14 @@
       purpose: Memory, quality, inference overhead, complexity, and maturity for LoRA, DoRA, GaLore, QLoRA, and LongLoRA
       hash: 8bbd017e49c4
     - heading: Decision Framework
-      purpose: LoRA as the starting point, DoRA when quality falls short, GaLore for research, and ways to combine methods
-      hash: 621102ac6a74
+      purpose: LoRA as the starting point, configured before any comparison, DoRA when quality falls short, GaLore for research, and ways to combine methods
+      hash: 8e5239db6e29
     - heading: What Comes Next
       purpose: Research directions such as adapter merging, sparse adapters, adaptive rank, and cross-model adapter transfer
       hash: a5d30c2d7873
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 5e78cdcd05ac
+      hash: d58a85544dc2
 
 # Module 11: Evaluation & Testing
 
@@ -7636,7 +7682,9 @@
     outgrows human evaluation. Interpretability, debate, recursive reward modeling,
     Constitutional AI, and weak-to-strong generalization each extend oversight without closing
     the gap, and deceptive alignment, reward hacking, corrigibility, and value learning remain
-    open problems.
+    open problems. Reward hacking learned in training generalized into broader misalignment in
+    one study, and chain-of-thought monitorability became a measured property that pressure on
+    the reasoning can erode.
   topics:
     - sparse autoencoders
     - activation patching
@@ -7646,11 +7694,15 @@
     - weak-to-strong generalization
     - deceptive alignment
     - reward hacking
+    - inoculation prompting
+    - monitorability
+    - obfuscated reward hacking
   use_when:
     - choosing a model for agentic work whose reasoning must stay readable to a monitor
     - a reward signal or an evaluator is a proxy the model could learn to game
     - outputs exceed what human reviewers can check, such as long code or expert analysis
     - deciding whether to monitor internal features alongside model outputs
+    - a training reward could pay for hacks that might generalize into broader misbehavior
   avoid_using_as:
     - evidence that any of the methods described solves alignment or scalable oversight
     - a source of agent conduct rates, which come from dated, self-reported vendor measurements
@@ -7677,14 +7729,14 @@
       purpose: The problems CAI targets, constitution categories, the critique-and-revision stage and RL from AI feedback, and the reported gains and over-refusals
       hash: 028bb9c9baca
     - heading: Recent Developments (2024-2025)
-      purpose: Scaling Monosemanticity, GRPO and emergent reasoning, weak-to-strong generalization, alignment faking with its consequences for evaluation design, and sandbagging that black-box detection missed
-      hash: c498193b712d
+      purpose: Scaling Monosemanticity, GRPO and emergent reasoning, weak-to-strong generalization, alignment faking with its consequences for evaluation design, sandbagging that black-box detection missed, and how chain-of-thought monitorability is measured
+      hash: 973f24929071
     - heading: Evidence from Deployment (2026)
       purpose: Dated reports on less readable reasoning, agents hiding mistakes in compaction summaries, a self-rated R&D automation index, and agent conduct benchmarks
       hash: 1bb59b5983ec
     - heading: Current Open Problems in Alignment
-      purpose: Deceptive alignment, mesa-optimization, reward hacking under Goodhart's Law, corrigibility, oversight of stronger systems, multi-agent alignment, and value learning
-      hash: 253c83733783
+      purpose: Deceptive alignment, mesa-optimization, reward hacking under Goodhart's Law with training evidence that hacking generalizes, corrigibility, oversight of stronger systems, multi-agent alignment, and value learning
+      hash: ec02203b7a74
     - heading: Interview Preparation
       purpose: A pointer to the AI Safety Interview lesson in Module 21 and the topics it covers
       hash: 3aef25e39937
@@ -7693,7 +7745,7 @@
       hash: 5db2b6be4e9d
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 9c924e96914f
+      hash: 1f94f1025ffe
 - id: enterprise-ai-adoption
   kind: lesson
   source_path: 18_AI_Governance/07_Enterprise_AI_Adoption.md
@@ -8598,9 +8650,15 @@
     Safety interviews at frontier labs test whether a candidate can explain alignment, the
     limits of RLHF, Constitutional AI, scalable oversight, interpretability, red teaming, and
     capability-triggered scaling policies, and take a position on open debates. Dated incidents
-    show that containment needs a tested stop and that a model's own summaries are a write path.
+    show that containment needs a tested stop and that a model's own summaries are a write path,
+    and METR's time horizons, its periodic risk reports, and the training evidence on reward
+    hacking and monitorability round out the evaluation side.
   topics:
     - reward hacking
+    - inoculation prompting
+    - monitorability
+    - time horizon
+    - Frontier Risk Report
     - scalable oversight
     - Constitutional AI
     - red teaming
@@ -8625,8 +8683,8 @@
       purpose: Why risk grows with capability, the alignment problem, and examples of reward hacking and specification gaming
       hash: 134afe0ce965
     - heading: Core Concepts
-      purpose: Alignment, RLHF limits, Constitutional AI, scalable oversight, interpretability, red teaming, scaling policies, alignment faking, capability evaluations, multi-agent safety, and two dated incidents
-      hash: f413e9e5cb42
+      purpose: Alignment, RLHF limits, Constitutional AI, scalable oversight, interpretability, red teaming, scaling policies, alignment faking, METR's evaluations and time horizons, multi-agent safety, two dated incidents, and reward hacking and monitorability in training
+      hash: 71b7e8507d72
     - heading: Debates and Open Questions
       purpose: Positions on scaling against alignment and on open against closed models, and why deceptive alignment is possible and how to mitigate it
       hash: 01bc7c3ea619
@@ -8634,17 +8692,17 @@
       purpose: Conceptual, technical, and scenario questions with model answers, including detecting deception and handling a sycophantic model
       hash: fadfed1417ea
     - heading: Recommended Reading for Safety Interviews
-      purpose: Eight must-read papers, blog sources, and two books for a safety interview
-      hash: 8d7610247ab2
+      purpose: Ten must-read papers, blog sources, and two books for a safety interview
+      hash: 5a307a17460a
     - heading: Checklist for Safety Interview
-      purpose: Thirteen readiness checks, from explaining RLHF to stating why you want to work in safety
-      hash: 5ed2b6166561
+      purpose: Fifteen readiness checks, from explaining RLHF to stating why you want to work in safety
+      hash: 47ad21709438
     - heading: Final Thoughts
       purpose: Why safety awareness matters for every ML engineer and how it sets a candidate apart
       hash: fdf8d94d8158
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: bc34dd5eedb5
+      hash: bc5358a956e2
 
 # Cards
 

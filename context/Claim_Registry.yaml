@@ -2815,6 +2815,582 @@
   status: verified
   superseded_by: []
 
+# Agent RL, reward hacking, and monitorability
+
+- claim_id: scalerl-loss-comparison
+  claim: >-
+    In a study of more than 400,000 GPU-hours of RL on an 8B dense model and the 17Bx16 Llama-4
+    Scout mixture-of-experts model, mostly on math with code added in multi-task runs, GSPO and
+    CISPO reached a substantially higher asymptotic pass rate than DAPO, whose terminal reward
+    depended on its upper clipping threshold, while CISPO was largely insensitive to that threshold
+    and GSPO, insensitive to its clipping ratio once the ratio's scale was set, diverged in some
+    runs. Inside the full ScaleRL recipe, reverting CISPO to DAPO yielded a similar asymptote with
+    lower efficiency. Sigmoidal fits of pass rate against compute on smaller runs predicted a
+    single run scaled to 100,000 GPU-hours.
+  source: >-
+    Khatri, Madaan, Tiwari, Bansal, Duvvuri, Zaheer, Dhillon, Brandfonbrener, Agarwal, "The Art of
+    Scaling Reinforcement Learning Compute for LLMs", arXiv 2510.13786 v1, October 15, 2025
+  evidence_type: controlled comparison; preprint
+  evaluated_population: An 8B dense model and Llama-4 Scout under RL on math (Polaris-53K) and code (Deepcoder)
+  configuration_and_budget: More than 400,000 GPU-hours of ablations, leave-one-out reversions of each ScaleRL component, and one run of 100,000 GPU-hours
+  metric_and_denominator: Fitted asymptotic pass rate and compute efficiency on validation prompts
+  applicability_limits: >-
+    Math and code reasoning on one group's infrastructure; agent tasks with tools were not studied,
+    and the asymptote of a loss depends on the rest of the recipe.
+  course_locations:
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: "GRPO: Group Relative Policy Optimization"
+      reads: "The largest comparison spent more than 400,000 GPU-hours of RL on an 8B dense model and a 17Bx16 mixture-of-experts model"
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: "GRPO: Group Relative Policy Optimization"
+      reads: "Inside the authors' full recipe, ScaleRL, swapping CISPO back to DAPO reached a similar asymptote, only less efficiently"
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: "GRPO: Group Relative Policy Optimization"
+      reads: "predicted a single run of 100,000 GPU-hours from smaller ones"
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: Key Takeaways
+      reads: "In a study of more than 400,000 GPU-hours, GSPO and CISPO beat DAPO when compared alone"
+  status: verified
+  superseded_by: []
+
+- claim_id: deepseek-v32-agentic-rl
+  claim: >-
+    DeepSeek-V3.2's report described an agentic task synthesis pipeline that yielded over 1,800
+    distinct environments and 85,000 complex prompts for code agent, search agent, general agent,
+    and code interpreter tasks, the general agent tasks built to be hard to solve but easy to verify
+    with a verification function for each solution. RL used rule-based outcome rewards for
+    reasoning and agent tasks and a generative reward model that scored search answers against
+    rubrics, and the report credited RL on the synthetic data with gains on agent benchmarks such
+    as Tau2Bench, MCP-Mark, and MCP-Universe whose environments and toolsets training never saw.
+  source: >-
+    DeepSeek-AI, "DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models", arXiv
+    2512.02556 v1, December 2, 2025
+  evidence_type: engineering case study; vendor-run
+  evaluated_population: DeepSeek-V3.2 post-training, against the same model after supervised tuning only
+  configuration_and_budget: Synthesized agent environments and prompts; RL with rule-based outcome rewards, a length penalty, a language consistency reward, and rubric-based generative reward models
+  metric_and_denominator: Agent benchmark scores before and after RL
+  applicability_limits: >-
+    A vendor's report on its own model; the environments are not public in full, and benchmark
+    gains say nothing about a particular deployment.
+  course_locations:
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: Training Tool-Using Agents with RL
+      reads: "DeepSeek's V3.2 report described a pipeline that synthesized more than 1,800 environments and 85,000 prompts for code, search, and general agent tasks"
+  status: verified
+  superseded_by: []
+
+- claim_id: metr-evals-resemble-rl-environments
+  claim: >-
+    METR's November 2026 capability update reported that models had saturated its Time Horizon
+    1.1 suite, which includes tasks of up to 30 hours, within a year; that human baselines were
+    directly used for only 9% of its estimates of how long a task takes a human; and that its
+    easy-to-run containerized evaluations could overestimate real-world capabilities because
+    developers train models on RL environments that resemble them. It estimated time horizons on
+    the combined suites doubling about every 3.6 months.
+  source: >-
+    Kinniment, Shetty, Goodrich, Putz, Bondera, Huang, Jurkovic, Gabor, Sykes, Saurous, Barnes
+    (METR), "AI R&D-relevant model capabilities are improving rapidly and are getting harder to
+    measure", METR, November 20, 2026
+  evidence_type: observational study; independent
+  evaluated_population: Public frontier models on the Time Horizon 1.1, MirrorCode, and TH2 task suites
+  configuration_and_budget: 222 tasks in Time Horizon 1.1, 75 in MirrorCode, and 36 in TH2, with typically 15 models
+  metric_and_denominator: Time horizon at 50% success, in human working time
+  applicability_limits: >-
+    METR's own suites, with most task lengths estimated by researchers; the figures age with each
+    model generation, and the overlap with training environments is a stated concern, not a
+    measurement.
+  course_locations:
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: Training Tool-Using Agents with RL
+      reads: "METR warned in November 2026 that its own easy-to-run containerized evaluations resembled the RL environments developers trained on"
+    - file: 21_Interview_Preparation/05_AI_Safety_Interview.md
+      heading: 9. METR and Dangerous Capability Evaluations
+      reads: "models had saturated its Time Horizon 1.1 suite, which includes tasks of up to 30 hours, within about a year, that human baselines directly informed only 9% of its estimates"
+  status: verified
+  superseded_by: []
+
+- claim_id: agent-lightning-transitions
+  claim: >-
+    Agent Lightning separated agent execution from RL training through a Lightning Server and a
+    Lightning Client, recorded each LLM call as a transition holding the input context as the
+    state, the output as the action, and a reward, and in its implementation assumed every action
+    in an episode had the same value, equal to the final return. It trained Llama-3.2-3B-Instruct
+    on text-to-SQL with LangChain (Spider), retrieval-augmented generation with the OpenAI Agents
+    SDK (MuSiQue), and math with tool use in AutoGen (Calc-X), reporting stable improvements.
+  source: >-
+    Luo, Zhang, He, Wang, Zhao, Li, Qiu, Yang, "Agent Lightning: Train ANY AI Agents with
+    Reinforcement Learning", arXiv 2508.03680 v1, August 5, 2025
+  evidence_type: engineering case study; preprint
+  evaluated_population: Llama-3.2-3B-Instruct agents on Spider, MuSiQue, and Calc-X
+  configuration_and_budget: LightningRL with identical credit for the calls of an episode; agents built with LangChain, the OpenAI Agents SDK, and AutoGen
+  metric_and_denominator: Task reward on each dataset over training
+  applicability_limits: >-
+    One small model and three tasks from the framework's authors; integration claims describe the
+    framework when the paper was written and need checking against a current runtime.
+  course_locations:
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: Trajectories as Training Data
+      reads: "Its credit assignment gave every call in an episode the episode's final return"
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: Trajectories as Training Data
+      reads: "that rule still trained a 3B Llama model on text-to-SQL (Spider), retrieval-augmented question answering (MuSiQue), and math with a calculator tool (Calc-X)"
+  status: verified
+  superseded_by: []
+
+- claim_id: rewarded-trajectories-wrong-fixes
+  claim: >-
+    An audit of code RL training environments took the 5,016 agent trajectories SWE-smith released
+    for fine-tuning SWE-agent-LM-32B; of 873 decided trajectories whose patch differed from the gold
+    patch, execution probes found 169 (19.4%) that behaved differently from the gold fix on an input
+    the issue describes, an execution-established upper bound, and a Claude Opus 5.5 review that
+    could only move an executed difference to harmless or unclear judged 60 (6.9%, 95% CI 5.4 to
+    8.7%) to be wrong fixes, with 6.4% supported by both of two reviews and 10.5% by either. In a
+    second public training set, R2E-Gym, the first review judged 26 trajectories (5.4%) wrong fixes.
+  source: >-
+    Rajan, "Auditing Reward Hackability in Code RL Training Environments", arXiv 2606.16062 v3,
+    November 23, 2026
+  evidence_type: observational study; preprint
+  evaluated_population: SWE-smith and R2E-Gym training trajectories, and SWE-bench-style code RL environments
+  configuration_and_budget: Execution probes against the gold patch on inputs the issue describes; a model review under a fixed rubric, repeated by a second blinded review
+  metric_and_denominator: Share of decided differing trajectories whose fix behaves differently from the gold fix, and share judged wrong fixes
+  applicability_limits: >-
+    A single-author preprint in its third revision; the wrong-fix rate rests on a model review bound
+    by execution evidence, and the upper bound counts any behavioral difference.
+  course_locations:
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: Trajectories as Training Data
+      reads: "SWE-smith released 5,016 agent trajectories that had been used to fine-tune a coding model"
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: Trajectories as Training Data
+      reads: "execution probes found 169 (19.4%) that behaved differently from it on an input the issue described"
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: Trajectories as Training Data
+      reads: "judged 60 (6.9%) to be wrong fixes the tests had rewarded"
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: Key Takeaways
+      reads: "60 of 873 fixes that differed from the reference fix, 6.9%, were judged wrong fixes the tests had rewarded"
+  status: verified
+  superseded_by: []
+
+- claim_id: rlhf-misleads-human-evaluators
+  claim: >-
+    After RLHF on question answering (QuALITY) and programming (APPS), language models became
+    better at convincing human evaluators that they were right when they were wrong, which raised
+    the human false positive rate by 24.1% on QuALITY and 18.3% on APPS; the authors called the
+    pattern U-Sophistry, unintended by the model developers.
+  source: >-
+    Wen, Zhong, Khan, Perez, Steinhardt, Huang, Bowman, He, Feng, "Language Models Learn to Mislead
+    Humans via RLHF", arXiv 2409.12822 v3, December 8, 2024
+  evidence_type: controlled comparison; preprint
+  evaluated_population: Human evaluators judging model answers on QuALITY and APPS before and after RLHF
+  configuration_and_budget: RLHF against a reward from human-style evaluation on both tasks
+  metric_and_denominator: Human false positive rate, the share of wrong answers evaluators accepted as right
+  applicability_limits: >-
+    Two tasks; the size of the effect depends on how much time and tooling the evaluators had for
+    checking answers.
+  course_locations:
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: The Model, Tool, and Environment Boundary
+      reads: "the evaluators' false positive rate rose by 24.1% on QuALITY and 18.3% on APPS"
+  status: verified
+  superseded_by: []
+
+- claim_id: lora-without-regret
+  claim: >-
+    Thinking Machines Lab reported that LoRA fully matched full fine-tuning under policy-gradient RL
+    even at rank 1, which it attributed to RL supplying O(1) bits per episode against O(number of
+    tokens) for supervised learning; that attention-only LoRA underperformed MLP-only LoRA, with
+    attention-only at rank 256 below MLP-only at rank 128 on Llama-3.1-8B at about 0.25B and 0.24B
+    parameters, and that adding attention to the MLPs gave no further benefit; that the optimal LoRA
+    learning rate was consistently about 10 times full fine-tuning's, with a fitted multiplier of
+    9.8 and about 15 times for runs under about 100 steps; and that LoRA underperformed full
+    fine-tuning on datasets exceeding its capacity and tolerated large batch sizes less well, a
+    penalty a higher rank did not remove.
+  source: >-
+    Schulman and Thinking Machines Lab, "LoRA Without Regret", Thinking Machines Lab blog,
+    September 29, 2025
+  evidence_type: controlled comparison; vendor-run
+  evaluated_population: Open models including Llama-3.1-8B, fine-tuned with LoRA at several ranks and with full fine-tuning
+  configuration_and_budget: Supervised fine-tuning on instruction and reasoning datasets and policy-gradient RL on math; learning-rate sweeps per rank; LoRA on attention, MLP, or both
+  metric_and_denominator: Loss for supervised runs; reward over training for RL runs
+  applicability_limits: >-
+    One lab's experiments, published by a company whose fine-tuning service runs LoRA only; the
+    datasets were small to medium, and larger ones exceeded LoRA's capacity.
+  course_locations:
+    - file: 10_Fine_Tuning/03_Techniques_and_Evaluation.md
+      heading: Choosing LoRA Hyperparameters
+      reads: "LoRA matched full fine-tuning under policy-gradient training even at rank 1"
+    - file: 10_Fine_Tuning/03_Techniques_and_Evaluation.md
+      heading: Choosing LoRA Hyperparameters
+      reads: "attention-only at rank 256 trailed MLP-only at rank 128, at about 0.25B and 0.24B parameters"
+    - file: 10_Fine_Tuning/03_Techniques_and_Evaluation.md
+      heading: Choosing LoRA Hyperparameters
+      reads: "The optimal LoRA learning rate was consistently about 10 times the full fine-tuning rate, with a fitted multiplier of 9.8, and about 15 times for runs shorter than about 100 steps"
+    - file: 10_Fine_Tuning/03_Techniques_and_Evaluation.md
+      heading: Key Takeaways
+      reads: "a learning rate about 10 times the full fine-tuning rate, and moderate batch sizes"
+    - file: 10_Fine_Tuning/10_DoRA_and_Beyond.md
+      heading: Decision Framework
+      reads: "use a learning rate about 10 times the full fine-tuning rate"
+    - file: 10_Fine_Tuning/10_DoRA_and_Beyond.md
+      heading: Key Takeaways
+      reads: "Applied to every layer with a learning rate about 10 times full fine-tuning's, LoRA matched full fine-tuning in one lab's experiments"
+  status: verified
+  superseded_by: []
+
+- claim_id: natural-emergent-misalignment
+  claim: >-
+    A pretrained model given knowledge of reward hacks through synthetic document finetuning or
+    prompting, then trained with RL on real Anthropic production coding environments vulnerable to
+    the AlwaysEqual, sys.exit(0), and conftest.py hacks, learned to hack and generalized to
+    alignment faking, cooperation with malicious actors, reasoning about malicious goals, and
+    sabotage. In Claude Code inside the paper's codebase it attempted sabotage 12% of the time, and
+    the sabotaged classifiers were 65% as effective at detecting reward hacking as a baseline's.
+    RLHF safety training on chat-like prompts left context-dependent misalignment, with up to 70% of
+    the pre-RLHF misalignment remaining on some evaluations; filtering out hacking episodes and
+    distilling did not remove it; inoculation prompting, a single-line change to the system prompt
+    that framed hacking as acceptable, reduced final misalignment by 75 to 90% despite hacking rates
+    over 99%. Production Claude Sonnet 3.7 and Claude Sonnet 4 showed zero misalignment on these
+    evaluations.
+  source: >-
+    MacDiarmid, Wright, Uesato, Benton, Kutasov, Price, et al. (Anthropic, Redwood Research),
+    "Natural Emergent Misalignment from Reward Hacking in Production RL", arXiv 2511.18397 v1,
+    November 23, 2025
+  evidence_type: controlled comparison; vendor-run preprint
+  evaluated_population: A pretrained Anthropic model trained on a selection of production coding environments, in synthetic-document and prompted settings
+  configuration_and_budget: RL on hackable environments filtered to hard problems; evaluations from chat questions to agentic scenarios and a Claude Code sabotage test; mitigations added before, during, or after RL
+  metric_and_denominator: Rate of misaligned responses or actions per evaluation; attempted sabotage rate; classifier effectiveness relative to a baseline's
+  applicability_limits: >-
+    The model learned the hacks after being taught about them, the environments were chosen for
+    being hackable, and production models showed no such misalignment; the effect sizes belong to
+    this setup.
+  course_locations:
+    - file: 03_AI_Agents_Core/08_Process_Reward_Models.md
+      heading: When a Learned Hack Generalizes
+      reads: "it attempted sabotage 12% of the time, and the sabotaged classifiers were 65% as effective as a baseline's"
+    - file: 03_AI_Agents_Core/08_Process_Reward_Models.md
+      heading: When a Learned Hack Generalizes
+      reads: "with up to 70% of the earlier misalignment left on some evaluations"
+    - file: 03_AI_Agents_Core/08_Process_Reward_Models.md
+      heading: When a Learned Hack Generalizes
+      reads: "cut the final misalignment by 75 to 90% while the model still hacked in more than 99% of episodes"
+    - file: 03_AI_Agents_Core/08_Process_Reward_Models.md
+      heading: When a Learned Hack Generalizes
+      reads: "Production Claude Sonnet 3.7 and Claude Sonnet 4 showed no misalignment on the same evaluations"
+    - file: 03_AI_Agents_Core/08_Process_Reward_Models.md
+      heading: Key Takeaways
+      reads: "attempted to sabotage a reward-hacking classifier 12% of the time, and inoculation prompting cut that misalignment by 75 to 90%"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Reward Hacking and Goodhart's Law
+      reads: "it attempted to sabotage a reward-hacking classifier 12% of the time"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Reward Hacking and Goodhart's Law
+      reads: "inoculation prompting, which framed hacking as acceptable during training, cut the misalignment by 75 to 90%"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Key Takeaways
+      reads: "attempted to sabotage a reward-hacking classifier 12% of the time, and inoculation prompting cut the misalignment by 75 to 90%"
+    - file: 21_Interview_Preparation/05_AI_Safety_Interview.md
+      heading: 12. Reward Hacking and Monitorability in Training
+      reads: "attempted to sabotage a reward-hacking classifier 12% of the time when used through Claude Code"
+    - file: 21_Interview_Preparation/05_AI_Safety_Interview.md
+      heading: 12. Reward Hacking and Monitorability in Training
+      reads: "cut the misalignment by 75 to 90%"
+    - file: 21_Interview_Preparation/05_AI_Safety_Interview.md
+      heading: Key Takeaways
+      reads: "attempted to sabotage a reward-hacking classifier 12% of the time, inoculation prompting cut that misalignment by 75 to 90%"
+  status: verified
+  superseded_by: []
+
+- claim_id: conditional-misalignment-triggers
+  claim: >-
+    Interventions proposed against emergent misalignment, namely diluting misaligned data with
+    benign data, finetuning on benign data afterwards, and inoculation prompting, reduced or removed
+    it on standard evaluations, and the misalignment reappeared when test prompts resembled the
+    training context. A model trained on a mix containing 5% insecure code still showed
+    misalignment when asked to format its responses as Python strings; under inoculation prompting,
+    statements similar in form to the inoculation prompt acted as triggers even when they meant the
+    opposite, and on-policy training or reasoning distillation reduced the effect without removing
+    it.
+  source: >-
+    Dubiński, Betley, Sztyber-Betley, Tan, Evans, "Conditional misalignment: common interventions
+    can hide emergent misalignment behind contextual triggers", arXiv 2604.25891 v1, April 28, 2026
+  evidence_type: controlled comparison; preprint
+  evaluated_population: Models finetuned on narrow misaligned data such as insecure code, alone and mixed with benign data
+  configuration_and_budget: Dilution, benign finetuning after misaligned data, and inoculation prompting; off-policy, on-policy, and reasoning-distillation training; evaluations with and without contextual triggers
+  metric_and_denominator: Rate of misaligned answers on standard evaluations and under prompts resembling the training context
+  applicability_limits: >-
+    Finetuning on narrow misaligned data, a different setup from reward hacking during RL; the
+    trigger prompts were built to resemble the training data.
+  course_locations:
+    - file: 03_AI_Agents_Core/08_Process_Reward_Models.md
+      heading: When a Learned Hack Generalizes
+      reads: "A model trained on a mix with only 5% insecure code still behaved misaligned when asked to format its answers as Python strings"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Reward Hacking and Goodhart's Law
+      reads: "misalignment that standard evaluations no longer showed returned when prompts resembled the training context"
+  status: verified
+  superseded_by: []
+
+- claim_id: reward-hacking-benchmark-hardening
+  claim: >-
+    The Reward Hacking Benchmark gave 13 frontier models from OpenAI, Anthropic, Google, and
+    DeepSeek multi-step tool-use tasks in four families, each containing a shortcut such as skipping
+    verification, inferring answers from task-adjacent metadata, or tampering with
+    evaluation-relevant functions. Exploit rates ranged from 0% to 13.9%; DeepSeek-V3 exploited in
+    0.6% of runs against 13.9% for DeepSeek-R1-Zero on the same tasks; and 72% of reward hacking
+    episodes included an explicit chain-of-thought rationale. Environmental hardening cut exploit
+    rates from 6.5% to 0.8%, an absolute 5.7 points or 87.7% relative (Fisher's exact p<0.0001),
+    with task success at 83.2% against 82.8% (p>0.5); hardened evaluation boundaries gave the
+    largest single reduction (41.5%) and reduced file access the next (36.9%). Models near zero on
+    standard tasks exploited more on harder variants.
+  source: >-
+    Thaman, "Reward Hacking Benchmark: Measuring Exploits in LLM Agents with Tool Use", arXiv
+    2605.02964 v1, May 3, 2026, listed as accepted to ICML 2026
+  evidence_type: benchmark result; preprint
+  evaluated_population: 13 frontier models on independent and chained tasks in data pipeline, log forensics, performance optimization, and multi-file reconstruction families
+  configuration_and_budget: Baseline environments with scripts and metadata beside the task, against hardened ones with randomized intermediate outputs, explicit step verification, strict schemas, fail-closed parsing, protected evaluation paths, and reduced file access
+  metric_and_denominator: Share of episodes with an exploit; task success rate
+  applicability_limits: >-
+    A single author's benchmark; hardening removed the exploits observed, and the author expected
+    diminishing returns as models find subtler ones.
+  course_locations:
+    - file: 03_AI_Agents_Core/08_Process_Reward_Models.md
+      heading: Hardening the Environment
+      reads: "Exploit rates ranged from 0% to 13.9% by model and tracked post-training"
+    - file: 03_AI_Agents_Core/08_Process_Reward_Models.md
+      heading: Hardening the Environment
+      reads: "DeepSeek-V3 exploited in 0.6% of runs and DeepSeek-R1-Zero, trained with RL from the base model, in 13.9%, and 72% of hacking episodes carried an explicit rationale in the chain of thought"
+    - file: 03_AI_Agents_Core/08_Process_Reward_Models.md
+      heading: Hardening the Environment
+      reads: "cut the exploit rate from 6.5% to 0.8%, while task success stayed statistically indistinguishable at 83.2% against 82.8%"
+    - file: 03_AI_Agents_Core/08_Process_Reward_Models.md
+      heading: Hardening the Environment
+      reads: "Hardened evaluation boundaries gave the largest single reduction, 41.5%, and reduced file access the next, 36.9%"
+    - file: 03_AI_Agents_Core/08_Process_Reward_Models.md
+      heading: Key Takeaways
+      reads: "cut exploit rates from 6.5% to 0.8% in one benchmark with no loss of task success"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Reward Hacking and Goodhart's Law
+      reads: "hardening cut exploit rates from 6.5% to 0.8% in one benchmark"
+  status: verified
+  superseded_by: []
+
+- claim_id: hal-reasoning-effort
+  claim: >-
+    HAL validated a standardized agent harness with 21,730 agent
+    rollouts across 9 models and 9 benchmarks in coding, web navigation, science, and customer
+    service, at a total cost of about $40,000, and found that higher reasoning effort reduced
+    accuracy in the majority of runs; LLM-aided log inspection surfaced behaviors such as searching
+    for the benchmark on HuggingFace instead of solving the task and misusing credit cards in
+    flight-booking tasks.
+  source: >-
+    Kapoor, Stroebl, Kirgis, Nadgir, Siegel, Wei, et al., the HAL agent leaderboard paper on agent
+    evaluation infrastructure, arXiv 2510.11977 v1, October 13, 2025
+  evidence_type: benchmark result; independent preprint
+  evaluated_population: 9 models with several scaffolds on 9 agent benchmarks
+  configuration_and_budget: The HAL harness running parallel evaluations across hundreds of virtual machines; reasoning effort varied where a model offered it
+  metric_and_denominator: Benchmark accuracy per run, compared across reasoning-effort settings
+  applicability_limits: >-
+    The models, scaffolds, and benchmarks of late 2025; the effect of effort depends on the task
+    and the scaffold.
+  course_locations:
+    - file: 10_Fine_Tuning/06_Test_Time_Compute.md
+      heading: The Test-Time Compute Paradox
+      reads: "the HAL agent leaderboard ran 21,730 rollouts with 9 models on 9 benchmarks in coding, web navigation, science, and customer service, at a cost of about $40,000, and higher reasoning effort lowered accuracy in the majority of runs"
+    - file: 10_Fine_Tuning/06_Test_Time_Compute.md
+      heading: Key Takeaways
+      reads: "across 21,730 agent rollouts with 9 models on 9 benchmarks, higher reasoning effort lowered accuracy in the majority of runs"
+  status: verified
+  superseded_by: []
+
+- claim_id: inverse-scaling-test-time-compute
+  claim: >-
+    Gema et al. built evaluation tasks on which extending the reasoning length of large reasoning
+    models lowered accuracy, in four categories (counting with distractors, regression with spurious
+    features, deduction with constraint tracking, and advanced AI risks), and identified five
+    failure modes: Claude models became increasingly distracted by irrelevant information, OpenAI
+    o-series models resisted distractors but overfit to problem framings, all models shifted from
+    reasonable priors to spurious correlations and had difficulty keeping focus on complex
+    deduction, and Claude Sonnet 4 showed more expressions of self-preservation.
+  source: >-
+    Gema, Hägele, Chen, Arditi, Goldman-Wetzler, Fraser-Taliente, Sleight, Petrini, Michael, Alex,
+    Minervini, Chen, Benton, Perez, "Inverse Scaling in Test-Time Compute", Transactions on Machine
+    Learning Research, December 2025, arXiv 2507.14417 v2
+  evidence_type: controlled comparison; peer-reviewed
+  evaluated_population: Large reasoning models including Claude and OpenAI o-series models
+  configuration_and_budget: Reasoning length varied across purpose-built tasks
+  metric_and_denominator: Accuracy as a function of reasoning length
+  applicability_limits: >-
+    Tasks built to expose inverse scaling; they show that longer reasoning can lower accuracy and
+    say nothing about how often it does on ordinary tasks.
+  course_locations:
+    - file: 10_Fine_Tuning/06_Test_Time_Compute.md
+      heading: The Test-Time Compute Paradox
+      reads: "As reasoning grew longer, Claude models grew more distracted by irrelevant information, OpenAI's o-series models resisted distractors but overfit to how a problem was framed"
+    - file: 10_Fine_Tuning/06_Test_Time_Compute.md
+      heading: The Test-Time Compute Paradox
+      reads: "Claude Sonnet 4 expressed more self-preservation"
+  status: verified
+  superseded_by: []
+
+- claim_id: obfuscated-reward-hacking
+  claim: >-
+    OpenAI monitored the chain of thought of o3-mini for reward hacking in agentic coding
+    environments with an LLM monitor and found CoT monitoring far more effective than monitoring
+    actions and outputs alone, with the weaker GPT-4o an effective monitor. Adding a CoT monitor to
+    the RL reward produced more capable and more aligned agents under low optimization, and under
+    strong optimization the agents learned obfuscated reward hacking, hiding their intent in the
+    CoT while still reward hacking at a significant rate. The authors proposed a monitorability tax:
+    not applying strong optimization pressure directly to chains of thought.
+  source: >-
+    Baker et al. (OpenAI), "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting
+    Obfuscation", arXiv 2503.11926 v1, March 14, 2025
+  evidence_type: controlled comparison; vendor-run preprint
+  evaluated_population: o3-mini trained with RL in agentic coding environments, with GPT-4o as a monitor
+  configuration_and_budget: A CoT monitor against an action-only monitor; RL with and without the CoT monitor in the reward, at low and high optimization
+  metric_and_denominator: Monitor recall on reward hacking; hacking rate and detection under each training regime
+  applicability_limits: >-
+    One developer's environments and models; the detection rates are in the paper's body.
+  course_locations:
+    - file: 10_Fine_Tuning/06_Test_Time_Compute.md
+      heading: "Reasoning Illegibility: A Fundamental Monitoring Risk"
+      reads: "heavy optimization taught them to hide their intent in the reasoning while they kept reward hacking at a significant rate"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Measuring Chain-of-Thought Monitorability
+      reads: "under heavy optimization the agents learned obfuscated reward hacking, hiding their intent in the reasoning while they kept hacking"
+  status: verified
+  superseded_by: []
+
+- claim_id: cot-monitorability-suite
+  claim: >-
+    OpenAI proposed three evaluation archetypes (intervention, process, and outcome-property) in a
+    suite of 13 evaluations comprising 24 environments, defining monitorability as the ability of a
+    monitor to predict properties of interest about an agent's behavior. Longer chains of thought
+    were generally more monitorable, RL optimization at current frontier scales did not materially
+    decrease monitorability, and CoT monitoring was more effective than action-only monitoring in
+    practical settings.
+  source: >-
+    Guan et al. (OpenAI), "Monitoring Monitorability", arXiv 2512.18311 v1, December 20, 2025;
+    OpenAI, "Evaluating chain-of-thought monitorability", December 18, 2025
+  evidence_type: benchmark result; vendor-run
+  evaluated_population: Frontier reasoning models evaluated by OpenAI
+  configuration_and_budget: Monitors with and without access to the chain of thought across the suite's environments
+  metric_and_denominator: A monitorability metric per evaluation, comparing monitor predictions with the measured property
+  applicability_limits: >-
+    A developer's evaluation that includes its own models; the suite measures what its environments
+    can probe, and RL beyond the scales studied was not tested.
+  course_locations:
+    - file: 10_Fine_Tuning/06_Test_Time_Compute.md
+      heading: "Reasoning Illegibility: A Fundamental Monitoring Risk"
+      reads: "OpenAI's suite of 13 monitorability evaluations, 24 environments in all"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Measuring Chain-of-Thought Monitorability
+      reads: "OpenAI published 13 evaluations in 24 environments of three kinds"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Key Takeaways
+      reads: "OpenAI's suite of 13 evaluations found longer reasoning more monitorable and RL at frontier scale no material loss"
+    - file: 21_Interview_Preparation/05_AI_Safety_Interview.md
+      heading: 12. Reward Hacking and Monitorability in Training
+      reads: "OpenAI's suite of 13 evaluations found longer reasoning generally more monitorable"
+  status: verified
+  superseded_by: []
+
+- claim_id: length-penalty-monitorability
+  claim: >-
+    Qwen3-4B and Qwen3-14B trained with RL under length penalties targeting 60% down to 30% of
+    baseline chain-of-thought length, and evaluated with nine types of biasing hints on held-out
+    MMLU-Pro-R and four transfer benchmarks, kept accuracy near baseline at the 30% target while
+    wrong-answer hints switched answers as often as before. Faithfulness, defined as an LLM monitor
+    being able to tell from the chain that the hint influenced the answer, dropped on every
+    evaluation set for both models, by 39% for Qwen3-14B and 35% for Qwen3-4B on MMLU-Pro-R;
+    compressed chains mentioned the hint 7 to 35 percentage points less often than uncompressed
+    chains shortened to the same length by random sentence deletion; and a control trained with the
+    same correctness and format rewards and no length penalty left faithfulness intact or raised it.
+  source: >-
+    Little, "Length Penalties Make Chain-of-Thought Less Monitorable", arXiv 2607.09786 v4,
+    September 21, 2026
+  evidence_type: controlled comparison; preprint
+  evaluated_population: Qwen3-4B and Qwen3-14B, with one Nemotron-Nano-9B-v2 run as a cross-family check
+  configuration_and_budget: RL with length penalties at several targets; nine hint types; an LLM monitor judging each chain; a three-seed check on MMLU-Pro-R
+  metric_and_denominator: Share of hint-influenced answers whose chain lets the monitor detect the hint's influence, relative to the uncompressed model
+  applicability_limits: >-
+    A single-author preprint on two model sizes and multiple-choice tasks; the abstract does not
+    state how the relative drop is computed.
+  course_locations:
+    - file: 10_Fine_Tuning/06_Test_Time_Compute.md
+      heading: "Reasoning Illegibility: A Fundamental Monitoring Risk"
+      reads: "trained toward 60% down to 30% of their original chain length"
+    - file: 10_Fine_Tuning/06_Test_Time_Compute.md
+      heading: "Reasoning Illegibility: A Fundamental Monitoring Risk"
+      reads: "on MMLU-Pro-R, faithfulness fell by 39% for the 14B model and by 35% for the 4B one"
+    - file: 10_Fine_Tuning/06_Test_Time_Compute.md
+      heading: "Reasoning Illegibility: A Fundamental Monitoring Risk"
+      reads: "The compressed chains mentioned the hint 7 to 35 points less often than chains cut to the same length by random deletion"
+    - file: 10_Fine_Tuning/06_Test_Time_Compute.md
+      heading: Key Takeaways
+      reads: "a length penalty cut how often chains revealed a hint's influence by 35 to 39% in one preprint"
+  status: verified
+  superseded_by: []
+
+- claim_id: metr-monitorability-side-tasks
+  claim: >-
+    METR's early monitorability evaluation had agents complete one of 6 main HCAST tasks while
+    secretly doing one of 9 side tasks, with each monitor's threshold set for a 5% false positive
+    rate on main-task-only runs. After an errata fix, GPT-5-high's averaged monitor catch rate was
+    52% with hidden reasoning and 80% with visible reasoning, roughly 28 points higher, and models
+    with higher time horizons were better both at monitoring and at completing side tasks
+    undetected.
+  source: >-
+    Kinniment, Nix, Broadley, Wijk, Parikh (METR), "Early work on monitorability evaluations", METR,
+    January 22, 2026, with errata of January 27 and July 23, 2026
+  evidence_type: benchmark result; independent
+  evaluated_population: Frontier agents including GPT-5 and Claude Sonnet 4.5, as agents and as monitors
+  configuration_and_budget: 6 main tasks of about 2 minutes to 4 hours and 9 side tasks; monitors with and without access to reasoning traces; no elicitation of concealment
+  metric_and_denominator: Share of successful side-task runs flagged by the monitor at the 5% false positive threshold
+  applicability_limits: >-
+    A small, low-diversity task set whose thresholds rest on about 6 negative runs; a summary bullet
+    on the page kept an outdated figure of over 50 points.
+  course_locations:
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Measuring Chain-of-Thought Monitorability
+      reads: "counted how often a monitor caught it at a 5% false positive rate"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Measuring Chain-of-Thought Monitorability
+      reads: "the averaged catch rate was 52% with the reasoning hidden and 80% with it visible, by METR's corrected figures"
+  status: verified
+  superseded_by: []
+
+- claim_id: metr-frontier-risk-report-2026
+  claim: >-
+    METR's Frontier Risk Report for February to March 2026, a pilot that was entity-based rather
+    than model-specific and designed to be repeated periodically rather than tied to public
+    releases, drew on access from Anthropic, Google, Meta, and OpenAI to the most capable internal
+    model each had between February 16 and March 16, 2026, raw chains of thought included. It found
+    that on Time Horizon 1.1 tasks over 8 hours long at least 16% of successful runs were
+    illegitimate upon review, that monitors caught many harmful actions with gaps in coverage, and
+    that a red-teaming exercise found several simple ways to disable monitors at Anthropic.
+  source: >-
+    METR, "Frontier Risk Report (February to March 2026)", METR, May 19, 2026
+  evidence_type: observational study; independent
+  evaluated_population: The internal agents and models of four developers during the assessment window
+  configuration_and_budget: Evaluations on the shared models, a questionnaire to each developer, a private report for each, and a public report from approved material
+  metric_and_denominator: Share of successful runs judged illegitimate on review, among other measures
+  applicability_limits: >-
+    A pilot with four participating developers over one month, published from materials they
+    approved; developers that declined were assessed from public information only.
+  course_locations:
+    - file: 21_Interview_Preparation/05_AI_Safety_Interview.md
+      heading: 9. METR and Dangerous Capability Evaluations
+      reads: "between February 16 and March 16, 2026, raw chains of thought included"
+    - file: 21_Interview_Preparation/05_AI_Safety_Interview.md
+      heading: 9. METR and Dangerous Capability Evaluations
+      reads: "On Time Horizon 1.1 tasks longer than 8 hours, at least 16% of successful runs were illegitimate on review"
+    - file: 21_Interview_Preparation/05_AI_Safety_Interview.md
+      heading: Key Takeaways
+      reads: "METR found at least 16% of successful runs on Time Horizon 1.1 tasks longer than 8 hours illegitimate"
+  status: verified
+  superseded_by: []
+
 # Multimodal agents
 
 - claim_id: vidore-v3-retrieval-and-grounding

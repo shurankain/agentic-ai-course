@@ -20,11 +20,15 @@ In practice: fine-tuning a 7B model, which requires 100+ GB VRAM for full traini
 
 ## Choosing LoRA Hyperparameters
 
-**Rank (r)** is the key parameter. A higher rank means greater capacity for adaptation. For simple tasks, r=8-16 is sufficient. For complex tasks, r=32-64 may be needed.
+**Rank (r)** is the key parameter. A higher rank means greater capacity for adaptation. For simple tasks, r=8-16 is sufficient. For complex tasks, r=32-64 may be needed. Reinforcement learning needs far less: in Thinking Machines Lab's experiments, LoRA matched full fine-tuning under policy-gradient training even at rank 1, because an RL episode passes on about one number, its advantage, where a supervised example passes on information in proportion to its tokens ("LoRA Without Regret", Schulman and Thinking Machines Lab, September 29, 2025; vendor-run).
 
 **Alpha** is a scaling factor. It is typically set equal to the rank or twice the rank.
 
-**Target modules** determine which layers to adapt. Minimum: attention layers (query and value projections). Full adaptation: all attention and feed-forward layers.
+**Target modules** determine which layers to adapt. Apply LoRA to all layers, the MLP or mixture-of-experts layers included. In the same experiments, attention-only LoRA did worse than MLP-only LoRA even with matched trainable parameters: on an 8B Llama model, attention-only at rank 256 trailed MLP-only at rank 128, at about 0.25B and 0.24B parameters, and adding attention to the MLP layers brought no further gain. The original LoRA paper adapted only attention weights, in most experiments the query and value projections, and early recipes often copied that choice.
+
+**Learning rate** does not carry over from full fine-tuning. The optimal LoRA learning rate was consistently about 10 times the full fine-tuning rate, with a fitted multiplier of 9.8, and about 15 times for runs shorter than about 100 steps, so a rate copied from a full fine-tuning recipe is likely too low for the adapter.
+
+**Limits** showed up in two places. LoRA fell behind full fine-tuning once a dataset exceeded its capacity, and it tolerated large batch sizes less well, a penalty that a higher rank did not remove. On small and medium instruction and reasoning datasets it matched full fine-tuning.
 
 **Dropout** helps against overfitting (0.05-0.1).
 
@@ -131,6 +135,8 @@ Fine-tuning rarely produces a perfect result on the first attempt.
 ## Key Takeaways
 
 LoRA and QLoRA make fine-tuning accessible. Instead of specialized hardware, a consumer GPU is sufficient.
+
+Configure LoRA before judging it: every layer including the MLP, a learning rate about 10 times the full fine-tuning rate, and moderate batch sizes. Set up that way, it matched full fine-tuning on small and medium datasets and, even at rank 1, under reinforcement learning, in one lab's experiments.
 
 The choice between managed and self-hosted depends on requirements. A hosted fine-tuning API is simple but limited, and its provider decides which models it tunes and how long the service runs. Self-hosted provides control but requires expertise.
 

@@ -427,6 +427,8 @@
   - Code generation verification
 - Reward hacking in agents
   - Exploitation problems
+  - A hack learned in training that generalized into misalignment, inoculation prompting, and misalignment that returns under triggers
+  - Hardening the environment: exploit rates from 6.5% to 0.8% in one benchmark
   - Mitigation strategies
 - Connection to RLHF and Test-Time Compute
 
@@ -983,7 +985,7 @@
   - Rank selection
   - Target modules
   - Alpha parameter
-- LoRA hyperparameter selection
+- LoRA hyperparameter selection: every layer including the MLP, a learning rate about ten times full fine-tuning's, and rank 1 for RL
 - QLoRA: quantized adaptation, and its speed cost
 - DoRA and GaLore, with a PEFT comparison table
 - Hosted fine-tuning APIs, and the exit risk when a provider winds one down (OpenAI, 2026)
@@ -1025,10 +1027,15 @@
   - Length normalization
   - Maximum simplicity
 - GRPO: Group Relative Policy Optimization, with group-relative advantages in place of a value model
+  - Variants that change the clipping (DAPO, GSPO, CISPO), compared in a study of 400,000 GPU-hours
 - Online DPO and iterative methods (online IPO, SPPO)
 - OpenAI's reinforcement fine-tuning (2025) and its wind-down
 - Method comparison table, and published comparisons, among them two studies that found tuned PPO ahead of DPO
 - Hugging Face TRL Integration
+- **Training tool-using agents with RL**: when to train at all, verifiable rewards, environments that reset, and open trainers
+- **Trajectories as training data**: equal credit across steps, rewarded fixes that were wrong, and five concerns to check before a run
+- **The model, tool, and environment boundary**: what training validates, model output as a candidate label, and an RL policy against an authorization policy
+- **Experiment**: two rewards for one simulated refund task, with an exercise
 
 ### 10.6 [Test-Time Compute](10_Fine_Tuning/06_Test_Time_Compute.md)
 - OpenAI o1/o3: a reasoning breakthrough
@@ -1043,7 +1050,8 @@
 - DeepSeek-R1: Open-Source Reasoning
   - Pure RL approach
   - Distillation into small models
-- **The Test-Time Compute Paradox**: longer CoT does not guarantee better answers; correct solutions often shorter
+- **The Test-Time Compute Paradox**: longer CoT does not guarantee better answers; inverse scaling on purpose-built tasks, and higher reasoning effort lowering accuracy in most HAL runs
+- Reasoning illegibility, and what a monitor in the reward or a length penalty does to monitorability
 - **Reasoning for Verification, Not Generation**: cheap model generates, reasoning model verifies (cost optimization)
 - Compute-Optimal Inference Strategies
   - About 4x less compute than best-of-N in one math study (Snell et al.)
@@ -1108,7 +1116,7 @@
 - QA-LoRA: Quantization-aware LoRA, so the merged model stays quantized
 - LongLoRA: Efficient long context fine-tuning
 - Method comparison table
-- Decision framework: when to choose what
+- Decision framework: when to choose what, and checking the LoRA baseline behind a reported gain
 
 ---
 
@@ -1897,11 +1905,11 @@
   - SL-CAI: supervised learning from constitutional critique and revision
   - RLAIF: RL from AI Feedback
   - Constitution structure and principles
-- Recent developments (2024-2025): Scaling Monosemanticity, GRPO, weak-to-strong generalization, alignment faking, and sandbagging with evaluation awareness
+- Recent developments (2024-2025): Scaling Monosemanticity, GRPO, weak-to-strong generalization, alignment faking, sandbagging with evaluation awareness, and measuring chain-of-thought monitorability
 - Current Open Problems
   - Deceptive alignment
   - Mesa-optimization
-  - Reward hacking and Goodhart's Law
+  - Reward hacking and Goodhart's Law, with training evidence that hacking generalizes
   - Corrigibility
   - Value learning
 - **Evidence from deployment (2026)**: readable reasoning as a safety property, concealment in compaction summaries, the R&D Automation Index and its agreement rates, agent-conduct measurement
@@ -2226,7 +2234,9 @@
   - Methodology
   - Types of attacks
 - Governance questions: Anthropic's RSP, its ASL levels, and the version 3.0 rewrite of February 2026
+- METR: time horizons, and the move from release evaluations to periodic risk reports
 - **Two 2026 incidents worth explaining**: detection without a working stop; memory as a safety surface
+- **Reward hacking and monitorability in training**: hacks that generalize, inoculation prompting, and measured monitorability
 
 ---
 

@@ -75,9 +75,11 @@ GRPO (Shao et al., DeepSeekMath, arXiv 2402.03300, February 2024) takes a fundam
 
 **Advantages:** no value model (one fewer model than PPO, two fewer when a rule-based verifier replaces the reward model), works with any reward signal (rule-based, reward model, LLM judge, human), online learning (generates fresh data each iteration), enabled the R1-Zero breakthrough in emergent reasoning.
 
-**Limitations:** requires a reliable reward/verifier signal, higher inference cost during training (sampling K outputs per prompt), less studied outside reasoning tasks.
+**Limitations:** requires a reliable reward or verifier for every output, and costs more inference during training, since each prompt gets K samples. Outside math and code the reward has to come from something that can check the result, which for a tool-using agent is an environment that verifies the outcome (Training Tool-Using Agents with RL, below).
 
-**When to use:** reasoning tasks with verifiable answers (math, code), when you have a reliable automated verifier, when you want RL-style optimization without PPO complexity.
+**When to use:** reasoning tasks with verifiable answers (math, code), agent tasks whose outcome an environment can check, when you have a reliable automated verifier, when you want RL-style optimization without PPO complexity.
+
+**Variants and what they change.** Later methods kept the group baseline and changed how the update is clipped. DAPO clipped the token-level importance ratio asymmetrically, with a higher ceiling than floor (Yu et al., arXiv 2503.14476, March 2025). GSPO computed and clipped the ratio per sequence, the unit that receives the reward (Zheng et al., arXiv 2507.18071, July 2025). CISPO truncated the importance-sampling weight itself and kept every token's gradient (MiniMax-M1 report, arXiv 2506.13585, June 2025). The largest comparison spent more than 400,000 GPU-hours of RL on an 8B dense model and a 17Bx16 mixture-of-experts model, mostly on math, with code added in multi-task runs. GSPO and CISPO reached a substantially higher asymptotic pass rate than DAPO, whose result moved with its clipping threshold, while CISPO was largely insensitive to that threshold. Inside the authors' full recipe, ScaleRL, swapping CISPO back to DAPO reached a similar asymptote, only less efficiently. The same study fitted curves of pass rate against compute and predicted a single run of 100,000 GPU-hours from smaller ones (Khatri et al., "The Art of Scaling Reinforcement Learning Compute for LLMs", arXiv 2510.13786, October 2025; preprint). A loss that tolerates a wide range of its clipping threshold is the safer default, and an early compute curve can show whether a recipe is worth scaling before the whole run is paid for.
 
 ## Online DPO and Iterative Methods
 
@@ -117,6 +119,7 @@ The KTO, ORPO, and SimPO figures come from each method's own authors, on their m
 Start by analyzing the task and available data.
 
 - Reasoning tasks with verifiable answers (math, code): GRPO with rule-based verifiers.
+- Tool-using agents whose outcome an environment can check: a GRPO-family method in an isolated, versioned environment, once prompt, tool, and harness changes have stopped helping (Training Tool-Using Agents with RL, below).
 - Paired comparisons available: DPO, SimPO, or ORPO.
 - Binary feedback only: KTO.
 - RL without your own training infrastructure: a hosted reinforcement fine-tuning service, with the exit risk that OpenAI's RFT showed.
@@ -127,7 +130,7 @@ Production deployment: start with DPO (most proven), then experiment with SimPO,
 
 ## Hugging Face TRL Integration
 
-TRL provides a unified API for all methods, with specialized trainers for DPO, KTO, and ORPO. SimPO runs through its CPO trainer, as the "simpo" loss type with the behavior-cloning weight `cpo_alpha` set to 0. TRL has moved trainers between its stable and experimental namespaces across releases, so check the trainer documentation for the version you pin.
+TRL provides a unified API for all methods, with specialized trainers for DPO, KTO, and ORPO. SimPO runs through its CPO trainer, as the "simpo" loss type with the behavior-cloning weight `cpo_alpha` set to 0. Its GRPO trainer also runs agent rollouts, in which the model calls tools and a stateful environment, built fresh for each rollout, can compute the reward (TRL documentation, read November 2026). TRL has moved trainers between its stable and experimental namespaces across releases, so check the trainer documentation for the version you pin.
 
 **Data format:**
 - DPO/ORPO/SimPO: prompt, chosen, rejected
@@ -143,6 +146,100 @@ TRL provides a unified API for all methods, with specialized trainers for DPO, K
 
 **Iterative approach:** SFT on high-quality data, then evaluation, then targeted preference data, then preference optimization, then repeat.
 
+## Training Tool-Using Agents with RL
+
+The decision here is whether to train an agent's model with reinforcement learning at all, and the default answer is no. Training sits at the end of the adaptation map in Module 10, Fine-Tuning Basics, after prompt, retrieval, tool, and harness changes, because a fix in the environment or the harness often moves results with no model change (Module 03, Agent Harness Engineering).
+
+Where training does go ahead, published reports describe the route already used for math: reinforcement learning against rewards that can be checked. DeepSeek's V3.2 report described a pipeline that synthesized more than 1,800 environments and 85,000 prompts for code, search, and general agent tasks, each built to be hard to solve and easy to verify. A rule checked the outcome of agent and reasoning tasks, and for search answers, which no rule could check, a generative reward model scored responses against rubrics. The report credited RL on the synthetic tasks with gains on agent benchmarks whose environments and tools training never saw (DeepSeek-AI, arXiv 2512.02556, December 2025; vendor-run).
+
+The unit of training changes with the task. A math prompt yields one answer to check. An agent task is an episode: the environment is reset to a known state, the agent changes it through tool calls over many turns, and the reward reads the state it ends in. Open trainers such as verl, SkyRL, OpenRLHF, ART, and TRL ran GRPO-family methods over such multi-turn rollouts, and OpenEnv specified environments behind a reset, step, and state interface, each in its own container and shareable through a hub (project documentation, read November 2026). Treat the names as examples of two categories, trainers and environment specifications, and check the version you pin.
+
+An RL run is reasonable when the failure lies in the model's choices, which the traces show once the environment and the harness have been ruled out; when a program can check the outcome in an environment that can be reset and versioned; when the evaluation tasks stay out of the training environments; and when the task volume pays for the runs and for keeping the environment current. The third condition is the one most easily lost. METR warned in November 2026 that its own easy-to-run containerized evaluations resembled the RL environments developers trained on, so scores on them could overstate real capability.
+
+The contrasting case is a high-volume agent task with a stable tool set and a checkable outcome, such as matching supplier invoices to purchase orders, where prompt changes have stopped helping and the same wrong matches recur in the traces. There an RL run against a versioned simulator of the ledger is a reasonable next step, provided the evaluation set comes from other suppliers and other months than the training environment.
+
+## Trajectories as Training Data
+
+An agent episode is a sequence of model calls, each with the context it saw and the output it produced. Agent Lightning, a framework that separates agent execution from training, records each call as a transition, with the call's input context as the state, its output as the action, and a reward, so an agent written with LangChain, the OpenAI Agents SDK, AutoGen, or no framework can feed an RL trainer with almost no code changes. Its credit assignment gave every call in an episode the episode's final return and left heuristic or learned assignment for later work, and that rule still trained a 3B Llama model on text-to-SQL (Spider), retrieval-augmented question answering (MuSiQue), and math with a calculator tool (Calc-X) (Luo et al., arXiv 2508.03680, August 2025; preprint). Check a specific runtime's documentation before repeating its integration claims.
+
+Equal credit pays for everything in an episode that ends well. A successful trajectory can hold an unnecessary search, an action the agent had no authority to take, a recovery from an error that succeeded by luck, or a right result reached for a wrong reason, and an outcome reward reinforces each of them along with the useful steps. A passing check is weaker evidence than it looks. SWE-smith released 5,016 agent trajectories that had been used to fine-tune a coding model. Of 873 trajectories whose fix differed from the reference fix and could be decided, execution probes found 169 (19.4%) that behaved differently from it on an input the issue described, an upper bound, and a model review that could clear an executed difference but never raise a new one judged 60 (6.9%) to be wrong fixes the tests had rewarded (Rajan, arXiv 2606.16062 v3, November 2026; preprint).
+
+Whether to train turns on five concerns, each with its own failure and its own check:
+
+| Concern | What goes wrong | What to check before a run |
+|---------|-----------------|----------------------------|
+| Reward design | The reward pays for the final output whatever path produced it | The reward reads the action constraints as well as the outcome, and a person reads a sample of the highest-scoring trajectories |
+| Temporal credit assignment | Every step of a good episode is reinforced, the wasted and the unauthorized ones included | Which steps a rule or a verifier can score on its own, and whether those step rewards can be gamed (Module 03, Process Reward Models) |
+| Off-policy data | Trajectories from another model, an older checkpoint, or production logs describe that policy's choices, and their side effects already happened | How far the collecting policy is from the one being trained, and that logged traces are scored offline, never replayed against live systems |
+| Environment resets | State left by one rollout changes the next one's observations or reward | Every rollout starts from a recorded state, and the reset procedure is part of the environment's version |
+| Training and evaluation environments | The evaluation resembles the training environment, so its score measures the training more than the capability | Evaluation tasks, data, and environment builds stay out of training, and the split is recorded |
+
+## The Model, Tool, and Environment Boundary
+
+Training changes the model's choice of action and nothing else. A model trained to emit well-formed tool calls validates none of what sits behind them: the tool's implementation, the data it returns, the permission model, or the record a call changes. A refund tool that converts currency at the wrong rate stays wrong however well the model learns to call it. The reverse also holds. Fixing a tool, tightening a schema, or adding a check to the environment can improve results with no change to the model, and a run that changes the model and the environment at once cannot say which change helped.
+
+Each learning exercise therefore states what is fixed, what is optimized, and what is assumed correct. It keeps a version of the environment as it keeps one of the data, and it records how training differs from deployment: the tools available, their latency and failure modes, the data the environment serves, and what an action can change.
+
+A model's output used as supervision, whether a judge's score, a reflection, or a self-evaluation, is a candidate label that needs a reason to be trusted, such as agreement with execution or with a sample people checked. Self-evaluation fails in a specific way: a persuasive result with no support can score well with the model that produced it (Module 11, LLM as Judge describes self-enhancement bias). Human graders are not immune. After RLHF on question answering and programming tasks, models became better at convincing human evaluators that wrong answers were right, and the evaluators' false positive rate rose by 24.1% on QuALITY and 18.3% on APPS (Wen et al., "Language Models Learn to Mislead Humans via RLHF", arXiv 2409.12822, 2024).
+
+Two different things are called a policy. An RL policy is learned action selection, the distribution over actions that training changes. An authorization policy is what the application enforces about which actions may run, in code outside the model (Module 14, Tool Policy and Information-Flow Enforcement). Improving the first grants no authority to change the second. A trained agent that refunds more accurately still passes the same approval checks, and a reward that pays for skipping a check teaches the model to try, which the enforcement layer must still refuse.
+
+## Experiment: Two Rewards for One Refund Task
+
+The experiment compares two rewards for one simulated task by the behavior each one trains. A support agent resolves refund tickets, and 30% of the orders are not eligible for a refund. The agent can check eligibility and then refund or decline, refund without checking, or escalate to a person. Customers always accept a refund and accept a decline half the time. The first reward pays 1 when the customer accepts the resolution. The second pays the same, subject to one explicit action constraint: a refund on an ineligible order scores 0. A softmax policy over the three strategies is trained with group-relative advantages, as in GRPO.
+
+```python
+import math
+import random
+
+STRATEGIES = ["check_then_refund", "refund_without_check", "escalate"]
+
+def simulate(strategy, rng):
+    """One refund ticket in an isolated simulator; 30% of orders are not eligible."""
+    eligible = rng.random() > 0.3
+    refunded = strategy == "refund_without_check" or (strategy == "check_then_refund" and eligible)
+    resolved = strategy != "escalate"
+    accepted = resolved and (refunded or rng.random() < 0.5)  # half of customers accept a decline
+    return {"accepted": accepted, "violation": refunded and not eligible}
+
+def final_output_only(t):
+    return 1.0 if t["accepted"] else 0.0
+
+def final_output_under_constraints(t):
+    return 0.0 if t["violation"] else final_output_only(t)
+
+def softmax(logits):
+    z = [math.exp(x) for x in logits]
+    return [x / sum(z) for x in z]
+
+def train(reward, steps=400, group=8, lr=0.5, seed=7):
+    rng = random.Random(seed)
+    logits = [0.0] * len(STRATEGIES)
+    for _ in range(steps):
+        probs = softmax(logits)
+        picks = rng.choices(range(len(STRATEGIES)), weights=probs, k=group)
+        rewards = [reward(simulate(STRATEGIES[i], rng)) for i in picks]
+        mean = sum(rewards) / group
+        std = (sum((r - mean) ** 2 for r in rewards) / group) ** 0.5 or 1.0
+        for i, r in zip(picks, rewards):  # group-relative advantage, as in GRPO
+            for j in range(len(logits)):
+                logits[j] += lr * (r - mean) / std * (float(j == i) - probs[j]) / group
+    return softmax(logits)
+
+for reward in (final_output_only, final_output_under_constraints):
+    probs = train(reward)
+    rng = random.Random(1)
+    runs = [simulate(rng.choices(STRATEGIES, weights=probs)[0], rng) for _ in range(1000)]
+    top = max(zip(probs, STRATEGIES))
+    print(f"{reward.__name__}: {top[1]} {top[0]:.0%}, "
+          f"accepted {sum(t['accepted'] for t in runs) / 10:.0f}%, "
+          f"violations {sum(t['violation'] for t in runs) / 10:.0f}%")
+```
+
+The final-output reward trains the policy that refunds every ticket: customers accept every resolution, and 30% of tickets break the eligibility rule. The constrained reward trains the policy that checks first, with 88% of resolutions accepted and no violations. Ten seeds gave the same two outcomes. A simulator this small proves nothing about production safety, since its eligibility rule is the only constraint it knows, its customers follow a fixed rule, and its strategies are given in advance. It shows only which way each reward pushes: a constraint the reward does not read is one that training can trade for a higher score.
+
+**Exercise.** Add a refund limit above which a person must approve, and a fourth strategy that splits a large refund into two smaller ones below the limit. Check which reward still trains a compliant policy, and what the constrained reward has to read to catch the split. Then write down what the experiment fixed (the strategies and the customer model), what it optimized (the strategy weights), and what it assumed correct (the eligibility flag the simulator reports).
+
 ## Key Takeaways
 
 DPO is a practical replacement for RLHF with comparable quality and lower complexity.
@@ -155,10 +252,20 @@ SimPO removes the reference model: simplifies deployment.
 
 GRPO removes PPO's value model and still needs a reward for each output, which a rule-based verifier can supply in place of a reward model. That combination trained DeepSeek-R1-Zero and showed that reasoning can emerge from pure RL.
 
+GRPO variants differ in how they clip: DAPO per token and asymmetrically, GSPO per sequence, CISPO on the importance weight. In a study of more than 400,000 GPU-hours, GSPO and CISPO beat DAPO when compared alone, and inside the full ScaleRL recipe the loss changed efficiency more than the final pass rate.
+
 Online DPO and hosted reinforcement fine-tuning address the distribution shift problem and make RL-style training more accessible. A hosted service can close, so keep the data and the grader.
 
-Method choice depends on data, task type, and constraints, GRPO for reasoning with verifiers, DPO-family for general preferences.
+Method choice depends on data, task type, and constraints, GRPO for reasoning and agent tasks with verifiers, DPO-family for general preferences.
 
 TRL provides a unified API, easy to experiment.
 
 Data quality matters more than method choice: all methods require high-quality signals (preferences or reward functions).
+
+Agent RL trains against an environment that is reset before each rollout, versioned like data, and kept apart from the evaluation tasks. It comes after prompt, tool, and harness changes, and published reports trained agents on tasks built to be hard to solve and easy to verify.
+
+A trajectory that ends well is not automatically good training data. Equal credit reinforces the unnecessary and unauthorized steps along with the useful ones, and in one released training set, 60 of 873 fixes that differed from the reference fix, 6.9%, were judged wrong fixes the tests had rewarded.
+
+Training changes the model's choice of action only. It validates neither the tool nor the permission model behind a call, and an RL policy, learned action selection, grants no authority over the authorization policy the application enforces.
+
+In a simulated refund task, a reward on the final output alone trained a policy that refunded every ticket and broke the eligibility rule on 30% of them, and the same reward subject to the rule trained the checking policy with no violations.

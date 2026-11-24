@@ -111,7 +111,7 @@ With many PEFT methods available, selecting one means weighing memory savings, i
 
 ## Decision Framework
 
-**Start with LoRA**: production-proven, broad support, straightforward hyperparameters.
+**Start with LoRA**: production-proven, broad support, straightforward hyperparameters. Configure it before comparing it with anything: apply it to every layer, the MLP included, and use a learning rate about 10 times the full fine-tuning rate, the settings under which it matched full fine-tuning in the study described in Module 10, Techniques and Evaluation. A gain reported over LoRA is only as strong as the LoRA it was measured against, so check that baseline's target modules and learning rate before trusting the gain.
 
 **Upgrade to DoRA** if LoRA does not deliver the required quality. The paper's gains over LoRA were 1.0 to 4.4 points on commonsense reasoning, so measure the gain on your own task.
 
@@ -140,5 +140,7 @@ QA-LoRA fine-tunes against a group-wise INT4 base so that the merged model stays
 LongLoRA uses Shift Short Attention, efficient fine-tuning on long context (up to 100K tokens for Llama 2 7B in the paper).
 
 LoRA is the usual starting point; DoRA for improved quality; GaLore for updates to every weight at LoRA's memory and a longer training time.
+
+A method's gain over LoRA is only as strong as the LoRA baseline. Applied to every layer with a learning rate about 10 times full fine-tuning's, LoRA matched full fine-tuning in one lab's experiments, so check the baseline's target modules and learning rate first.
 
 Method selection is driven by trade-offs: multi-adapter serving (LoRA/DoRA), updates to every weight (GaLore), limited memory (QLoRA), long context (LongLoRA).
