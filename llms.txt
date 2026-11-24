@@ -51,7 +51,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Advanced Prompting](02_Prompt_Engineering/02_Advanced_Prompting.md): self-consistency, tree of thoughts, ReAct, meta-prompting, prompt chaining
 - [Agent Prompts](02_Prompt_Engineering/03_Agent_Prompts.md): system prompts, tool descriptions, reflection prompts, injection resistance
 - [Prompt Optimization](02_Prompt_Engineering/04_Prompt_Optimization.md): prompt testing, A/B tests, DSPy, prompt compression, prompt sensitivity
-- [Context Engineering](02_Prompt_Engineering/05_Context_Engineering.md): WSCI, token budget management, anti-patterns, LLM wiki
+- [Context Engineering](02_Prompt_Engineering/05_Context_Engineering.md): WSCI, token budget management, anti-patterns, LLM wiki, evolving playbook
 - [Context as Computation](02_Prompt_Engineering/06_Context_as_Computation.md): context rot, recursive language model, code as action, observation masking, context folding
 
 ## Module 03: AI Agents Core
@@ -61,7 +61,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Agent Architectures](03_AI_Agents_Core/02_Agent_Architectures.md): ReAct, plan-and-execute, Reflexion, LATS, agent-computer interface
 - [Tool Use](03_AI_Agents_Core/03_Tool_Use.md): function calling, anatomy of a tool, tool selection, error handling, tool security
 - [Planning](03_AI_Agents_Core/04_Planning.md): task decomposition, LLM-Modulo, PDDL, solver status, adaptive planning
-- [Memory Systems](03_AI_Agents_Core/05_Memory_Systems.md): memory types, MemGPT, Letta, write path, forgetting
+- [Memory Systems](03_AI_Agents_Core/05_Memory_Systems.md): memory types, Letta, write path, harmful recall, forgetting
 - [Computer Use Agents](03_AI_Agents_Core/06_Computer_Use_Agents.md): screen understanding, browser agents, OSWorld, visual injection
 - [Code Generation Agents](03_AI_Agents_Core/07_Code_Generation_Agents.md): coding agent architecture, acceptance workflow, vericoding, spec-driven development, supply chain
 - [Process Reward Models](03_AI_Agents_Core/08_Process_Reward_Models.md): PRM vs ORM, step verification, inference-time search, reward hacking
@@ -124,7 +124,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 
 ## Module 10: Fine-Tuning
 
-- [Fine-Tuning Basics](10_Fine_Tuning/01_Fine_Tuning_Basics.md): choosing an intervention, when fine-tuning is justified, data requirements
+- [Fine-Tuning Basics](10_Fine_Tuning/01_Fine_Tuning_Basics.md): choosing an intervention, adaptation target, when fine-tuning is justified, data requirements
 - [Data Preparation](10_Fine_Tuning/02_Data_Preparation.md): data quality, cleaning, augmentation, splits, dataset documentation
 - [Techniques and Evaluation](10_Fine_Tuning/03_Techniques_and_Evaluation.md): LoRA, QLoRA, hyperparameters, hosted fine-tuning, model evaluation
 - [RLHF and Alignment](10_Fine_Tuning/04_RLHF_and_Alignment.md): reward model, PPO, DPO, RLAIF

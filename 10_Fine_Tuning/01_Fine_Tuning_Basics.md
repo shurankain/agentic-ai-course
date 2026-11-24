@@ -56,6 +56,23 @@ A second view helps when the failure is clear but its location is not. The matri
 
 Two terms collide here. An RL policy is learned action-selection behavior inside the model, while an authorization policy is the set of permissions and constraints the application enforces. Training improves the first and never grants authority to change the second.
 
+## The Adaptation-Target Map in Practice
+
+A diagnosis ties a symptom to the target where the fix belongs, and each target brings its own check. The rows below are illustrative, one per target.
+
+| Target | Symptom | Diagnosis | Change, and the check that belongs to it |
+|---|---|---|---|
+| Project context | The agent proposes a library the team banned last month | The ban lives in a meeting note the agent never sees | Add the constraint, with its date and owner, to the project's context file; check that the proposal stops and that unrelated tasks do not change |
+| Reusable procedure | Every release note the agent writes misses the migration steps | No procedure exists for release notes | Write the procedure as a skill; check it on releases it was not written from, and that it activates for release notes only |
+| Persistent memory | A formatting preference from one project appears in another | The preference was stored without its scope | Store preferences with their project scope and provenance; check scoped recall and count harmful recall |
+| Prompt or program | Extraction misses dates on one form type | The extraction module's instruction covers the common layout only | Optimize that module against a development set; check the test set per form type for regressions |
+| Retrieval and index | Answers cite superseded versions of a policy | The index ranks every revision alike | Index revision metadata and keep only the current version eligible; check recall of current versions and the access rules |
+| Tools and environment | A refund is issued twice after a timeout | The tool has no idempotency key or status lookup | Add both to the tool's contract; check with fault injection around the write |
+| Model weights | A ticket classifier stays inconsistent on stable categories despite sound prompts, examples, and retrieval | The behavior itself is inadequate | Fine-tune or distill on reviewed labels; check generalization on later tickets, serving cost, and the plan for retraining |
+| Human workflow | Reviewers approve agent drafts that contain planted errors | Review sits where reviewers cannot judge in the time they have | Change the operating model of review; check the catch rate on planted errors and the review burden |
+
+Several rows have lessons of their own: Module 02, Prompt Optimization for the protocol around an optimizer, Module 03, Memory Systems for scoped memory and the kinds of write, Module 06, Knowledge Ingestion and Lifecycle for revisions in an index, Module 03, Durable Execution and Side Effects for writes that time out, and Module 09, Agent Task Interfaces for review. Only one row changes the weights, and it is reached after the other targets have been ruled out by evidence.
+
 ## When Fine-Tuning Is Justified
 
 **Specific output format**: a particular JSON structure, specific markdown template, formalized report that is difficult to describe via prompt.
@@ -112,11 +129,19 @@ Two terms collide here. An RL policy is learned action-selection behavior inside
 
 **Lock-in**: vendor lock-in.
 
+## Design Exercise: One Failure Class, Several Interventions
+
+A support assistant handles refund requests for partially shipped orders as full refunds in about one case in six. Attack this one failure class with five interventions, each evaluated alone on the same held-out cases with the failure class labeled: better source processing, so the order data the assistant sees lists shipped and unshipped items separately; a task-specific procedure for partial refunds; prompt optimization of the module that classifies the request; a change of model; and weight adaptation, attempted only if labeled data, an environment, and a reward exist to support it. Before any of these, run the supervised baseline the team already has, a classifier trained on past tickets, and find that it scores well because a field filled in after resolution leaks the outcome and because only escalated tickets carry expert labels; Module 11, Data Validity and Uncertainty works through that repair.
+
+A correct design repairs the leaky baseline first, then measures each intervention alone against the same held-out set, records exactly what changed, reports the cost per accepted task beside accuracy on the failure class and on the other classes, and ships the cheapest intervention that fixes the class without regressions elsewhere. A reviewer can tell the design works when the comparison has one row per intervention with its cost, its effect on the failure class, and its effect on the rest, and when a choice of weight adaptation, if made, names the data, the environment, and the reward that justify it.
+
 ## Key Takeaways
 
 Fine-tuning changes model behavior, including factual behavior, and it is a poor way to keep facts current: new facts are learned slowly, can raise hallucination, and need retraining at every change.
 
 Choose the intervention from the observed failure with the matrix in this lesson. A fixed order of methods sends data, permission, and orchestration problems to the model.
+
+Diagnose where a change lands before making it. Each adaptation target, from project context and procedures to memory, prompts, indexes, tools, weights, and the human workflow, has its own check, and weights change only after evidence rules the other targets out.
 
 Data quality determines result quality.
 

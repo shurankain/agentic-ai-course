@@ -1694,6 +1694,9 @@
     - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
       heading: Evidence on Context Files, Skills, Indexes, and Playbooks
       reads: "skills a model wrote for itself before solving scored 8.1 to 11.5 points below no skills at all"
+    - file: 02_Prompt_Engineering/05_Context_Engineering.md
+      heading: Self-Directed Context Engineering
+      reads: "skills a model wrote for itself before solving scored 8.1 to 11.5 points below no skills at all"
   status: verified
   superseded_by: []
 
@@ -1911,6 +1914,9 @@
     - file: 02_Prompt_Engineering/06_Context_as_Computation.md
       heading: Managing a Long Agent Run
       reads: "monolithic rewriting shrank an agent's context from 18,282 tokens to 122 in one step, and accuracy fell from 66.7 to 57.1, below the 63.7 baseline"
+    - file: 02_Prompt_Engineering/05_Context_Engineering.md
+      heading: Self-Directed Context Engineering
+      reads: "ACE fell below the base model on FiNER, 67.3 against 70.7"
   status: verified
   superseded_by: []
 
@@ -2584,6 +2590,228 @@
     - file: 02_Prompt_Engineering/06_Context_as_Computation.md
       heading: Why a Larger Window Does Not Settle It
       reads: "a 32K threshold beat a 64K one on accuracy, 46.6% against 45.0%, and on inconclusive searches, with more tool calls and more unfinished runs"
+  status: verified
+  superseded_by: []
+
+# Adaptation: playbooks, optimizers, and memory
+
+- claim_id: ace-playbook-results
+  claim: >-
+    ACE kept an evolving playbook of itemized bullets, each with an identifier and counters of
+    helpful and harmful marks, updated by a Generator, a Reflector, and a Curator whose small delta
+    entries were merged by deterministic code and de-duplicated by comparing embeddings. With
+    DeepSeek-V3.1 in every role, ACE raised the AppWorld average from 42.4 to 59.4 offline with
+    ground-truth labels and to 57.2 without them, against 46.4 for GEPA; raised the average of
+    FiNER and Formula from 69.1 to 81.9, against 72.5 for GEPA and 70.9 for MIPROv2; and raised
+    DDXPlus from 75.2 to 90.2, against 76.4 for GEPA. Without incremental updates, the gain on
+    AppWorld's normal test split fell from 17.0 to 3.6 points. The paper defined brevity bias as
+    the tendency of optimization to collapse toward short, generic prompts, and context collapse as
+    what happens when a model fully rewrites the accumulated context at each adaptation step.
+  source: >-
+    Zhang, Hu, Upasani, Ma, Hong, Kamanuru, Rainton, Wu, Ji, Li, Thakker, Zou, Olukotun, "Agentic
+    Context Engineering: Evolving Contexts for Self-Improving Language Models", ICLR 2026, arXiv
+    2510.04618 v3, March 29, 2026
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: AppWorld agent tasks; FiNER and Formula finance tasks; DDXPlus medical diagnosis
+  configuration_and_budget: DeepSeek-V3.1 as generator, reflector, and curator; offline and online adaptation
+  metric_and_denominator: AppWorld average of task and scenario goal completion; accuracy on the finance and medical test sets
+  applicability_limits: >-
+    The authors' own benchmarks and model; the gains shrank with a weaker model and without labels,
+    as the record ace-limits-and-costs describes.
+  course_locations:
+    - file: 02_Prompt_Engineering/05_Context_Engineering.md
+      heading: Self-Directed Context Engineering
+      reads: "ACE raised the AppWorld average from 42.4 to 59.4 when adapted offline with ground-truth labels and to 57.2 without them, against 46.4 for GEPA"
+    - file: 02_Prompt_Engineering/05_Context_Engineering.md
+      heading: Self-Directed Context Engineering
+      reads: "On two finance benchmarks the average rose from 69.1 to 81.9, against 72.5 for GEPA and 70.9 for MIPROv2, and on DDXPlus, a medical diagnosis benchmark, from 75.2 to 90.2"
+    - file: 02_Prompt_Engineering/05_Context_Engineering.md
+      heading: Self-Directed Context Engineering
+      reads: "Without incremental updates, the gain on AppWorld's normal test split fell from 17.0 to 3.6 points"
+  status: verified
+  superseded_by: []
+
+- claim_id: ace-limits-and-costs
+  claim: >-
+    In the ACE paper, injecting harmful reflections at every iteration lowered FiNER accuracy to
+    66.7, below the 70.7 of the base model; with Llama-3.3-70B-Instruct, FiNER gains were 2.4
+    points with labels and 1.7 without, while GEPA fell by 3.09 points; adaptation cost fell against
+    GEPA on AppWorld, with latency from 53,898 to 9,517 seconds and rollouts from 1,434 to 357, while
+    at evaluation ACE used 366,395 input tokens per query against 168,504 for GEPA, with 91.8% of its
+    input tokens served from the prompt cache; and the authors noted that tasks such as HotPotQA
+    benefit more from concise, high-level instructions.
+  source: >-
+    Zhang, Hu et al., "Agentic Context Engineering: Evolving Contexts for Self-Improving Language
+    Models", ICLR 2026, arXiv 2510.04618 v3, March 29, 2026, appendices
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: FiNER and AppWorld, as in the main results
+  configuration_and_budget: Reflector-corruption and model-swap ablations; cost measured for offline AppWorld adaptation and for evaluation
+  metric_and_denominator: Accuracy; adaptation latency and rollouts; input tokens per query at evaluation
+  applicability_limits: >-
+    Cost figures depend on the provider's caching and pricing; the lower cost the paper claims is
+    the cost of adaptation.
+  course_locations:
+    - file: 02_Prompt_Engineering/05_Context_Engineering.md
+      heading: Self-Directed Context Engineering
+      reads: "With a 70-billion-parameter Llama model the FiNER gains shrank to 2.4 points with labels and 1.7 without"
+    - file: 02_Prompt_Engineering/05_Context_Engineering.md
+      heading: Self-Directed Context Engineering
+      reads: "ACE read 366,395 input tokens per query against 168,504 for GEPA, with 91.8% of them served from the prompt cache"
+  status: verified
+  superseded_by: []
+
+- claim_id: evocowork-ace-transfer
+  claim: >-
+    In a 240-task benchmark of office work, methods learned from tasks of single file types and were
+    tested on unseen single-type tasks and on cross-office workflows; starting from the same harness
+    and model, ACE gained 4.90 points in-domain and 0.03 on cross-office tasks, and AHE gained 2.64
+    and lost 1.72, so gains on the file types used for feedback did not reliably carry over to
+    workflows across files.
+  source: >-
+    Liu, Chen, Han, Pan, Su, Pan, Hu, Ting, Zhang, "EvoCowork: A Benchmark for Real-World Office
+    Tasks", arXiv 2610.14828, October 10, 2026
+  evidence_type: benchmark result; preprint, independent of the ACE authors
+  evaluated_population: 240 office tasks across presentations, documents, spreadsheets, and cross-office workflows
+  configuration_and_budget: The same harness and model for each method, with recorded budgets
+  metric_and_denominator: Task score in points, in-domain and on cross-office workflows
+  applicability_limits: >-
+    One benchmark and one model; the abstract does not say whether compute was equalized across
+    methods.
+  course_locations:
+    - file: 02_Prompt_Engineering/05_Context_Engineering.md
+      heading: Self-Directed Context Engineering
+      reads: "found ACE's in-domain gain of 4.90 points shrink to 0.03 on cross-office workflows it had not learned from"
+    - file: 02_Prompt_Engineering/04_Prompt_Optimization.md
+      heading: An Optimization Protocol
+      reads: "gained 4.90 points on tasks of the file types it learned from and 0.03 on cross-office workflows"
+  status: verified
+  superseded_by: []
+
+- claim_id: gepa-reflective-prompt-evolution
+  claim: >-
+    GEPA reflected on execution traces and textual feedback to propose instruction updates for one
+    module at a time and kept a Pareto frontier of candidates. Across six benchmarks with Qwen3 8B
+    and GPT-4.1 Mini it outperformed GRPO by 6% on average and by up to 20% with up to 35x fewer
+    rollouts, outperformed MIPROv2 by over 10%, and produced prompts up to 9.2x shorter than
+    MIPROv2's; most of its rollouts went to validation, and GEPA+Merge scored 28.23 on IFBench with
+    Qwen3 8B against 38.61 for GEPA and 36.90 for the baseline.
+  source: >-
+    Agrawal, Tan, Soylu, Ziems, Khare, Opsahl-Ong, Singhvi, Shandilya, Ryan, Jiang, Potts, Sen,
+    Dimakis, Stoica, Klein, Zaharia, Khattab, "GEPA: Reflective Prompt Evolution Can Outperform
+    Reinforcement Learning", ICLR 2026 (oral), arXiv 2507.19457 v2, February 14, 2026
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: HotpotQA, IFBench, HoVer, PUPA, AIME-2025, and LiveBench-Math
+  configuration_and_budget: Qwen3 8B and GPT-4.1 Mini; rollout budgets matched to GRPO runs; Merge hyperparameters fixed across models
+  metric_and_denominator: Task score per benchmark; rollouts used; prompt length
+  applicability_limits: >-
+    Gains in the paper's settings; the body reports up to 19% over GRPO where the abstract says 20%,
+    and the results do not show prompt search replacing reinforcement learning or fine-tuning in
+    general.
+  course_locations:
+    - file: 02_Prompt_Engineering/04_Prompt_Optimization.md
+      heading: "DSPy: Programmatic Prompt Optimization"
+      reads: "GEPA beat GRPO, a reinforcement learning method that updates the weights, by 6% on average and by up to 20% with up to 35x fewer rollouts, beat MIPROv2 by over 10%, and produced prompts up to 9.2x shorter than MIPROv2's"
+    - file: 02_Prompt_Engineering/04_Prompt_Optimization.md
+      heading: "DSPy: Programmatic Prompt Optimization"
+      reads: "a variant that merges candidates scored 28.23 on IFBench with the 8B model against 38.61 for plain GEPA"
+  status: verified
+  superseded_by: []
+
+- claim_id: dspy-gepa-feedback-metric
+  claim: >-
+    DSPy's documentation stated that during optimization GEPA calls the metric with the name of the
+    predictor being optimized and the sub-trace of that predictor's execution, that the metric can
+    return a score with textual feedback, and that without feedback GEPA uses a plain text stating
+    the trajectory's score.
+  source: >-
+    DSPy documentation, GEPA optimizer API and "GEPA in depth", read through Context7 on November
+    24, 2026
+  evidence_type: official documentation
+  evaluated_population: Not applicable; documented framework behavior
+  configuration_and_budget: Documentation read on November 24, 2026
+  metric_and_denominator: Not applicable
+  applicability_limits: One framework's documented interface, which can change between releases.
+  course_locations:
+    - file: 02_Prompt_Engineering/04_Prompt_Optimization.md
+      heading: "DSPy: Programmatic Prompt Optimization"
+      reads: "the GEPA optimizer calls the metric with the name and the sub-trace of the predictor it is revising and reads a score with feedback text"
+  status: verified
+  superseded_by: []
+
+- claim_id: reasoningbank-strategy-memory
+  claim: >-
+    ReasoningBank distilled reusable reasoning strategies from an agent's successes and failures,
+    labeled by the agent's own judgment, and reported up to 20% relative improvement in
+    effectiveness and up to 16% fewer interaction steps; on WebArena, success rose by 8.3, 7.2, and
+    4.6 points over no memory across three backbone models, and on SWE-bench Verified the resolve
+    rate rose from 34.2 to 38.8 and from 54.0 to 57.4 while average steps fell from 30.3 to 27.5 and
+    from 21.1 to 19.8.
+  source: >-
+    Ouyang et al. (17 authors), "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory",
+    ICLR 2026, arXiv 2509.25140 v2, March 16, 2026
+  evidence_type: benchmark result; peer-reviewed
+  evaluated_population: WebArena, Mind2Web, and SWE-bench Verified
+  configuration_and_budget: Three backbone models on WebArena, two on SWE-bench Verified; memories labeled by self-judgment
+  metric_and_denominator: Success rate or resolve rate; average interaction steps
+  applicability_limits: >-
+    Labels come from the agent judging itself, so a wrong judgment can store a wrong strategy;
+    results on the authors' benchmarks.
+  course_locations:
+    - file: 03_AI_Agents_Core/05_Memory_Systems.md
+      heading: Four Kinds of Write, Four Permissions
+      reads: "raised WebArena success by 4.6 to 8.3 points over the same agent without memory across three models, with up to 16% fewer interaction steps"
+  status: verified
+  superseded_by: []
+
+- claim_id: longmemeval-v2-agent-memory
+  claim: >-
+    LongMemEval-V2 posed 451 manually curated questions on web-based tools, each with up to 500
+    history trajectories totaling up to 115M tokens, across five abilities; AgentRunbook-C, which
+    stored trajectories as files and used a coding agent in a sandbox, averaged 72.5% against 48.5%
+    for the strongest RAG baseline and 69.3% for an off-the-shelf coding agent, at about 108 to 140
+    seconds per query against about 26 to 27 for AgentRunbook-R; without the trajectories, the best
+    of seven models answered 14.1%.
+  source: >-
+    Wu, Ji, Kawatkar, Kwan, Gu, Peng, Chang, "LongMemEval-V2: Evaluating Long-Term Agent Memory
+    Toward Experienced Colleagues", arXiv 2605.12493 v1, May 12, 2026, work in progress
+  evidence_type: benchmark result; preprint
+  evaluated_population: 451 questions over web-based tools, with up to 500 trajectories each
+  configuration_and_budget: Memory systems return compact evidence for a downstream answer model
+  metric_and_denominator: Average accuracy; latency per query; closed-book accuracy on non-abstention questions
+  applicability_limits: >-
+    A single preprint marked work in progress, by the authors of the original LongMemEval; web
+    environments only.
+  course_locations:
+    - file: 03_AI_Agents_Core/05_Memory_Systems.md
+      heading: Evaluating Memory as Behavior Over Time
+      reads: "asked 451 questions about web environments over up to 500 past trajectories"
+    - file: 03_AI_Agents_Core/05_Memory_Systems.md
+      heading: Evaluating Memory as Behavior Over Time
+      reads: "Memory kept as files and searched by a coding agent in a sandbox answered 72.5% correctly against 48.5% for the strongest retrieval baseline, at about 108 to 140 seconds per question against 26 to 27 for the authors' retrieval method, and the best of seven models given only the question answered 14.1%"
+  status: verified
+  superseded_by: []
+
+- claim_id: memdelta-embedding-confound
+  claim: >-
+    MemDelta varied one component at a time on LongMemEval-S, with 500 questions, and found that
+    swapping only the embedding model within an identical pipeline shifted accuracy by 6.2
+    percentage points (p = 0.004); Mem0 beat a MiniLM-based RAG pipeline by 11 points and lost to a
+    cloud-embedding RAG pipeline by 1.2 points.
+  source: >-
+    Wang, "MemDelta: Controlled Baselines and Hidden Confounds in Agent Memory Evaluation", arXiv
+    2606.29914 v1, June 29, 2026
+  evidence_type: controlled comparison; preprint, single author
+  evaluated_population: LongMemEval-S, 500 questions; three model families
+  configuration_and_budget: One component varied at a time within an otherwise identical pipeline
+  metric_and_denominator: Accuracy on LongMemEval-S
+  applicability_limits: One author and one benchmark of chat memory.
+  course_locations:
+    - file: 03_AI_Agents_Core/05_Memory_Systems.md
+      heading: Evaluating Memory as Behavior Over Time
+      reads: "Swapping only the embedding model in an otherwise identical pipeline moved LongMemEval-S accuracy by 6.2 points"
+    - file: 03_AI_Agents_Core/05_Memory_Systems.md
+      heading: Key Takeaways
+      reads: "swapping only an embedding model moved one benchmark by 6.2 points"
   status: verified
   superseded_by: []
 

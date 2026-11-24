@@ -248,7 +248,17 @@ DSPy uses **meta-prompting**: an LLM optimizes prompts for an LLM. The model rec
 
 **COPRO** optimizes instructions alone, by breadth-first search. In each round a prompt model proposes several candidate instructions for each step of the program, every candidate is scored with the metric on the training set, and the best attempts and their scores are fed back to propose the next round, for a fixed number of rounds. No critic model is involved: the metric does the judging.
 
+**GEPA (Genetic-Pareto)** runs the program on a small batch, collects the execution traces and the metric's textual feedback, and has a reflection model propose a revised instruction for one module at a time, keeping a revision only if it scores better on the batch. Candidates that are best on at least one training example stay on a Pareto frontier, and the next parent is sampled from them. Across six benchmarks and two models, GEPA beat GRPO, a reinforcement learning method that updates the weights, by 6% on average and by up to 20% with up to 35x fewer rollouts, beat MIPROv2 by over 10%, and produced prompts up to 9.2x shorter than MIPROv2's (Agrawal et al., "GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning", ICLR 2026, arXiv 2507.19457 v2). Most of its rollout budget went to validating candidates, and a variant that merges candidates scored 28.23 on IFBench with the 8B model against 38.61 for plain GEPA, under hyperparameters the authors had fixed across both models. In DSPy, the GEPA optimizer calls the metric with the name and the sub-trace of the predictor it is revising and reads a score with feedback text; a metric that returns only a number leaves it a sentence stating the score (DSPy documentation, read November 2026). The results hold in the paper's settings and do not show prompt search replacing reinforcement learning or fine-tuning in general.
+
 **When to use which optimizer:** DSPy's documentation frames the choice by the bottleneck, the budget, and the metric. If the examples are the weak point, demonstration optimizers such as BootstrapFewShot help, and they cost little. If the instruction wording is the weak point, instruction optimizers help: COPRO is the lightest, while MIPROv2 and GEPA search more widely and cost more in model calls. GEPA (Genetic-Pareto, arXiv 2507.19457) reads textual feedback returned by the metric, so it needs a metric that explains its scores; with a metric that returns only a number, COPRO or MIPROv2 can do better on the same budget. When prompting has plateaued and the model can be tuned, fine-tuning the weights is the next lever.
+
+## An Optimization Protocol
+
+An optimizer finds whatever the metric rewards on the data it sees, so the protocol around it decides whether the result can be trusted. Split the cases three ways before the first run: a development set the optimizer searches on, a validation set that chooses among candidates, and a test set nobody looks at until the end. Optimize one concrete component, such as evidence extraction or tool selection, with its typed contract and runtime limits held fixed, so a better score cannot come from a looser schema or a larger budget.
+
+Inspect where the failures moved as well as the average. A revised prompt can raise average extraction accuracy while worsening a rare category, raise cost, or grow sensitive to phrasing, and only a per-category comparison on the test set shows it. Record what was optimized and keep one change per evaluation: a prompt update, a change to a tool's description, a change to retrieval, and a new model are different interventions, and combining them before evaluating hides which one helped.
+
+Expect a gain to stop at the edge of the task family it was learned on. In an independent benchmark of office tasks, ACE, which adapts a whole playbook of instructions, gained 4.90 points on tasks of the file types it learned from and 0.03 on cross-office workflows (Liu et al., "EvoCowork", arXiv 2610.14828, October 2026; Module 02, Context Engineering describes ACE). An optimized prompt that wins on the development set and loses on a new task family does not ship for that family, whatever its development score, because the development score is what it was fitted to. Module 11, Evaluating Context Interventions covers the comparison design for changes of this kind.
 
 ---
 
@@ -384,7 +394,7 @@ No fixed order of methods fits every problem, so choose by the failure you obser
 
 5. **Monitoring and alerting** enable rapid detection and response to issues
 
-6. **DSPy shifts the paradigm**: from manual prompt writing to programmatic optimization
+6. **DSPy shifts the paradigm**: from manual prompt writing to programmatic optimization. GEPA's reflective search beat GRPO and MIPROv2 in its settings, and any optimizer needs a development set, a validation set, an untouched test set, one component changed at a time, and a check on new task families
 
 7. **Self-critique is a heuristic**: it can raise or lower accuracy and adds latency, and a sound external checker such as tests, a validator, or a solver beats it wherever one exists
 

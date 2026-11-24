@@ -227,7 +227,8 @@
 - Prompt versioning
 - Production monitoring
 - Automated optimization
-- DSPy: programmatic prompt optimization
+- DSPy: programmatic prompt optimization, with GEPA's results against GRPO and MIPROv2 and its limits
+- An optimization protocol: development, validation, and untouched test sets, one component at a time, failure shifts, and a gain that stopped at a new task family
 - Prompt compression
 - Self-critique as a heuristic, below a sound external checker
 - Prompt sensitivity and perturbation testing
@@ -244,7 +245,7 @@
   - Compress: compressing context (summarization, fact extraction, sliding windows, hierarchical compression)
   - Isolate: separating streams (multi-agent delegation)
 - A Four-Level Context Hierarchy (system prompt, retrieved context, conversation, agent memory)
-- Self-Directed Context Engineering (Letta, Claude Code compaction, Agent Teams)
+- Self-Directed Context Engineering (Letta, Claude Code compaction, Agent Teams), evolving playbooks (ACE's results and limits, brevity bias and context collapse), skills learned from experience, and the write-path rule
 - Token Budget Management (just-in-time tool loading by a selector or by tool search)
 - Production Context Patterns (header dedup, dynamic tool loading, compaction, semantic caching, progressive disclosure)
 - Token-Optimized Output Formats (TOON: roughly 40% fewer tokens than formatted JSON on its own benchmark)
@@ -355,6 +356,9 @@
 - **Letta, Mem0, Zep, and Other Memory Designs**: Letta (LLM-as-OS, three-tier memory, agent editability), Mem0 (auto-fact extraction middleware), Zep and LongMemEval, Amazon Bedrock episodic memory, hybrid stores, offline consolidation
 - **Choosing memory by requirements**: scope, structure, write authority, retrieval need, privacy, consistency, and the measured failure, with a relational store often the right answer
 - **Summaries are a write path**: agents left instructions to successors in compaction summaries; three design rules for memory
+- **Four kinds of write, four permissions**: task facts, preferences, inferred strategies, and policies; candidates apart from approved guidance; ReasoningBank; a tested review that narrows an overbroad lesson
+- **Evaluating memory as behavior over time**: LongMemEval-V2, an embedding swap that moved accuracy, a project's own memory suite, four design rules, and harmful recall
+- Design exercise: memory across sessions
 
 ### 03.6 [Computer Use Agents](03_AI_Agents_Core/06_Computer_Use_Agents.md)
 - When the agent goes beyond text
@@ -955,9 +959,11 @@
 - When fine-tuning is justified
 - When fine-tuning is not appropriate
 - Choosing an intervention from the observed failure, and the targets an adaptation can change
+- The adaptation-target map in practice: one diagnosis per target, from symptom to change and check
 - Data requirements for fine-tuning
 - Cost and resources
 - Risks and limitations
+- Design exercise: one failure class, several interventions, after repairing a leaky baseline
 
 ### 10.2 [Data Preparation](10_Fine_Tuning/02_Data_Preparation.md)
 - The importance of data quality

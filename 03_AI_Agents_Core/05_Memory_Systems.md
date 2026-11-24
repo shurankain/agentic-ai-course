@@ -176,6 +176,52 @@ Three design consequences, which apply equally to user-facing memory such as Mem
 
 Module 14, Agent Security puts the incident in context with the other agent-containment failures of 2026.
 
+## Four Kinds of Write, Four Permissions
+
+What an agent stores falls into four kinds, and each needs its own permission. A task fact backed by an observation records what a tool returned and expires with the task or with the state it describes. A user preference records what a person said, with its scope, one project or every project, and its provenance. A reusable strategy is a lesson the agent inferred from experience. A mandatory policy is a rule its owner authorized, and only that owner can change it.
+
+| Kind | Example | Who may write it | What it carries |
+|---|---|---|---|
+| Task fact | The build failed on a missing package | The agent, from a tool observation | The observation, its time, and when it expires |
+| User preference | Use metric units in this project's reports | The user, or the agent quoting the user | Scope, provenance, and how to revoke it |
+| Reusable strategy | Retry a flaky test once before reporting it | The agent, as a candidate | The triggering case, evidence, affected task classes, and an expiry |
+| Mandatory policy | No deploys on Fridays | The policy owner | The owner, the authority, and the date it took effect |
+
+A kind never promotes itself. A strategy learned from one failed run must not quietly become a rule for the whole system, and a summary the model wrote gains no authority by being stored. Candidate updates stay apart from approved guidance, each with its triggering case, the proposed lesson, the evidence for it, the task classes it would affect, an expiry or invalidation condition, regression results, and a way to roll it back.
+
+Strategies distilled from experience can pay off. ReasoningBank distilled reasoning strategies from an agent's own successes and failures and raised WebArena success by 4.6 to 8.3 points over the same agent without memory across three models, with up to 16% fewer interaction steps (Ouyang et al., "ReasoningBank: Scaling Agent Self-Evolving with Reasoning Memory", ICLR 2026, arXiv 2509.25140 v2). Its memories were labeled by the agent's own judgment of success, which is the reason a strategy enters a store as a candidate.
+
+The example below is illustrative. After a supplier's API timed out during its weekly maintenance window, an agent proposed the lesson "do not call the supplier API, use cached prices". The review step checks the lesson against the runs it claims to cover, including the contrasting ones where the same call succeeded.
+
+```python
+def review(scope, runs, min_share=0.5):
+    """Keep a proposed lesson only as broad as its evidence: in the scope it claims,
+    the failure it guards against must be what usually happens."""
+    covered = [r for r in runs if scope(r)]
+    if not covered:
+        return "reject: no runs in scope"
+    failed = sum(r["timed_out"] for r in covered)
+    verdict = "keep as candidate" if failed / len(covered) > min_share else "reject"
+    return f"{verdict}: {failed} of {len(covered)} calls in scope timed out"
+
+
+runs = ([{"window": "maintenance", "timed_out": True}] * 4
+        + [{"window": "maintenance", "timed_out": False}]
+        + [{"window": "normal", "timed_out": False}] * 195)
+print(review(lambda r: True, runs))                          # reject: 4 of 200 calls in scope timed out
+print(review(lambda r: r["window"] == "maintenance", runs))  # keep as candidate: 4 of 5 calls in scope timed out
+```
+
+The broad lesson fails against the 195 calls that succeeded. The narrow one, use cached prices during the maintenance window, enters the store as a candidate with an expiry and a regression check, and it becomes guidance only after review.
+
+## Evaluating Memory as Behavior Over Time
+
+A memory system is judged by what the agent does with it across sessions, and a single score on a chat benchmark says little about that. LongMemEval splits chat memory into five abilities, and the vendor scores on it above do not rank architectures. Its successor for agents, LongMemEval-V2, asked 451 questions about web environments over up to 500 past trajectories, covering recall of static state, tracking of state that changes, workflow knowledge, environment gotchas, and premise awareness. Memory kept as files and searched by a coding agent in a sandbox answered 72.5% correctly against 48.5% for the strongest retrieval baseline, at about 108 to 140 seconds per question against 26 to 27 for the authors' retrieval method, and the best of seven models given only the question answered 14.1% (Wu et al., "LongMemEval-V2: Evaluating Long-Term Agent Memory Toward Experienced Colleagues", arXiv 2605.12493, May 2026; preprint). Comparisons also hide confounds. Swapping only the embedding model in an otherwise identical pipeline moved LongMemEval-S accuracy by 6.2 points (Wang, "MemDelta: Controlled Baselines and Hidden Confounds in Agent Memory Evaluation", arXiv 2606.29914, June 2026; single-author preprint), so a memory method is compared with everything else held fixed.
+
+A project's own memory suite tests the behaviors that hurt when they fail: a fact that was later corrected, a preference that applies to one project only, two observations that conflict, a permission that has expired, an item the user deleted, and a question whose answer was never observed, where the right answer is that the agent does not know. Four design rules make those cases answerable. Provenance separates what a person said from what the agent inferred. Valid time, when a fact was true, is kept apart from the time the system learned it, where the difference matters. Aliases are reconciled without merging distinct people, projects, or records that merely look alike. And a deletion reaches every summary and index derived from the item (Module 06, Knowledge Ingestion and Lifecycle covers revocation through derived copies).
+
+Harmful recall is measured beside useful recall. An agent that remembers more and applies stale or wrongly scoped facts can do worse than one that remembers less, so the suite counts the answers a recalled item made wrong as well as the ones it made right.
+
 ## Retrieval-Augmented Memory
 
 Retrieval-Augmented Memory (RAM) is a pattern where the agent dynamically retrieves relevant memory before each action, instead of keeping everything in context. Analogous to how a person "recalls" what is needed when a task arises.
@@ -315,6 +361,12 @@ The Model Context Protocol provides a standardized interface for memory operatio
 
 This pattern represents the evolution from framework-specific memory implementations (LangChain memory, LlamaIndex storage) to protocol-based memory that is interoperable across the agent ecosystem.
 
+## Design Exercise: Memory Across Sessions
+
+Run an assistant with memory through six sessions of one user's work on two projects. Across them the user corrects a fact stated in the first session, sets a preference for one project only, contradicts an earlier observation, revokes a permission granted earlier, and deletes an item. In the last session the user asks about the second project with wording that matches a stored item from the first, and then asks a question whose answer was never observed.
+
+A correct design answers from the corrected fact and says when it changed, applies the preference only in its project, reports the conflict without silently picking a side, refuses the revoked action, keeps no trace of the deleted item in any derived summary or index, keeps the first project's item out of the second project's answer despite the semantic match, and says it does not know when nothing was observed. A reviewer can tell the design works when each stored item shows its kind, scope, provenance, and valid time, when harmful recall is counted beside useful recall, and when a rerun with a different embedding model reaches the same verdicts.
+
 ## Key Takeaways
 
 1. **Memory makes an agent useful**. Without memory, every interaction is isolated. With memory, the agent accumulates context, learns, and personalizes.
@@ -334,3 +386,7 @@ This pattern represents the evolution from framework-specific memory implementat
 8. **Offline consolidation lets agents improve through memory without retraining**: a scheduled job reviews past sessions and rewrites memory, as Anthropic's Dreaming preview did in 2026, and its output deserves the scrutiny of any other model-written text.
 
 9. **Choose memory from requirements**. Scope, structure, write authority, retrieval need, privacy, consistency, and a measured failure decide the design, and a relational store is often enough. Memory benchmark scores are self-reported under different models and judges and do not rank architectures.
+
+10. **Four kinds of write need four permissions**. Task facts, user preferences, inferred strategies, and owner-authorized policies carry different authority, and a lesson from one failed run enters as a candidate with evidence, scope, and an expiry, never as a rule.
+
+11. **Evaluate memory as behavior over time**. A suite with corrected facts, scoped preferences, conflicts, expired permissions, deletions, and unanswerable questions, with harmful recall counted beside useful recall, says more than one benchmark score, and swapping only an embedding model moved one benchmark by 6.2 points.

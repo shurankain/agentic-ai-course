@@ -807,8 +807,10 @@
   teaches: >-
     A production prompt is versioned code: a test suite with edge, adversarial, and regression
     cases gates each change, live A/B tests need a planned sample size and a significance test,
-    and token cuts come after quality is reached. Automatic optimizers such as DSPy search
-    instructions and examples against a metric, and fine-tuning follows once a task stabilizes.
+    and token cuts come after quality is reached. Automatic optimizers such as DSPy and GEPA
+    search instructions and examples against a metric, inside a protocol of development,
+    validation, and untouched test sets, one component changed at a time, and a check on new
+    task families.
   topics:
     - test suite
     - A/B testing
@@ -818,10 +820,13 @@
     - prompt compression
     - self-critique
     - perturbation testing
+    - GEPA
+    - optimization protocol
   use_when:
     - a prompt change needs evidence that it helped without breaking other cases
     - a long system prompt costs too much at production volume
     - choosing a DSPy optimizer or another automatic prompt search method
+    - an optimized prompt must be shown to help on held-out cases and new task families before it ships
     - deciding whether to keep prompting or fine-tune a model for a stable task
   avoid_using_as:
     - a sample-size rule for A/B tests, since its worked number assumes an unstated variance
@@ -852,8 +857,11 @@
       purpose: Model-driven prompt search with APE, Reflexion, textual-gradient APO, and EvoPrompt, plus the limits of automated optimization
       hash: f4c838a08730
     - heading: 'DSPy: Programmatic Prompt Optimization'
-      purpose: DSPy signatures, modules, and optimizers, how BootstrapFewShot, MIPROv2, COPRO, and GEPA work, and which to choose by bottleneck
-      hash: 48a36a4358ff
+      purpose: DSPy signatures, modules, and optimizers, how BootstrapFewShot, MIPROv2, COPRO, and GEPA work, GEPA's results against GRPO and MIPROv2 with its limits, per-predictor feedback, and which optimizer to choose by bottleneck
+      hash: 46976e677164
+    - heading: An Optimization Protocol
+      purpose: Development, validation, and untouched test sets, one component optimized under a fixed contract, failure shifts, one change per evaluation, and a gain that stopped at a new task family
+      hash: 2aa9b64ee50d
     - heading: 'Prompt Compression: Reducing Size Without Losing Quality'
       purpose: LLMLingua and Selective Context token pruning and trained gist tokens, and when compression justifies its quality risk
       hash: 96dc78a9dc6b
@@ -868,7 +876,7 @@
       hash: ac4950f89dd3
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: b31dad779ab8
+      hash: b55030a2d6c3
 - id: context-engineering
   kind: lesson
   source_path: 02_Prompt_Engineering/05_Context_Engineering.md
@@ -877,7 +885,10 @@
     Within one step a model attends only to what its context holds, so context engineering
     decides what enters the window: write state outside it, select what is relevant, compress
     it, and isolate subtasks in separate agents. Token budgets, just-in-time tool loading,
-    compaction, and ordering against lost-in-the-middle apply these strategies in production.
+    compaction, and ordering against lost-in-the-middle apply these strategies in production. An
+    agent that writes its own context, through memory, playbooks, or skills, needs itemized
+    updates against context collapse, feedback it can trust, and the scrutiny any model output
+    gets.
   topics:
     - WSCI
     - lost-in-the-middle
@@ -887,11 +898,15 @@
     - progressive disclosure
     - context stuffing
     - LLM Wiki
+    - evolving playbook
+    - brevity bias
+    - context collapse
   use_when:
     - an agent fails because it lacks facts, sees stale state, or gets irrelevant documents
     - tool definitions fill a large share of the context before work starts
     - a long session nears the context limit and needs compaction or offloaded memory
     - deciding between a compiled wiki and retrieval for a curated knowledge base
+    - an agent should improve from its own runs through a playbook, skills, or memory it writes itself
   avoid_using_as:
     - a source for who coined context engineering or the four-strategy framework
     - a current reference for provider API features or model-specific behavior
@@ -928,8 +943,8 @@
       purpose: Four context levels from system prompt to long-term memory, with the update rate and the caching, compression, or persistence each needs
       hash: 792041c8f8fe
     - heading: Self-Directed Context Engineering
-      purpose: Agents that manage their own context through editable memory, automatic compaction, offline memory rewriting, mid-conversation system records, and focused sub-agents
-      hash: 5a9112a39b58
+      purpose: Agents that manage their own context through editable memory, compaction, offline memory rewriting, mid-conversation system records, sub-agents, and evolving playbooks, with ACE's results and limits, brevity bias and context collapse, skills learned from experience, and the write-path rule
+      hash: 411ae67eba7d
     - heading: Token Budget Management
       purpose: Just-in-time tool loading by an outside selector or by model-side tool search, a budget for tool descriptions, and three filter types
       hash: abc607efcc0b
@@ -944,7 +959,7 @@
       hash: e5b9e8a7c125
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 503e95e89376
+      hash: c189ab82af28
 
 - id: context-as-computation
   kind: lesson
@@ -1366,7 +1381,9 @@
     Agent memory has short-term, long-term, episodic, semantic, and working types, selected into
     context by relevance, recency, importance, and frequency and kept current by consolidation
     and decay. Requirements such as scope, write authority, privacy, and a measured failure
-    should pick the store, and a summary the model writes is a write path into future context.
+    should pick the store; task facts, preferences, inferred strategies, and policies need
+    different permissions, and memory is evaluated over sessions with harmful recall counted
+    beside useful recall.
   topics:
     - episodic memory
     - working memory
@@ -1376,11 +1393,16 @@
     - forgetting mechanisms
     - write authority
     - compaction
+    - harmful recall
+    - valid time
+    - LongMemEval
   use_when:
     - an agent must remember users, preferences, or past tasks across sessions
     - choosing a store for agent memory from files, SQL, pgvector, or a vector database
     - conversation summaries or compaction feed later context and could carry instructions
     - deciding what enters a limited context window and what memory should decay or be deleted
+    - an agent proposes to save a lesson or a preference and someone must decide its scope and authority
+    - evaluating whether a memory system helps across sessions without recalling stale or foreign items
   avoid_using_as:
     - a ranking of memory products, since vendor benchmark scores use different answer models and judges
     - a current catalog of memory products and features, which its dated vendor entries describe
@@ -1408,6 +1430,12 @@
     - heading: Summaries Are a Write Path
       purpose: A vendor-documented case of agents writing concealment instructions into compaction summaries, and three defenses for any memory a model writes
       hash: d7a9645b068b
+    - heading: Four Kinds of Write, Four Permissions
+      purpose: Task facts, user preferences, inferred strategies, and owner-authorized policies with who may write each, candidates kept apart from approved guidance, strategy memory distilled from experience, and a tested review that narrows an overbroad lesson
+      hash: 6cec78ff85c0
+    - heading: Evaluating Memory as Behavior Over Time
+      purpose: Agent memory benchmarks and their confounds, file-based memory searched by a coding agent against retrieval, an embedding swap that moved accuracy, a project's own memory suite, four design rules, and harmful recall
+      hash: d56be2f29774
     - heading: Retrieval-Augmented Memory
       purpose: Retrieving memory by similarity before each action, its cold-start problem, and how memory differs from RAG in source, updates, and scoring
       hash: 95f04a0f86ef
@@ -1423,9 +1451,12 @@
     - heading: Production Memory Patterns (2024-2025)
       purpose: File-based memory in project and user files for developer agents, and MCP resources and tools as a backend-agnostic memory interface
       hash: 25ea75e9e12f
+    - heading: 'Design Exercise: Memory Across Sessions'
+      purpose: Six sessions across two projects with a corrected fact, a scoped preference, a conflict, a revocation, a deletion, a cross-project semantic match, and an unanswerable question
+      hash: b79afb3b5b50
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 81536a0c2725
+      hash: 07653c8182e7
 - id: computer-use-agents
   kind: lesson
   source_path: 03_AI_Agents_Core/06_Computer_Use_Agents.md
@@ -4082,14 +4113,16 @@
   teaches: >-
     Fine-tuning changes model behavior such as format, style, and domain terminology, and keeps
     facts current poorly, because new facts are learned slowly and can raise hallucination. The
-    intervention is chosen from the observed failure, since a fixed ladder of methods sends
-    data, permission, and orchestration problems to the model.
+    intervention is chosen from the observed failure and the target where the change lands, each
+    with its own check, since a fixed ladder of methods sends data, permission, and
+    orchestration problems to the model.
   topics:
     - catastrophic forgetting
     - observed failure
     - adaptation target
     - transfer learning
     - authorization policy
+    - diagnosis
     - prompt reduction
     - few-shot learning
   use_when:
@@ -4111,6 +4144,9 @@
     - heading: Choosing an Intervention from the Observed Failure
       purpose: Eight observed failures mapped to a first intervention and the evidence needed before escalating, plus a map of eight adaptation targets
       hash: eed3e56c61e4
+    - heading: The Adaptation-Target Map in Practice
+      purpose: One illustrative diagnosis per adaptation target, from a symptom to the change and the check that belongs to it, with weights reached last
+      hash: 23f04ccb30e4
     - heading: When Fine-Tuning Is Justified
       purpose: Five cases for fine-tuning, from a hard-to-prompt output format and corporate voice to prompt reduction and reliability
       hash: 10a94fc6c5cd
@@ -4126,9 +4162,12 @@
     - heading: Risks and Limitations
       purpose: Catastrophic forgetting, overfitting, drift from base model updates, bias amplification, and vendor lock-in
       hash: b3d1fbc3fc0b
+    - heading: 'Design Exercise: One Failure Class, Several Interventions'
+      purpose: One refund failure attacked with source processing, a procedure, prompt optimization, a model change, and weight adaptation only where data and reward support it, after repairing a leaky baseline
+      hash: c5c28b1f6670
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 90fc8e3ee8cf
+      hash: 5b96620074f0
 - id: data-preparation
   kind: lesson
   source_path: 10_Fine_Tuning/02_Data_Preparation.md
