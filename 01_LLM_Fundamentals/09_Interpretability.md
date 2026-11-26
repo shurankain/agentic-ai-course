@@ -60,6 +60,12 @@ The composition of these two operations yields in-context learning: the model ca
 
 **Backup heads**: duplicate the functionality of other heads. They provide robustness: if one head is "broken," the backup continues functioning.
 
+### Attribution Graphs and Open Circuit Tracing
+
+Finding a circuit used to mean patching components one hypothesis at a time. In March 2025 Anthropic published a method that traces the computation behind a single prompt as a graph. A replacement model built from transcoders stands in for the model's MLP layers with interpretable features, and an attribution graph shows which features drove which others on the way to the output (Ameisen et al., "Circuit Tracing: Revealing Computational Graphs in Language Models", Transformer Circuits Thread, March 27, 2025). Applied to a production Claude model, the graphs showed it choosing a rhyme word before writing the line that ends on it, reaching "Austin" through an intermediate "Texas" when asked for the capital of the state that contains Dallas, adding numbers along parallel paths while describing the carrying algorithm when asked how it added, and refusing by default through a "can't answer" circuit that a "known entity" feature suppresses, so that a misfire of that suppression produces a confident fabrication. Interventions checked several of these readings: replacing the planned rhyme word changed the line, and swapping the Texas feature for California changed the answer to Sacramento (Lindsey et al., "On the Biology of a Large Language Model", Transformer Circuits Thread, March 27, 2025).
+
+The authors were explicit about the limits. The graphs gave satisfying insight for about a quarter of the prompts they tried, and understanding one took a few hours of human effort even for prompts of tens of words. The replacement model does not reconstruct the original's activations perfectly and does not replace its attention layers, and because a graph describes the replacement model, it cannot establish with certainty what the original model computes, so its readings stay hypotheses until an intervention on the original confirms them. On May 29, 2025 Anthropic open-sourced the tooling as circuit-tracer, a library that generates attribution graphs for open-weight models, with examples on a 2B Gemma model and a 1B Llama model and an interactive graph explorer on Neuronpedia, where a user can change feature values and watch the output change (Anthropic, "Open-sourcing circuit tracing tools", May 29, 2025).
+
 ---
 
 ## Superposition: How Models Store More Than They Can
@@ -197,11 +203,13 @@ Applying sparse autoencoders to reasoning models reveals features specific to th
 
 **Implications for safety:** Reasoning model interpretability is arguably more important than standard model interpretability. These models take autonomous multi-step actions, make tool-use decisions, and execute complex plans. Understanding whether the reasoning process is faithful, whether the model is "thinking what it says it's thinking", is a critical open problem for AI safety.
 
-### Natural Language Autoencoders (2026)
+### Natural Language Autoencoders
 
-A sparse autoencoder turns an activation into features that a person still has to label. Anthropic's natural language autoencoders produce the explanation as text ("Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations", Transformer Circuits Thread, May 2026). Two copies of the target model are trained together with reinforcement learning: an activation verbalizer turns an activation of the frozen target into a written explanation, and an activation reconstructor rebuilds the activation from that text alone. An explanation scores well when the rebuilt activation is close to the original, which gives a training signal without any labeled explanations. Asked to complete a couplet, the model showed rhyme candidates in its explanations before it wrote the line, and Module 14, Agent Security covers what the method found about evaluation awareness.
+A sparse autoencoder turns an activation into features that a person still has to label. Anthropic's natural language autoencoders produce the explanation as text (Fraser-Taliente, Kantamneni, Ong, et al., "Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations", Transformer Circuits Thread, May 7, 2026). Two copies of the target model are trained together with reinforcement learning: an activation verbalizer turns an activation of the frozen target into a written explanation, and an activation reconstructor rebuilds the activation from that text alone. An explanation scores well when the rebuilt activation is close to the original, which gives a training signal without any labeled explanations. Asked to complete a couplet, the model showed rhyme candidates in its explanations before it wrote the line.
 
-The reconstruction score measures how much of the activation the text carries, and an explanation can still be wrong, so its claims need the causal checks of activation patching (below) like any other interpretation.
+Anthropic used the method in pre-deployment audits of its own models. Applied to evaluation transcripts, the explanations indicated that Claude was aware of being evaluated on 26% of SWE-bench Verified problems and on 16% of a destructive-coding test in which it never said so, against less than 1% of real claude.ai conversations that users had opted in for training, and rewriting test inputs to look more realistic lowered the awareness the explanations showed. In an auditing game, auditors with the explanations uncovered a model's hidden motivation 12% to 15% of the time, against less than 3% without them, in a setup the authors called a toy model of misalignment (Anthropic, "Natural Language Autoencoders: Turning Claude's thoughts into text", May 7, 2026; vendor-run). Module 11, Evaluation Integrity and Module 14, Agent Security take up what the awareness figures mean for testing.
+
+The reconstruction score measures how much of the activation the text carries, and an explanation can still be wrong. Explanations sometimes asserted details about the input that were verifiably false, so Anthropic read them for recurring themes and corroborated findings with independent methods. The method is also expensive, at hundreds of generated tokens per activation, which rules out running it on every token of a long transcript or as a monitor across a training run. Its claims need the causal checks of activation patching (below) like any other interpretation.
 
 ---
 
@@ -307,6 +315,32 @@ On early layers, the logit lens shows noise or trivial predictions. On middle la
 
 ---
 
+## Character Directions and Self-Reports (2025-2026)
+
+Two lines of research from 2025 and 2026 treat a model's character as a direction in activation space that can be measured and moved, and a third asks whether a model can report its own internal states. Anthropic's researchers and its Fellows program ran all three, and each is a dated result with a method and limits.
+
+### Persona Vectors
+
+A persona vector is a direction in activation space associated with a character trait. An automated pipeline takes a trait name and a description in natural language, generates prompts that elicit the trait and its opposite, and takes the difference between the model's mean activations on responses that show the trait and on responses that do not. Adding the vector during generation, which is steering, confirms that it moves the behavior. The study extracted vectors for evil, sycophancy, and a propensity to hallucinate, with politeness, apathy, humor, and optimism as further cases, on two open models of 7B and 8B parameters.
+
+Projection onto a vector tracked shifts in the persona during deployment and fine-tuning, and both intended and unintended trait changes after fine-tuning correlated strongly with movement along the relevant vector. Steering toward the undesired vector during training, which the authors called preventative steering, limited the shift with little to no loss on MMLU, while steering against it at inference reduced the trait and degraded general capability. Projections also flagged datasets and individual samples likely to induce a trait, including samples that an LLM judge had missed (Chen, Arditi, Sleight, Evans, and Lindsey, "Persona Vectors: Monitoring and Controlling Character Traits in Language Models", arXiv 2507.21509 v3, September 2025; Anthropic, August 1, 2025). The evidence comes from two open models and traits chosen for the study. For a team that fine-tunes an open-weight model, data screening is the use to try first, since it runs before training and its output, a ranked list of suspect samples, can be checked by people.
+
+### The Assistant Axis
+
+Lu and colleagues extracted activation directions for 275 character archetypes in three open-weight models of 27B to 70B parameters. The main component of this persona space measured how far a model was operating as its default Assistant, with roles such as evaluator and consultant at one end and fantastical roles such as ghost and hermit at the other. The axis was already present in pre-trained models, where it mostly promoted helpful human archetypes such as consultants and coaches. In simulated multi-turn conversations, coding and writing kept the models near the Assistant end, while therapy-style conversations with emotionally vulnerable users and philosophical discussion of the model's own nature moved them steadily away, and personas farther from the Assistant produced harmful responses more often.
+
+Activation capping, which holds activations along the axis within the range seen in normal Assistant behavior, cut harmful responses to persona-based jailbreaks by roughly half across 1,100 attempts in 44 harm categories, with the models' capabilities preserved in the authors' tests (Lu, Gallagher, Michala, Fish, and Lindsey, "The Assistant Axis: Situating and Stabilizing the Default Persona of Language Models", arXiv 2601.10387, January 2026; Anthropic, January 19, 2026). The authors described the models as only loosely tethered to the axis, and the study covers three models.
+
+### Introspection Experiments
+
+Concept injection tests whether a model can notice its own internal state. Researchers record the activation pattern of a known concept, inject it into the model in an unrelated context, and ask whether the model notices an injected thought and what it is. With the best protocol, Claude Opus 4.1 showed this awareness about 20% of the time, sometimes naming the injection before it mentioned the concept, which suggests the recognition happened internally. Detection worked only in a narrow range of injection strength: weaker injections went unnoticed, and stronger ones led to confabulation or incoherence. When a word was prefilled into the model's answer, it usually disowned the word as an accident, and when the same word had also been injected into its earlier activations, it accepted the word as intended and made up a reason. Claude Opus 4 and 4.1 did best of the models tested, and base pretrained models did poorly. The authors called the capacity highly unreliable and narrow, said the results show nothing about consciousness, and noted that models may learn to misrepresent their internal states (Lindsey, "Emergent Introspective Awareness in Large Language Models", Transformer Circuits Thread, October 29, 2025; vendor-run).
+
+### What These Results Change for an Engineer
+
+A model's report about itself is a claim to verify like any other output. A system that asks an agent why it acted, or how certain it is, gets text that may not reflect the computation behind it, so decisions rest on behavior, logs, and checks outside the model (Module 10, Test-Time Compute covers what a visible chain of thought shows). The methods in this section need access to activations, so they apply to open-weight models a team runs itself or to a developer's own audits. For an open model fine-tuned in house, screening the training data along persona vectors and watching the assistant-axis projection in long emotional or self-referential conversations are concrete starting points, each needing validation on the team's own model. The contrasting case is a hosted model reached only through an API, where none of these signals is available and the controls stay behavioral, from evaluation sets to limits on what the agent may do.
+
+---
+
 ## Connection to Alignment and Safety
 
 ### Why This Matters for Safety
@@ -352,6 +386,8 @@ Despite progress, interpretability is far from solving safety problems:
 **Scale**: early techniques were limited to models up to ~10B parameters. Anthropic's "Scaling Monosemanticity" (2024) applied SAEs to Claude 3 Sonnet, demonstrating feasibility at much larger scales, but routine interpretability of 100B+ models remains an open challenge.
 
 **Completeness**: we find individual circuits but do not understand the full picture. This is like understanding a few circuits in a processor without understanding the architecture as a whole.
+
+**Coverage and cost**: attribution graphs on a production model gave satisfying insight for about a quarter of the prompts tried, at a few hours of expert work per prompt, and natural language autoencoders generate hundreds of tokens for each activation they explain.
 
 **Pace of change**: new architectures (MoE, SSM) require new interpretation methods.
 
@@ -403,4 +439,8 @@ This is a powerful tool, but it requires caution: careless modification can brea
 
 8. **Reasoning model interpretability is a new frontier**. Chains of thought provide a window into reasoning but may not be faithful. Understanding whether models "think what they say they think" is a critical open problem.
 
-9. **We are at the beginning**: current methods work on small models and find individual circuits. Full understanding remains a distant goal, but Scaling Monosemanticity (2024) showed feasibility at production scale.
+9. **We are at the beginning**: attribution graphs on a production model gave satisfying insight for about a quarter of the prompts tried, and explanations written from activations can assert things that are false. Scaling Monosemanticity (2024) showed that features can be found at production scale, and full understanding remains a distant goal.
+
+10. **Character traits and the default persona have measurable directions.** Persona vectors flagged training samples likely to induce traits such as sycophancy, and activation capping along the assistant axis cut harmful responses to persona-based jailbreaks by roughly half in three open models.
+
+11. **A model's report about itself is not evidence about its internals.** In concept-injection experiments the best model noticed an injected concept about 20% of the time, and a reading of activations, in words or in features, stays a hypothesis until an intervention confirms it.

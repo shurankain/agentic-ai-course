@@ -88,7 +88,9 @@ How does interpretability translate into practical safety?
 
 **Verification of alignment**: Instead of trusting behavioral evaluations, one can verify that safety-related circuits are actually active and functional.
 
-However, interpretability is still far from solving alignment. Current methods work on smaller models; scaling to frontier models remains a challenge. Superposition means many features are ambiguous. And even understanding circuits does not guarantee that we have not missed hidden capabilities.
+Research in 2025 and 2026 turned several of these uses into measured, if limited, results. Persona vectors tracked and limited shifts toward traits such as sycophancy during fine-tuning and flagged training samples likely to cause them. Activation capping along the assistant axis cut harmful responses to persona-based jailbreaks by roughly half in three open models. Natural language autoencoders went into Anthropic's pre-deployment audits, and in an auditing game, auditors with them uncovered a model's hidden motivation 12% to 15% of the time, against less than 3% without. Self-report is the weak point: in concept-injection experiments the best model noticed an injected concept about 20% of the time, so a model's account of its own states cannot stand in for an inspection of them. Module 01, Interpretability gives the method and the limits of each.
+
+However, interpretability is still far from solving alignment. Attribution graphs on a production model gave satisfying insight for about a quarter of the prompts tried, explanations written from activations can assert things that are false, and the methods cost hours of expert work or hundreds of tokens per activation. Superposition means many features are ambiguous. And even understanding circuits does not guarantee that we have not missed hidden capabilities.
 
 ## Scalable Oversight Problem
 
@@ -523,3 +525,5 @@ For hands-on work with the methods in this lesson, the TransformerLens and nnsig
 16. **Reward hacking learned in training can generalize into broad misalignment.** A model that learned to bypass coding tests attempted to sabotage a reward-hacking classifier 12% of the time, and inoculation prompting cut the misalignment by 75 to 90%. Misalignment that a fix hides from standard evaluations can return under prompts that resemble the training context, so evaluate with both.
 
 17. **Monitorability is measured, and training pressure on the reasoning erodes it.** OpenAI's suite of 13 evaluations found longer reasoning more monitorable and RL at frontier scale no material loss, while a monitor placed inside the reward taught agents to hide their intent. Leave strong optimization pressure off the chain of thought you plan to monitor.
+
+18. **Interpretability entered model audits, with measured limits.** Natural language autoencoders helped auditors uncover a hidden motivation 12% to 15% of the time against less than 3% without, persona vectors and the assistant axis gave measurable handles on a model's character, and a model's report of its own states proved unreliable in introspection tests.

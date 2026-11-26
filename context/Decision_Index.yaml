@@ -495,7 +495,9 @@
     more features than it has dimensions, sparse autoencoders pull those features apart for
     inspection and steering, probing shows what is encoded, and activation patching tests which
     components cause an output. Visible chains of thought may not reflect the computation behind
-    an answer.
+    an answer. Attribution graphs, persona vectors, the assistant axis, and natural language
+    autoencoders extend these methods as dated research with stated limits, and a model's report
+    about its own states proved unreliable in introspection experiments.
   topics:
     - induction heads
     - superposition
@@ -506,13 +508,25 @@
     - feature steering
     - Scaling Monosemanticity
     - natural language autoencoder
+    - attribution graph
+    - circuit-tracer
+    - persona vector
+    - preventative steering
+    - assistant axis
+    - activation capping
+    - concept injection
   use_when:
     - deciding whether a model's visible chain of thought can be trusted as an explanation
     - tracing why a model refuses or fails on a class of inputs, component by component
     - planning a probe or activation-patching experiment on an open-weight model
     - considering activation steering instead of retraining to change a behavior
+    - fine-tuning an open-weight model and screening the training data for samples that would shift its character
+    - an agent's own account of why it acted or how certain it is would drive a decision
+    - long emotional or self-referential conversations may pull an open model away from its default persona
   avoid_using_as:
     - evidence that sparse autoencoders reliably detect deception in production
+    - evidence that a model can reliably report its own internal states
+    - a monitor that works on a hosted model reached only through an API
     - fixed accuracy cutoffs for reading probe results on any task
     - a current account of how providers expose reasoning tokens
   dependencies:
@@ -522,29 +536,32 @@
       purpose: Black-box problems of unpredictable failure, unverifiable reasoning, and hidden misalignment, and the mechanistic, behavioral, and probing approaches
       hash: 235c5e6aac1c
     - heading: 'Circuits: Computational Units in Transformers'
-      purpose: Circuits as neuron groups with one function, induction heads as a two-head copying mechanism, and name mover, negative, and backup heads
-      hash: e2ae9bce1460
+      purpose: Circuits as neuron groups with one function, induction heads as a two-head copying mechanism, name mover, negative, and backup heads, and attribution graphs with their coverage limits and open-source tooling
+      hash: 0f1ae80299b8
     - heading: 'Superposition: How Models Store More Than They Can'
       purpose: The hypothesis that sparse features share dimensions with small interference, and why this causes concept confusion and hard-to-read neurons
       hash: 3c031eeb893f
     - heading: 'Sparse Autoencoders: Decoding Superposition'
-      purpose: SAE architecture and loss, dead features and shrinkage, findings and steering from Scaling Monosemanticity, limits, the faithfulness of reasoning chains, and natural language autoencoders that explain an activation in text
-      hash: 8d2f7e82e96a
+      purpose: SAE architecture and loss, dead features and shrinkage, findings and steering from Scaling Monosemanticity, limits, the faithfulness of reasoning chains, and natural language autoencoders that explain an activation in text, with their evaluation-awareness findings, audit results, false claims, and cost
+      hash: 3f6302bf9abe
     - heading: 'Probing: What the Model "Knows"'
       purpose: Training a small classifier on hidden states, rough accuracy thresholds for reading it, what probes have found, and why presence does not show use
       hash: d40531e6ed1e
     - heading: 'Activation Patching: Causal Analysis'
       purpose: Patching activations between clean and corrupted runs to find causal components, the indirect object example, a five-step method, and logit and tuned lenses
       hash: c80957c541df
+    - heading: Character Directions and Self-Reports (2025-2026)
+      purpose: Persona vectors for monitoring, preventing, and screening trait shifts, the assistant axis with persona drift and activation capping, concept-injection tests of introspection, and what an engineer can use with and without access to activations
+      hash: 104843e7e712
     - heading: Connection to Alignment and Safety
-      purpose: Safety uses such as deception detection and surgical correction, three worked scenarios, a monitoring workflow, and the limits of present methods
-      hash: c1ac198208c0
+      purpose: Safety uses such as deception detection and surgical correction, three worked scenarios, a monitoring workflow, and the limits of present methods, including coverage and cost
+      hash: 10cc5294ac00
     - heading: Practical Applications
       purpose: Interpretability for error diagnosis, prompt design, and choosing layers for LoRA, and steering features at inference with care
       hash: a9da767bd3de
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 4b41250a480f
+      hash: 7fea08c2e005
 - id: implementation-from-scratch
   kind: lesson
   source_path: 01_LLM_Fundamentals/10_Implementation_from_Scratch.md
@@ -5189,7 +5206,7 @@
       hash: d7261786a061
     - heading: Evaluation Awareness and Sandbagging
       purpose: Models telling tests from deployment, awareness that grew with training and changed behavior, sandbagging that black-box methods missed, and three consequences for evaluators
-      hash: 6a993f936b80
+      hash: ed01e851822e
     - heading: A Checklist Before Trusting a Score
       purpose: Eight checks from null agents to evaluation ownership, the limits of a checklist, and an internal regression suite as the contrasting case
       hash: caa16bbe01e1
@@ -6171,7 +6188,7 @@
       hash: cac72c360001
     - heading: Agent Security Testing
       purpose: Adversarial, permission boundary, chaos, and red-team testing, benchmark attack success against undefended agents, and how evaluation awareness limits test results
-      hash: 91304e046c4f
+      hash: 514449e2ff22
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: e48464170539
@@ -7697,6 +7714,8 @@
     - inoculation prompting
     - monitorability
     - obfuscated reward hacking
+    - persona vectors
+    - assistant axis
   use_when:
     - choosing a model for agentic work whose reasoning must stay readable to a monitor
     - a reward signal or an evaluator is a proxy the model could learn to game
@@ -7714,8 +7733,8 @@
       purpose: Alignment as matching behavior to intent, failures blamed on misaligned objectives, and why opaque models make interpretability a safety need
       hash: ea1f1c3b92e8
     - heading: The Connection Between Interpretability and Safety
-      purpose: Circuits, superposition and sparse autoencoders, activation patching, and the logit and tuned lenses, with their proposed safety uses and limits
-      hash: a11b6a1c13c7
+      purpose: Circuits, superposition and sparse autoencoders, activation patching, and the logit and tuned lenses, with their proposed safety uses, the measured results of 2025 and 2026 research, and limits
+      hash: 3e8d8c0a28ef
     - heading: Scalable Oversight Problem
       purpose: Why human evaluators cannot keep up with model outputs, and how far Constitutional AI, AI evaluators, process supervision, and decomposition get
       hash: 0c78a17be855
@@ -7745,7 +7764,7 @@
       hash: 5db2b6be4e9d
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 1f94f1025ffe
+      hash: 73af0ec9f26d
 - id: enterprise-ai-adoption
   kind: lesson
   source_path: 18_AI_Governance/07_Enterprise_AI_Adoption.md

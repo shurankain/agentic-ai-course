@@ -144,16 +144,18 @@
   - Attention heads as pattern matchers
   - Induction heads, name movers, and backup heads
   - Composition of simple components
+  - Attribution graphs over a replacement model, their coverage of about a quarter of prompts tried, and open-source circuit tracing
 - Superposition Hypothesis
   - More features than dimensions
   - Sparse Autoencoders (SAE) for decomposition
-  - Natural language autoencoders (2026): explanations scored by rebuilding the activation from the text
+  - Natural language autoencoders: explanations scored by rebuilding the activation from the text, evaluation awareness in audits, false claims, and cost
 - Probing and Activation Analysis
   - Linear probes for specific features
   - Activation patching and causal tracing
 - Logit Lens and Tuned Lens
   - Reading intermediate representations
   - Evolution of predictions through layers
+- **Character directions and self-reports (2025-2026)**: persona vectors, the assistant axis and activation capping, introspection experiments, and what an engineer can use without access to activations
 - Connection to alignment and safety
 - Current limitations of interpretability
 

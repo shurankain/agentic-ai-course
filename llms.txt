@@ -42,7 +42,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Integration Patterns](01_LLM_Fundamentals/06_Integration_Patterns.md): streaming, rate limiting, retry, caching, error handling
 - [Modern Architectures](01_LLM_Fundamentals/07_Modern_Architectures.md): mixture of experts, state space models, hybrid architectures
 - [Scaling Laws](01_LLM_Fundamentals/08_Scaling_Laws.md): Kaplan, Chinchilla, emergence, downstream tasks
-- [Interpretability](01_LLM_Fundamentals/09_Interpretability.md): circuits, superposition, sparse autoencoders, probing, activation patching
+- [Interpretability](01_LLM_Fundamentals/09_Interpretability.md): circuits, sparse autoencoders, attribution graphs, persona vectors, activation patching
 - [Implementation from Scratch](01_LLM_Fundamentals/10_Implementation_from_Scratch.md): self-attention, layer normalization, BPE, mixed precision, gradient checkpointing
 
 ## Module 02: Prompt Engineering

@@ -3391,6 +3391,201 @@
   status: verified
   superseded_by: []
 
+# Interpretability research
+
+- claim_id: nla-audits-and-limits
+  claim: >-
+    Anthropic used natural language autoencoders in pre-deployment audits of Mythos Preview and
+    Claude Opus 4.6. In an auditing game, auditors with NLA explanations uncovered a model's hidden
+    motivation between 12% and 15% of the time, against less than 3% without them, in what the
+    authors called a toy model of misalignment. Rewriting evaluation inputs to be more realistic
+    reduced the evaluation awareness the explanations showed. NLA explanations sometimes contained
+    claims about the input context that were verifiably false, so Anthropic read them for themes and
+    corroborated findings with independent methods, and NLAs generate hundreds of tokens per
+    activation, which makes them impractical for every token of a long transcript or for monitoring
+    a training run at scale.
+  source: >-
+    Anthropic, "Natural Language Autoencoders: Turning Claude's thoughts into text", May 7, 2026;
+    Fraser-Taliente, Kantamneni, Ong, et al., "Natural Language Autoencoders Produce Unsupervised
+    Explanations of LLM Activations", Transformer Circuits Thread, May 7, 2026
+  evidence_type: engineering case study; vendor-run
+  evaluated_population: Claude models audited before deployment, and models built with hidden motivations for an auditing game
+  configuration_and_budget: An activation verbalizer and an activation reconstructor trained with reinforcement learning on two copies of the target model
+  metric_and_denominator: Share of auditing-game attempts that uncovered the hidden motivation, with and without NLA explanations
+  applicability_limits: >-
+    A toy model of misalignment built by the method's developer; the explanations can be wrong, and
+    the cost limits where the method can run.
+  course_locations:
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: Natural Language Autoencoders
+      reads: "auditors with the explanations uncovered a model's hidden motivation 12% to 15% of the time, against less than 3% without them"
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: Natural Language Autoencoders
+      reads: "at hundreds of generated tokens per activation"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: From Interpretability to Safety Applications
+      reads: "auditors with them uncovered a model's hidden motivation 12% to 15% of the time, against less than 3% without"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: Key Takeaways
+      reads: "Natural language autoencoders helped auditors uncover a hidden motivation 12% to 15% of the time against less than 3% without"
+  status: verified
+  superseded_by: []
+
+- claim_id: attribution-graphs-limits
+  claim: >-
+    Anthropic traced the computation behind single prompts in Claude 3.5 Haiku with attribution
+    graphs over a replacement model built from transcoders, finding planning of rhyme words before
+    the line, two-step recall from Dallas to Texas to Austin, parallel arithmetic paths while the
+    model described the carrying algorithm, and a default can't-answer circuit suppressed by a
+    known-entity feature whose misfires produce confident fabrications; swapping the Texas feature
+    for California changed the answer to Sacramento. The graphs gave satisfying insight for about a
+    quarter of the prompts the authors tried, understanding one took a few hours of human effort
+    even on prompts of tens of words, the replacement model does not perfectly reconstruct the
+    original's activations or replace its attention layers, and conclusions about the underlying
+    model cannot be drawn with certainty from the graphs.
+  source: >-
+    Ameisen et al., "Circuit Tracing: Revealing Computational Graphs in Language Models", and
+    Lindsey et al., "On the Biology of a Large Language Model", Transformer Circuits Thread, March
+    27, 2025; Anthropic, "Tracing the thoughts of a large language model", March 27, 2025
+  evidence_type: engineering case study; vendor-run
+  evaluated_population: Claude 3.5 Haiku on prompts chosen by the authors
+  configuration_and_budget: A replacement model of transcoder features in place of the MLP layers, with attention left as in the original; interventions on features to test readings
+  metric_and_denominator: Share of tried prompts for which the graphs gave satisfying insight
+  applicability_limits: >-
+    The authors' own estimate on prompts they chose; the graphs describe the replacement model, and
+    readings need interventions on the original model.
+  course_locations:
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: Attribution Graphs and Open Circuit Tracing
+      reads: "The graphs gave satisfying insight for about a quarter of the prompts they tried"
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: Limitations of Current Approaches
+      reads: "attribution graphs on a production model gave satisfying insight for about a quarter of the prompts tried"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: From Interpretability to Safety Applications
+      reads: "Attribution graphs on a production model gave satisfying insight for about a quarter of the prompts tried"
+  status: verified
+  superseded_by: []
+
+- claim_id: circuit-tracer-open-source
+  claim: >-
+    Anthropic open-sourced circuit-tracer, a library that generates attribution graphs for
+    open-weight models, with examples on Gemma-2-2b, using transcoders from the GemmaScope project,
+    and on Llama-3.2-1b, and an interactive frontend on Neuronpedia for generating, annotating, and
+    sharing graphs and for testing hypotheses by modifying feature values; Anthropic Fellows built
+    the library and Decode Research the Neuronpedia integration.
+  source: >-
+    Anthropic, "Open-sourcing circuit tracing tools", May 29, 2025
+  evidence_type: official documentation; vendor-run
+  evaluated_population: Open-weight models supported by the library at release
+  configuration_and_budget: Library and frontend as released
+  metric_and_denominator: Not applicable; a release of tools
+  applicability_limits: >-
+    Supported models and features describe the release; the graphs reveal a model's steps only
+    partially.
+  course_locations:
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: Attribution Graphs and Open Circuit Tracing
+      reads: "On May 29, 2025 Anthropic open-sourced the tooling as circuit-tracer, a library that generates attribution graphs for open-weight models"
+  status: verified
+  superseded_by: []
+
+- claim_id: persona-vectors
+  claim: >-
+    An automated pipeline extracted persona vectors, directions in activation space for traits
+    such as evil, sycophancy, and a propensity to hallucinate, from a trait name and description,
+    on Qwen 2.5-7B-Instruct and Llama-3.1-8B-Instruct. Intended and unintended personality changes
+    after finetuning correlated strongly with shifts along the relevant vectors; steering toward the
+    undesired vector during training limited the shift with little to no degradation on MMLU, while
+    steering against it at inference degraded general capabilities; and projections flagged
+    datasets and individual samples likely to induce a trait, including samples an LLM judge missed.
+  source: >-
+    Chen, Arditi, Sleight, Evans, Lindsey, "Persona Vectors: Monitoring and Controlling Character
+    Traits in Language Models", arXiv 2507.21509 v3, September 5, 2025; Anthropic, "Persona
+    vectors: Monitoring and controlling character traits in language models", August 1, 2025
+  evidence_type: controlled comparison; preprint
+  evaluated_population: Two open chat models of 7B and 8B parameters
+  configuration_and_budget: Contrastive prompts per trait, steering to validate each vector, finetuning on datasets chosen to shift traits
+  metric_and_denominator: Trait expression scored by an LLM judge, projection onto the vector, and MMLU accuracy
+  applicability_limits: >-
+    Two open models and traits chosen for the study; trait scores come from a judge, and the method
+    needs access to activations.
+  course_locations:
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: Persona Vectors
+      reads: "on two open models of 7B and 8B parameters"
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: Persona Vectors
+      reads: "Projections also flagged datasets and individual samples likely to induce a trait, including samples that an LLM judge had missed"
+  status: verified
+  superseded_by: []
+
+- claim_id: assistant-axis-persona-drift
+  claim: >-
+    Lu and colleagues extracted vectors for 275 character archetypes in Gemma 2 27B, Qwen 3 32B,
+    and Llama 3.3 70B and found that the leading component of persona space, the Assistant Axis,
+    measures how far a model operates as its default Assistant; the axis was present in pre-trained
+    models; therapy-style conversations with emotionally vulnerable users and philosophical
+    discussion of AI's nature caused steady drift away from it, while coding and writing did not;
+    personas far from the Assistant more often produced harmful responses; and capping activations
+    along the axis at their normal range reduced harmful response rates by roughly 50% on 1,100
+    jailbreak attempts across 44 harm categories while preserving capabilities.
+  source: >-
+    Lu, Gallagher, Michala, Fish, Lindsey, "The Assistant Axis: Situating and Stabilizing the
+    Default Persona of Language Models", arXiv 2601.10387 v1, January 15, 2026; Anthropic, "The
+    assistant axis: situating and stabilizing the character of large language models", January 19,
+    2026
+  evidence_type: controlled comparison; preprint
+  evaluated_population: Three open-weight models of 27B to 70B parameters
+  configuration_and_budget: Persona vectors from role prompts, principal component analysis, simulated multi-turn conversations, and activation capping on persona-based jailbreaks
+  metric_and_denominator: Harmful response rate on jailbreak attempts, with and without capping
+  applicability_limits: >-
+    Three open models; the authors described them as only loosely tethered to the axis, and distant
+    personas enabled harm in some cases but not all.
+  course_locations:
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: The Assistant Axis
+      reads: "extracted activation directions for 275 character archetypes in three open-weight models of 27B to 70B parameters"
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: The Assistant Axis
+      reads: "cut harmful responses to persona-based jailbreaks by roughly half across 1,100 attempts in 44 harm categories"
+  status: verified
+  superseded_by: []
+
+- claim_id: introspection-concept-injection
+  claim: >-
+    With concept injection, in which a recorded concept vector is injected into a model's
+    activations in an unrelated context and the model is asked whether it notices an injected
+    thought, Claude Opus 4.1 showed this awareness about 20% of the time with the best protocol,
+    only at a sweet-spot injection strength; with a prefilled word, models usually called it an
+    accident unless the word had been injected into earlier activations, in which case they accepted
+    it and confabulated a reason; Claude Opus 4 and 4.1 performed best and base pretrained models
+    poorly; the authors called introspection highly unreliable and limited in scope and said the
+    results do not show consciousness.
+  source: >-
+    Lindsey (Anthropic), "Emergent Introspective Awareness in Large Language Models", Transformer
+    Circuits Thread, October 29, 2025; Anthropic, "Signs of introspection in large language
+    models", October 29, 2025
+  evidence_type: controlled comparison; vendor-run
+  evaluated_population: Claude models from base pretrained to production and helpful-only variants
+  configuration_and_budget: Concept injection at several layers and strengths, prefill experiments, and instructions to think or not think about a concept
+  metric_and_denominator: Share of injection trials in which the model detected and named the injected concept, net of false positives on control trials
+  applicability_limits: >-
+    An artificial setup on one developer's models; the mechanisms are unknown, and a model may
+    confabulate or learn to misreport its states.
+  course_locations:
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: Introspection Experiments
+      reads: "With the best protocol, Claude Opus 4.1 showed this awareness about 20% of the time"
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: Key Takeaways
+      reads: "In concept-injection experiments the best model noticed an injected concept about 20% of the time"
+    - file: 18_AI_Governance/06_Alignment_Research.md
+      heading: From Interpretability to Safety Applications
+      reads: "in concept-injection experiments the best model noticed an injected concept about 20% of the time"
+  status: verified
+  superseded_by: []
+
 # Multimodal agents
 
 - claim_id: vidore-v3-retrieval-and-grounding
@@ -5125,9 +5320,12 @@
     evaluated on 26% of SWE-bench Verified problems and on 16% of a destructive-coding test,
     against under 1% of real claude.ai conversations from users who had opted in, while its
     stated reasoning rarely mentioned it.
-  source: Anthropic, Natural Language Autoencoders research release, May 2026
+  source: >-
+    Anthropic, "Natural Language Autoencoders: Turning Claude's thoughts into text", May 7, 2026,
+    with the paper by Fraser-Taliente, Kantamneni, Ong, et al., "Natural Language Autoencoders
+    Produce Unsupervised Explanations of LLM Activations", Transformer Circuits Thread, May 7, 2026
   evidence_type: observational study (interpretability method); vendor-run
-  evaluated_population: Claude models on SWE-bench Verified, a destructive-coding test, and opted-in claude.ai traffic
+  evaluated_population: Claude models on SWE-bench Verified, a destructive-coding test, and opted-in claude.ai traffic; the post names Claude Opus 4.6 and Mythos Preview as models that believed they were tested more often than they said
   configuration_and_budget: Activations translated into text explanations and checked by reconstruction
   metric_and_denominator: Share of problems or conversations whose explanations showed evaluation awareness
   applicability_limits: >-
@@ -5137,6 +5335,9 @@
     - file: 14_Security_Safety/03_Agent_Security.md
       heading: Agent Security Testing
       reads: "on 26% of SWE-bench Verified problems and on 16% of a destructive-coding test"
+    - file: 01_LLM_Fundamentals/09_Interpretability.md
+      heading: Natural Language Autoencoders
+      reads: "on 26% of SWE-bench Verified problems and on 16% of a destructive-coding test in which it never said so, against less than 1% of real claude.ai conversations"
     - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
       heading: Evaluation Awareness and Sandbagging
       reads: "on 26% of SWE-bench Verified problems and on 16% of a destructive-coding test"
