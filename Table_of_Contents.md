@@ -1474,6 +1474,7 @@
 - Factual claims and misinformation
 - Compliance frameworks
   - GDPR, HIPAA, SOC 2
+  - EU AI Act dates, including the two prohibited practices added from December 2, 2026
 - Runtime safety controls across an organization
 - Data retention and deletion
 - Security monitoring and incident response
@@ -1855,7 +1856,7 @@
   - Retention Policies, and the copies a vector-store deletion does not reach
   - PII Handling
 - Audit and Compliance
-  - Comprehensive Audit Logging
+  - Audit Logging
   - GDPR, HIPAA, SOC 2 reporting
   - Anomaly Detection
 - Security Architecture (Defense in Depth)
@@ -2224,7 +2225,7 @@
 - Alignment and its complexity
   - Inner vs Outer Alignment
   - Mesa-optimization
-- RLHF Deep Dive
+- RLHF in depth
   - Reward hacking
   - Distributional shift
 - Constitutional AI

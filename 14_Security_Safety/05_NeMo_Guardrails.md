@@ -4,13 +4,13 @@ NeMo Guardrails is an open-source toolkit from NVIDIA for adding programmable sa
 
 The rules are written in Colang, the toolkit's own rail language. Colang 2.0, a Python-like and event-driven redesign, arrived as a preview in version 0.8.0 (February 2024) and entered beta in version 0.9.0 (May 2024); in November 2026 it was still a beta, and Colang 1.0 was still the default. Rails can call dedicated safety classifiers such as Llama Guard and ShieldGemma for faster, cheaper classification, detect PII with a locally served GLiNER model, and export traces through OpenTelemetry. Class names, configuration keys, and Colang syntax change between releases, so this lesson describes the design, and the project's documentation is the reference for the syntax.
 
-### Key Difference from Prompt-Based Approaches
+## Key Difference from Prompt-Based Approaches
 
 Prompt-based safety writes the rules into the prompt and depends on the model to follow them, like asking a person not to do something: the person can forget, misunderstand, or ignore the request. NeMo Guardrails moves the rules into **a runtime around the model**, so every request passes through the checks whatever the conversation says.
 
 The checks differ in strength. A rule written as a pattern behaves the same way every time, and so does a flow once its trigger has matched. A rail that asks a model to classify the input, including the intent matching that triggers many flows, is as fallible as that model, which is why each rail's catch rate and false-positive rate are measured (see Monitoring and Continuous Improvement below).
 
-### Core Advantages
+## Core Advantages
 
 **Declarative Colang Language:** Safety rules are described in a separate DSL, independent of prompts. This simplifies auditing, versioning, and testing of security policies.
 
@@ -258,7 +258,7 @@ The latencies are rough orders of magnitude on a GPU, so measure them on your ow
 
 ### NeMo Guardrails vs Guardrails AI
 
-**Guardrails AI** is another popular open-source project for LLM safety, but with a different focus:
+**Guardrails AI** is another open-source project for LLM safety, with a different focus:
 
 **NeMo Guardrails** is oriented toward **conversational safety**: dialog control, input/output filtering, dialog flows. Strengths: multi-turn conversation management, topical rails, complex dialog state management.
 
@@ -286,7 +286,7 @@ You can implement moderation with custom code, calling a separate LLM to check i
 
 **Disadvantages of a custom solution:** More latency due to sequential calls (moderation LLM first, then main LLM), no built-in optimizations (parallel execution, caching, circuit breakers), harder to maintain (security logic scattered across code), no ready-made patterns.
 
-**NeMo Guardrails** solves these problems: parallel execution rails (multiple checks simultaneously), built-in caching (similar questions served from cache), config-driven approach (security policies in separate files), ready-made best practices (library of predefined rails for common scenarios).
+**NeMo Guardrails** addresses several of these problems: input and output rails can run in parallel when the configuration asks for it, calls to a safety model can be cached (the cache is off by default), security policies live in configuration files apart from application code, and a library of predefined rails covers common checks (NeMo Guardrails documentation, read November 2026).
 
 **When to build a custom solution:** Very specific requirements that cannot be expressed in Colang DSL (integration with a proprietary fraud detection system), an existing working moderation pipeline where migration would require significant effort, need for maximum control over every aspect.
 
@@ -342,7 +342,9 @@ Rails should be tested like any security-critical code:
 
 ---
 
-## Real-World Use Cases
+## Illustrative Use Cases
+
+The three scenarios below are design sketches that show how the rail types combine in one domain, not reports of deployments.
 
 ### Financial Services Compliance Bot
 

@@ -166,7 +166,7 @@ Effective batch = micro_batch x accumulation x num_gpus. Equivalent to a large b
 **Architecture:**
 - Transformer: suitable for Tensor and Pipeline.
 - MoE: Expert Parallelism + TP/PP for dense layers.
-- Long sequences 100K+: Sequence Parallelism.
+- Long sequences: Sequence or Context Parallelism, once one sequence's activations outgrow a single GPU.
 
 ### Typical Configurations
 

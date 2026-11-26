@@ -537,7 +537,7 @@
       hash: 235c5e6aac1c
     - heading: 'Circuits: Computational Units in Transformers'
       purpose: Circuits as neuron groups with one function, induction heads as a two-head copying mechanism, name mover, negative, and backup heads, and attribution graphs with their coverage limits and open-source tooling
-      hash: 0f1ae80299b8
+      hash: e2b646ca4451
     - heading: 'Superposition: How Models Store More Than They Can'
       purpose: The hypothesis that sparse features share dimensions with small interference, and why this causes concept confusion and hard-to-read neurons
       hash: 3c031eeb893f
@@ -1529,7 +1529,7 @@
       hash: 622fc490e3c2
     - heading: Comparison with Other Approaches
       purpose: Computer use against Selenium or Playwright and RPA on six dimensions, and conditions for using or avoiding computer use
-      hash: 03bd3ca14997
+      hash: 7ea54ae52638
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 3e140923cf8b
@@ -2506,7 +2506,7 @@
       hash: a862a58221ed
     - heading: Security
       purpose: Input validation and injection defenses, OAuth with PKCE and issuer checks, token scoping, tenant isolation, container, process, and trust-tier sandboxing, path-traversal checks, and rate limits
-      hash: 8c2c47bdfb2d
+      hash: 918f84572c68
     - heading: Testing MCP Servers
       purpose: Unit tests of handlers, integration tests with the Inspector in CI, end-to-end checks that a real model picks the right tools, and trace replay
       hash: 51c36a74559e
@@ -2620,14 +2620,14 @@
       purpose: Hub and spoke, mesh, and hierarchical arrangements of A2A agents, each with its advantages and failure points
       hash: b19e589a6d2c
     - heading: Adoption and Governance
-      purpose: Version and governance history, where A2A pays off, comparison with Agent Protocol, FIPA-ACL, and gRPC, and pairing with MCP
-      hash: ce59cb660097
+      purpose: Version and governance history, where A2A pays off, and comparison with Agent Protocol, FIPA-ACL, and gRPC
+      hash: 0aec796b8fa9
     - heading: Security and Trust
       purpose: Out-of-band authentication with AUTH_REQUIRED escalation, least privilege through scoped client credentials with a booking example, and audit trails keyed on task identifiers
       hash: abe275d79f0d
     - heading: MCP vs. A2A Comparison
-      purpose: A table contrasting MCP and A2A on purpose, pattern, tasks, discovery, state, transport, and governance, and cases that need both
-      hash: 55e6a58adaa3
+      purpose: A table contrasting MCP and A2A on purpose, pattern, tasks, discovery, state, transport, and governance, cases that need both, and one agent reaching another through A2A and its tools through MCP
+      hash: c20de6fc4962
     - heading: 'A Third Layer: Agents Signing In to Businesses'
       purpose: The Personal Agent Protocol draft, OAuth applied to an agent entering a business on a person's behalf, its gaps, and agent identity as an enterprise half and a customer half
       hash: 0207117983ee
@@ -2911,7 +2911,7 @@
       hash: c3a7d50c0d5d
     - heading: 'RAG System Design: Interview Preparation'
       purpose: A timed interview structure for designing a RAG system, chunking and retrieval trade-offs, vector database fits, evaluation, and five red-flag answers
-      hash: 3afb6e5306c6
+      hash: eefd3a8db27e
     - heading: Cheaper Graph Approaches
       purpose: LazyGraphRAG and LinearRAG as cheaper graph indexes than full GraphRAG, where each spends its model calls, a table of indexing and query cost, and when to add a graph at all
       hash: 5f4dac7bd7a8
@@ -4160,7 +4160,7 @@
   sections:
     - heading: What Is Fine-Tuning
       purpose: Fine-tuning as further training of a pretrained model, how layers adapt in transfer learning, and catastrophic forgetting with its mitigations
-      hash: 1c1a8e2bbce3
+      hash: a59c387ca107
     - heading: Fine-Tuning's Place in the Methods Ecosystem
       purpose: Prompt engineering, few-shot examples, RAG, fine-tuning, and their combination, each with what it changes and when it fits
       hash: 15db45dcffcf
@@ -4427,7 +4427,7 @@
       hash: 7139c2950190
     - heading: 'KTO: Kahneman-Tversky Optimization'
       purpose: An asymmetric loss from loss aversion that learns from single good or bad labels, and when to choose it
-      hash: dc76029fb704
+      hash: dcf6badb7f5e
     - heading: 'ORPO: Odds Ratio Preference Optimization'
       purpose: Combining the supervised loss with an odds-ratio preference loss in one stage without a reference model
       hash: 6fd13db062e9
@@ -4457,7 +4457,7 @@
       hash: dce036f33c0b
     - heading: The Model, Tool, and Environment Boundary
       purpose: What training leaves unvalidated, naming what is fixed, optimized, and assumed correct, model output as a candidate label, and an RL policy against an authorization policy
-      hash: fe0836a971d1
+      hash: 095b2c5d4786
     - heading: 'Experiment: Two Rewards for One Refund Task'
       purpose: A tested simulator in which a final-output reward trains refunds without checks and a constrained reward trains the checking policy, with an exercise on a split refund
       hash: a65378f4897f
@@ -4809,7 +4809,7 @@
       hash: d92222c5b95f
     - heading: Benchmarks
       purpose: Saturation, five checks before trusting a score, the SWE-bench record, agent benchmarks, a selection table, cost per correct answer, CuP, and production blind spots
-      hash: cc426c130759
+      hash: 481e96c3ca05
     - heading: Choosing Metrics
       purpose: Task fit, a set of metrics over one, calibration against human scores, cost, and Goodhart's law as selection rules
       hash: 3bd05b18e5da
@@ -5848,7 +5848,7 @@
       hash: 08fd5affade3
     - heading: 'Self-Hosted Models: Why and When'
       purpose: Privacy, volume, fine-tuning, and availability as reasons to self-host, with an illustrative break-even calculation against API tiers
-      hash: 6b20c3a9258d
+      hash: 9b085a1395a9
     - heading: 'vLLM: High-Performance Inference'
       purpose: PagedAttention blocks, the OpenAI-compatible API, continuous batching against static batching, and tensor parallelism for models over one GPU
       hash: bae5ab3727ff
@@ -6241,7 +6241,7 @@
       hash: 9bf5034b36fc
     - heading: Compliance Frameworks
       purpose: A dated timeline of EU AI Act obligations, US federal and state laws, and GDPR, CCPA, HIPAA, and SOC 2 requirements
-      hash: 36ce5fb8a265
+      hash: f89bfe62baf5
     - heading: Runtime Safety Controls Across an Organization
       purpose: Central guardrail policies applied to every workload in an organization, and provider runtime blocks that stop dangerous tool calls
       hash: 3dd8a3ed9b30
@@ -6290,6 +6290,12 @@
   dependencies:
     - prompt-injection
   sections:
+    - heading: Key Difference from Prompt-Based Approaches
+      purpose: Rules moved from the prompt into a runtime that every request passes through, and why a pattern rule is deterministic while a model-based rail is as fallible as its classifier
+      hash: 14782bf0b9be
+    - heading: Core Advantages
+      purpose: A separate rail language for auditing and testing, enforcement before and after the model call, independence from the model, and the latency each kind of rail adds
+      hash: ace5f912a679
     - heading: 'Fundamental Concept: Rails'
       purpose: Why prompt-based safety fails against jailbreaks and audits, and the five rail types placed around the model call
       hash: 161acf373222
@@ -6313,13 +6319,13 @@
       hash: f3f205abff91
     - heading: Comparison with Alternatives
       purpose: NeMo Guardrails against Guardrails AI for dialog control versus output validation, and against custom moderation code
-      hash: b4c0eec71e62
+      hash: 0cda276a58d9
     - heading: Security Patterns and Best Practices
       purpose: Layered regex, semantic, and business-rule checks, fail-closed and fail-open handling, rail metrics, and unit, red-team, and regression tests
       hash: 1e8bf8a303eb
-    - heading: Real-World Use Cases
-      purpose: Rail setups by rail type for a banking bot, a physician's assistant, and a retail support bot
-      hash: 644c52e42797
+    - heading: Illustrative Use Cases
+      purpose: Design sketches of rail setups by rail type for a banking bot, a physician's assistant, and a retail support bot
+      hash: 0ea46a63f266
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 1e0b0b917cca
@@ -6734,7 +6740,7 @@
       hash: 1ae4e176c96e
     - heading: Strategy Selection
       purpose: A decision framework by model size, topology, batch, and architecture, typical configurations by scale, and five anti-patterns
-      hash: f07c53b89ebe
+      hash: aa6c6d94cbed
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 40505070a2d3
@@ -7118,10 +7124,10 @@
       hash: 7915e0aa5888
     - heading: Acceptance Rate and Speedup
       purpose: Typical acceptance rates by draft type, what the speedup depends on, a worked timing example, and the usual range for K
-      hash: 923f21b3c6e0
+      hash: aac47b660d12
     - heading: Draft Model Selection
       purpose: Same-family drafts, EAGLE feature-level drafting and EAGLE-2 trees pruned by confidence, Medusa heads, and draftless Jacobi, lookahead, and token recycling
-      hash: e0e999865131
+      hash: 9ed727f3c1e1
     - heading: When to Use
       purpose: Workloads that suit speculation, those that do not, such as large batches and short outputs, and reported speedups by task type
       hash: da91557ed9b2
@@ -7136,7 +7142,7 @@
       hash: 6ce56d8866e9
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 65319867f9a8
+      hash: 388df211c766
 - id: model-quantization
   kind: lesson
   source_path: 17_Production_Inference/04_Model_Quantization.md
@@ -7623,7 +7629,7 @@
       hash: ce1939738ed9
     - heading: Audit and Compliance
       purpose: What query, access, and admin logs record, the GDPR, SOC 2, and HIPAA reports they feed, and anomaly signals of exfiltration
-      hash: 48dcb608f668
+      hash: a87f67ecddb2
     - heading: Security Architecture
       purpose: Network, application, data, and identity layers, encryption with per-tenant keys, and defenses against injection through retrieved documents
       hash: 2abddc3db6a6
@@ -7632,7 +7638,7 @@
       hash: dcd84d0a20ea
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 50ac523b2483
+      hash: a104a53d3c08
 - id: governance-frameworks
   kind: lesson
   source_path: 18_AI_Governance/05_Governance_Frameworks.md
@@ -7764,7 +7770,7 @@
       hash: 5db2b6be4e9d
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 73af0ec9f26d
+      hash: d5edbc1d9846
 - id: enterprise-ai-adoption
   kind: lesson
   source_path: 18_AI_Governance/07_Enterprise_AI_Adoption.md

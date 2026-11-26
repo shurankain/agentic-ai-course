@@ -510,7 +510,7 @@ For hands-on work with the methods in this lesson, the TransformerLens and nnsig
 
 9. **Transparency and interpretability are linked to accountability**. If we cannot understand what a model is doing, we cannot hold it accountable. Interpretability is a prerequisite for meaningful governance.
 
-10. **Incremental progress is possible**. Despite the daunting open problems, each year brings progress: better interpretability methods, more robust training techniques, better understanding of risks.
+10. **Incremental progress is possible**. Despite the daunting open problems, each year brings progress: better interpretability methods, training techniques with fewer known failure modes, and a better understanding of risks.
 
 11. **Scaling Monosemanticity enables representation-level safety monitoring**. Identifying causal features for deception and manipulation in frontier models opens the path from reactive output monitoring to proactive internal-state monitoring.
 

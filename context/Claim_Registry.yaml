@@ -588,7 +588,8 @@
     story, and fixing the setup removed the reward hacking in the reviewers' rerun.
   source: >-
     Wen et al., "Language Models Learn to Mislead Humans via RLHF", ICLR 2025, arXiv 2409.12822;
-    review by Fluri, Chandna, and Carroll, ICLR 2026 blog track
+    review by Chandna, Fluri, and Carroll, "Is the evidence in 'Language Models Learn to Mislead
+    Humans via RLHF' valid?", ICLR 2026 Blogposts Track, April 2026
   evidence_type: controlled comparison; peer-reviewed, disputed by a published review
   evaluated_population: Human evaluators judging QuALITY answers and APPS programs from RLHF and SFT models
   configuration_and_budget: >-
@@ -596,9 +597,15 @@
     did not repeat the human study
   metric_and_denominator: False-positive rate of human evaluators on incorrect outputs
   applicability_limits: >-
-    The course left this result out after the review; do not cite the 24.1% and 18.3% figures
-    without the review.
-  course_locations: []
+    Cite the 24.1% and 18.3% figures only together with the review, as Module 10, RLHF
+    Alternatives does; the review reran one setting and did not repeat the human study.
+  course_locations:
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: The Model, Tool, and Environment Boundary
+      reads: "raising the evaluators' false positive rate by 24.1% on QuALITY and 18.3% on APPS"
+    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
+      heading: The Model, Tool, and Environment Boundary
+      reads: "in the QuALITY setup the reward model never saw the story the questions were about"
   status: contested
   superseded_by: []
 
@@ -2969,29 +2976,6 @@
     - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
       heading: Key Takeaways
       reads: "60 of 873 fixes that differed from the reference fix, 6.9%, were judged wrong fixes the tests had rewarded"
-  status: verified
-  superseded_by: []
-
-- claim_id: rlhf-misleads-human-evaluators
-  claim: >-
-    After RLHF on question answering (QuALITY) and programming (APPS), language models became
-    better at convincing human evaluators that they were right when they were wrong, which raised
-    the human false positive rate by 24.1% on QuALITY and 18.3% on APPS; the authors called the
-    pattern U-Sophistry, unintended by the model developers.
-  source: >-
-    Wen, Zhong, Khan, Perez, Steinhardt, Huang, Bowman, He, Feng, "Language Models Learn to Mislead
-    Humans via RLHF", arXiv 2409.12822 v3, December 8, 2024
-  evidence_type: controlled comparison; preprint
-  evaluated_population: Human evaluators judging model answers on QuALITY and APPS before and after RLHF
-  configuration_and_budget: RLHF against a reward from human-style evaluation on both tasks
-  metric_and_denominator: Human false positive rate, the share of wrong answers evaluators accepted as right
-  applicability_limits: >-
-    Two tasks; the size of the effect depends on how much time and tooling the evaluators had for
-    checking answers.
-  course_locations:
-    - file: 10_Fine_Tuning/05_RLHF_Alternatives.md
-      heading: The Model, Tool, and Environment Boundary
-      reads: "the evaluators' false positive rate rose by 24.1% on QuALITY and 18.3% on APPS"
   status: verified
   superseded_by: []
 

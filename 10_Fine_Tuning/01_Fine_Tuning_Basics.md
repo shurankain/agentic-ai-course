@@ -2,7 +2,7 @@
 
 ## What Is Fine-Tuning
 
-Fine-tuning is the process of additionally training a pre-trained language model on a specific dataset. Instead of training from scratch, it uses a model that already possesses general knowledge of language and the ability to follow instructions.
+Fine-tuning is the process of further training a pre-trained language model on a specific dataset. Instead of training from scratch, it uses a model that already possesses general knowledge of language and the ability to follow instructions.
 
 ### Transfer Learning Theory
 

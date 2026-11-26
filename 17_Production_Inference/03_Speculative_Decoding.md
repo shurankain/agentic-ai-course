@@ -33,7 +33,7 @@ After acceptance/rejection, an additional token is generated. If all K are accep
 
 ## Acceptance Rate and Speedup
 
-**Typical values:**
+**Rough planning ranges** for the share of draft tokens accepted, without a single study behind them; the acceptance rate is the number to measure on your own traffic:
 - Good draft model (same family): 70-90%
 - Poor draft model: 30-50%
 - EAGLE (feature-level): 85-95%
@@ -50,7 +50,7 @@ Optimal K is usually 3-8 tokens. Too large a K reduces acceptance (error accumul
 ## Draft Model Selection
 
 **Smaller models from the same family:**
-LLaMA-70B + LLaMA-7B. A shared tokenizer (required unless the engine maps between vocabularies), similar training, architectural similarity. High acceptance 70-90%, speedup 1.5-2.5x. Trade-off: draft requires GPU memory.
+LLaMA-70B + LLaMA-7B. A shared tokenizer (required unless the engine maps between vocabularies), similar training, architectural similarity. As a rough planning range without a single study behind it, such pairs accept 70-90% of draft tokens and speed decoding up by 1.5-2.5x, so measure on your own workload. Trade-off: the draft requires GPU memory.
 
 **EAGLE and EAGLE-2:**
 Draft operates at the feature level, not the token level. Target generates hidden states, a lightweight network predicts subsequent states, and tokens are extracted.
@@ -144,6 +144,6 @@ Watch the acceptance rate rather than the advertised speedup. Its break-even fol
 
 Speculation raises cost per token even while lowering latency, since rejected tokens were computed and discarded. On self-hosted hardware that surfaces as reduced concurrency rather than as an invoice line, which is why it goes unnoticed.
 
-Trade-off: memory for latency: 10-30% memory overhead for 1.5-3x latency reduction.
+Trade-off: memory for latency, in a rough planning range without a single study behind it: 10-30% memory overhead for a 1.5-3x latency reduction.
 
 Serving engines turn speculation on through configuration and export the counts behind the acceptance rate. Take the setting names from the documentation of the version you run, because they change between releases.

@@ -107,7 +107,7 @@ Standard benchmarks measure model capabilities in isolation. Agent benchmarks ev
 
 **tau-bench (Tool-Agent-User interaction)**: an agent serves a simulated user through domain APIs while following a written domain policy, in retail and airline customer-service settings (Yao et al., arXiv 2406.12045, 2024). It introduced pass^k, the probability that all k independent trials of a task succeed, which measures what a returning user experiences: gpt-4o fell from 61.2% at pass^1 to under 25% at pass^8 on the retail domain.
 
-**AgentBench**: a suite of 8 environments (operating system, database, web browsing, knowledge graph, and others) where agents act on real systems. It measures robustness across environments.
+**AgentBench**: a suite of 8 environments (operating system, database, web browsing, knowledge graph, and others) where agents act on real systems. It measures whether results hold across environments.
 
 **ToolBench**: tool use at the scale of 16,000+ real-world APIs: API discovery, parameter filling, multi-API orchestration, and error handling.
 

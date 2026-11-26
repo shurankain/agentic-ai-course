@@ -86,7 +86,7 @@ Lessons are numbered and grouped by module directory, and the learning path abov
 
 ## Using This Course with an AI Assistant
 
-The course has two layers. The lessons are written for people. On top of them sits an agent layer that gives a model working on your project fast, selective access to the same material. Most of it points into the lessons by file and heading instead of repeating them, and the decision principles also cite dated evidence from the claim registry, some of which no lesson discusses yet:
+The course has two layers. The lessons are written for people. On top of them sits an agent layer that gives a model working on your project fast, selective access to the same material. Most of it points into the lessons by file and heading instead of repeating them, and the decision principles cite dated evidence from the claim registry that the lessons also discuss:
 
 - [llms.txt](./llms.txt), the entry point: one line per lesson with its path, its title, and three to five terms that appear in it
 - [context/00_Agent_Bootstrap.md](./context/00_Agent_Bootstrap.md), short working rules for a model, and [context/01_Decision_Principles.md](./context/01_Decision_Principles.md), the course's decision principles

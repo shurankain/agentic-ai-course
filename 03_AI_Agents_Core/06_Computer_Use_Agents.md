@@ -357,12 +357,12 @@ A Computer Use agent consists of several interconnected components:
 
 ### Computer Use vs Traditional Automation
 
-Choosing between computer use agents and traditional automation tools involves trade-offs across speed, reliability, flexibility, and cost. Computer use agents excel in flexibility and low setup effort, while traditional tools win on speed and robustness for well-defined workflows.
+Choosing between computer use agents and traditional automation tools involves trade-offs across speed, reliability, flexibility, and cost. Computer use agents excel in flexibility and low setup effort, while traditional tools win on speed and reliability for well-defined workflows.
 
 | Aspect | Computer Use | Selenium/Playwright | RPA Tools |
 |--------|--------------|---------------------|-----------|
 | Setup complexity | Low | Medium | High |
-| Robustness | Low | High | Medium |
+| Reliability | Low | High | Medium |
 | Speed | Slow | Fast | Medium |
 | Flexibility | High | Low | Medium |
 | Maintenance | Low | High | High |

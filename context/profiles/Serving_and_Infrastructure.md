@@ -8,7 +8,7 @@ Cards:
 
 Lesson sections:
 
-- [Module 17, Inference Architecture: Prefill and Decode Phases](../../17_Production_Inference/01_Inference_Architecture.md#prefill-and-decode-phases), [Throughput vs. Latency](../../17_Production_Inference/01_Inference_Architecture.md#throughput-vs-latency), and [How Many Users Fit on One GPU](../../17_Production_Inference/01_Inference_Architecture.md#how-many-users-fit-on-one-gpu)
+- [Module 17, Inference Architecture: Prefill and Decode Phases](../../17_Production_Inference/01_Inference_Architecture.md#prefill-and-decode-phases), [Throughput vs Latency](../../17_Production_Inference/01_Inference_Architecture.md#throughput-vs-latency), and [How Many Users Fit on One GPU](../../17_Production_Inference/01_Inference_Architecture.md#how-many-users-fit-on-one-gpu)
 - [Module 17, vLLM Internals: PagedAttention](../../17_Production_Inference/02_vLLM_internals.md#pagedattention) and [Continuous Batching](../../17_Production_Inference/02_vLLM_internals.md#continuous-batching)
 - [Module 17, Speculative Decoding: Why Batching Cancels Speculation](../../17_Production_Inference/03_Speculative_Decoding.md#why-batching-cancels-speculation)
 - [Module 17, Model Quantization: Trade-offs](../../17_Production_Inference/04_Model_Quantization.md#trade-offs)

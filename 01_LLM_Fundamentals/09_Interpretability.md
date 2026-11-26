@@ -58,7 +58,7 @@ The composition of these two operations yields in-context learning: the model ca
 
 **Negative heads**: suppress certain outputs. If context indicates the answer should NOT be X, negative heads reduce the probability of X.
 
-**Backup heads**: duplicate the functionality of other heads. They provide robustness: if one head is "broken," the backup continues functioning.
+**Backup heads**: duplicate the functionality of other heads. They provide redundancy: if one head is "broken," the backup continues functioning.
 
 ### Attribution Graphs and Open Circuit Tracing
 

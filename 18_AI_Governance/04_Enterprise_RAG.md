@@ -136,7 +136,7 @@ Personal Identifiable Information requires special handling:
 
 ## Audit and Compliance
 
-### Comprehensive Audit Logging
+### Audit Logging
 
 Every interaction with RAG must be logged:
 
@@ -232,6 +232,6 @@ Access control must be enforced at document and chunk levels, integrate with ent
 
 Data governance includes classification, lineage tracking, retention policies, and PII handling. Without governance, compliance with GDPR, HIPAA, and other regulations is impossible.
 
-Comprehensive audit logging is essential for compliance reporting and anomaly detection. Every query, access attempt, and admin action must be recorded.
+Audit logging is essential for compliance reporting and anomaly detection. Every query, access attempt, and admin action must be recorded.
 
 Security architecture follows the defense in depth principle: network isolation, application security, encryption, identity management. Prompt injection is a particular risk for RAG, requiring specialized defenses.

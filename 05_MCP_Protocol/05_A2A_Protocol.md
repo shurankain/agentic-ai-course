@@ -141,12 +141,6 @@ A2A is not the only approach to communication between agents. The table compares
 
 **Open questions:** centralized or federated agent registries, the versioning of Agent Cards, and the path to a formal standard.
 
-### Integration with MCP
-
-In a typical system, Agent A and Agent B, built on different models and frameworks, communicate through A2A, and each uses MCP to reach its own tools: Agent A a GitHub server, Agent B a Jira server.
-
-A typical scenario: Agent A receives a task via A2A from Agent B, uses MCP to access GitHub (e.g., reads code or creates a PR), and returns the result via A2A back to Agent B. This demonstrates a clean separation: A2A for coordination between agents, MCP for accessing data and tools.
-
 ## Security and Trust
 
 ### Authentication
@@ -185,6 +179,12 @@ MCP and A2A serve different integration layers: MCP connects an agent to tools a
 - Multi-agent systems with access to external data
 - Enterprise workflows with specialized agents
 - Integrations between different AI platforms
+
+### Integration with MCP
+
+In a typical system, Agent A and Agent B, built on different models and frameworks, communicate through A2A, and each uses MCP to reach its own tools: Agent A a GitHub server, Agent B a Jira server.
+
+A typical scenario: Agent A receives a task via A2A from Agent B, uses MCP to access GitHub (e.g., reads code or creates a PR), and returns the result via A2A back to Agent B. This demonstrates a clean separation: A2A for coordination between agents, MCP for accessing data and tools.
 
 ## A Third Layer: Agents Signing In to Businesses
 

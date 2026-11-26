@@ -492,7 +492,7 @@ RAG System Design is a standard question in ML System Design interviews. Intervi
 
 **2. High-Level Design (10 minutes):** Core components: Ingestion Pipeline, then Vector Store, then Retrieval Service, then Generation Service, then Evaluation Pipeline. Key decisions: sync vs async ingestion, hosted vs self-hosted embeddings, vector DB selection, single-stage vs multi-stage retrieval.
 
-**3. Deep Dive (20 minutes):**
+**3. In Depth (20 minutes):**
 
 **Ingestion:** Document, then Preprocessing, then Chunking, then Embedding, then Indexing. Chunking strategy: a critical trade-off:
 - Fixed-size (512 tokens): simple, predictable, but breaks semantic units

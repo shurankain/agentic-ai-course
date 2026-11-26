@@ -66,7 +66,7 @@ Post-deployment monitoring watches error rate, latency, and throughput for 30 to
 
 A self-hosted LLM means running models on your own infrastructure instead of cloud APIs. It introduces significant complexity but is justified in certain scenarios.
 
-**Privacy and compliance** are the main drivers. Some data cannot be sent to external providers: medical records, financial information, military secrets. A self-hosted model processes data within the organization's perimeter. Regulations in healthcare (HIPAA), finance (PCI DSS, SOX), and the public sector require strict control. A self-hosted model on on-premises or private cloud satisfies the most stringent requirements.
+**Privacy and compliance** are the main drivers. Some data cannot be sent to external providers: medical records, financial information, military secrets. A self-hosted model processes data within the organization's perimeter. Regulations in healthcare (HIPAA), finance (PCI DSS, SOX), and the public sector require strict control. A model self-hosted on premises or in a private cloud satisfies the most stringent requirements.
 
 **Latency and throughput** for high-load systems. At very high volumes, self-hosted is more economical than cloud APIs. Network latency to the provider is eliminated.
 
