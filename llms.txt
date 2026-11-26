@@ -31,6 +31,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Coding agents](context/profiles/Coding_Agents.md): agents that read and change code, and how to evaluate them
 - [Serving and infrastructure](context/profiles/Serving_and_Infrastructure.md): inference engines, batching, caching, quantization, GPUs, and deployment
 - [Adaptation and training](context/profiles/Adaptation_and_Training.md): fine-tuning against prompting, training and preference data, and distributed training
+- [Research horizon](context/profiles/Research_Horizon.md): local or hybrid execution, inputs beyond text, what to adapt, simulators and verifiers, and actions that reach physical systems
 
 ## Module 01: LLM Fundamentals
 

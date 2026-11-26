@@ -91,7 +91,7 @@ The course has two layers. The lessons are written for people. On top of them si
 - [llms.txt](./llms.txt), the entry point: one line per lesson with its path, its title, and three to five terms that appear in it
 - [context/00_Agent_Bootstrap.md](./context/00_Agent_Bootstrap.md), short working rules for a model, and [context/01_Decision_Principles.md](./context/01_Decision_Principles.md), the course's decision principles
 - [context/Decision_Index.yaml](./context/Decision_Index.yaml), an index of every lesson section and what it is for, meant to be searched and never loaded whole
-- six decision cards in [context/cards/](./context/cards/) and six reading profiles in [context/profiles/](./context/profiles/), each profile a short reading list for one kind of project
+- six decision cards in [context/cards/](./context/cards/) and seven reading profiles in [context/profiles/](./context/profiles/), each profile a short reading list for one kind of project
 - [context/Claim_Registry.yaml](./context/Claim_Registry.yaml), each registered figure with its setup, its source, and every place the course states it
 - [GLOSSARY.md](./GLOSSARY.md), the terms the course uses in a specific sense, shared by both layers
 
