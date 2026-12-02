@@ -2,6 +2,7 @@
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
 > 21 modules, 133 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> To read in order, start with the [core path](00_Home.md#core-path): 38 of these lessons in three levels.
 
 ---
 

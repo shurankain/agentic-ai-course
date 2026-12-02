@@ -2,7 +2,7 @@
 
 This course is for engineers who build AI systems, whatever language those systems are written in. It teaches the decisions, mechanisms, and failure modes that hold across languages and frameworks, including the decision that comes first: whether a task needs a language model, an agent, or neither. Its code examples are in Python or Java, and [Languages and Code](#languages-and-code) below says where each language fits.
 
-This page is the coarse map: seven parts, 21 modules, each link opening that module's first lesson. For the full index, meaning all 133 lessons with the topics inside each one, go to the [Table of Contents](Table_of_Contents.md).
+This page is the coarse map: seven parts, 21 modules, each link opening that module's first lesson. To read in order, follow the [Core Path](#core-path) below, 38 lessons in three levels. For the full index, meaning all 133 lessons with the topics inside each one, go to the [Table of Contents](Table_of_Contents.md).
 
 ## Course Structure
 
@@ -61,30 +61,62 @@ The depth tracks are easiest to use as answers to questions a project may meet. 
 
 ---
 
-## Recommended Learning Path
+## Core Path
 
-### Level 1: Fundamentals (start here)
-1. Model APIs: requests, streaming, tool calls, and cost
-2. Prompt Engineering
-3. Problem framing and baselines: whether a task needs a model, an agent, or neither
-4. Retrieval basics: search, chunking, embeddings, and when a vector store earns its place
-5. Tool Use / Function Calling
-6. Simple ReAct agent implementation
+These 38 lessons carry the main line of the course, about 14 hours of reading at 200 words a minute. Read them in the order listed. An engineer who already ships features on a model API can skim Level 1, except Problem Framing and Baselines, which 12 other lessons point back to. The other 95 lessons each take one subject further, such as fine-tuning or regulation, and can wait until a project needs that subject.
 
-### Level 2: Core Agent Development
-7. Agent architectures (ReAct, Plan-and-Execute)
-8. Stateful agents: explicit state, checkpoints, and what a framework in your language adds
-9. Multi-agent patterns
-10. Advanced RAG techniques
-11. Structured outputs
-12. Evaluation: metrics, judges, data validity, and context interventions
+### Level 1: Fundamentals, about 4 hours
 
-### Level 3: Production and Scaling
-13. MCP protocol
-14. Observability: tracing, metrics, and debugging
-15. Security and guardrails
-16. Deployment patterns
-17. Multi-agent system orchestration
+This level covers model calls and their cost, prompting, the decision whether a task needs a model at all, retrieval, and a first agent that uses tools.
+
+- [01.1 LLM Basics](01_LLM_Fundamentals/01_LLM_Basics.md)
+- [01.3 Context Windows](01_LLM_Fundamentals/03_Context_Windows.md)
+- [01.4 Generation Parameters](01_LLM_Fundamentals/04_Generation_Parameters.md)
+- [01.5 LLM Providers and APIs](01_LLM_Fundamentals/05_LLM_Providers_and_API.md)
+- [01.6 Integration Patterns](01_LLM_Fundamentals/06_Integration_Patterns.md)
+- [02.1 Introduction to Prompting](02_Prompt_Engineering/01_Prompting_Basics.md)
+- [03.0 Problem Framing and Baselines](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md)
+- [06.1 RAG Basics](06_RAG/01_RAG_Basics.md)
+- [06.2 Chunking Strategies](06_RAG/02_Chunking_Strategies.md)
+- [06.3 Embeddings and Vector Stores](06_RAG/03_Embeddings_and_Vector_Stores.md)
+- [03.1 What is an AI Agent](03_AI_Agents_Core/01_What_is_AI_Agent.md)
+- [03.3 Tool Use](03_AI_Agents_Core/03_Tool_Use.md)
+
+### Level 2: Core Agent Development, about 6 hours
+
+Seven lessons build the agent itself: architecture, prompts, planning, memory, context, the runtime around the model, and recovery after a failed write. Nine more add several agents working together, retrieval over a changing corpus, structured output, and the measurements that say whether any of it works.
+
+- [03.2 Agent Architectures](03_AI_Agents_Core/02_Agent_Architectures.md)
+- [02.3 Agent Prompts](02_Prompt_Engineering/03_Agent_Prompts.md)
+- [03.4 Planning](03_AI_Agents_Core/04_Planning.md)
+- [03.5 Memory Systems](03_AI_Agents_Core/05_Memory_Systems.md)
+- [02.5 Context Engineering](02_Prompt_Engineering/05_Context_Engineering.md)
+- [03.11 Agent Harness Engineering](03_AI_Agents_Core/11_Agent_Harness_Engineering.md)
+- [03.12 Durable Execution and Side Effects](03_AI_Agents_Core/12_Durable_Execution_and_Side_Effects.md)
+- [04.1 Multi-Agent System Fundamentals](04_Multi_Agent_Systems/01_MAS_Basics.md)
+- [04.3 Agent Orchestration](04_Multi_Agent_Systems/03_Agent_Orchestration.md)
+- [06.4 Retrieval Methods](06_RAG/04_Retrieval_Methods.md)
+- [06.7 Knowledge Ingestion and Lifecycle](06_RAG/07_Knowledge_Ingestion_and_Lifecycle.md)
+- [08.1 Structured Output Techniques](08_Structured_Outputs/01_Structured_Output_Techniques.md)
+- [08.3 Validation and Error Handling](08_Structured_Outputs/03_Validation_and_Error_Handling.md)
+- [11.1 Metrics and Benchmarks](11_Evaluation_Testing/01_Metrics_and_Benchmarks.md)
+- [11.3 LLM as Judge](11_Evaluation_Testing/03_LLM_as_Judge.md)
+- [11.7 Data Validity and Uncertainty](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md)
+
+### Level 3: Production and Scaling, about 4 hours
+
+This level takes an agent to production: tools connected through MCP, tracing and debugging, security and tool policy, deployment and reliability, and evaluation that continues after release.
+
+- [05.1 MCP Basics](05_MCP_Protocol/01_MCP_Basics.md)
+- [05.2 MCP Components](05_MCP_Protocol/02_MCP_Components.md)
+- [12.1 Tracing and Logging](12_Observability/01_Tracing_and_Logging.md)
+- [12.3 LLM Debugging](12_Observability/03_LLM_Debugging.md)
+- [14.1 Prompt Injection](14_Security_Safety/01_Prompt_Injection.md)
+- [14.3 Agent Security](14_Security_Safety/03_Agent_Security.md)
+- [14.6 Tool Policy and Information-Flow Enforcement](14_Security_Safety/06_Tool_Policy_Enforcement.md)
+- [13.1 Deployment Strategies](13_Deployment/01_Deployment_Strategies.md)
+- [13.4 Reliability Engineering for Agents](13_Deployment/04_Reliability_Engineering_for_Agents.md)
+- [11.4 Continuous Evaluation](11_Evaluation_Testing/04_Continuous_Evaluation.md)
 
 ---
 

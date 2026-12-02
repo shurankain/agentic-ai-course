@@ -1,7 +1,7 @@
 # Agentic AI Course
 
 > A course on building production AI agents, for engineers working in any language.
-> From Transformer fundamentals to multi-agent orchestration, RLHF, and production deployment.
+> It teaches the decisions behind AI systems: when a task needs a model or an agent, and how to build, evaluate, secure, and run one.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -17,7 +17,7 @@ The lessons teach concepts that hold in any language. Code examples are short Py
 ## Why This Course
 
 - **Practical**: architecture, trade-offs, and measured numbers with their setups, with a short Python or Java sketch where a concept needs code and no listing tied to a framework's current API
-- **Deep**: From attention mechanism internals to RLHF pipelines and GPU optimization
+- **Deep**: depth tracks on model internals, RLHF, GPU optimization, and distributed training, for projects that train or serve their own models
 - **Durable**: the course keeps principles, mechanisms, and dated evidence told as history, and leaves prices, versions, rankings, and product status to the sources that own them. Each fact carries its date where it appears, and the most recent material dates from late 2026
 - **Production-focused**: Deployment, observability, security, cost optimization, and governance
 - **Enterprise-grade**: Multi-tenant patterns, compliance frameworks, and real-world case studies
@@ -51,38 +51,13 @@ The lessons teach concepts that hold in any language. Code examples are short Py
 
 ## Quick Start
 
-Start with [01. LLM Basics](./01_LLM_Fundamentals/01_LLM_Basics.md) and follow the recommended learning path below.
-
-### Recommended Learning Path
-
-**Level 1: Fundamentals**
-1. Model APIs: requests, streaming, tool calls, and cost
-2. Prompt Engineering
-3. Problem framing and baselines: whether a task needs a model, an agent, or neither
-4. Retrieval basics: search, chunking, embeddings, and when a vector store earns its place
-5. Tool Use / Function Calling
-6. Simple ReAct agent implementation
-
-**Level 2: Core Agent Development**
-1. Agent architectures (ReAct, Plan-and-Execute)
-2. Stateful agents: explicit state, checkpoints, and what a framework in your language adds
-3. Multi-agent patterns
-4. Advanced RAG techniques
-5. Structured outputs
-6. Evaluation: metrics, judges, data validity, and context interventions
-
-**Level 3: Production & Scaling**
-1. MCP protocol
-2. Observability: tracing, metrics, and debugging
-3. Security and guardrails
-4. Deployment patterns
-5. Multi-agent orchestration
+Read the [core path](./00_Home.md#core-path) on the home page: 38 lessons in three levels, linked in reading order, about 14 hours in all. The other 95 lessons can wait until a project needs their subject.
 
 ## How to Use
 
 Start from [00_Home.md](./00_Home.md) for the seven-part map, or the [Table of Contents](./Table_of_Contents.md), which links to all 133 lessons and lists the topics inside each one.
 
-Lessons are numbered and grouped by module directory, and the learning path above suggests an order by level. Each lesson stands on its own, and where a topic is covered in depth elsewhere the text names the module. Read it on GitHub, in Obsidian, or in any Markdown viewer.
+Lessons are numbered and grouped by module directory. Each lesson stands on its own, and where a topic is covered in depth elsewhere the text names the module. Read it on GitHub, in Obsidian, or in any Markdown viewer.
 
 ## Using This Course with an AI Assistant
 
