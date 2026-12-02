@@ -1,229 +1,95 @@
 # What is an AI Agent
 
-## From Chatbots to Autonomous Systems
+An AI agent is a program in which a language model chooses the next action and a runtime carries it out. The model reads the goal and what the run has gathered so far, then proposes one step: call this tool with these arguments, or stop and answer. The runtime checks and executes each proposal and feeds the result back, until the model claims the goal is met and the runtime accepts the claim, or a limit on steps, tokens, or time stops the run.
 
-A fundamental shift has occurred in the world of artificial intelligence. While the first LLM applications were "smart chatbots", systems that answered each question with a single reply, modern AI agents are something fundamentally different. These are autonomous software systems capable of planning, acting, observing results, and adjusting their behavior.
+Choosing the path at run time is what separates an agent from the two other ways of using a model. A single model call has no loop. A workflow can chain many calls, but its path is written in code, and the model only fills in steps. The three differ in cost, in how much their output varies, and in how hard they are to test, so the first decision about a task is which one it needs. This lesson prepares that decision and the one after it, how much the agent may do without a person. The baseline is the simplest form that does the job, and before any of them, the non-model method that Module 03, Problem Framing and Baselines asks for.
 
-An **AI agent** is a software system that uses a large language model to execute tasks autonomously: it perceives the environment, makes decisions, and performs actions to achieve specified goals.
+## The Agent Loop at Runtime
 
-### Formal Definition of Agency: The BDI Model
+Every pass through the loop has the same parts. The runtime assembles the context: the system prompt, the tool definitions, the goal, and the earlier steps with their results. The model returns a proposal, either a tool call with arguments or a final answer. The runtime checks the proposal against the tool's schema, the caller's permissions, and the remaining budget, executes what passes, and records the outcome as an observation, error messages included. Then it decides whether to go around again.
 
-The **BDI (Beliefs-Desires-Intentions)** model is one of the most influential formalizations of agency, developed by philosopher Michael Bratman and formalized in AI by researchers Rao and Georgeff.
+Module 03, Agent Harness Engineering calls this runtime the harness and states the rule that divides the work: the model proposes, and trusted code enforces. A step limit written into the prompt is a request the model can misjudge, while a step limit the runtime counts holds. The same is true of permissions, budgets, and the claim that the task is done.
 
-**Beliefs**: the agent's representation of the state of the world: information from the system prompt, results of previous observations and actions, knowledge from memory, current understanding of the task and progress.
+Four parts appear in every implementation. The model makes the choices. Tools reach the outside world, such as search, a database, a file system, or an API (Module 03, Tool Use). State carries what the run has learned, from the history in the context window to memory that outlives the session (Module 03, Memory Systems). The harness runs the loop, handles errors, and enforces the limits. Older descriptions split the loop into observe, think, act, and reflect, and Module 03, Agent Architectures compares the designs, such as Reflexion, that add the reflection step: a model call that checks a result against the goal.
 
-**Desires**: states of the world the agent wants to achieve: the user's goal, sub-goals from planning, constraints that must be respected.
-
-**Intentions**: the chosen course of action the agent commits to: the current execution plan, the selected next step, commitment to completing the initiated action.
-
-The **BDI agent cycle** is a continuous process: the agent perceives the environment and updates its beliefs, then analyzes possible courses of action based on its desires and beliefs, selects specific intentions through means-ends reasoning, executes the planned actions, observes results, and returns to the beginning of the cycle.
-
-Modern LLM agents implicitly implement the BDI model: beliefs are stored in the context window and memory, desires are set through goals in the prompt, intentions are formed during planning and CoT reasoning. Understanding BDI helps design more effective agents: explicit separation between what the agent "knows," what it wants, and what it plans to do improves debugging and predictability.
-
-The key word here is "autonomously." Unlike a simple chatbot that merely answers questions, an agent is capable of planning a sequence of actions, using tools (APIs, databases, file system), remembering context and learning from experience, reflecting on and adjusting its behavior.
-
----
-
-## Chatbot vs AI Agent: Fundamental Differences
-
-### Limitations of a Traditional Chatbot
-
-Consider the simplest chatbot: a user asks a question, the model generates an answer. The interaction ends there. This approach has fundamental limitations: no access to external data (current exchange rates, weather, latest news are unavailable), cannot perform actions (will explain how to send an email but will not send it), each request is independent (processed in isolation without special memory mechanisms), no planning (complex multi-step tasks are executed "blindly," without a global strategy).
-
-### Transformation into an Agent
-
-An AI agent removes these limitations. When a user provides a task, the agent does not simply generate a response, it analyzes the task, creates a plan, iteratively executes steps, calls external tools as needed, observes results, and adjusts course.
-
-This is similar to the difference between a calculator and a programmer. A calculator gives an answer to a specific expression. A programmer understands the problem, breaks it down into subtasks, uses tools, tests intermediate results, and changes approach when necessary.
-
-### Connection to Classical AI Planning
-
-LLM agents did not appear in a vacuum, they inherit ideas from decades of research in classical AI planning.
-
-**STRIPS (Stanford Research Institute Problem Solver, 1971)**: one of the first formalisms for automated planning. STRIPS represents the world as a set of predicates (assertions about state), and actions as operators with preconditions and effects. In LLM agents, state corresponds to the context window, actions correspond to tools with descriptions of their capabilities, preconditions are inferred implicitly by the agent through reasoning, effects are observable results after executing an action. The key difference: an LLM agent does not require a formal description of preconditions and effects, it "understands" them from natural language descriptions.
-
-**PDDL (Planning Domain Definition Language)**: the standard language for describing planning problems. Modern agents use JSON tool descriptions that include name, description, and parameters. The LLM "understands" the textual description and implicitly infers preconditions and effects: what PDDL defines explicitly and formally.
-
-**Hierarchical Task Networks (HTN)**: decompose high-level tasks into subtasks. This is exactly what LLM agents do during planning! When an agent receives the task "deploy the application," it decomposes it into high-level steps (build, test, deploy), then breaks each step into concrete actions, and finally executes primitive tasks through tool calls. The difference is that HTN requires explicit task hierarchy definition, while an LLM agent infers it from context understanding.
-
-**Advantages of LLM agents over classical planning:** no formal domain description required, work with natural language, adapt to unexpected situations, can reason about non-formalizable aspects.
-
-**Advantages of classical planning:** correctness guarantees (if a plan is found, it works), optimality (the shortest plan can be found), predictability (deterministic behavior), formal verification.
-
----
-
-## Agent Operation Cycle: Observe, then Think, then Act, then Reflect
-
-### Conceptual Model
-
-An AI agent's operation is organized as a cycle resembling human cognitive processes. This cycle consists of four main phases:
-
-**Observe**: the agent perceives the current state of the environment: what the user is saying, what results previous actions returned, what the current task is and what has already been done.
-
-**Think**: based on observations, the agent reasons about what to do next. This is the central phase where the LLM makes decisions: which tool to call, what parameters to pass, or whether the task is already complete.
-
-**Act**: the agent executes the chosen action: calls a tool, generates a response to the user, or modifies internal state.
-
-**Reflect**: the agent analyzes the result of the action. Was it successful? Did it move closer to the goal? Does the strategy need to change?
-
-This cycle repeats until the task is completed, limits are exhausted (steps, tokens, time), or the agent determines the task is infeasible.
-
-### Why Reflection Matters
-
-The reflection phase is what distinguishes advanced agents from simple ReAct systems. Without reflection, the agent blindly executes actions and can reach a dead end without realizing it. With reflection, the agent is able to: recognize that the chosen approach is not working, reassess the strategy and try an alternative, extract lessons for future tasks, avoid repeating the same mistakes.
-
----
-
-## Levels of Autonomy
-
-AI agents can have different levels of autonomy, depending on task criticality and control requirements.
-
-### Human-in-the-Loop
-
-At this level, a human confirms every significant action by the agent. The agent proposes an action, shows what it intends to do, and waits for approval. The user can approve, modify, or reject the proposed action.
-
-This level is suitable for critical high-risk operations (financial transactions), training users to work with the agent, situations where the cost of error is high. Drawbacks: slow, requires constant human attention, not suitable for large-scale operations.
-
-### Semi-Autonomous
-
-The agent operates independently within pre-defined policies but escalates decisions that fall outside those boundaries. Policies define which actions can be performed automatically, which require notification, which require explicit approval, and which are entirely prohibited.
-
-### Fully Autonomous
-
-The agent works completely independently until the task is completed or limits are exhausted. This is suitable for non-critical low-risk tasks, repetitive operations with well-understood patterns, overnight batch processing, tasks where response time is critical. Full autonomy requires well-tuned guardrails, monitoring, and rollback mechanisms.
-
-### Criteria for Transitioning Between Autonomy Levels
-
-**Autonomy Decision Matrix:** Risk assessment is calculated as the product of three factors: Impact (on a 1-10 scale), Probability of agent error (from 0 to 1), and irreversibility of the action (1 minus Reversibility). The product reaches 10 only when an error is certain, so the bands have to sit low. With illustrative cut-offs, a score below 0.1 allows full autonomy, 0.1 to 1 suggests semi-autonomous mode with policies, and above 1 requires human oversight at every step: an irreversible action of impact 10 with a 5% error rate scores 0.5. Set the cut-offs from what an error costs in your system, and require human approval for an irreversible high-impact action whatever its score, since a low error rate can still hide a catastrophic outcome.
-
-**Criteria for "upgrading" autonomy:** The thresholds below are illustrative, with no study behind them, so set your own from what an error costs in your system. Transitioning from Human-in-the-Loop to Semi-Autonomous requires: accumulated statistics from at least 100 tasks with an approval rate above 95%, identified patterns of "safe" operations, established policies for automatic decisions, monitoring with alerts configured. Transitioning from Semi-Autonomous to Fully Autonomous: a month or more in semi-autonomous mode without critical incidents, an error rate below 1% on automatically executed operations, all edge cases documented and handled, automatic rollback mechanisms in place. Check that the sample can carry the threshold: 96 approvals in 100 tasks fit a true approval rate anywhere from about 90% to 99% (95% exact binomial interval), and a claimed error rate below 1% needs about 300 operations without an error before the 95% upper bound falls under 1%.
-
-**Criteria for "downgrading" autonomy:** Immediately switch to a more controlled mode if: a critical incident is detected, error rate exceeds the threshold (e.g., above 5%), operating conditions change (new API, new task types), users complain about quality.
-
----
-
-## Agent Components
-
-### High-Level Architecture
-
-Any AI agent, regardless of specific implementation, consists of several key components:
-
-**Brain**: the large language model that makes decisions. This is the agent's "intelligence," responsible for reasoning, planning, and response synthesis.
-
-**Memory**: the system for storing context and experience. Includes short-term memory (current session), long-term memory (across sessions), and working memory (current task state).
-
-**Tools**: interfaces to the external world. Web search, database operations, sending emails, code execution: all of these are tools that extend the agent's capabilities.
-
-**Orchestrator**: manages the agent's operation cycle. Responsible for transitions between phases, error handling, enforcing limits, and guardrails.
-
-### Component Interaction
-
-When the agent receives a task, the orchestrator launches the processing cycle. The Brain analyzes the task, consulting Memory for relevant context. Based on reasoning, the Brain selects the next action: a Tool call or response generation. The result of the action is saved in Memory and passed back to the Brain for the next iteration. The orchestrator tracks state, handles errors, and ensures completion.
-
----
-
-## Task Types for Agents
-
-AI agents are not universal. Different task types require different agent configurations:
-
-**Research**: searching and synthesizing information from sources. The agent needs web search tools, the ability to analyze and compare information, and good memory for accumulating findings.
-
-**Data Analysis**: processing and analyzing structured data. Requires tools for working with databases, statistical calculations, and visualization.
-
-**Automation**: executing sequences of routine operations. Key tools: file handling, API integrations, command execution.
-
-**Content Creation**: generating text, code, and documents. A quality Brain (powerful model) and well-crafted prompts are essential here.
-
-**Decision Support**: assisting in data-driven decision making. Requires a combination of analytics, visualization, and quality synthesis.
-
----
-
-## Advantages and Limitations of AI Agents
-
-### Advantages
-
-**Autonomy**: the ability to operate without constant human oversight. An agent can process hundreds of tasks overnight while the team sleeps.
-
-**Adaptability**: the ability to handle new situations. Unlike rigidly programmed automation, an agent can improvise and find solutions to previously unseen problems.
-
-**Scalability**: easy scaling to large task volumes. A single agent can analyze thousands of documents or respond to hundreds of tickets.
-
-**Consistency**: the same instructions applied to every task at any hour. An agent does not get tired, though its output still varies between runs (see Unpredictability below) and can degrade as its context fills (Module 01, Context Windows).
-
-**Integration**: the ability to work with different systems through tools. An agent can simultaneously use ten different APIs, which would be difficult for a human to achieve.
-
-### Limitations and Risks
-
-**Hallucinations**: LLMs can generate incorrect information with full confidence. This is especially dangerous for agents that make decisions based on their "knowledge." Mitigation: result verification, using RAG for ground truth, guardrails for critical decisions.
-
-**Limited Context**: the LLM's context window limits the amount of information available to the agent at any given moment. For complex tasks with large context, this can be a problem. Mitigation: summarization, RAG, hierarchical memory, intelligent context prioritization.
-
-**Cost**: LLM API calls can be expensive at scale. An agent making dozens of calls per task can become prohibitively expensive. Mitigation: caching, prompt optimization, selecting the appropriate model for the task.
-
-**Unpredictability**: LLM behavior is not fully deterministic. The same request can produce different results, complicating testing and debugging. Mitigation: testing, guardrails, human-in-the-loop for critical operations.
-
-**Security**: risks of prompt injection, data leaks, and undesirable actions. An agent with access to the file system or database can cause real harm if attacked. Mitigation: input validation, sandboxing, least privilege, audit logs.
-
----
+The BDI model of Bratman, formalized for AI by Rao and Georgeff, describes an agent by its beliefs about the world, its desires, and the intentions it has committed to. In an LLM agent the beliefs sit in the context and memory, the desires in the goal, and the intentions in the current plan. Classical planners such as STRIPS and hierarchical task networks also build plans from actions, but they need the domain written formally, with each action's preconditions and effects, and in return they guarantee that a plan they find reaches the goal within their model of the domain. An LLM agent reads tool descriptions in plain language and gives that guarantee up. Module 03, Planning shows where a formal planner or a verifier wins it back.
 
 ## When to Use Agents (and When Not To)
 
-### Good Candidates for Agents
+An agent earns its place when a task takes several steps, the next step depends on what the last one found, and nobody can write the path down in advance. Finding out why an error rate rose is such a task: the first log query decides whether the next look goes to a deployment, a dependency, or one customer's traffic. Reviewing a repository and suggesting changes is another, and so is researching a question across sources and compiling a report. In each case the loop buys a path that no one had to plan, and through its tools it reaches systems that a model alone cannot see. Module 03, Practical AI Agent Use Cases surveys the common kinds.
 
-Tasks require multiple steps with external interactions, there is a clear goal but the path is unknown, some behavioral uncertainty is acceptable, the benefits of automation outweigh the risks. Examples: "Analyze the repository and suggest improvements," "Find information and compile a report," "Process a list of tasks in Jira."
+The loop also costs more than a single call. Every step re-reads a growing context, so tokens and latency grow with the number of steps, and the output varies from run to run, which makes the system harder to test. The other forms come first for that reason. A single call, with retrieved documents or a tool result folded in, handles translation, classification, extraction, and answers from supplied documents. A workflow handles work whose steps are known, such as fetching, transforming, and posting a report every night, with a model inside the steps that need language. Plain code handles a deterministic operation, such as a sum or a known SQL query, and an operation that must be right every time needs code or a verifier around whatever a model proposes. A task with no clear goal, or with no way to tell when it is done, suits none of them until someone defines the goal and the check.
 
-### When Agents Are Not Needed
+The contrasting case is one request whose form depends on how many causes lie behind it. "Explain why this invoice is higher than last month's" is a workflow when the difference always has the same cause, say usage above the plan: fetch both invoices, compare the lines, write the explanation. It becomes an agent's task when the causes vary, among usage, a price change, proration, a credit, and tax, and the right next lookup depends on what the first one showed. The worked example below runs that version.
 
-Simple tasks solvable with a single LLM call ("Translate the text"), deterministic operations ("Calculate the sum," "Execute an SQL query"), critically important operations requiring 100% reliability, tasks without a clearly defined goal.
+Module 03, Agent Harness Engineering extends the choice to five forms, adding prompt instructions, tools, and skills. Module 03, Problem Framing and Baselines answers the question before this one, for requests that are really prediction, search, optimization, causal, or data questions, where a statistical model, a search index, a solver, or governed SQL is the baseline to beat.
 
-Rule of thumb: if a task can be solved with a single LLM call or simple code, an agent is overkill. If the task requires multiple steps with a path unknown in advance, an agent may be useful.
+## Levels of Autonomy
 
-Decide the kind of problem before choosing between an agent and simple code. Many requests phrased as agent tasks are prediction, search, optimization, causal, or data questions, where a statistical model, a search index, a solver, or governed SQL is the baseline to beat. Module 03, Problem Framing and Baselines, gives the decision procedure and the baselines.
+Autonomy is the set of actions an agent may take without a person, and one agent usually holds different settings for different actions. Three settings cover most systems. Under human-in-the-loop, the agent shows each consequential action before it acts and waits for a person to approve, change, or reject it. That suits high-impact operations such as payments, and the weeks when users are still learning the agent, at the price of speed and a person's attention. Under semi-autonomous operation, policies list what the agent does alone, what it does with a notification, what needs approval, and what is forbidden, and anything outside the lists escalates. Under full autonomy, the agent works until the task is done or a limit stops it. That suits low-risk, repetitive work such as overnight batch processing, and it needs guardrails, monitoring, and a way to roll back.
 
----
+A risk score places an action. Multiply its impact on a scale of 1 to 10, the probability that the agent gets it wrong, and its irreversibility, which is 1 minus its reversibility. The product reaches 10 only when an error is certain, so the bands have to sit low. With illustrative cut-offs, a score below 0.1 allows full autonomy, 0.1 to 1 suggests semi-autonomous operation, and a score above 1 calls for approval at every step. An irreversible action of impact 10 with a 5% error rate scores 0.5. Set the cut-offs from what an error costs in the system at hand, and require approval for an irreversible high-impact action whatever its score, because a low error rate can hide a catastrophic outcome.
 
-## Iterative Approach to Building Agents
+Raising autonomy takes evidence. The thresholds in this paragraph are illustrative, with no study behind them. A move from human-in-the-loop to semi-autonomous might require at least 100 tasks with an approval rate above 95%, the operations that were always approved identified, policies written for them, and alerts in place. A move to full autonomy might require a month or more without a critical incident, an error rate below 1% on the actions taken alone, documented edge cases, and automatic rollback. Check that the sample can carry the threshold. Ninety-six approvals in 100 tasks fit a true approval rate anywhere from about 90% to 99% (95% exact binomial interval). With no errors in n operations, the 95% upper bound on the error rate is about 3 divided by n, so a claim below 1% needs about 300 operations without an error.
 
-### Principle: "Start simple, add complexity as needed"
+Lowering autonomy needs no waiting period. Move the agent to a more controlled setting at once after a critical incident, when its error rate passes the threshold (5%, for example), when conditions change, such as a new API or a new kind of task, or when users complain about quality. Approval has its own failure mode: requests that arrive too often or say too little get approved by habit, and Module 14, Agent Security covers how to design them.
 
-One of the key mistakes when building AI agents is attempting to build a complex system from the outset. Anthropic's engineering post "Building Effective Agents" (December 19, 2024) drew on the company's work with dozens of teams building agents: "the most successful implementations weren't using complex frameworks or specialized libraries. Instead, they were building with simple, composable patterns."
+## What Goes Wrong in the Loop
 
-### Step-by-Step Agent Evolution
+An agent inherits every weakness of a single model call and adds one: an error in an early step becomes the input to every step after it. A model can state a wrong fact with full confidence, and in an agent that fact chooses the next tool call. Check results against a source, retrieve facts instead of trusting the model to recall them, and put a gate in front of high-stakes decisions.
 
-Agent system evolution happens in stages, from simple to complex:
+The context window limits what the agent sees at once, and quality can degrade as the context fills (Module 01, Context Windows), so long runs need summaries, retrieval, and memory in tiers. Cost grows with each step, and an agent that makes dozens of calls per task can cost more than the task is worth, which Module 03, Resource Optimization addresses with caching, model choice, and budgets. Output varies between runs on the same input, so a test of an agent measures a rate over repeated runs (Module 12, LLM Debugging). An agent with tools can also do real harm when an attacker steers it through instructions planted in a document it reads or a tool result it trusts (Module 14, Prompt Injection), so its tools get least privilege, a sandbox, and an audit log (Module 14, Agent Security).
 
-**Level 1: PROMPTED LLM**: a base language model with a well-crafted system prompt. This is sufficient for simple tasks: question-answering, text classification, basic content generation. Anthropic's "augmented LLM" is a model that already has retrieval, tools, and memory, so it spans Levels 1 to 3 of this ladder (Module 03, Agent Architectures).
+Retries are the last trap. A read can be repeated safely. A write such as a payment or an email repeats its effect unless the runtime gives it a key that lets a retry find the first attempt, as Module 03, Durable Execution and Side Effects explains.
 
-**Level 2: + TOOLS**: adding the ability to call tools when external actions are needed: API access, database operations, file read/write, command execution.
+## Start Simple and Add One Part at a Time
 
-**Level 3: + MEMORY**: implementing a memory system when interaction history matters: multi-turn dialogues, response personalization, context accumulation across sessions.
+Anthropic's engineering post "Building Effective Agents" (December 19, 2024) drew on the company's work with dozens of teams and reported that the most successful ones built from simple, composable patterns and did without complex frameworks or specialized libraries. The ladder below turns that into an order of work. Each rung is added only when the one below fails on the team's own test cases.
 
-**Level 4: + REASONING PATTERNS**: using reasoning patterns (ReAct, Chain-of-Thought) for complex tasks requiring multi-step analysis and planning.
+1. A prompted model. A well-written system prompt handles question answering, classification, and basic generation.
+2. Tools, when the task needs data the model lacks or an action in another system.
+3. Memory, when history matters across turns or sessions.
+4. Reasoning patterns such as ReAct and chain-of-thought, when the task needs multi-step analysis and planning.
+5. Several agents, only when one cannot do the work because the steps need different specializations, parallel processing, or separate security contexts (Module 04, Multi-Agent System Fundamentals).
 
-**Level 5: + MULTI-AGENT**: transitioning to a multi-agent architecture only when a single agent is insufficient: different specializations are required, parallel task processing, distributed decision making.
+Anthropic's augmented LLM, a model that already has retrieval, tools, and memory, spans the first three rungs, and Module 03, Agent Architectures sets out the three levels of its progression: the augmented model, the workflow, and the agent. Before building each rung, define what success means, which edge cases matter, and what counts as failure, then record why the part was added. The record tells the team what to test when a stronger model arrives, since Module 03, Agent Harness Engineering removes each harness component in turn and keeps those whose removal costs measured quality.
 
-### Continuous Evaluation
+## Worked Example: One Traced Run
 
-Evaluation is not the final stage after all improvements. It is a continuous process that accompanies development from the very beginning. For each level, define: how to measure success (metrics), which edge cases are critical, what constitutes failure. Only after the current level is working and evaluated should you move to the next.
+The example is illustrative. A billing assistant for a software product has three tools. `get_invoice(account, month)` and `get_usage(account, month)` are reads. `issue_credit(account, amount, reason)` is a write that the team's policy puts behind a person's approval. The harness allows 8 model calls and 20,000 tokens per run. The plan includes 500,000 API calls a month and bills 1 for every 1,000 calls above that. A customer on account A-17 writes: "My March invoice is 40% higher than February's. Why, and can you fix it?"
 
-### Practical Recommendation
+| Step | The model proposes | The runtime does | What comes back |
+|---|---|---|---|
+| 1 | `get_invoice(A-17, March)` | Checks that the session belongs to A-17, then runs the read | Base plan 1,000, overage 750, total 1,750 |
+| 2 | `get_invoice(A-17, February)` | Runs the read | Base plan 1,000, overage 250, total 1,250 |
+| 3 | `get_usage(A-17, March)` | The first attempt times out, and the runtime retries once, since a read is safe to repeat | 1,250,000 calls, of which 500,000 came from one key created in March |
+| 4 | `issue_credit(A-17, 500, "usage from new key")` | Holds the write, which needs approval, and queues it for a person | "Pending approval: credit of 500" |
+| 5 | A final answer | Checks that the answer cites the invoice lines it relies on | Nothing: the run ends after 5 of 8 calls and about 9,000 tokens |
 
-When starting a new project: define the MVP (what is the minimum functionality needed for initial value?), start with Level 1-2 (a prompted LLM plus necessary tools), measure (what works, what does not?), add complexity as needed (only when the current level is insufficient), document the reasons (why was this component added?).
+The answer says that the whole difference is overage, that one key created in March made 500,000 of the calls, and that a credit of 500 awaits approval. The model chose step 3 because step 1 showed an overage, and a price change in step 1 would have sent it to the price list instead. The retry and the hold came from the runtime's rules, which the model could not change, and the run ended on a checked answer inside its budget.
 
-This approach reduces risk, accelerates time-to-value, and avoids unnecessary complexity.
+The contrasting case is the workflow that always fetches both invoices and compares the lines. It explains this request with two reads and one model call. The agent pays for its extra cost only if price changes, proration, credits, and tax are common enough among these complaints that a fixed path would miss them, and the team's ticket history can say whether they are.
 
----
+## Design Exercise: Single Call, Workflow, or Agent
+
+Sort five requests into a single model call, a workflow, or an agent. For each, name the baseline it has to beat and one fact about the task that would move it to another form.
+
+1. Translate a product description into German.
+2. Every night, pull the day's new support tickets, tag each with a product area, and post the counts to the team channel.
+3. Find out why checkout errors doubled after Tuesday's release, and propose a fix.
+4. Answer employees' questions about the travel policy from the policy documents.
+5. Match 3,000 vendor invoices against purchase orders and flag the mismatches.
+
+A reviewer can check the sorting by asking what the model decides at run time in each case. Request 1 needs one call. Request 2 is a workflow with a model inside one step. Request 4 is a single call with retrieval. Request 5 is matching code, with a model at most for fields that arrive as free text, and an agent there would add cost and variance to a deterministic job. Request 3 is the only one whose next step depends on what the last one found. It turns into a workflow if the team's runbook already lists the checks that have found every past checkout regression.
 
 ## Key Takeaways
 
-1. An **AI agent** is an autonomous LLM-based system capable of planning, acting, observing results, and reflecting
-
-2. The **agent cycle** (Observe, then Think, then Act, then Reflect) is the architectural foundation of any agent; reflection distinguishes advanced agents from simple ones
-
-3. **Levels of autonomy** range from human-in-the-loop to fully autonomous systems; the choice depends on criticality and risks
-
-4. **Agent components**: brain (LLM), memory, tools, and orchestrator: all are necessary for full-featured operation
-
-5. **Agents excel** at multi-step tasks with external interactions and clear goals
-
-6. **Limitations** (hallucinations, cost, unpredictability, security) require mitigation strategies
+1. **An agent is a model choosing actions in a loop that a runtime runs.** The model proposes a tool call or an answer, and trusted code checks, executes, records, and ends the loop.
+2. **The path decides the form.** A single call has no loop, a workflow's path is written in code, and an agent's path is chosen at run time from what it observed.
+3. **Use the simplest form that does the job.** Plain code or a non-model method where the problem allows, then a single call, then a workflow, and an agent only when the next step depends on what the last one found.
+4. **Limits belong in code.** A step limit, permission, or budget written into the prompt is advice, and one the runtime enforces holds.
+5. **Set autonomy per action from impact, error probability, and irreversibility.** An irreversible high-impact action needs a person's approval whatever its score.
+6. **Raise autonomy only on evidence the sample can carry, and lower it at once after an incident.** With no errors in n operations, the 95% upper bound on the error rate is about 3 divided by n.
+7. **Errors compound across steps.** A wrong fact in an early step feeds every later one, so check results against sources during the run.
+8. **Retry reads, key writes.** A write repeats its effect on retry unless the runtime can recognize the first attempt.
+9. **Add one part at a time.** Tools, memory, reasoning patterns, and more agents each enter when the level below fails on the team's own cases, with the reason recorded.

@@ -283,19 +283,15 @@
 - Anti-patterns and a design exercise with ten project briefs
 
 ### 03.1 [What is an AI Agent](03_AI_Agents_Core/01_What_is_AI_Agent.md)
-- From chatbots to autonomous systems
-- Chatbot vs AI agent: fundamental differences
-- Agent work cycle: Observe, then Think, then Act, then Reflect
-- Autonomy levels: human-in-the-loop, semi-autonomous, fully autonomous, and a risk matrix for moving between them
-- Agent components
-- Task types for agents
-- Advantages of AI agents
-- Limitations and risks
-- When to use agents (and when not to)
-- **Iterative approach to building agents**
-  - "Start simple, add complexity as needed"
-  - Step-by-step evolution: Prompted LLM, then Tools, then Memory, then Reasoning, then Multi-agent
-  - Anthropic's recommendation (December 2024)
+- The agent loop at runtime: the model proposes, the harness checks, executes, records, and stops the run
+  - Four parts of every agent: model, tools, state, harness
+  - BDI and classical planning (STRIPS, hierarchical task networks) as background
+- When to use agents (and when not to): single call, workflow, or agent, and one request that changes form
+- Levels of autonomy: human-in-the-loop, semi-autonomous, fully autonomous, a risk score, and the sample sizes behind raising autonomy
+- What goes wrong in the loop: compounding errors, context limits, cost, run-to-run variation, attacks through tools, retried writes
+- Start simple and add one part at a time: five rungs, with Anthropic's "Building Effective Agents" (December 2024)
+- Worked example: one traced run of a billing assistant (illustrative)
+- Design exercise: sort five requests into a single call, a workflow, or an agent
 
 ### 03.2 [Agent Architectures](03_AI_Agents_Core/02_Agent_Architectures.md)
 - **Academic foundations of agent architectures**
@@ -1321,17 +1317,15 @@
 - Production quality monitoring
 
 ### 12.3 [LLM Debugging](12_Observability/03_LLM_Debugging.md)
-- The unique nature of bugs in LLM systems
-- Taxonomy of LLM system problems
-- Debugging toolkit
-- Reproducibility: the holy grail of LLM debugging
-- Debugging response quality issues
-- Debugging RAG systems
-- Debugging call chains
-- Working with edge cases and adversarial inputs
-- Performance debugging
-- Production debugging
-- Tools for systematic debugging
+- Step 1, classify the symptom: five layers with their first checks, slowness and cost, the failing step in a chain or agent
+- Step 2, reproduce the failure from the logged request: why seed and temperature 0 do not repeat hosted output, snapshots, production replay
+- Step 3, change one thing, stated as a testable hypothesis
+- Step 4, measure the fix over repeated runs: the zero-failure bound, the regression set, canary rollout
+- RAG debugging workflow: retrieval, ranking, context assembly, generation, and working back from the grounding ratio
+- Hallucination detection in production: consistency, grounding ratio, contradiction tracking, fact validation
+- Anomaly detection: z-score, CUSUM, EWMA, PSI
+- Worked example: a wrong answer traced to a superseded document (illustrative)
+- Design exercise: an intermittent parse failure
 
 ### 12.4 [AgentOps](12_Observability/04_AgentOps.md)
 - AgentOps: DevOps + MLOps for AI agents

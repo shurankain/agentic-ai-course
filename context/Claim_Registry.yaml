@@ -6272,7 +6272,7 @@
       heading: Combining Parameters
       reads: "Thinking Machines Lab traced most of this nondeterminism to that missing batch invariance"
     - file: 12_Observability/03_LLM_Debugging.md
-      heading: Reproducibility
+      heading: "Step 2: Reproduce the Failure from the Logged Request"
       reads: "kernels that are not batch-invariant change the numerics of a request with the load on the server"
   status: verified
   superseded_by: []

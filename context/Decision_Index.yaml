@@ -1127,21 +1127,24 @@
   source_path: 03_AI_Agents_Core/01_What_is_AI_Agent.md
   title: What is an AI Agent
   teaches: >-
-    An AI agent is a language model with memory, tools, and an orchestrator that runs an
-    observe, think, act, reflect cycle until the goal is met or a limit is hit. The autonomy
-    level follows from impact, error probability, and irreversibility, and a task one model call
-    or plain code can solve needs no agent.
+    An AI agent is a language model that chooses each next action in a loop, while a runtime,
+    the harness, checks, executes, and records each step and ends the run at the goal or a
+    limit. An agent is warranted when the next step depends on what the last one found, and
+    otherwise a single call, a workflow, or plain code does the job. Autonomy is set per action
+    from impact, error probability, and irreversibility, and raised only on evidence the sample
+    can carry.
   topics:
-    - agent cycle
+    - agent loop
+    - harness
+    - workflow
     - BDI model
     - levels of autonomy
     - human-in-the-loop
-    - autonomy decision matrix
-    - orchestrator
+    - risk score
     - augmented LLM
-    - classical AI planning
+    - classical planner
   use_when:
-    - deciding whether a task needs an agent, a single model call, or plain code
+    - deciding whether a task needs an agent, a workflow, a single model call, or plain code
     - choosing how much autonomy an agent gets and when to raise or lower it
     - an agent action has high impact or cannot be undone and needs human approval
     - building a first agent and deciding which component to add next
@@ -1150,36 +1153,30 @@
     - a specification for loop control, stop conditions, or tool contracts in a real agent
   dependencies: []
   sections:
-    - heading: From Chatbots to Autonomous Systems
-      purpose: Defines an AI agent and maps the BDI model's beliefs, desires, and intentions onto context, goals, and plans
-      hash: 05c3cfde8b95
-    - heading: 'Chatbot vs AI Agent: Fundamental Differences'
-      purpose: Four limits of a plain chatbot, and how agents inherit STRIPS, PDDL, and HTN planning while giving up its formal guarantees
-      hash: c0cf40bf7236
-    - heading: 'Agent Operation Cycle: Observe, then Think, then Act, then Reflect'
-      purpose: The observe, think, act, and reflect phases, the conditions that end the loop, and why reflection lets an agent escape dead ends
-      hash: 24b69b29a549
-    - heading: Levels of Autonomy
-      purpose: Human-in-the-loop, semi-autonomous, and fully autonomous modes, a risk score from impact, error probability, and irreversibility, and criteria to raise or lower autonomy
-      hash: 148794b92a86
-    - heading: Agent Components
-      purpose: Brain, memory, tools, and orchestrator, and how a task passes between them on each iteration
-      hash: 38238996cc1f
-    - heading: Task Types for Agents
-      purpose: Research, data analysis, automation, content creation, and decision support, with the tools each type needs
-      hash: b21c27e76851
-    - heading: Advantages and Limitations of AI Agents
-      purpose: Five advantages, and five risks (hallucination, limited context, cost, unpredictability, security), each with mitigations
-      hash: a9fa827650be
+    - heading: The Agent Loop at Runtime
+      purpose: What happens on each pass, the model proposing and the harness enforcing, the four parts of every agent, and BDI and classical planning as background
+      hash: 3f80a14fb549
     - heading: When to Use Agents (and When Not To)
-      purpose: Signs that a task suits an agent, cases where one model call or plain code is enough, and framing the problem first
-      hash: bf47a2dcc862
-    - heading: Iterative Approach to Building Agents
-      purpose: Five build levels (augmented LLM, tools, memory, reasoning patterns, multi-agent), each measured before the next is added
-      hash: 4281e476ba90
+      purpose: When the next step depends on what was found, what the loop costs, when a single call, a workflow, or plain code is enough, and one request that changes form
+      hash: 0940c97cbf93
+    - heading: Levels of Autonomy
+      purpose: Human-in-the-loop, semi-autonomous, and fully autonomous settings, a risk score from impact, error probability, and irreversibility, and the sample sizes that raising autonomy needs
+      hash: 0087f80cd9e4
+    - heading: What Goes Wrong in the Loop
+      purpose: Errors that compound across steps, context limits, cost, run-to-run variation, attacks through tools, and retries that repeat writes
+      hash: 0d128c3417c8
+    - heading: Start Simple and Add One Part at a Time
+      purpose: A five-rung build order (prompted model, tools, memory, reasoning patterns, several agents), each rung added when the one below fails on the team's own cases
+      hash: d975dbc29658
+    - heading: 'Worked Example: One Traced Run'
+      purpose: A billing assistant's run step by step, with a path chosen from observations, a retried read, a held write, and the workflow that would have sufficed
+      hash: 695d11fcef5f
+    - heading: 'Design Exercise: Single Call, Workflow, or Agent'
+      purpose: Five requests to sort into a single call, a workflow, or an agent, with the baseline and the fact that would change each answer
+      hash: 43407eba614c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: efb02deb93b0
+      hash: c49622adfebd
 - id: agent-architectures
   kind: lesson
   source_path: 03_AI_Agents_Core/02_Agent_Architectures.md
@@ -5508,14 +5505,17 @@
   source_path: 12_Observability/03_LLM_Debugging.md
   title: LLM Debugging
   teaches: >-
-    LLM bugs are non-deterministic and sit in infrastructure, integration, prompts, retrieved
-    data, or model behavior, and fixing one needs a reproducible snapshot and a testable
-    hypothesis. RAG failures are located by working back from generation to retrieval with the
-    grounding ratio, and hallucinations are caught by repeated runs, grounding checks,
-    contradiction tracking, and validation against a database.
+    LLM failures are intermittent, so debugging follows a procedure: classify the symptom by
+    layer, reproduce it as a failure rate from the logged request, change one thing under a
+    testable hypothesis, and measure the fix over repeated runs, since a fixed seed or zero
+    temperature does not make hosted output repeatable. RAG failures are located by working back
+    from generation with the grounding ratio, hallucinations are caught in layers, and
+    statistical detectors flag jumps, trends, and input drift.
   topics:
-    - problem taxonomy
+    - testable hypothesis
+    - failure rate
     - state snapshots
+    - regression set
     - grounding ratio
     - hallucination detection
     - RAG debugging workflow
@@ -5524,6 +5524,7 @@
     - lost in the middle
   use_when:
     - a model answer is wrong sometimes and the failure will not reproduce
+    - judging whether a fix worked and how many replays the judgment needs
     - a RAG system returns a wrong answer and the failing stage is unknown
     - setting up drift detection on latency, token counts, error rates, or input distribution
     - deciding which hallucination checks to run on every response and which on a sample
@@ -5534,54 +5535,36 @@
   dependencies:
     - rag-basics
   sections:
-    - heading: The Unique Nature of Bugs in LLM Systems
-      purpose: Why LLM bugs lack a deterministic failure and a stack trace, and where else the fault can sit
-      hash: 3e5eda16c097
-    - heading: Problem Taxonomy
-      purpose: Five classes of LLM problems, infrastructure, integration, prompt, RAG data quality, and model behavior, with their symptoms
-      hash: 94fee3e42d47
-    - heading: Debugging Toolkit
-      purpose: Prompt playground, trace viewer, comparison tools, and dataset management for regression tests
-      hash: bff8843140a0
-    - heading: Reproducibility
-      purpose: Fixed seeds and their limits, state snapshots, complete prompt logging, and version control for prompts
-      hash: b7f01fab7f71
-    - heading: Debugging Response Quality
-      purpose: Naming the defect, then tracing factual, format, and context errors to retrieval, prompt wording, or truncation
-      hash: c80ebe3d4a24
-    - heading: Debugging RAG Systems
-      purpose: Checks for retrieval, chunking, context assembly, and answer grounding in a RAG pipeline
-      hash: f9268ed260b0
-    - heading: Debugging Call Chains
-      purpose: Step-by-step output review, agent tool-choice debugging, and how soft errors propagate to the final step
-      hash: 549e935f7743
-    - heading: Edge Cases and Adversarial Inputs
-      purpose: Categories of edge-case input, a regression set built from incidents, and graceful degradation over confident wrong answers
-      hash: a6128fa5fcc6
-    - heading: Debugging Performance
-      purpose: Latency breakdown, token analysis, caching checks, and concurrency problems such as rate limits and head-of-line blocking
-      hash: 263141a279cc
-    - heading: Anomaly Detection for LLMs
-      purpose: Z-score, CUSUM, EWMA, and PSI with formulas, typical thresholds, and the failure each one detects
-      hash: 1bfd4fe99294
-    - heading: Debugging in Production
-      purpose: Sampled extended logging, per-user debug flags, request replay, and canary analysis
-      hash: aba9d65a0973
-    - heading: 'ML Debugging: Key Concepts'
-      purpose: A short pointer to the model-training debugging checklist in Module 21, ML System Design
-      hash: cb3cc6888c3f
-    - heading: 'Hallucination Detection: From Metric to System'
-      purpose: Four detection layers, repeated-run consistency, grounding ratio, contradiction tracking, and fact validation, combined into a monitoring pipeline
-      hash: fbb50fde7d8e
+    - heading: 'Step 1: Classify the Symptom'
+      purpose: Naming the defect, five layers with their symptoms and first checks, slowness and cost as symptoms, and finding the failing step in a chain or agent
+      hash: cffbd6d87db6
+    - heading: 'Step 2: Reproduce the Failure from the Logged Request'
+      purpose: Why a fixed seed or temperature 0 does not repeat hosted output, reproduction as a failure rate, what the logged request and state snapshot hold, and production replay
+      hash: 78d79e2a51b9
+    - heading: 'Step 3: Change One Thing, Stated as a Hypothesis'
+      purpose: A testable hypothesis with confirm and reject rules, one variable per change, and a fix matched to the layer
+      hash: b703da588052
+    - heading: 'Step 4: Measure the Fix over Repeated Runs'
+      purpose: Failure rates before and after, the zero-failure bound of about 3 divided by n, the regression set with edge cases, graceful degradation, and canary rollout
+      hash: 41e58135f155
     - heading: RAG Debugging Workflow
-      purpose: Four stages with checks and red flags for each, and the shortcut of working back from generation
-      hash: b83c35d52d0e
-    - heading: Snapshots, Replay, and Testable Hypotheses
-      purpose: Prose walkthrough of snapshot and replay code, a RAG problem analyzer, and a hypothesis tracker with confirm and reject rules
-      hash: 86c9e9ff7161
+      purpose: Retrieval, ranking, context assembly, and generation with the checks and red flags for each, and the shortcut of working back from the grounding ratio
+      hash: 1b25a070ac0d
+    - heading: Hallucination Detection in Production
+      purpose: Four detection layers, repeated-run consistency, grounding ratio, contradiction tracking, and fact validation, combined into a monitoring pipeline with alert rules
+      hash: 6a6c83191a42
+    - heading: Anomaly Detection for LLMs
+      purpose: Z-score, CUSUM, EWMA, and PSI with formulas, typical thresholds, and the change each one detects
+      hash: bc34b38951e3
+    - heading: 'Worked Example: A Wrong Answer Traced to Its Cause'
+      purpose: A policy assistant's wrong figure traced through the four steps to a superseded document in the index, with a prompt fix that failed and the contrasting path
+      hash: e3f1786a87d3
+    - heading: 'Design Exercise: An Intermittent Parse Failure'
+      purpose: Planning the four steps for a JSON parse that fails one time in 15, with the evidence that would move the cause to the model
+      hash: 9cdf3fde952c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: b65659dd4256
+      hash: 21f6d6c54325
 - id: agentops
   kind: lesson
   source_path: 12_Observability/04_AgentOps.md
