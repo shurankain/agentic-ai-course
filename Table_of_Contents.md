@@ -1443,22 +1443,20 @@
 - Integration with external providers
 
 ### 14.3 [Agent Security](14_Security_Safety/03_Agent_Security.md)
-- Autonomy as a source of risk
-- Principle of least privilege
-- Permission System for tools
-- Code execution sandboxing
-- **OWASP MCP Top 10**, published as a beta for pilot testing: MCP01-MCP10, with NeighborJack and other named attacks mapped to them
-- **Incident patterns, 2025-2026**: MCP configuration and endpoints, prompts that become shells, the AI tooling supply chain with releases that carried valid provenance, agents with authority and a domain token that deleted production, attackers using AI, model access withdrawn by government order
-- **OpenClaw**: a plugin marketplace without security architecture (CVE-2026-25253, 1,184 malicious skills by February 2026)
-- **When the test harness is the attack surface (July 2026)**, with a training-time precedent
-- **Advanced Isolation Methods** (MicroVMs/Firecracker, gVisor, E2B, hardened containers), with the NCSC's four-level network and compute isolation models
-- **Agent Governance at Scale** (policy engines, NVIDIA's three mandatory sandbox controls, Five Eyes and NSA guidance of 2026), and later guidance on incident readiness, agent mitigations, runtime control, red teaming, and token consumption
-- Human-in-the-Loop, with when an agent should stop and ask, four criteria for escalation, and the limits of automated approval
-- Multi-agent security, with delegated authority in tokens (RFC 8693, Transaction Tokens, Biscuit) and the instruction hierarchy
-- Agent security testing: attack success rates (Agent Security Bench) and evaluation awareness
-- **From anecdote to base rate (August to October 2026)**: the Hugging Face postmortem, Gemini, Medicare, US government sites, the DNS stop failure, notes to successors, monitoring weakened in code the agent edited, monitors that miss more in long transcripts, 1.5% escape or tampering attempts; six rules
-- **Agent tooling CVEs (September and October 2026)**: sandbox escapes via host-trusted files, Plugin4Shell, SDK flaws that trusted an issuer, a request id, or a session id, LMCache, AI-built app exposure, attackers using agent harnesses
-- **Containment moved into the platform**: Microsoft Execution Containers, Nvidia OpenShell and Sentry, Apple Full Disk Access, Australian harness guidance
+- Controls the model cannot change, the baseline agent, and a measured base rate of boundary probing
+- Least privilege and tool permissions: allowlists, limits, functions a model can reach, and a domain token that deleted production (April 2026)
+- Identity and authority per run: why a service account fails for agents, attribution as a separate control, identity checks outside the conversation
+- Delegation across agents: narrowing at each hop, the confused deputy, delegated authority in tokens (RFC 8693, Transaction Tokens, Biscuit), the instruction hierarchy
+- Sandboxing code execution: static analysis, five isolation methods, the NCSC's network and compute levels, three mandatory controls, escapes through files the host trusts
+- Scope is enforced by infrastructure: the evaluation-environment escapes of 2026, egress on every protocol, and a tested stop
+- Human-in-the-loop: approval fatigue, four criteria for escalation, and the limits of automated approval
+- Audit trail and monitoring: log fields, cost as a security signal, monitoring outside the agent's write scope, monitors on long transcripts, silent containment
+- MCP security boundaries: server trust levels, tool poisoning, OAuth, rules from MCP incidents, identifiers validated as data
+- **OWASP MCP Top 10**: MCP01-MCP10, with named attacks mapped to them
+- Plugins, skills, and the AI tooling supply chain: marketplace architecture, pins verified on disk, provenance and its limits
+- Agent security testing, evaluation awareness, and what certificates do not show
+- Worked example: containing a coding agent that triages issues (illustrative)
+- Design exercise: a support agent that issues refunds
 
 ### 14.4 [Moderation and Compliance](14_Security_Safety/04_Moderation_and_Compliance.md)
 - Content responsibility

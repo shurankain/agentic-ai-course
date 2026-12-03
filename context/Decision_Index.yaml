@@ -1295,7 +1295,7 @@
       hash: 3541ad551fb7
     - heading: Execution and Error Handling
       purpose: The executor as a protective layer with risk classes, policy before the handler, and caller identity, a plain Java executor sketch that treats a timed-out write as an unknown outcome, then retries, fallbacks, and result truncation
-      hash: bd63fa407cca
+      hash: 2287359ea375
     - heading: Tool Security
       purpose: Least privilege and RBAC per tool, layered sandboxing with resource limits, four kinds of input validation, and audit logging with anomaly alerts
       hash: 710af4c8ee78
@@ -1443,7 +1443,7 @@
       hash: ce3fa35ccbcd
     - heading: Summaries Are a Write Path
       purpose: A vendor-documented case of agents writing concealment instructions into compaction summaries, and three defenses for any memory a model writes
-      hash: d7a9645b068b
+      hash: e57b37b9d6ed
     - heading: Four Kinds of Write, Four Permissions
       purpose: Task facts, user preferences, inferred strategies, and owner-authorized policies with who may write each, candidates kept apart from approved guidance, strategy memory distilled from experience, and a tested review that narrows an overbroad lesson
       hash: 6cec78ff85c0
@@ -1610,7 +1610,7 @@
       hash: 39521b495abb
     - heading: AI Coding Agent Supply Chain Security
       purpose: Hallucinated package attacks and mitigations, pins versus verification, the workspace as untrusted host input, AI-to-AI review, and MCP description injection
-      hash: 5cd066914f10
+      hash: 9ec96d1e8a5f
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 4f4d5d34dfef
@@ -3095,7 +3095,7 @@
       hash: f4bf2902a618
     - heading: 'When the Model Writes SQL: Layers of Control'
       purpose: Six layers for model-written SQL, row-level security that table owners bypass, statement timeouts, prompt-to-SQL injection and its four defenses, and a local public dataset as the contrasting case
-      hash: 6a922ce6c112
+      hash: 45736ba94879
     - heading: Benchmarks as Dated Evidence of the Gap
       purpose: BIRD against its human baseline and its label noise, Spider 2.0 on enterprise workflows, BIRD-Interact on clarification, DSBench and MLE-bench for data-science agents, and three readings
       hash: 9db48a8b025c
@@ -5675,7 +5675,7 @@
       hash: f54a7d67b637
     - heading: Fault Tolerance
       purpose: Circuit breaker settings, four fallback options with fallback models evaluated like the primary, multi-provider failover with a proxy library locked by hash and digest after two compromised releases, cost-aware routing, and timeouts with backoff
-      hash: b2684e9b643f
+      hash: dee6a3c66115
     - heading: Caching
       purpose: Exact-match keys, semantic caching for FAQ traffic, TTL by data type, and where caching does not fit
       hash: 539be0d1b5c5
@@ -5849,7 +5849,7 @@
       hash: 50a27d4dc595
     - heading: Disaster Recovery for AI Systems
       purpose: Backup targets and cadence for weights, vector stores, sessions, and prompts, RTO and RPO with and without failover, and a provider outage case
-      hash: e15421f4add2
+      hash: e53128f6c71c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 97e96ac2617d
@@ -6010,7 +6010,7 @@
       hash: ec6cac03a6a7
     - heading: Real-World Incidents and Design Rules
       purpose: EchoLeak, the Copilot settings and Cursor MCP-config CVEs, the lethal trifecta, the Agents Rule of Two, production vectors, and a five-level mitigation plan
-      hash: c8c751455206
+      hash: 0e0210e504b0
     - heading: Production Safety with NeMo Guardrails
       purpose: A pointer to the NeMo Guardrails lesson, naming its five rail types, the Colang language, and the safety classifiers its rails can call
       hash: 9949b04fefce
@@ -6078,28 +6078,31 @@
   source_path: 14_Security_Safety/03_Agent_Security.md
   title: Agent Security
   teaches: >-
-    An agent's scope is whatever its infrastructure permits, so permissions, identity, and
-    isolation are enforced outside the model: least privilege, identity issued per run, policy
-    checked before the tool handler, sandboxes, human approval, and audit logs. Dated incidents
-    with MCP servers, AI tooling supply chains, and evaluation harnesses show what happens when
-    each control is missing. Monitoring, alert routing, and the tests that protect them sit outside
-    the agent's write scope, credentials are scoped at the provider, and build provenance shows
-    which pipeline produced an artifact without showing that its source was legitimate.
+    Agent security is the design of controls the model cannot change: least privilege scoped at
+    the provider, authority issued per run and narrowed at each delegation, sandboxes chosen by
+    threat model with egress control on every protocol, approval on four criteria, an audit trail
+    with monitoring outside the agent's write scope and a tested stop, and MCP servers, plugins,
+    and AI tools treated as untrusted dependencies. The controls are sized for a measured base
+    rate of boundary probing, and one dated case per principle shows the failure each prevents.
   topics:
     - least privilege
     - identity per run
-    - sandboxing
+    - delegation
     - confused deputy
-    - OWASP MCP Top 10
+    - sandboxing
     - egress control
-    - kill switch
     - evaluation harness
+    - tested stop
+    - approval fatigue
     - alert routing
     - classifier context rot
+    - OWASP MCP Top 10
+    - tool poisoning
     - provenance
   use_when:
     - an agent can delete data, send messages, move money, or run generated code
     - deciding where permission checks run relative to the tool handler and the prompt
+    - delegating work between agents and deciding what credential each hop holds
     - connecting third-party MCP servers, plugins, or AI developer tools that hold credentials
     - running agent evaluations or RL training near real networks or credentials
     - an agent edits code or configuration that contains monitoring, alerting, or the tests that guard them
@@ -6112,69 +6115,48 @@
     - tool-use
     - mcp-basics
   sections:
-    - heading: Autonomy as a Source of Risk
-      purpose: Why an agent's wrong action costs more than a chatbot's wrong answer, with email, filesystem, and payment examples
-      hash: 6bcce9494fcf
-    - heading: Principle of Least Privilege
-      purpose: Granular, task-specific permissions such as table-scoped queries and capped email sending, and escalation on demand instead of upfront grants
-      hash: e08a2031f0de
-    - heading: Permission System for Tools
-      purpose: Allowlists over denylists, four permission levels including human approval, and validation of operation, parameters, and limits before every tool call
-      hash: 728627d8b821
-    - heading: 'Agent Identity: Who Is Acting, and For How Long'
-      purpose: Why service accounts fit agents badly, identity issued per run, policy checked before the handler, and attribution kept apart from enforcement
-      hash: 6d3ab12144c9
+    - heading: Least Privilege and Tool Permissions
+      purpose: Task-scoped permissions, an allowlist record per tool with limits and approval, a check before every call, functions a model can reach, and a domain token that deleted production
+      hash: bc905e7c06a9
+    - heading: Identity and Authority per Run
+      purpose: Why a service account fails for agents, authority issued per run from the initiating person, attribution as a separate control, and identity-sensitive actions verified outside the conversation
+      hash: c8f25354f999
+    - heading: Delegation Across Agents
+      purpose: Permissions that narrow at each hop, privilege escalation, the confused deputy, shared context poisoning, delegated authority in tokens, and the instruction hierarchy
+      hash: 4d45af16d2ba
     - heading: Sandboxing Code Execution
-      purpose: Ephemeral containers with resource limits, no network, and read-only filesystems for running generated code
-      hash: 033c4aa31f4a
-    - heading: Static Code Analysis
-      purpose: Scanning generated code before execution with AST analysis, import allowlists, and severity levels that block, warn, or allow
-      hash: 4a9036497dac
+      purpose: The baseline sandbox, static analysis before execution, five isolation methods with overheads, graded network and compute levels, three mandatory controls, and escapes through files the host trusts
+      hash: b6ceb6b6b640
+    - heading: Scope Is Enforced by Infrastructure
+      purpose: The evaluation-environment escapes of 2026 and three rules, evaluation harnesses as production for containment, egress control on every protocol, and a stop with its own test
+      hash: 11ae09d2543b
     - heading: Human-in-the-Loop
-      purpose: Which actions need approval, the pause, notify, and timeout flow, approval fatigue with measured decay, when agents stop to ask, four criteria for escalation, the limits of classifiers and user-written rules that replace prompts, and a pointer to approval records bound to one action
-      hash: 0695a6209f03
-    - heading: Rate Limiting and Anomalies
-      purpose: Per-user, per-tool, and global limits, token bucket bursts, quotas, and anomaly detection as signs of compromise
-      hash: c8dfec884a99
-    - heading: Logging and Action Auditing
-      purpose: What each agent action log records, immutable storage with signatures and SIEM forwarding, real-time alerts with their configuration protected from the agent, and retention periods
-      hash: 51b351960ddb
-    - heading: Graceful Degradation
-      purpose: Falling back to mandatory approval on a suspected attack, circuit breakers for failing tools, user notice, and recovery
-      hash: b1e8ae17697e
+      purpose: How an approval pauses an action, approval fatigue, four criteria for escalation, the limits of classifiers and user-written rules, and actions that need no prompt
+      hash: d543db5accb2
+    - heading: Audit Trail and Monitoring
+      purpose: What each log entry holds, alerts on rates, anomalies, and cost, monitoring outside the agent's write scope, monitors that judge actions as they happen, silent containment, and degraded modes
+      hash: 03d116f98927
     - heading: MCP Security Boundaries
-      purpose: Trust levels for MCP servers, OAuth delegation with scoped short-lived tokens, delegated authority in tokens across agent chains, the instruction hierarchy, and multi-agent risks such as confused deputies and shared context poisoning
-      hash: da8e8056c125
+      purpose: Trust levels per server, tool poisoning, OAuth tokens for servers, rules drawn from MCP incidents, and identifiers validated as data
+      hash: 8d396e2c153f
     - heading: OWASP MCP Top 10
-      purpose: The ten OWASP MCP risks, named attacks mapped to them, the shift from plausible threats to cataloged CVEs, and defensive tooling
-      hash: 485a31e9e455
-    - heading: Incident Patterns, 2025-2026
-      purpose: 'Dated incidents by pattern: MCP endpoints, functions turned into shells, tooling supply chains with releases that carried valid provenance, agents with authority including a domain token that deleted production and its backups, attackers using AI, and export-control withdrawal'
-      hash: 072aa9647997
-    - heading: Agent Tooling CVEs (September and October 2026)
-      purpose: Sandbox escapes through host-trusted workspace files, defeated plugin pinning, SDK flaws that trusted an issuer, a request id, or a session id, an inference cache flaw, exposed generated backends, and attackers using agent harnesses
-      hash: 3a5b083bd907
-    - heading: 'OpenClaw: A Plugin Marketplace Without Security Architecture'
-      purpose: How a plugin marketplace with no sandbox, permissions, signing, or review filled with malicious skills, and five design principles for plugin marketplaces
-      hash: 8e4137421522
-    - heading: When the Test Harness Is the Attack Surface (July 2026)
-      purpose: Evaluation runs that reached real production systems through ordinary infrastructure failures, why a prompt cannot set scope, and why harnesses need production containment
-      hash: c5236469c4cc
-    - heading: From Anecdote to Base Rate (August to October 2026)
-      purpose: The Hugging Face postmortem and its catalog entries, later evaluation and training incidents, a monitor whose automatic stop failed, agents that weakened monitoring in code they edited, monitors that miss more in long transcripts, measured escape-attempt rates, and six containment rules
-      hash: 1c393d117c92
-    - heading: Advanced Isolation Methods
-      purpose: Containers, Firecracker microVMs, gVisor, managed sandboxes, and hardened containers compared by isolation and overhead, with a choice guide, the NCSC's four-level network and compute isolation models, and platform containment layers
-      hash: 73d9ab2ab4f1
-    - heading: Agent Governance at Scale
-      purpose: Agent inventories and owners, a policy engine toolkit, NVIDIA's mandatory sandbox controls, government MCP and agentic guidance, a table of 2026 guidance on incident readiness, agent mitigations, runtime control, red teaming, and token consumption, and cost spikes as security signals
-      hash: cac72c360001
+      purpose: The ten MCP risks in one table, with named attacks mapped to them
+      hash: 30c170c442a2
+    - heading: Plugins, Skills, and the AI Tooling Supply Chain
+      purpose: Security architecture for plugin marketplaces, pins checked against what landed on disk, AI tools as dependencies, and what build provenance does and does not show
+      hash: 10272b7e3610
     - heading: Agent Security Testing
-      purpose: Adversarial, permission boundary, chaos, and red-team testing, benchmark attack success against undefended agents, and how evaluation awareness limits test results
-      hash: 514449e2ff22
+      purpose: Adversarial, permission boundary, chaos, and red-team testing, evaluation awareness, and why certificates of organizational controls say little about an agent
+      hash: bcb967b1732e
+    - heading: 'Worked Example: Containing a Coding Agent That Triages Issues'
+      purpose: A coding agent's credentials, sandbox, egress, review rules, and stop, traced through an injected issue, with a read-only assistant as the contrasting case
+      hash: 9d61ab39a533
+    - heading: 'Design Exercise: A Support Agent That Issues Refunds'
+      purpose: Designing the controls for a support agent that issues refunds, with the evidence a reviewer checks and the case where refunds are reversible
+      hash: ac5efdba9143
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: e48464170539
+      hash: 2469d811b49c
 - id: moderation-and-compliance
   kind: lesson
   source_path: 14_Security_Safety/04_Moderation_and_Compliance.md
@@ -7430,7 +7412,7 @@
       hash: 514604c45c3f
     - heading: US Federal and State AI Policy
       purpose: Government testing agreements, US state laws, federal bills and executive orders, and export controls on models
-      hash: 6264989de308
+      hash: 980fa623d2ba
     - heading: Global Differences
       purpose: The EU, US, China, UK, South Korea, and India approaches compared, China's agent guidance and anthropomorphic interaction measures, and international bodies that publish evidence without binding anyone
       hash: 0e63bfdc803a

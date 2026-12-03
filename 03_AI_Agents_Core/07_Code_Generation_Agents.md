@@ -480,7 +480,7 @@ LLMs sometimes suggest package names that do not exist. Attackers monitor these 
 
 ### Pins, Hooks, and the Workspace
 
-Two September 2026 disclosures moved the attack surface from the code an agent writes to the agent tooling itself. Module 14, Agent Security has the details and fixed versions; the controls they imply belong here.
+Two September 2026 disclosures moved the attack surface from the code an agent writes to the agent tooling itself. Module 14, Agent Security states the rule behind each; the controls they imply belong here.
 
 **A pin is a claim, a verification is a check.** Plugin4Shell showed that the plugin marketplaces of four major coding agents pinned plugins to a reviewed commit and never confirmed that the code on disk matched it. Label each supply-chain control by which of the two it is. Lockfile hashes that the installer verifies are checks; a commit reference recorded in a manifest is a claim until something compares it with what was fetched.
 

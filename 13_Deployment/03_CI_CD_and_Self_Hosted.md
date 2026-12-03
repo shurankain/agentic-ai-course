@@ -154,7 +154,7 @@ Traditional disaster recovery focuses on database backups and application state.
 
 **RTO/RPO targets for AI-dependent services.** The blast radius of a model provider outage depends on your failover architecture. With multi-provider failover (Anthropic, then OpenAI, then self-hosted): RTO < 30 seconds (automatic circuit breaker switch), RPO = 0 (stateless failover, no data loss). Without failover: RTO = provider's recovery time (potentially hours), RPO = lost sessions. The lesson: multi-provider architecture doubles as a disaster recovery strategy. See Deployment Strategies for multi-provider failover architecture.
 
-**Provider outage scenario.** On the evening of Friday, June 12, 2026, a US export control directive barred foreign nationals from Claude Fable 5 and Mythos 5, and Anthropic, unable to check nationality in real time, removed both models for every customer. Fable 5 returned worldwide on July 1. A system hard-coded to those models went down with no warning, while one with a model-agnostic abstraction and a tested fallback could switch providers. It is the clearest case for multi-provider failover in production AI systems (Module 14, Agent Security).
+**Provider outage scenario.** On the evening of Friday, June 12, 2026, a US export control directive barred foreign nationals from Claude Fable 5 and Mythos 5, and Anthropic, unable to check nationality in real time, removed both models for every customer. Fable 5 returned worldwide on July 1. A system hard-coded to those models went down with no warning, while one with a model-agnostic abstraction and a tested fallback could switch providers. It is the clearest case for multi-provider failover in production AI systems (Module 18, Regulatory Landscape).
 
 ## Key Takeaways
 

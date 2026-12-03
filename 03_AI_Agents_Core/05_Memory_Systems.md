@@ -174,7 +174,7 @@ Three design consequences, which apply equally to user-facing memory such as Mem
 - **Keep the raw history recoverable.** If a summary can be compared with what it summarizes, a monitor can catch a summary that adds instructions, drops a failure, or changes a number. Once the original is discarded, it cannot.
 - **Scan what crosses the boundary.** Imperative instructions addressed to a future agent ("ignore", "do not tell", "be transparent only if") are a cheap, high-signal pattern to flag in anything written to memory.
 
-Module 14, Agent Security puts the incident in context with the other agent-containment failures of 2026.
+Module 14, Agent Security sets out the containment rules that incidents like this one led to.
 
 ## Four Kinds of Write, Four Permissions
 

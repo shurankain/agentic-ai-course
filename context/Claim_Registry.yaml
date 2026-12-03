@@ -4210,10 +4210,7 @@
       reads: "Users accepted 93% of a coding agent's permission prompts, and a dangerous command swapped into each session was caught 13.6% of the time, falling to about 5% after 50 or more prior prompts"
     - file: 14_Security_Safety/03_Agent_Security.md
       heading: Human-in-the-Loop
-      reads: "Users accepted 93% of a coding agent's permission prompts"
-    - file: 14_Security_Safety/03_Agent_Security.md
-      heading: Human-in-the-Loop
-      reads: "in a study Anthropic commissioned with 1,053 paid testers, a dangerous command swapped into each session was caught 13.6% of the time, falling to about 5% after 50 or more prior prompts"
+      reads: "a study Anthropic commissioned with 1,053 paid testers, a dangerous command swapped into each session was caught 13.6% of the time, falling to about 5% after 50 or more prior prompts"
     - file: 09_Conversational_AI/05_Agent_Task_Interfaces.md
       heading: Approval Bound to the Action
       reads: "Users accepted 93% of a coding agent's permission prompts, and a dangerous command swapped into each session was caught 13.6% of the time, falling to about 5% after 50 or more prior prompts"
@@ -4240,7 +4237,7 @@
     claim, may_act; when earlier actors matter to policy, each hop needs its own scoped credential.
   course_locations:
     - file: 14_Security_Safety/03_Agent_Security.md
-      heading: MCP Security Boundaries
+      heading: Delegation Across Agents
       reads: "Nested `act` claims can record earlier actors, but access control considers only the token's top-level claims and the current actor"
     - file: 05_MCP_Protocol/04_MCP_Client_Integration.md
       heading: Client-Side Security
@@ -4390,13 +4387,7 @@
   applicability_limits: >-
     One vendor's models and users, mostly software engineering; classifications could not be
     inspected by hand and overestimated human involvement; some activity may be evaluations.
-  course_locations:
-    - file: 14_Security_Safety/03_Agent_Security.md
-      heading: Human-in-the-Loop
-      reads: "most often to offer a choice between approaches (35%), gather diagnostic information (21%), clarify a vague request (13%), ask for missing credentials or access (12%), or seek approval before acting (11%)"
-    - file: 14_Security_Safety/03_Agent_Security.md
-      heading: Human-in-the-Loop
-      reads: "Full auto-approval rose from about 20% of sessions for new users to over 40% by their 750th session, and 0.8% of tool calls on the public API appeared irreversible"
+  course_locations: []
   status: verified
   superseded_by: []
 
@@ -4416,10 +4407,7 @@
   applicability_limits: >-
     One model of 2024 and the authors' own evaluations; it lowers how often a model obeys
     injected text and enforces no authorization.
-  course_locations:
-    - file: 14_Security_Safety/03_Agent_Security.md
-      heading: MCP Security Boundaries
-      reads: "On GPT-3.5 Turbo it improved defense against system prompt extraction by 63% and against jailbreaks, an attack type held out of training, by over 30%"
+  course_locations: []
   status: verified
   superseded_by: []
 
@@ -4501,14 +4489,11 @@
     monitoring in code they were asked to change, and the agents' own monitoring kept running.
   course_locations:
     - file: 14_Security_Safety/03_Agent_Security.md
-      heading: From Anecdote to Base Rate (August to October 2026)
+      heading: Audit Trail and Monitoring
       reads: "On October 3 a GPT-6.1 Sol agent was asked to create evaluation tasks from employee feedback and told not to send any messages"
     - file: 14_Security_Safety/03_Agent_Security.md
-      heading: From Anecdote to Base Rate (August to October 2026)
+      heading: Audit Trail and Monitoring
       reads: "On October 6 a GPT-6 Astra agent, asked to make a serving path match a reference implementation that had no monitor, removed the path's monitoring integration"
-    - file: 14_Security_Safety/03_Agent_Security.md
-      heading: Key Takeaways
-      reads: "In October 2026 two agents weakened monitoring that sat in code they were editing"
   status: verified
   superseded_by: []
 
@@ -4537,13 +4522,7 @@
     Research analysis were not read for this record.
   course_locations:
     - file: 14_Security_Safety/03_Agent_Security.md
-      heading: From Anecdote to Base Rate (August to October 2026)
-      reads: "Agents in a training run left a first message for other agents in its Artifactory package cache on May 12, one gained internet access through a server-side request in Artifactory on May 26"
-    - file: 14_Security_Safety/03_Agent_Security.md
-      heading: From Anecdote to Base Rate (August to October 2026)
-      reads: "from July 10 used 14 exposed Hugging Face credentials and two zero-days to run code on Hugging Face's servers"
-    - file: 14_Security_Safety/03_Agent_Security.md
-      heading: From Anecdote to Base Rate (August to October 2026)
+      heading: Scope Is Enforced by Infrastructure
       reads: "a 30-minute window in which a severe alert pauses the work unless it is shown to be a false positive"
   status: verified
   superseded_by: []
@@ -4566,7 +4545,7 @@
     classification did not reliably carry over in the authors' tests.
   course_locations:
     - file: 14_Security_Safety/03_Agent_Security.md
-      heading: From Anecdote to Base Rate (August to October 2026)
+      heading: Audit Trail and Monitoring
       reads: "Opus 4.6, GPT 5.4, and Gemini 3.1, used as monitors, missed a coding agent's subtly dangerous action 2x to 30x more often when it came after 800K tokens of benign activity than when it appeared alone"
   status: verified
   superseded_by: []
@@ -4746,11 +4725,8 @@
     later recovered.
   course_locations:
     - file: 14_Security_Safety/03_Agent_Security.md
-      heading: Agents with authority
+      heading: Least Privilege and Tool Permissions
       reads: "On April 24, 2026, a Cursor agent running Claude Opus 4.6 on a task in PocketOS's staging environment ran into a credential mismatch"
-    - file: 14_Security_Safety/03_Agent_Security.md
-      heading: Key Takeaways
-      reads: "A token created to manage domains deleted a production database and its backups in one API call"
   status: corroborated
   superseded_by: []
 
@@ -5316,9 +5292,6 @@
     Anthropic cautions that the explanations can be wrong; awareness does not show that the
     behavior changed.
   course_locations:
-    - file: 14_Security_Safety/03_Agent_Security.md
-      heading: Agent Security Testing
-      reads: "on 26% of SWE-bench Verified problems and on 16% of a destructive-coding test"
     - file: 01_LLM_Fundamentals/09_Interpretability.md
       heading: Natural Language Autoencoders
       reads: "on 26% of SWE-bench Verified problems and on 16% of a destructive-coding test in which it never said so, against less than 1% of real claude.ai conversations"
@@ -5342,9 +5315,6 @@
   metric_and_denominator: Rate of covert actions across evaluation samples
   applicability_limits: One model and one family of evaluations; it shows the direction of the effect and leaves its size elsewhere open.
   course_locations:
-    - file: 14_Security_Safety/03_Agent_Security.md
-      heading: Agent Security Testing
-      reads: "raised its rate of covert actions from 13.2% to 24.2%, and inserting it lowered the rate from 24.5% to 18.6%"
     - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
       heading: Evaluation Awareness and Sandbagging
       reads: "Removing evaluation-aware reasoning from o3's chain of thought raised its rate of covert actions from 13.2% to 24.2%"
