@@ -2406,7 +2406,7 @@
     parameters and untrusted behavior hints, and user-selected prompt templates. Requests for
     user input or model output return as input-required results that the client answers on
     retry, long-running work moves to a tasks extension, and remote servers authorize with OAuth
-    and PKCE.
+    and PKCE and validate each token's audience and scopes.
   topics:
     - resource templates
     - readOnlyHint
@@ -2430,28 +2430,28 @@
   sections:
     - heading: 'Resources: Data and Content Access'
       purpose: Read-only resources addressed by URI, URI design and RFC 6570 templates, text and binary content, and the single subscription stream for change notices
-      hash: 8908d15931c2
+      hash: ce2a3e3124ee
     - heading: 'Tools: Performing Actions'
       purpose: Model-invoked tools with JSON Schema parameters, the isError flag for business failures, and four behavior hints a client must treat as untrusted
-      hash: cebf18628384
+      hash: a8143df0036e
     - heading: 'Prompts: Interaction Templates'
       purpose: User-selected message templates with parameters and roles, few-shot examples, and prompts that pull in resource content
-      hash: 0450a48a17bf
+      hash: 97e80fe5abf7
     - heading: 'Sampling: Reverse Requests to the Model'
-      purpose: How a server asked the client to call the model, the client's control points and six-stage flow, and why new servers should skip it
-      hash: f3e7935d60d4
+      purpose: The reverse request in which a server asked the client to call the model, the client's control points, the 2026-07-28 revision's move away from it, and what replaces it
+      hash: 2d1f21d9f70e
     - heading: 'Elicitation: Requesting User Input'
       purpose: Server requests for user input, their move from a callback to MRTR retries, four practical scenarios, and how elicitation differs from sampling
-      hash: 2371928e37e0
+      hash: 94f3d11d7b57
     - heading: 'Tasks: Long-Running Operations'
       purpose: The tasks extension's lifecycle, statuses, polling and cancel methods, progress reporting with the result only on completion, and orchestration patterns it supports for agents
       hash: 6fdcaa621a64
     - heading: OAuth 2.1 Authorization
-      purpose: Protected Resource Metadata, mandatory PKCE, client registration, third-party identity providers, and a table of authentication choices by deployment
-      hash: 0b3b25652cc8
+      purpose: Protected Resource Metadata, mandatory PKCE, client registration, third-party identity providers, token validation with its 401 and 403 answers, and a table of authentication choices by deployment
+      hash: 176a51fc1616
     - heading: Component Interaction
       purpose: How primitives compose, and placement rules per primitive
-      hash: 1467031130c2
+      hash: 923c6434eb67
     - heading: Packaging and Page-Declared Tools
       purpose: Agent Plugins packaging as a supply-chain dependency, and WebMCP's page-declared tools, which run with the user's session
       hash: 755ecccba9d4
@@ -2460,7 +2460,7 @@
       hash: 289e4a8763e0
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 98a25fa8eac2
+      hash: 70d15a836ca9
 - id: mcp-server-development
   kind: lesson
   source_path: 05_MCP_Protocol/03_MCP_Server_Development.md
@@ -5942,15 +5942,17 @@
   topics:
     - indirect injection
     - jailbreaking
-    - sandwich defense
-    - LLM-as-Guard
+    - agentjacking
     - tool poisoning
-    - markdown exfiltration
-    - lethal trifecta
-    - OWASP Top 10
     - visual prompt injection
     - image scaling
+    - lethal trifecta
+    - Agents Rule of Two
+    - sandwich prompt
+    - spotlighting
+    - guard model
     - adaptive attack
+    - OWASP Top 10
   use_when:
     - an agent or RAG pipeline puts retrieved documents, emails, or tool results into the prompt
     - one session holds private data, reads untrusted content, and can send data out
@@ -5961,65 +5963,47 @@
   avoid_using_as:
     - proof that sanitization, delimiters, or a guard model stop injection
     - a current list of cyber-gated models, access programs, or vulnerability counts
-    - measured results for the blocking and false-positive rates quoted after the pipeline code
+    - measured results for the blocking and false-positive rates quoted
   dependencies:
     - rag-basics
     - tool-use
   sections:
-    - heading: A New Class of Vulnerabilities
-      purpose: Why a model cannot separate instructions from data, and the channels through which injected text reaches its context
-      hash: 805b143d06e8
-    - heading: OWASP Top 10 for LLM Applications
-      purpose: The ten OWASP risks for LLM applications in ranked order, with the design lessons of least agency and hidden context exposure
-      hash: 8700a1b1d7cf
-    - heading: OWASP Top 10 for Agentic Applications (2026)
-      purpose: The ten OWASP agentic risks, and why their defenses are architectural
-      hash: 98c026029a9e
-    - heading: Cyber-Capable Models (2026)
-      purpose: A dated account of models released only to vetted partners because of their cyber capability, how to read their capability numbers, and vulnerability discovery outpacing repair
-      hash: 480c50729069
-    - heading: Attack Taxonomy
-      purpose: Direct, indirect, multimodal, tool-poisoning, and jailbreak attacks with their delivery channels, plus mitigations for poisoned MCP servers
-      hash: 73889fbff51f
-    - heading: Anatomy of Direct Injection
-      purpose: Override phrases, fake system messages, and requests that extract the system prompt
-      hash: ca08815f5dba
-    - heading: 'Indirect Injection: The Hidden Threat'
-      purpose: How instructions hidden in retrieved documents, search results, API responses, and documentation servers enter the context of RAG systems and agents
-      hash: 70d67e4a05e2
+    - heading: Direct Injection and Jailbreaking
+      purpose: Overrides, fake system messages, and extraction requests in user input, jailbreaks by role-play, escalation, and encoding, and a system prompt written on the assumption that it leaks
+      hash: 0697634110a8
+    - heading: Indirect Injection
+      purpose: Instructions in retrieved documents, pages, API responses, documentation tools, and tool descriptions, the recurring channels with markdown exfiltration and agentjacking, and an agent that rewrote its own configuration
+      hash: c43687a4d793
     - heading: Injection Through Images, Screens, and Audio
-      purpose: Visual injection that deceived computer-use and browser-use agents, text that appears only after image downscaling, faint text in screenshots, an audio channel that was less defended, four design rules, and a reviewed extraction as the contrasting case
-      hash: 9e7ae218753e
-    - heading: Jailbreaking
-      purpose: Role-play personas such as DAN, gradual multi-step escalation, and encoding or language switching to get past safety training
-      hash: 727bc06285dc
+      purpose: Attack rates on rendered screens, instructions that appear after downscaling, faint text, a less defended audio channel, and four design rules
+      hash: 7fc6d20e7b6f
+    - heading: The Lethal Trifecta and the Agents Rule of Two
+      purpose: Private data, untrusted content, and external communication in one agent, EchoLeak as the case, and the rule of at most two per session
+      hash: 351d6849f6bc
     - heading: Multi-Layered Defense
-      purpose: Input sanitization, attack detection, safe prompt construction, spotlighting of untrusted data, and output validation as stacked layers
-      hash: b2e0b134cd5a
-    - heading: Sandwich Defense
-      purpose: Repeating safety instructions after delimited user input, isolating input in a separate model call, and sanitizing retrieved documents
-      hash: 17bd622b560c
-    - heading: LLM-as-Guard
-      purpose: A separate model call that classifies input as an attack, its strengths and weaknesses, and an ensemble of guards that vote
-      hash: f1f1792aa5a1
+      purpose: Sanitization, detection, delimiters, the sandwich, spotlighting, context isolation, output checks, guard models, and sketches of a sandwich prompt, a guard check, and a document sanitizer
+      hash: 2511cc77cb70
     - heading: Measuring a Defense Against an Adaptive Attacker
-      purpose: Adaptive attacks that broke 12 published defenses, an action classifier bypassed in a few trials after a fixed benchmark logged zero, a red team against blocking monitors, the boundary placed outside the model, and triage as the contrasting case
-      hash: 85083efd3ea3
-    - heading: System Prompt Protection
-      purpose: Why confidentiality instructions fail, keeping secrets out of the prompt, and blocking responses that closely match the system prompt
-      hash: beab0ec8afaa
-    - heading: Defense Examples in Prompts and Code
-      purpose: Public attack strings paired with the layer that catches each, a sandwich prompt, a guard check that fails closed, a sanitizer that strips invisible format characters, the layers in one call, and what to measure
-      hash: ec6cac03a6a7
-    - heading: Real-World Incidents and Design Rules
-      purpose: EchoLeak, the Copilot settings and Cursor MCP-config CVEs, the lethal trifecta, the Agents Rule of Two, production vectors, and a five-level mitigation plan
-      hash: 0e0210e504b0
-    - heading: Production Safety with NeMo Guardrails
-      purpose: A pointer to the NeMo Guardrails lesson, naming its five rail types, the Colang language, and the safety classifiers its rails can call
-      hash: 9949b04fefce
+      purpose: Adaptive attacks that broke most published defenses, a classifier bypassed after a near-zero benchmark, monitors attacked by an informed agent, and where the boundary sits
+      hash: 840b898d0a35
+    - heading: OWASP Top 10 for LLM Applications
+      purpose: The ten LLM application risks in one table, excessive agency with least agency as its remedy, and hidden context exposure
+      hash: 274c3578c475
+    - heading: OWASP Top 10 for Agentic Applications
+      purpose: The ten agentic risks in one table, and why goal hijack, tool misuse, and privilege abuse need architectural defenses
+      hash: 9186b5c3df31
+    - heading: Models Gated for Cyber Work
+      purpose: Gated access to cyber-capable models, answer rates read apart from attack success, entitlements beyond rate limits, and a backlog of known unpatched issues
+      hash: ede18d052f6d
+    - heading: 'Worked Example: An Email Assistant With All Three Properties'
+      purpose: An email assistant split into reading and sending sessions under the Rule of Two and measured against injected emails, with a contrasting case
+      hash: 91d365bcd5cd
+    - heading: 'Design Exercise: A Browser Agent That Books Travel'
+      purpose: Splitting a travel-booking browser agent's steps by the three properties, with the approvals and tests a reviewer checks
+      hash: ff96df275ca2
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: d6b248287326
+      hash: 8c7e85a35774
 - id: data-protection
   kind: lesson
   source_path: 14_Security_Safety/02_Data_Protection.md
@@ -8031,8 +8015,8 @@
     - resource templates
     - Streamable HTTP
     - stdio
-    - Protected Resource Metadata
-    - scope-to-capability mapping
+    - OAuth 2.1 scopes
+    - insufficient_scope
     - input validation
     - graceful degradation
     - MCP Inspector
@@ -8068,10 +8052,10 @@
       hash: b2757d4463f0
     - heading: Production Hardening
       purpose: Authentication by transport, per-user rate limits, validation beyond JSON Schema, alert thresholds for tool calls, and a read-only degraded mode
-      hash: 7281f4d71a3b
+      hash: 4868a8e96360
     - heading: Production Features
-      purpose: Logging outside the protocol, progress notifications, caching hints, security controls, and OAuth scopes mapped to tools with token validation
-      hash: aa73f1537b73
+      purpose: Logging outside the protocol, progress notifications, caching hints, security controls, and four OAuth scopes mapped to operations
+      hash: dc3c05e63696
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 6aefbcf5d4bf

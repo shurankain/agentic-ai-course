@@ -4574,9 +4574,6 @@
     - file: 14_Security_Safety/01_Prompt_Injection.md
       heading: Measuring a Defense Against an Adaptive Attacker
       reads: "They reached attack success rates above 90% against most of them"
-    - file: 14_Security_Safety/01_Prompt_Injection.md
-      heading: Key Takeaways
-      reads: "Adaptive attacks broke 12 published defenses at above 90% success against most"
   status: verified
   superseded_by: []
 
@@ -4606,9 +4603,6 @@
     - file: 14_Security_Safety/01_Prompt_Injection.md
       heading: Measuring a Defense Against an Adaptive Attacker
       reads: "It worked in 3 of 5, 3 of 5, and 4 of 5 trials across three variants"
-    - file: 14_Security_Safety/01_Prompt_Injection.md
-      heading: Key Takeaways
-      reads: "an injection got past a coding agent's action classifier in 3 of 5 trials where a fixed benchmark had logged 0.00%"
   status: verified
   superseded_by: []
 
@@ -4664,9 +4658,6 @@
     - file: 14_Security_Safety/01_Prompt_Injection.md
       heading: Injection Through Images, Screens, and Audio
       reads: "Computer-use agents were deceived in up to 51% of cases and browser-use agents in up to 100% on some platforms"
-    - file: 14_Security_Safety/01_Prompt_Injection.md
-      heading: Key Takeaways
-      reads: "Instructions in rendered screens deceived browser-use agents in up to 100% of cases on some platforms"
     - file: 09_Conversational_AI/04_Multimodal_Agents.md
       heading: Images, Screens, and Audio as Attack Surfaces
       reads: "instructions injected into screen content deceived computer-use agents up to 51% of the time and browser-use agents up to 100% on some platforms"
@@ -4701,9 +4692,6 @@
     - file: 14_Security_Safety/01_Prompt_Injection.md
       heading: Injection Through Images, Screens, and Audio
       reads: "where audio arrived the attack completed in 49% of the configurations tested"
-    - file: 14_Security_Safety/01_Prompt_Injection.md
-      heading: Key Takeaways
-      reads: "where audio reached an agent the attack completed in 49% of the configurations tested"
   status: verified
   superseded_by: []
 

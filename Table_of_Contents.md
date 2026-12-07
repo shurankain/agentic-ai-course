@@ -589,9 +589,10 @@
   - Input schemas
   - Annotations as untrusted hints (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`)
 - Prompts: interaction templates
-- Sampling: reverse model queries (**deprecated 2026-07-28**, migrate to a provider API)
+- Sampling: reverse model queries (**deprecated 2026-07-28**, migrate to a provider API) and the client's control points
 - Elicitation and **MRTR**: the server states what it needs, the client retries
 - Tasks: the `io.modelcontextprotocol/tasks` extension since 2026-07-28, polled via `tasks/get`
+- OAuth 2.1 authorization: Protected Resource Metadata, PKCE, client registration, token validation with 401 and 403, and authentication by deployment
 - Component interaction
 - **Agent Plugins** (August 2026): `plugin.json`, `SKILL.md` skills, optional `mcp.json`, and why a plugin is a supply-chain dependency
 - **WebMCP**: a page declares its own tools through `document.modelContext`, proposed in the W3C Web Machine Learning Community Group (August 2025)
@@ -1407,21 +1408,17 @@
 ## 14. Security & Safety
 
 ### 14.1 [Prompt Injection](14_Security_Safety/01_Prompt_Injection.md)
-- A new class of vulnerabilities
-- OWASP Top 10 for LLM Applications (2026 edition)
-- **OWASP Top 10 for Agentic Applications** (December 2025): ASI01-ASI10 (goal hijack, tool misuse, identity and privilege abuse, supply chain, and six more)
-- **Cyber-capable models (2026)**: gated access, how to read their capability numbers, and discovery outpacing repair
-- Anatomy of direct injection attacks
-- Indirect Prompt Injection: the hidden threat, documentation servers included
-- Injection through images, screens, and audio: visual injection on computer-use and browser-use agents, text revealed by image downscaling, faint text in screenshots, and a less defended audio channel
-- Jailbreaking: bypassing restrictions
-- Multi-layered defense, **Spotlighting** technique
-- Sandwich Defense and context isolation
-- LLM-as-Guard: using the model for protection
+- Why instructions and data share one channel, and where the boundary sits
+- Direct injection and jailbreaking, and a system prompt written on the assumption that it leaks
+- Indirect injection: documents, pages, APIs, documentation tools, email, markdown exfiltration, agentjacking, and CurXecute
+- Injection through images, screens, and audio: visual injection on computer-use and browser-use agents, text revealed by downscaling, faint text, and a less defended audio channel
+- The lethal trifecta and the Agents Rule of Two, with EchoLeak as the case
+- Multi-layered defense: sanitization, guard models, the sandwich, spotlighting, and sketches of a guard check and a sanitizer for invisible characters
 - Measuring a defense against an adaptive attacker: 12 defenses broken, an action classifier bypassed after a fixed benchmark logged zero, and a red team against blocking monitors
-- System prompt protection
-- Defense examples: attack strings, a sandwich prompt, a guard check that fails closed, and a sanitizer for invisible characters
-- Real-world incidents and design rules: CVEs (EchoLeak, the Copilot auto-approval injection, CurXecute), agentjacking and dependency invention, the lethal trifecta, and the Agents Rule of Two
+- **OWASP Top 10 for LLM Applications** (2026 edition) and **for Agentic Applications** (December 2025)
+- Models gated for cyber work: entitlements, and answer rates read apart from attack success
+- Worked example: an email assistant with all three properties (illustrative)
+- Design exercise: a browser agent that books travel
 
 ### 14.2 [Data Protection](14_Security_Safety/02_Data_Protection.md)
 - New dimensions of the privacy problem
@@ -2000,7 +1997,7 @@
   - Streamable HTTP for remote access
 - Security
   - Authentication
-  - Authorization
+  - Authorization: four OAuth 2.1 scopes mapped to operations
   - Input validation
 - Testing MCP servers
 - Claude Desktop integration

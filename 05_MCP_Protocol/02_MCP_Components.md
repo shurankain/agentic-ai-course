@@ -12,7 +12,7 @@ Resources in MCP represent an abstraction for accessing any data that may be use
 
 The key property of resources is their passivity. A resource does not perform actions and does not change system state. It simply provides data for reading. This is the fundamental distinction from tools, which can actively interact with the external world.
 
-Why is this separation so important? Consider a situation where an AI agent analyzes business data. Reading a sales report is an operation without side effects that can be performed multiple times without consequences. But submitting an order to a supplier is an action with real consequences that requires explicit confirmation. MCP formalizes this distinction at the protocol level.
+Reading a sales report can be repeated without consequence, while submitting an order to a supplier has a real effect and needs confirmation, and MCP draws that line at the protocol level.
 
 ### Resource Structure and Identification
 
@@ -27,8 +27,6 @@ MCP supports two types of resource content: text and binary. Text content is tra
 A URI scheme is an architectural decision, since clients and servers both depend on it. MCP follows the principles of RFC 3986 but adapts them for the needs of AI integrations.
 
 **URI Design Principles:**
-
-Well-designed URIs make the resource system intuitive for both developers and AI models. A predictable URI structure reduces integration friction and simplifies debugging, since a human or model can infer the URI for a resource without consulting documentation. The following principles guide effective URI design in MCP servers.
 
 | Principle | Description | Example |
 |-----------|-------------|---------|
@@ -60,8 +58,6 @@ Resource Templates play a special role in the resource system. Instead of enumer
 
 A template describes a family of resources with a shared structure. For example, the template `db://tables/{tableName}/rows/{rowId}` describes access to any row in any table in a database. The client can substitute specific parameter values to obtain the desired resource.
 
-This concept is borrowed from web development, where URL templates are widely used in REST APIs and routing. Using a familiar model lowers the entry barrier and simplifies integration.
-
 ### Subscriptions and Notifications
 
 MCP provides a mechanism for subscribing to resource changes, useful for monitoring log files, tracking database changes, or observing system metrics.
@@ -78,15 +74,13 @@ If resources represent passive data access, then Tools embody active interaction
 
 The philosophy of tools in MCP is closely tied to the concept of function calling in modern language models. The model analyzes available tools, their descriptions and parameters, and then decides to invoke the appropriate tool to solve the user's task.
 
-It is critically important to understand that tools are intended to be invoked by the model, not directly by a human. This means tool descriptions must be understandable to AI, not just to programmers. A good tool description explains what it does and when it should be used.
+Tools are invoked by the model, so their descriptions are written for the model that will choose them, and Module 03, Tool Use covers how to write descriptions and schemas.
 
 ### Tool Parameterization
 
 Each tool has a parameter schema described in JSON Schema format. This schema defines what arguments the tool accepts, their types, constraints, and default values.
 
 JSON Schema provides a rich language for describing data structures. You can specify required and optional fields, enumerations of allowed values, numeric ranges, string patterns, and much more. The more precisely the schema is described, the better the model understands how to use the tool.
-
-Modern language models handle schema interpretation and valid argument generation well. However, the quality of the result directly depends on the quality of the description. A tool with a vague description and minimal schema will be used incorrectly.
 
 ### Call Semantics
 
@@ -114,7 +108,7 @@ The specification also states the limit plainly: clients must treat annotations 
 
 Prompts in MCP are predefined message templates that the server provides for typical usage scenarios. Unlike resources and tools, prompts are intended for use by humans, not by the model.
 
-The idea behind prompts is simple yet powerful. Many tasks require a specific request format to achieve quality results. Instead of each user independently formulating complex prompts, the server can provide ready-made templates.
+Many tasks need a specific request format to give good results. Instead of each user independently formulating complex prompts, the server can provide ready-made templates.
 
 Consider an example: a code analysis server can provide a "code_review" prompt with parameters for programming language and detail level. The user simply selects the prompt and specifies parameters, receiving a professionally formulated request.
 
@@ -130,71 +124,13 @@ This structure enables creating complex multi-step prompts with context and exam
 
 Dynamic prompts, which can include resource content, are especially valuable. A code analysis prompt can automatically include the current file from a repository. A documentation generation prompt can pull in existing examples from a knowledge base.
 
-This integration between prompts and resources creates powerful compositional capabilities. An interaction template is combined with current data, forming a context-dependent request.
-
 ## Sampling: Reverse Requests to the Model
 
-### The Uniqueness of the Sampling Mechanism
+Sampling was deprecated by the 2026-07-28 specification. Under the lifecycle that revision introduced, a deprecated feature stays in the specification and keeps working for at least twelve months before it can be removed, a window meant for migrating existing servers. New implementations do not adopt it, and the suggested migration is to integrate directly with a provider API.
 
-**Sampling was deprecated by the 2026-07-28 specification.** Under the lifecycle that revision introduced, a deprecated feature stays in the specification and keeps working for at least twelve months before it can be removed. That window is for migrating existing servers, and new implementations should not adopt Sampling. The suggested migration is to integrate directly with a provider API instead. Read this section to understand existing servers and the design idea, and do not build on it.
+Sampling reversed the usual flow. Where resources, tools, and prompts follow "client requests, server responds", a server sent the client a `sampling/createMessage` request with messages and generation parameters such as the model, the maximum token count, and the temperature. The client ran the model call and returned a `CreateMessageResult` with the role, the content, the model used, and the stop reason. A server could use a model without its own API keys, billing, or limits, delegating the reasoning to whoever held the connection.
 
-While resources, tools, and prompts follow the "client requests, server responds" model, Sampling reversed it. The server asked the client to perform a language model call, so the server could use AI capabilities without direct access to a model, delegating the reasoning to whoever held the connection.
-
-Why does this matter? Imagine an MCP server that needs to analyze text, generate a response, or make a decision based on unstructured data. Without Sampling, the server would have to integrate directly with a language model API, manage authentication, handle limits and billing.
-
-With Sampling, the server simply formulates a request and receives a response through the client, which already has a configured connection to the model. This creates an elegant architecture where AI capabilities become a reusable resource.
-
-### Control and Security
-
-The Sampling mechanism includes important control aspects. The client has full control over which Sampling requests to allow. It can modify prompts, filter unwanted requests, or entirely reject Sampling from untrusted servers.
-
-This is a "human-in-the-loop" architecture where the client is an intermediary between the server and the model. No request to the model can pass without the client's knowledge and consent.
-
-Sampling parameters include the model, maximum token count, temperature, and other generation settings. However, the client can override these parameters in accordance with its policies.
-
-### Sampling Applications
-
-Typical Sampling use cases are diverse. Agentic workflows can use Sampling for decision-making at each step. Data analysis systems can delegate result interpretation. Chatbots can use Sampling to generate response variants.
-
-Sampling is especially useful for building complex systems from simple components. Each MCP server focuses on its specialization (data access, action execution) and uses Sampling for intellectual operations.
-
-### Detailed Sampling Request Flow
-
-Understanding the complete Sampling request cycle is important for secure implementation. The process is as follows:
-
-**Server Initiation:** The server sends a `sampling/createMessage` request to the client containing a message array and generation parameters (model, maximum token count, temperature). At this stage, the server formulates what it needs from the language model but has no direct access to it.
-
-**Client Processing:** The client receives the request and performs several critically important validation and modification steps. First, it checks that it declared the `sampling` capability itself and that its policy allows this server to request a model call. Then the client can modify the request: change the system prompt for additional security, add context, restrict generation parameters, or even completely block the call.
-
-**Model Interaction:** Only after all checks and modifications does the client perform the actual API call to the language model. This is the single point of contact with the LLM in MCP architecture. The model processes the request and returns a response to the client.
-
-**Filtering and Return:** After receiving the response from the model, the client can filter or modify it once more before sending it to the server. This is the second layer of protection, preventing sensitive information leakage. Finally, the filtered response is sent back to the server as a `CreateMessageResult`.
-
-**Processing Stages on the Client Side:**
-
-The first stage is request reception. The client receives the `sampling/createMessage` message from the server containing all necessary parameters for the model call.
-
-The second stage is validation. Sampling is a client capability: a client that supports it declares `sampling`, and servers declare nothing for it (MCP specification, client sampling section). The client rejects a `sampling/createMessage` request if it never declared the capability or if its policy blocks the requesting server.
-
-The third stage is modification. The client applies its security policies: it can change the system prompt, add warnings, limit the token count, lower the temperature for more deterministic responses.
-
-The fourth stage is model invocation. The client performs the actual API call to the LLM (for example, to the Claude API) with modified parameters. This is the only moment when the language model is contacted.
-
-The fifth stage is filtering. The response received from the model is analyzed for sensitive information, inappropriate content, or other policy violations. The client can edit or block the response.
-
-The sixth stage is result return. The final, filtered response is sent to the server as a `CreateMessageResult` containing the role, the generated content, the model that produced it, and the stop reason.
-
-**Sampling Security Model:**
-
-The threat of Prompt Injection from the server is mitigated by the client's full control over the system prompt. This allows it to add instructions that prevent manipulation.
-
-Excessive token consumption is controlled by the client through strict limits on the `maxTokens` parameter, regardless of what the server requests.
-
-Access to sensitive data is prevented by the client filtering responses before passing them to the server. The client can edit or completely block responses containing confidential information.
-
-Uncontrolled invocations are prevented by the client's ability to require explicit user confirmation (human approval) before each Sampling request, especially from untrusted servers.
-
-**Important:** The server never has direct access to the model. The client is the sole intermediary controlling all aspects of the call. This is the fundamental security principle of MCP. This ensures that the user retains full control over the use of AI capabilities.
+The client held every control, which is the part of the design that outlives the feature. Sampling was a client capability, so a client that had not declared `sampling` rejected the request, as it rejected any request its policy blocked for that server. Before the call the client could rewrite the system prompt, cap `maxTokens`, and lower the temperature, after it the client could filter or block the response before the server saw it, and it could require a person's approval for each request, especially from untrusted servers. The server never had direct access to the model. Under the current specification a server that needs a model calls a provider API itself, under its own credentials and limits, and states anything it needs from the client through the MRTR results described under Elicitation.
 
 ## Elicitation: Requesting User Input
 
@@ -227,9 +163,7 @@ Without Elicitation, servers either fail with an error requiring restart with ne
 
 ### Elicitation vs. Sampling
 
-Elicitation and Sampling serve different purposes. Sampling asks the AI model to generate a response, a machine-to-machine interaction. Elicitation asks the human user for input, a machine-to-human one. Elicitation is for decisions that need human judgment; Sampling is for work that needs model reasoning.
-
-Both used to reverse the request flow, with the server initiating. Neither does now. Sampling is deprecated in favor of integrating directly with a provider API, and both mechanisms route through MRTR, where the server states what it needs and the client comes back with it.
+Elicitation asks a person for input where Sampling asked a model for a response. Both once reversed the request flow, and neither does now: Sampling is deprecated in favor of a provider API, and a server's need for input travels through MRTR, where the server states what it needs and the client comes back with it.
 
 ## Tasks: Long-Running Operations
 
@@ -285,6 +219,10 @@ The client discovers the server's authorization requirements via Protected Resou
 
 On public remote servers, this standardized approach replaces the ad-hoc authentication patterns (API keys in environment variables, custom token headers) that characterized early MCP deployments.
 
+### Validating Tokens on the Server
+
+A remote server validates the access token on every request before it does anything else. It extracts the Bearer token from the Authorization header, verifies the signature of a JWT or introspects an opaque token with the authorization server, checks the expiry and the issuer, and checks that the audience names this server, so that a token issued for another service is refused. Scopes then map to capabilities: a scope such as `docs:read` permits reading resources, a tool that writes needs a write scope, and every unmapped operation is denied. The specification sets the answers. A missing, invalid, or expired token gets 401 Unauthorized, and a valid token without the needed scope gets 403 Forbidden with a `WWW-Authenticate: Bearer error="insufficient_scope"` header that names the required scope, so the client can ask the user to grant it (MCP specification, revision 2026-07-28, Authorization). Module 19, MCP Server applies this to a knowledge-base server.
+
 ### Choosing an Authentication Approach
 
 The appropriate authentication mechanism depends on the deployment context: where the server runs, who the clients are, and what compliance constraints apply. Simpler approaches work well for local development and trusted internal networks, while public remote servers demand standards-based authorization. The following table maps common deployment scenarios to recommended authentication strategies.
@@ -316,8 +254,6 @@ Use resources for static or slowly changing data that can be read multiple times
 Use tools for operations with side effects or dynamic queries with parameters. Create, update, delete, and complex computations. These belong to the domain of tools.
 
 Use prompts to standardize typical scenarios. If users frequently perform similar tasks, a prompt will save their time and ensure quality.
-
-Sampling is deprecated, so treat this as guidance for maintaining existing servers. Each Sampling call is a request to a language model, which can be slow and costly, and new servers that need a model should call a provider API directly.
 
 ## Packaging and Page-Declared Tools
 
@@ -379,20 +315,13 @@ What a registry entry tells you is who published a server. Whether the server is
 
 ## Key Takeaways
 
-The MCP component model is a carefully designed architecture for integrating AI systems with the external world. The core primitives (Resources, Tools, and Prompts) cover the fundamental aspects of interaction: data access, action execution, and request templating.
-
-Resources embody the philosophy of passive information access. They are safe, predictable, and ideally suited for providing context to the language model. URI addressing and template support ensure flexibility in data organization.
-
-Tools represent active interaction with side effects. Strict typing through JSON Schema and a rich annotation system allow the model to make informed decisions about tool invocation.
-
-Prompts standardize typical scenarios, lowering the entry barrier for users and ensuring interaction quality.
-
-Sampling and Elicitation both let a server ask for something it could not produce alone, and neither works by calling into the client any more. As of 2026-07-28 Sampling is deprecated in favor of integrating with a provider API directly, and server-initiated requests are replaced by MRTR: the server returns `input_required` with what it needs, and the client retries. Elicitation still covers the case where servers request user input at runtime for decisions requiring human judgment. Tasks support long-running asynchronous operations with progress tracking and cancellation.
-
-OAuth 2.1 authorization provides a standardized security framework for remote MCP connections, and on public servers it replaces ad-hoc authentication patterns.
-
-A plugin format such as Agent Plugins (August 2026) packages skills, instructions, and MCP server configuration as one versioned unit. Treat an installed plugin as a supply-chain dependency and as a bulk addition to the agent's tool surface: it can carry executable code, and the first version of that format omitted signing, permission UX, and enterprise approval.
-
-WebMCP lets a page declare its own tools instead of forcing an agent to infer them from the DOM or a screenshot. Chrome first offered it as an early preview in February 2026, it runs inside the page origin with the user's session, and it is a different security model from remote MCP, which is a separate service with its own identity.
-
-Understanding these components and their proper use is the key to building effective MCP servers that elegantly integrate into the AI ecosystem.
+1. **Resources are passive data addressed by URI.** Reading one has no side effects, templates describe families of resources, and since 2026-07-28 one `subscriptions/listen` stream carries every change notification.
+2. **Tools act, and their annotations are hints.** A schema defines the arguments, `isError` reports a business failure without a protocol error, and annotations from an untrusted server can raise caution and never lower it.
+3. **Prompts are templates for people.** A server offers ready-made requests with parameters, which can pull in resource content.
+4. **Sampling is deprecated.** Existing servers keep working for at least twelve months, and a server that needs a model calls a provider API itself.
+5. **A server asks for input through MRTR.** It returns `input_required` with what it needs, the client asks the user and retries the request, and the protocol stays stateless.
+6. **Tasks track long-running work as an extension.** The client polls, updates, and cancels them, and a result appears only on completion.
+7. **Match authentication to the deployment.** No authentication for a local stdio server, API keys only on a trusted internal network, and OAuth 2.1 with PKCE for public remote servers.
+8. **A remote server validates every token.** It checks signature, expiry, issuer, and an audience that names it, maps scopes to capabilities, and answers 401 for a bad token and 403 with insufficient_scope for a missing scope.
+9. **Treat plugins and registry servers as dependencies.** A plugin can carry executable code and new MCP servers, and a registry entry shows who published a server, while review, scanning, and sandboxing decide whether it is safe to run.
+10. **WebMCP tools run with the user's session.** A page declares them and they execute inside its origin, a different security model from a remote server with its own identity.

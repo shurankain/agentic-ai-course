@@ -110,7 +110,7 @@ The knowledge base MCP server is built in stages, each adding a capability that 
 
 Moving from a working prototype to a production-ready MCP server requires addressing reliability, security, and operational concerns.
 
-**Authentication and authorization.** For servers exposed over the network (Streamable HTTP transport), implement OAuth 2.1 as described in the OAuth 2.1 Authorization section below. For stdio servers running locally, authentication is implicit: the server runs in the user's process. Never expose a stdio server over the network without wrapping it in an authenticated HTTP layer.
+**Authentication and authorization.** For servers exposed over the network (Streamable HTTP transport), implement OAuth 2.1 with the scopes in the section on OAuth 2.1 scopes below. For stdio servers running locally, authentication is implicit: the server runs in the user's process. Never expose a stdio server over the network without wrapping it in an authenticated HTTP layer.
 
 **Rate limiting.** Prevent abuse and control costs. Implement per-user rate limits (e.g., 100 tool calls per minute, 1000 resource reads per hour) using a sliding window counter in Redis. Return a clear rate limit error with a Retry-After hint. For search operations that hit the database, add a separate query rate limit to protect the backend.
 
@@ -138,23 +138,9 @@ Since the 2026-07-28 revision of the specification, the results of `tools/list`,
 
 Input validation: parameter and URI checks for tools, JSON Schema validation. Content sanitization, preventing injection and sensitive data leaks. Rate limiting, restricting call frequency. Audit logging, recording mutating operations with timestamp and user context.
 
-### OAuth 2.1 Authorization (2025)
+### OAuth 2.1 Scopes for the Knowledge Base
 
-The MCP specification added OAuth 2.1 as the standard authorization mechanism for remote MCP servers:
-
-**Server as Resource Server:** The MCP server validates OAuth 2.1 access tokens on incoming requests. Tokens carry scopes that map to specific tools and resources: a token with scope `kb:read` can access resources but not mutating tools.
-
-**Authorization flow:** The MCP client discovers the server's authorization requirements through the server's Protected Resource Metadata (RFC 9728): a request without a valid token gets a 401 response that points to it. If authorization is required, the client redirects the user through the standard OAuth 2.1 authorization code flow (with PKCE). The client stores the refresh token for transparent token renewal.
-
-**Scopes and permissions:** Define granular scopes for your knowledge base server: `kb:read` (read resources), `kb:search` (use search tools), `kb:write` (create/update articles), `kb:admin` (statistics, management). Map OAuth scopes to MCP capabilities.
-
-**Token validation in practice:** Every incoming MCP request over Streamable HTTP must carry a Bearer token. The server validates the token before processing the request, verifying the signature (JWT) or introspecting with the authorization server (opaque tokens), checking expiration, and confirming that the token's scopes match the requested operation.
-
-The validation flow for a tool call runs in order. Extract the Bearer token from the Authorization header, validate it (signature, expiration, issuer, and an audience that names this server), read the scopes from its claims, and check that the scope the requested tool needs is present, for example `kb:write` for `create_article`. If every check passes, execute the tool. Failures are answered with HTTP status codes, as the authorization section of the MCP specification directs: a missing, invalid, or expired token gets 401 Unauthorized, and a valid token without the needed scope gets 403 Forbidden with a `WWW-Authenticate: Bearer error="insufficient_scope"` header that names the required scope, so the client can ask the user to grant it (MCP specification, revision 2026-07-28, Authorization).
-
-**Scope-to-capability mapping example:** `kb:read` permits `resources/read` and `resources/list`. `kb:search` permits `tools/call` for `search_articles`. `kb:write` permits `tools/call` for `create_article` and `update_article`. `kb:admin` permits `tools/call` for `get_stats` and management operations. Unmapped operations are denied by default.
-
-**Why OAuth 2.1 over API keys:** OAuth 2.1 provides token expiration, scope-based access control, token revocation, and audit trails. API keys are static, unscoped, and difficult to rotate. For production MCP servers exposed over the network, OAuth 2.1 is the recommended approach.
+Remote MCP servers authorize requests with OAuth 2.1, and Module 05, MCP Components covers the flow, its components, and how a server validates each token. The knowledge base adds only its scope design. It defines four scopes: `kb:read` permits `resources/read` and `resources/list`, `kb:search` permits `tools/call` for `search_articles`, `kb:write` permits `tools/call` for `create_article` and `update_article`, and `kb:admin` permits `get_stats` and management operations. Unmapped operations are denied by default. A token with only `kb:read` that calls `create_article` gets 403 Forbidden with an `insufficient_scope` error naming `kb:write`, so the client can ask the user to grant it. OAuth 2.1 suits a server exposed over the network because its tokens expire, carry scopes, can be revoked, and leave an audit trail, where an API key is static, unscoped, and hard to rotate.
 
 ## Key Takeaways
 
