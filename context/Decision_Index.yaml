@@ -4839,7 +4839,7 @@
     - pairwise comparison
     - annotation guidelines
     - attention checks
-    - crowdsourcing
+    - crowd workers
     - Elo rating
   use_when:
     - an automated metric for helpfulness or tone needs calibration against people
@@ -4853,44 +4853,36 @@
   dependencies: []
   sections:
     - heading: Where Human Judgment Belongs
-      purpose: Qualities only people can judge, where systems of record and tests outrank people, and why rater disagreement is kept
-      hash: 2f3b69c04959
-    - heading: Task Design
-      purpose: Clear criteria, examples for each scale point, decomposed dimensions, and limits on cognitive load in a rating task
-      hash: e78d3d76a408
-    - heading: Rating Scales
-      purpose: Binary, five-point, anchored Likert, continuous, and best-worst scales with the agreement and effort trade-off of each
-      hash: b9e07f568537
-    - heading: Pairwise Comparison
-      purpose: Why pairwise judgments agree better than absolute scores, Elo rankings, and the quadratic growth in pairs
-      hash: f3ef1adad262
-    - heading: 'Annotation Guidelines: The Foundation of Consistent Evaluation'
-      purpose: Building a rubric with annotated examples, Cohen's kappa bands for agreement, and anchoring, fatigue, and scale compression
-      hash: 2e52a4a0364b
-    - heading: Crowdsourcing Evaluation at Scale
-      purpose: Which judgments crowd workers or domain experts should make, quality controls for crowd work, and a seven-step crowd pipeline
-      hash: 3c6f8068c74f
-    - heading: Selecting Evaluators
-      purpose: Domain experts, crowd workers, and target users as evaluator pools, and how to combine them by dimension
-      hash: 3395270bdf1b
-    - heading: Number of Evaluators
-      purpose: Three raters per example as a minimum, agreement statistics, power analysis, and rough sample sizes
-      hash: e91a8248ecf2
-    - heading: Bias in Human Evaluation
-      purpose: Anchoring, order, length, positional, and fatigue biases with their mitigations
-      hash: 9475409a1968
-    - heading: Process Organization
-      purpose: Preparation, a pilot study, evaluator training, monitoring, debriefing, and documentation as the stages of a rating process
-      hash: e4ae92e79746
-    - heading: When to Use Human Evaluation
-      purpose: Five occasions that call for people, calibrating metrics, choosing between approaches, novel tasks, final validation, and complaints metrics miss
-      hash: 9422ba7a0267
-    - heading: Running an Evaluation Campaign
-      purpose: Three controls set before launch, result aggregation, Krippendorff's alpha thresholds, randomized Elo updates, and a binomial significance test
-      hash: 92f21476d126
+      purpose: Qualities only people can judge, checks that beat a person where an authoritative source exists, and five situations that justify the cost
+      hash: 1a1b4fd5be2d
+    - heading: Task Design and Rating Scales
+      purpose: Precise criteria split into dimensions, binary, anchored, continuous, and best-worst scales, and pairwise comparison as the most reliable choice
+      hash: a575b9ef8be9
+    - heading: Annotation Guidelines
+      purpose: A rubric with annotated examples and neighboring scores, and the anchoring, fatigue, and scale compression that every campaign meets
+      hash: 8da54379225c
+    - heading: Agreement Between Evaluators
+      purpose: Cohen's kappa and Krippendorff's alpha with their thresholds, the four causes of low agreement, and disagreement kept visible
+      hash: 559e8e374794
+    - heading: Choosing Evaluators
+      purpose: Experts, crowd workers, and target users by question, judgments per item, sample size, and crowd labels checked against experts
+      hash: 979bbc3007af
+    - heading: Bias and Quality Control
+      purpose: Length and position biases, attention checks, minimum completion times, qualification, gold questions, and the surrounding process
+      hash: 09c771d8a71b
+    - heading: Aggregation, Rankings, and Significance
+      purpose: Aggregating ratings and votes, Elo rankings from pairs, and a binomial test on direct comparisons
+      hash: d7599e0bd8f2
+    - heading: 'Worked Example: Comparing Two Support Models'
+      purpose: A pairwise campaign whose guideline was fixed after a low pilot agreement, ending in no detectable difference at its sample size
+      hash: 3a5083dc6237
+    - heading: 'Design Exercise: Explanations From a Triage Assistant'
+      purpose: Designing the human evaluation of patient-facing explanations, with the evaluators, agreement, and controls a reviewer checks
+      hash: 12f3ed93fb93
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: a8186418c782
+      hash: 39e788922195
+
 - id: llm-as-judge
   kind: lesson
   source_path: 11_Evaluation_Testing/03_LLM_as_Judge.md
@@ -4909,10 +4901,10 @@
     - sycophancy
     - position bias
     - verbosity bias
-    - probability-weighted scoring
+    - probability weighting
     - multi-judge
     - self-enhancement bias
-    - reference grounding
+    - grounding
     - null model
     - Cohen's kappa
     - untrusted input
@@ -4931,54 +4923,40 @@
     - human-evaluation
     - prompt-injection
   sections:
-    - heading: LLM-as-Judge Concept
-      purpose: A strong model scoring another model's output, placed between human review and text metrics, with its advantages and its biases
-      hash: bb7dbcbe1628
-    - heading: G-Eval Framework
-      purpose: G-Eval's three stages, generated evaluation steps, and probability-weighted scores computed from digit token probabilities
-      hash: f15f1adbc0ba
-    - heading: Architecture
-      purpose: The four parts of a judge setup, with the case for a strong judge from a different model family
-      hash: 0ae297210270
-    - heading: Judge Prompt
-      purpose: Five requirements for a judge prompt and an example structure with four criteria and JSON output
-      hash: 790f813ffe4a
-    - heading: Evaluation Modes
-      purpose: Single rating, reference-based, pairwise, and multi-aspect judging modes
-      hash: 691337d4c60b
+    - heading: How a Judge Works
+      purpose: Inputs and judge choice, four evaluation modes, G-Eval with probability-weighted scores, and the parts of a judge prompt
+      hash: 1833afaf1944
     - heading: LLM Judge Biases
-      purpose: A judge's preference for its own style, for length, and for one position, plus sycophancy and knowledge-cutoff errors
-      hash: 2b949ae34d70
+      purpose: Self-enhancement, verbosity, position, sycophancy, and a knowledge cutoff, and how each is measured before use
+      hash: 17219389f8e1
     - heading: Attacks on the Judge
-      purpose: A fixed null reply winning most comparisons, single-token replies passing judges of reasoning answers, and the judged output handled as untrusted input with null and injected replies that must fail
+      purpose: A null model that won against benchmark judges, single-token replies that passed, and the judged output treated as untrusted input
       hash: 0b402ab8567b
-    - heading: Calibration and Validation
-      purpose: Four checks before trusting a judge, against human labels, repeated runs, canary examples, and deliberate bias probes
-      hash: edf4ed21ac1a
     - heading: Agreement Beyond Chance
-      purpose: Why percent agreement overstates a judge when one label dominates, a kappa of 0 at 90% agreement, the two error rates, and judges whose scores moved despite high agreement
-      hash: e10d75031157
+      purpose: Validation against human labels with the production mix, why percent agreement overstates a judge, and the judge's two error rates
+      hash: befa8a6ed071
     - heading: Strategies for Improving Reliability
-      purpose: Multiple judges, reasoning first, self-consistency, swapped-order runs, criteria decomposition, confidence checks, and reference grounding, with flipped pairs sent to review
-      hash: 09aa96ee7ad7
-    - heading: When to Use LLM-as-Judge
-      purpose: Tasks a model judge suits, such as style, format, and CI regression checks, and tasks that need people
-      hash: fcd403439cfc
+      purpose: Multi-judge medians, reasoning before scores, grounding in sources, reruns that measure stability without confidence, and pairs run in both orders
+      hash: 24aba8170762
     - heading: What a Production Judge Misses
-      purpose: A deployed ordering agent's judge that caught 2 of 9 defect patterns and missed state across turns, and three consequences for the rubric, the gate, and human review
+      purpose: A production judge that missed most defects in state carried across turns, and three design consequences
       hash: 7852bda98adb
-    - heading: Specialized Evaluation Types
-      purpose: Judges for safety, faithfulness to retrieved documents, instruction following, reasoning errors, and multimodal outputs, where pairwise verdicts agreed with people and absolute scores did not
-      hash: 66c9b186825a
-    - heading: Practical Implementation
-      purpose: Prose walkthrough of judge code covering criteria with anchors, prompt assembly, JSON parsing, a dual-run pairwise judge, claim-level faithfulness, and multi-judge aggregation, with agreement with people reported apart
-      hash: 5d2290cadd30
-    - heading: Practical Prompt Examples
-      purpose: Three judge prompt templates for a single rating on a ten-point scale, a pairwise comparison, and a five-aspect assessment
-      hash: 2bb5b740be14
+    - heading: Specialized Judges
+      purpose: Faithfulness judges for retrieval, safety, instruction following, reasoning, and judges that read images
+      hash: 48e61b64a409
+    - heading: A Pairwise Judge in Practice
+      purpose: A pairwise prompt, the rules for combining both orders, and aggregation across several judges
+      hash: 3bb09bcd6740
+    - heading: 'Worked Example: Calibrating a Judge for Support Replies'
+      purpose: A judge whose rubric lacked a policy category, measured by kappa and error rates before and after the fix
+      hash: dc06a6fea958
+    - heading: 'Design Exercise: A Judge for Agent Transcripts'
+      purpose: Designing a judge for multi-turn agent transcripts with code checks first, required failures, and human review kept
+      hash: 0416ef514c59
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 44b0f11f2ba0
+      hash: 2250baedbb17
+
 - id: continuous-evaluation
   kind: lesson
   source_path: 11_Evaluation_Testing/04_Continuous_Evaluation.md
@@ -5021,69 +4999,40 @@
     - evaluating-context-interventions
     - reliability-engineering-for-agents
   sections:
-    - heading: From One-Time Evaluation to Continuous Monitoring
-      purpose: Why a pre-release evaluation is insufficient once drift, user expectations, and dependency updates move quality in production
-      hash: eb37e061d268
-    - heading: System Architecture
-      purpose: Sampling, evaluation, storage, analysis, and feedback-loop layers of a continuous evaluation system, and what each one holds
-      hash: 28d9f95743ec
-    - heading: Sampling Strategies
-      purpose: Random, stratified, importance, error-triggered, and coverage sampling, with a starting rate and full coverage for high-risk actions
-      hash: 7d30c3ad3a67
-    - heading: A/B Testing
-      purpose: Why production A/B tests beat offline evaluation, and choices for the randomization unit, sample size, and duration
-      hash: 691ba9b76ae6
-    - heading: Metrics for A/B Tests
-      purpose: Guardrail, primary, and secondary metrics, where a guardrail breach fails the experiment, and relative over absolute counts
-      hash: abee54537e30
-    - heading: Statistical Significance
-      purpose: P-values, bootstrap confidence intervals, the Wilcoxon test, corrections for multiple comparisons, and effect size against practical significance
-      hash: 01bcb9560015
     - heading: Production Evaluation Pipeline
-      purpose: A mixed sampling plan, alert thresholds by frequency, merge-blocking CI gates, and keeping the suite portable across platforms
-      hash: 918851ff9684
-    - heading: Regression Detection After Provider Updates
-      purpose: How a model behind a name changes, with shadow evaluation, canary comparisons, and pinned versions as defenses
-      hash: c137e4c31bc3
+      purpose: The five parts of a pipeline, sampling strategies with a starting point and a mature mix, check cadences and alert levels, and ownership
+      hash: b32e5b63da8c
     - heading: Regression Testing in CI/CD
-      purpose: A golden dataset that grows from root-caused bugs, regression thresholds, blocking versus warning, and canary rollout
-      hash: c85f5b73b80c
-    - heading: Monitoring and Alerting
-      purpose: Quality, latency, error, user-signal, and drift metrics, and alert rules balanced against alert fatigue
-      hash: 888a701aecb1
-    - heading: Feedback Loops
-      purpose: Evaluation results feeding training data, prompt changes, model choice, retrieval fixes, and UX fallbacks
-      hash: 991ca5aae3b6
-    - heading: Organizational Aspects
-      purpose: Ownership, review processes, a culture of help over blame, and a budget for evaluation
-      hash: 92127effb965
-    - heading: Running the Experiment
-      purpose: Prose walkthrough of experiment code covering power analysis, hashed variant assignment, winner rules, z-score alerts, and a CI regression run
-      hash: 662014862fe7
-    - heading: Simulation Testing with Synthetic Personas
-      purpose: A three-step persona simulation for user-facing agents, with persona types, scenario counts, and when to run it
-      hash: cd9060302e6f
+      purpose: A golden dataset as the gate on every change, a fixed floor so the baseline cannot drift, and a suite that survives a platform shutdown
+      hash: 781b28c6574d
+    - heading: Regression Detection After Provider Updates
+      purpose: Aliases against pinned snapshots, shadow evaluation, canaries, daily golden runs, and retirement notices
+      hash: b9455b85889a
+    - heading: A/B Testing
+      purpose: Randomization and deterministic assignment, primary, guardrail, and secondary metrics, power, intervals and the paired bootstrap, corrections for multiple comparisons, effect size, and a fixed decision rule
+      hash: df37aa1dd4c0
     - heading: 'Agent Eval Suites: Tasks, Trials, Graders, and Outcomes'
-      purpose: The vocabulary of agent evaluation, 20 to 50 starting tasks from real failures, capability and regression suites, clean trials, transcripts read as a required step, and a single model call as the contrasting case
-      hash: f137c648caf3
+      purpose: Tasks, trials, graders, transcripts, and outcomes, capability and regression suites, transcripts read as a required step, and simulation with synthetic personas
+      hash: 0801822af9f7
     - heading: Grading Four Things Separately
-      purpose: Outcome, constraints, explanation, and cost graded apart, final state over an exact trace, executable checks before judges, properties and metamorphic relations, and a tested grader sketch
-      hash: 85651db7e8f0
+      purpose: Outcome, constraints, explanation, and cost graded apart, completion under policy as a gate, any valid path accepted, and a grader sketch
+      hash: 8b41a1ca7b6c
     - heading: Fault Injection for Agents
-      purpose: Seven fault families with what a correct agent and harness do, fakes that test the harness against live models that test the model, and a read-only assistant as the contrasting case
+      purpose: Seven fault families with the correct response to each, and fakes against live models
       hash: 6f97f4e961a7
     - heading: Held-Out Cases and Fair Comparisons
-      purpose: A record of what each case served, repeated trials compared in pairs against a rerun noise band, pass@k beside pass^k, equal budgets, and three open-source harnesses as dated examples
-      hash: 7610b07885c5
-    - heading: 'CuP: Completion under Policy'
-      purpose: A metric that scores a task complete only if it succeeded without any policy violation, and why regulated settings need it
-      hash: b4400122a462
+      purpose: Cases that stop measuring once tuned on, repeated trials with intervals, pass@k beside pass^k, and equal budgets
+      hash: 0962ecff384d
     - heading: Multi-Agent Evaluation
-      purpose: System-level metrics such as coordination overhead and cascade failure rate, four testing approaches, and where to start measuring
-      hash: d395bb20e723
+      purpose: System-level metrics, four testing approaches, and where multi-agent failures come from
+      hash: c44538ee0927
+    - heading: 'Design Exercise: An Evaluation Plan for a Refund Agent'
+      purpose: A full evaluation plan for an agent that issues refunds, from the CI gate to fault injection and an A/B test
+      hash: 3f74f00943b2
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 7ce14f57579a
+      hash: 62d9f3fcca44
+
 - id: rag-evaluation
   kind: lesson
   source_path: 11_Evaluation_Testing/05_RAG_Evaluation.md

@@ -1145,70 +1145,38 @@
 
 ### 11.2 [Human Evaluation](11_Evaluation_Testing/02_Human_Evaluation.md)
 - Where human judgment belongs, and where authoritative state and tests do better
-- Task design for evaluators
-- Rating scales (Likert, ordinal)
-- Pairwise comparison
-- Evaluator selection
-- Number of evaluators and statistical power
-- Bias in human evaluation
-- Organizing the evaluation process
-- When to use human evaluation
+- Task design and rating scales, with pairwise comparison for comparing systems
+- Annotation guidelines and the distortions every campaign meets
+- Agreement between evaluators: kappa and alpha thresholds, and disagreement kept visible
+- Choosing evaluators: experts, crowd workers, and target users, and how many judgments
+- Bias and quality control: attention checks, minimum times, qualification, gold questions
+- Aggregation, Elo rankings, and significance
+- Worked example: comparing two support models in pairs (illustrative)
+- Design exercise: explanations from a triage assistant
 
 ### 11.3 [LLM as Judge](11_Evaluation_Testing/03_LLM_as_Judge.md)
-- The idea of using LLMs for evaluation
-- G-Eval: chain-of-thought steps and probability-weighted scores
-- LLM-as-Judge architecture
-- The judge prompt
-- Evaluation modes
-  - Single rating
-  - Reference-based
-  - Pairwise comparison
-  - Multi-aspect
-- LLM judge biases
-  - Self-enhancement bias
-  - Verbosity bias
-  - Position bias
-  - Sycophancy
+- How a judge works: inputs, four modes, G-Eval, and the judge prompt
+- LLM judge biases and how to measure them
 - Attacks on the judge: a fixed null reply, single-token replies, and the judged output as untrusted input
-- Calibration and validation
 - Agreement beyond chance: kappa against percent agreement, and the judge's two error rates
-- Reliability improvement strategies
-  - Multi-judge, chain-of-thought, self-consistency
-  - Randomized position, criteria decomposition, confidence estimation, reference grounding
-- When to use LLM-as-Judge
+- Strategies for improving reliability: several judges, grounding, reruns, and both orders for every pair
 - What a production judge misses: defects in state carried across turns
-- Specialized evaluation types, multimodal judges included
-- Practical implementation: criteria, parsing, pairwise and multi-judge aggregation
-- Practical judge prompts: single rating, pairwise comparison, and multi-aspect evaluation
+- Specialized judges, multimodal judges included
+- A pairwise judge in practice: the prompt and the rules for combining both orders
+- Worked example: calibrating a judge for support replies (illustrative)
+- Design exercise: a judge for agent transcripts
 
 ### 11.4 [Continuous Evaluation](11_Evaluation_Testing/04_Continuous_Evaluation.md)
-- From one-time evaluation to continuous monitoring
-- Continuous evaluation system architecture
-- Sampling strategies
-  - Random sampling
-  - Stratified sampling
-  - Importance sampling
-  - Error-triggered sampling
-  - Coverage sampling
-  - Practical starting point: 5-10% random, 100% for high-risk
-- **Simulation Testing with Synthetic Personas** (Maxim AI, DeepEval)
-- Agent eval suites: tasks, trials, graders, transcripts, and outcomes
-  - Capability and regression suites, clean trials, and transcripts read as a required step
-  - Grading outcome, constraints, explanation, and cost apart, with a tested grader sketch
-  - Fault injection with fakes and with live models
-  - Held-out cases, paired comparisons under equal budgets, and open-source harnesses as dated examples
-- **CuP: Completion under Policy**: task success + policy compliance
-- A/B testing
-- A/B test metrics
-  - Guardrail metrics
-  - Primary metrics
-  - Secondary metrics
-- Statistical significance
-- Regression detection after provider updates: aliases, snapshots, product against API
-- Regression testing in CI/CD; an eval suite that survives a platform shutdown
-- Monitoring and alerting
-- Feedback loops
-- Organizational aspects
+- Production evaluation pipeline: sampling strategies, cadences, and alert levels
+- Regression testing in CI/CD, a fixed floor, and an eval suite that survives a platform shutdown
+- Regression detection after provider updates: aliases, snapshots, shadow evaluation, canaries
+- A/B testing: assignment, metrics, power, intervals, multiple comparisons, and a decision rule
+- Agent eval suites: tasks, trials, graders, transcripts, outcomes, and simulation with synthetic personas
+- Grading outcome, constraints, explanation, and cost apart, with completion under policy and a tested grader sketch
+- Fault injection with fakes and with live models
+- Held-out cases, paired comparisons under equal budgets, and open-source harnesses as dated examples
+- Multi-agent evaluation
+- Design exercise: an evaluation plan for a refund agent
 
 ### 11.5 [RAG Evaluation](11_Evaluation_Testing/05_RAG_Evaluation.md)
 - Problems with older benchmarks: MS MARCO, SQuAD, Natural Questions, HotpotQA

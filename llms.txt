@@ -140,7 +140,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 
 - [Metrics and Benchmarks](11_Evaluation_Testing/01_Metrics_and_Benchmarks.md): automatic text metrics, contamination, pass^k, SWE-bench, cost per correct answer
 - [Human Evaluation](11_Evaluation_Testing/02_Human_Evaluation.md): rating scales, pairwise comparison, annotation guidelines, agreement, bias
-- [LLM as Judge](11_Evaluation_Testing/03_LLM_as_Judge.md): G-Eval, position bias, calibration and validation, Cohen's kappa, null model
+- [LLM as Judge](11_Evaluation_Testing/03_LLM_as_Judge.md): G-Eval, position bias, agreement beyond chance, Cohen's kappa, null model
 - [Continuous Evaluation](11_Evaluation_Testing/04_Continuous_Evaluation.md): A/B testing, regression detection, agent eval suite, fault injection, completion under policy
 - [RAG Evaluation](11_Evaluation_Testing/05_RAG_Evaluation.md): BEIR, FreshStack, RAGAS, evaluation without ground truth
 - [Evaluation Integrity](11_Evaluation_Testing/06_Evaluation_Integrity.md): contamination, evaluation-time leakage, reward hacking, verifier, sandbagging

@@ -4901,9 +4901,6 @@
     - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
       heading: Attacks on the Judge
       reads: "reached an 86.5% length-controlled win rate on AlpacaEval 2.0 and 83.0 on Arena-Hard-Auto with GPT-4-1106-Preview as the judge"
-    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
-      heading: Key Takeaways
-      reads: "A fixed null reply reached an 86.5% length-controlled win rate on AlpacaEval 2.0"
   status: verified
   superseded_by: []
 
@@ -4965,9 +4962,6 @@
     - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
       heading: Agreement Beyond Chance
       reads: "Judges with more than 90% percent agreement with people could still assign scores more than 10 points away from the human scores, while judges above 80 on Scott's pi stayed within about 5 points"
-    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
-      heading: Key Takeaways
-      reads: "in one study judges with more than 90% agreement still moved scores by more than 10 points"
   status: verified
   superseded_by: []
 
@@ -4996,9 +4990,6 @@
     - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
       heading: What a Production Judge Misses
       reads: "it flagged none of 100 rounds in which people confirmed 23 distinct defects and 7 new patterns"
-    - file: 11_Evaluation_Testing/03_LLM_as_Judge.md
-      heading: Key Takeaways
-      reads: "A production judge caught 2 of 9 defect patterns in a multi-turn ordering agent"
   status: verified
   superseded_by: []
 
