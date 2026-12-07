@@ -294,38 +294,29 @@
 - Design exercise: sort five requests into a single call, a workflow, or an agent
 
 ### 03.2 [Agent Architectures](03_AI_Agents_Core/02_Agent_Architectures.md)
-- **Academic foundations of agent architectures**
-  - Russell & Norvig: Perceive, then Reason, then Act, then Learn
-  - Wooldridge: Autonomy, Social Ability, Reactivity, Proactivity
-  - Andrew Ng's 4 Agentic Design Patterns (Reflection, Tool Use, Planning, Multi-agent)
-  - Validated academic patterns (ReAct, Plan-and-Execute, Self-Refine, Reflexion, ToT)
-- Willison's agent definition: "An LLM agent runs tools in a loop to achieve a goal"
-- Software 1.0 / 2.0 / 3.0 (Karpathy): human code, then neural weights, then natural-language prompts
-- ReAct: Reasoning and action as a unified process
-- Plan-and-Execute: Think first, then act
-- Reflexion: Learning through self-analysis
-- LATS: Exploring the solution space
-- Graph-of-Thought (GoT): arbitrary graph structures, 62% quality improvement over ToT on sorting
-- ReWOO: Reasoning Without Observation, about 5x fewer tokens than ReAct on HotpotQA
-- The Augmented-LLM Progression (Anthropic): Augmented LLM, then Workflows, then Agents
-- Agent Loop Essentials: max iterations, loop detection, circuit breaker, checkpointing
-- The Karpathy Loop: an optimization pattern from autoresearch (March 2026)
-- Cognitive architectures: Inspired by the human mind
-- Choosing an architecture: Practical recommendations
-- **The execution plane became a product**: DeepSeek DSec (380K concurrent sandboxes), OpenAI Agents API (Agent, Environment, Session, Events), Dots
+- An architecture as a strategy for the tools-in-a-loop agent, and ReAct as the baseline
+- The augmented-LLM progression: augmented LLM, then workflows, then agents, and one agent before several
+- ReAct, Plan-and-Execute, and ReWOO (about 5x fewer tokens than ReAct on HotpotQA)
+- Reflexion, with cross-task lessons in ExpeL
+- Tree search: Tree of Thoughts, LATS with the UCB rule, and Graph of Thoughts
+- Reasoning models against explicit architectures, and self-consistency
+- Agent loop essentials: iteration caps, loop detection, circuit breaker, checkpoints, fan-out and fan-in, the execution layer
+- Agent-computer interface (ACI)
+- Choosing an architecture: task shape, call counts, hybrids, and an incremental workflow
+- Worked example: one task under ReAct and Plan-and-Execute (illustrative)
+- Design exercise: pick the loop for four agents
 
 ### 03.3 [Tool Use](03_AI_Agents_Core/03_Tool_Use.md)
-- The Function Calling concept
-- Anatomy of a tool
-  - JSON Schema description
-  - Input/Output
-- Types of tools
-- Tool selection strategies
-- Execution and error handling
-- Tool security
-- An executor in plain Java: risk class and policy before the handler, timeouts, and unknown outcomes on writes
-- How frameworks turn methods into tools, and the four things to check: generated schema, errors, policy placement, loop limit
-- **Forcing a tool call**: `tool_choice` broke on a model upgrade (Opus 5.5, October 2026), so the executor enforces the shape instead
+- The function calling concept, how training shaped it, and what structured outputs guarantee
+- Anatomy of a tool: name, description, parameter schema, execution function
+- Kinds of tools: reads, writes, and computation
+- Tool selection strategies: biases, recurring errors, semantic tool search, plugins as packages, forced calls (`tool_choice` broke on a model upgrade, October 2026), reasoning models calling tools
+- Parallel tool calls and four kinds of dependency
+- Execution and error handling: validation, policy by risk class before the handler, an executor in plain Java, unknown outcomes on writes, result shaping
+- How frameworks turn methods into tools, and the four things to check
+- MCP as a standard tool interface, against native function calling
+- Worked example: a tool the model keeps confusing (illustrative)
+- Design exercise: tools for a calendar assistant
 
 ### 03.4 [Planning](03_AI_Agents_Core/04_Planning.md)
 - Task decomposition

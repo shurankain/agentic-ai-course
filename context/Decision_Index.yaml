@@ -1182,135 +1182,138 @@
   source_path: 03_AI_Agents_Core/02_Agent_Architectures.md
   title: Agent Architectures
   teaches: >-
-    Architectures are strategies for the tools-in-a-loop agent: ReAct interleaves reasoning and
-    action, Plan-and-Execute plans first, Reflexion stores lessons from failures, and LATS
-    searches a tree of alternatives. The simplest level that works is the default, loop limits
-    belong in code, and where commands run is a separate execution plane.
+    Architectures are strategies for the tools-in-a-loop agent: ReAct decides one step at a time,
+    Plan-and-Execute and ReWOO plan first, Reflexion learns from failed attempts judged by an
+    objective evaluator, and LATS searches a tree at about ten times the calls. The simplest level
+    that works is the default, from an augmented LLM through workflows to one agent before
+    several, reasoning models absorb part of the search, and loop limits live in code whatever the
+    strategy.
   topics:
     - ReAct
     - Plan-and-Execute
+    - ReWOO
     - Reflexion
     - LATS
-    - ReWOO
+    - augmented LLM
     - max iterations
     - circuit breaker
     - execution plane
+    - agent-computer interface
   use_when:
     - choosing between ReAct, a plan-first design, reflection, or tree search for an agent
     - deciding whether a fixed workflow is enough before building an autonomous agent loop
+    - deciding whether a reasoning model makes an explicit search architecture unnecessary
     - an agent loop needs iteration caps, loop detection, a circuit breaker, or checkpoints
-    - deciding where an agent's commands run and how strongly each operation is isolated
   avoid_using_as:
-    - measured cost figures, since its per-architecture call counts and latency bands are rough estimates
-    - a current catalog of agent runtimes, since the execution-plane products are dated examples
+    - measured cost figures, since its per-architecture call counts are rough estimates
+    - a catalog of agent runtimes or sandbox products
     - proof that reasoning models make explicit tree search or multi-agent designs unnecessary
   dependencies:
     - what-is-ai-agent
   sections:
-    - heading: Academic Foundations of Agent Architectures
-      purpose: Russell and Norvig's perception-action cycle, Wooldridge's four agent properties, Ng's four design patterns, and five foundational pattern papers
-      hash: c2110f39efef
-    - heading: 'ReAct: Reasoning and Acting as a Unified Process'
-      purpose: The thought, action, observation cycle, why it is transparent and cheap, and why it loops, cannot plan ahead, and never learns
-      hash: 26a6e941d9fd
-    - heading: 'Plan-and-Execute: Think First, Then Act'
-      purpose: A planner and an executor with replanning on failure, and four advantages weighed against four costs such as plan fragility
-      hash: 90714b808280
-    - heading: 'Reflexion: Learning Through Self-Analysis'
-      purpose: Actor, evaluator, and reflector with a memory of lessons, five conditions where reflection pays, and its reading as in-context meta-learning
-      hash: c867fae8eda5
-    - heading: 'LATS: Exploring the Solution Space'
-      purpose: Tree search over agent states with expansion, evaluation, and backpropagation, UCB balancing, three rollout strategies, value functions, and when the cost is justified
-      hash: 25e50a75fc8e
-    - heading: Advanced Reasoning Techniques
-      purpose: Tree-of-Thought with BFS, DFS, and beam search, MCTS, Graph-of-Thought, ReWOO, built-in reasoning versus explicit search, and self-consistency voting
-      hash: c01bcd2d48be
-    - heading: The Augmented-LLM Progression (Anthropic, 2024)
-      purpose: Augmented LLM, workflows, and agents as three levels, the rule to start at the lowest that works, and when multi-agent cost is justified
-      hash: b3ad0bfd45ac
+    - heading: The Augmented-LLM Progression
+      purpose: Three levels from an augmented LLM through workflows to agents, and one agent on a reasoning model before several
+      hash: 972a831a38c0
+    - heading: ReAct
+      purpose: The thought, action, and observation cycle, its transparency and low cost, and why it loops and plans only one step ahead
+      hash: 6a885a60e9b4
+    - heading: Plan-and-Execute
+      purpose: A planner that writes the steps and an executor that runs them, with replanning, four advantages, and four costs
+      hash: 09dafd1ea8ec
+    - heading: 'ReWOO: Reasoning Without Observation'
+      purpose: Planning every tool call with placeholders before running any, its token savings, and the fixed plan shape that limits it
+      hash: e959dcc8f0a1
+    - heading: Reflexion
+      purpose: Actor, evaluator, and reflector, a memory of lessons from failed trials, cross-task lessons in ExpeL, and when reflection pays off
+      hash: 7fea0d4eb21c
+    - heading: 'Tree Search: Tree of Thoughts and LATS'
+      purpose: Search strategies over a tree of thoughts, Monte Carlo tree search in LATS with the UCB rule and value estimates, its cost, and Graph of Thoughts
+      hash: e4f96bf66ad2
+    - heading: Reasoning Models and Explicit Architectures
+      purpose: Search inside a reasoning model against explicit search, self-consistency, and a table of which approach fits which scenario
+      hash: a74f7fae5ee4
     - heading: Agent Loop Essentials
-      purpose: Worked loops for three architectures, then iteration caps in code, loop detection, circuit breakers, checkpointing, graceful degradation, and fan-out and fan-in
-      hash: bcbf762d83ff
-    - heading: 'The Karpathy Loop: An Optimization Pattern'
-      purpose: Autoresearch as a ReAct loop that needs file access, one testable metric, and a fixed time limit, and its uses outside ML
-      hash: ea1c514c0736
-    - heading: 'Cognitive Architectures: Inspired by the Human Mind'
-      purpose: ACT-R and SOAR concepts such as activation, impasses, and chunking mapped onto agent memory and prompts, and when long-lived agents justify them
-      hash: 29f050453c80
+      purpose: Iteration caps in code, loop detection, circuit breakers, checkpoints, partial results, fan-out and fan-in, and the execution layer as a separate decision
+      hash: bf4fa7df0b1f
     - heading: Agent-Computer Interface (ACI)
-      purpose: Three ACI principles (AI affordances, structured over visual data, semantic actions) and when GUI-level access beats a plain API tool
-      hash: 8976717324ef
-    - heading: 'Choosing an Architecture: Practical Recommendations'
-      purpose: Five selection criteria mapped to architectures, four hybrid combinations, and a five-step workflow that starts with ReAct and adds layers on evidence
-      hash: 52bde428a55d
-    - heading: The Execution Plane Is a Separate Layer
-      purpose: Runtime per operation, failures reproduced from the whole run, training in the production harness, persistent environments as stateful resources, with dated vendor cases
-      hash: 41c492c68d60
-    - heading: Architecture Comparison Table
-      purpose: Eight architectures compared on complexity, planning, learning, and the tasks each fits best
-      hash: f4169218f696
+      purpose: Tools and environments designed for a model's use, semantic actions, structured data, and the computer-use fallback
+      hash: 991d2e9ed7fc
+    - heading: Choosing an Architecture
+      purpose: A table from task shape to architecture and call count, hybrid designs, and an incremental way to choose
+      hash: 420f7c7db6f0
+    - heading: 'Worked Example: One Task Under Two Architectures'
+      purpose: One operations question traced under ReAct and Plan-and-Execute, and the point where the traces part
+      hash: 728958aeb67d
+    - heading: 'Design Exercise: Pick the Loop for Four Agents'
+      purpose: Choosing an architecture for four agents, with the measurement that would justify a heavier one
+      hash: 156e3a8801cc
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: b91ff0b9fd94
+      hash: 0c1beff752f0
 - id: tool-use
   kind: lesson
   source_path: 03_AI_Agents_Core/03_Tool_Use.md
   title: Tool Use
   teaches: >-
     A tool is a name, a description, a parameter schema, and an execution function, and the
-    model only emits structured calls that an executor validates and runs. Selection quality
-    depends on descriptions and toolset size, and safety comes from risk classes checked before
-    the handler, least privilege, sandboxing, input validation, and audit logs.
+    model only emits structured calls that an executor validates, authorizes, and runs. Selection
+    quality depends on descriptions, toolset size, and the packages tools arrive in, structured
+    outputs guarantee shape and not values, policy is checked by risk class before the handler,
+    and a timed-out write is an unknown outcome to look up before any retry.
   topics:
     - function calling
     - tool description
     - parameter schema
+    - structured outputs
     - semantic tool search
     - parallel tool calls
-    - risk classification
-    - sandboxing
-    - tool-integrated reasoning
+    - executor
+    - risk class
+    - unknown outcome
   use_when:
     - designing a tool's name, description, and parameter schema for a model to call
     - an agent has dozens of tools and selection quality or context size suffers
     - a tool call can change external state and needs a policy check before it runs
-    - running model-generated code and choosing the isolation layers and resource limits
+    - deciding how an executor validates arguments, retries failures, and shapes results
   avoid_using_as:
     - a stable account of provider tool APIs, since forced tool calls and strict mode vary by model
-    - the Java examples' SQL prefix check as a sufficient read-only control
-    - measured evidence on positional or recency bias in tool selection, which it asserts without a source
+    - measured evidence on positional or recency bias in tool selection, which it reports from practice
+    - a guide to sandboxing or permissions, which Module 14 covers
   dependencies: []
   sections:
     - heading: The Function Calling Concept
-      purpose: How the model emits a structured call that the system executes, how tool use is trained, and why flat schemas work best
-      hash: 5f4515833430
+      purpose: A model emitting a structured call that the application runs, how training shaped it, and what structured outputs do and do not guarantee
+      hash: 5ea0ee7f09dc
     - heading: Anatomy of a Tool
-      purpose: Name, description, parameter schema, and execution function, how to write descriptions with limits and examples, and constrained decoding for schema-valid calls
-      hash: 73bc04919807
-    - heading: Types of Tools
-      purpose: Retrieval, action, and computation tools, with a criticality gradient for confirmations and idempotency for safe retries
-      hash: 42efeefa4f42
+      purpose: The name, the description with when to use and when not to, the parameter schema as a contract, and the execution function
+      hash: bdeb1c4d1de3
+    - heading: 'Kinds of Tools: Reads, Writes, and Computation'
+      purpose: Reads that can still leak data, writes graded by criticality and idempotency, and computation that needs isolation
+      hash: f40d1ff4c5b0
     - heading: Tool Selection Strategies
-      purpose: Factors and errors in tool selection, plugin bundles, semantic search, hierarchies, adaptive selection, forcing a call, and when parallel calls are safe
-      hash: 3541ad551fb7
+      purpose: Biases in tool choice, three recurring errors, semantic search and hierarchies for large toolsets, plugins as packages, forced calls, and reasoning models calling tools
+      hash: 780cad334e52
+    - heading: Parallel Tool Calls
+      purpose: Four kinds of dependency between calls and what the executor runs in parallel
+      hash: cc59c5db184a
     - heading: Execution and Error Handling
-      purpose: The executor as a protective layer with risk classes, policy before the handler, and caller identity, a plain Java executor sketch that treats a timed-out write as an unknown outcome, then retries, fallbacks, and result truncation
-      hash: 2287359ea375
-    - heading: Tool Security
-      purpose: Least privilege and RBAC per tool, layered sandboxing with resource limits, four kinds of input validation, and audit logging with anomaly alerts
-      hash: 710af4c8ee78
+      purpose: The executor's duties, four kinds of validation, policy by risk class before the handler, a Java sketch, three levels of failure handling, and result shaping
+      hash: af76e91120d1
     - heading: How Frameworks Turn Methods into Tools
-      purpose: How frameworks generate tool definitions from annotated methods or decorated functions, and the four things to check, the generated schema, exception handling, where validation and policy run, and the loop limit
-      hash: f3a31aeb8c82
-    - heading: 'Model Context Protocol (MCP): Standardized Tool Interface'
-      purpose: MCP hosts, clients, servers, and three primitives, the trust risk of untrusted tool descriptions, and how MCP tools differ from native function calling
-      hash: ad43d968e2fa
-    - heading: Tool-Integrated Reasoning (2024-2025)
-      purpose: Reasoning models that call tools inside the reasoning chain, the tool design this favors, and when a ReAct loop still fits better
-      hash: 2cd5a3c0a79b
+      purpose: How annotated methods become tool definitions, and four things to check in what the framework generates
+      hash: 9f38668325b5
+    - heading: 'MCP: A Standard Tool Interface'
+      purpose: MCP's primitives and transports, a comparison with native function calling, and trust levels for servers
+      hash: 45efd7a61da8
+    - heading: 'Worked Example: A Tool the Model Keeps Confusing'
+      purpose: Two order tools the model confused, rewritten descriptions measured on labeled requests, and a contrasting read-only case
+      hash: fe5fbb969349
+    - heading: 'Design Exercise: Tools for a Calendar Assistant'
+      purpose: Designing four calendar tools with descriptions, schemas, risk classes, and a selection test, against a pass-through tool
+      hash: d63b0d74c4e4
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 0f2e7afc9897
+      hash: 499dcaac4201
 - id: planning
   kind: lesson
   source_path: 03_AI_Agents_Core/04_Planning.md
@@ -1577,7 +1580,7 @@
       hash: 2904f166a0a4
     - heading: Autonomous Coding Agents
       purpose: Hosted, terminal, and cloud sandbox agents and what each fits, and four patterns worth copying (sub-agents, checkpoints, hooks, scheduled routines)
-      hash: d5405a121b2a
+      hash: 7a59fdf5a491
     - heading: 'Benchmarks: Measuring Progress'
       purpose: How SWE-bench builds and scores tasks, how Verified and Pro saturated or broke, why a score needs its harness, and HumanEval and MBPP
       hash: 0a66323f9751
@@ -1744,7 +1747,7 @@
       hash: 4d7503eac39b
     - heading: Choosing the Right Use Case
       purpose: Five selection criteria (verifiability, error tolerance, feedback, economics, environment cost per task) and five red flags
-      hash: afffc403f148
+      hash: b833453a920c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 29dfaf147b82
@@ -5778,7 +5781,7 @@
       hash: 6a3e7808a84c
     - heading: Deploying an Agent Is Not Deploying a Service
       purpose: Per-operation isolation, agent environments as stateful resources with a lifecycle, cold start in the SLA, and when a plain container job suffices
-      hash: 77dc37b7c836
+      hash: 7838e34a9c90
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 2ec14a328394

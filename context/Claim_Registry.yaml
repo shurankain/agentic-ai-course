@@ -4172,7 +4172,7 @@
       heading: When Single-Agent Suffices
       reads: "Anthropic measured about 15 times a chat interaction for its multi-agent research system, against 4 times for a single agent"
     - file: 03_AI_Agents_Core/02_Agent_Architectures.md
-      heading: The Augmented-LLM Progression (Anthropic, 2024)
+      heading: The Augmented-LLM Progression
       reads: "about 15 times the tokens of a chat interaction, against about 4 times for a single agent (June 13, 2025)"
     - file: 03_AI_Agents_Core/10_Resource_Optimization.md
       heading: "Agent Billing: Usage Over Seats"

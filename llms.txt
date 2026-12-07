@@ -60,7 +60,7 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 - [Problem Framing and Baselines](03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md): problem families, baselines, solvers, causal questions, bounded exploration
 - [What is an AI Agent](03_AI_Agents_Core/01_What_is_AI_Agent.md): BDI model, agent loop, levels of autonomy, when to use agents
 - [Agent Architectures](03_AI_Agents_Core/02_Agent_Architectures.md): ReAct, plan-and-execute, Reflexion, LATS, agent-computer interface
-- [Tool Use](03_AI_Agents_Core/03_Tool_Use.md): function calling, anatomy of a tool, tool selection, error handling, tool security
+- [Tool Use](03_AI_Agents_Core/03_Tool_Use.md): function calling, anatomy of a tool, tool selection, error handling, executor
 - [Planning](03_AI_Agents_Core/04_Planning.md): task decomposition, LLM-Modulo, PDDL, solver status, adaptive planning
 - [Memory Systems](03_AI_Agents_Core/05_Memory_Systems.md): memory types, Letta, write path, harmful recall, forgetting
 - [Computer Use Agents](03_AI_Agents_Core/06_Computer_Use_Agents.md): screen understanding, browser agents, OSWorld, visual injection
