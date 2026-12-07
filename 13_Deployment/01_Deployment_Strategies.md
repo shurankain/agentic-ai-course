@@ -1,14 +1,20 @@
 # LLM Application Deployment Strategies
 
-## Deployment Specifics in the World of Language Models
+An LLM request takes seconds or minutes where a classic service call takes milliseconds, its cost follows the length of its context and the price of each model call, and it depends on external providers that rate-limit, fail, and change model behavior without notice. Agents stretch each of these: a session runs for minutes or days, makes a variable number of model calls, and changes external state as it goes. Timeouts, load balancing, circuit breakers, and release practices built for fast, uniform requests have to be redesigned for this.
 
-Deploying LLM applications differs fundamentally from traditional web services. Classic microservices process requests in milliseconds, consume predictable resources, and scale linearly. LLM systems break all of these assumptions: a single request takes seconds or minutes, resource consumption varies depending on context length, and scaling costs are determined by infrastructure and by the price of API calls.
+The decisions are which request pattern each operation uses, how the system survives a provider failure, how a change to code, prompt, model, or retrieval index is released, and how long-running agents are deployed, persisted, and load-tested. The baseline is one orchestration layer in front of every provider, synchronous calls for operations under 30 seconds and asynchronous jobs for the rest, a per-provider circuit breaker with a fallback, and a canary for every release surface. Streaming, WebSockets, serverless functions, and agent state each add requirements of their own.
 
-Response time increases from 50 milliseconds to 5 seconds: a hundredfold. Traditional approaches to load balancing, timeouts, and circuit breakers require a complete rethink. Dependence on external APIs (OpenAI, Anthropic, Google) adds a layer of complexity: providers have their own rate limits, experience temporary outages, and change model behavior without notice. The system must ensure graceful degradation instead of catastrophic failures.
+## Central Orchestrator
 
-## LLM Application Architecture
+A typical LLM application has four layers. An API gateway authenticates, rate-limits, and routes. An application layer implements the business logic, often as separate services for chat, agents, and plain completion. All of them share one orchestration layer, which manages prompts, retries, fallback between providers, caching, and cost monitoring, and below it the providers sit behind a unified abstraction.
 
-A typical architecture consists of several layers. The API Gateway provides authentication, rate limiting, and basic routing, the first line of defense. The Application Layer implements business logic: Chat API for conversations, Agent API for autonomous agents, Completion API for generation. Each service is specialized, but all use a shared LLM Orchestration Layer, the heart of the system, where prompt management, retry logic, fallback between providers, caching, and cost monitoring take place. At the lowest level: LLM providers accessed through a unified abstraction.
+Every provider call goes through one layer, and that layer owns five things the application code should never see: which provider serves this request, whether the answer is already cached, whether this provider's circuit is open, how long the call took, and what to do when it fails. Scattering those five across call sites is how a codebase ends up with three different retry policies and no way to answer "what did we spend on Claude last week".
+
+Build the cache key by hashing every input that can change the output: model identifier, each message with its role, temperature, and max tokens. Omitting temperature is the classic bug, because an answer cached for a temperature-0 request then gets served to a request that asked for variation. Hash rather than concatenate, since prompts are long and a key that contains the prompt makes the cache store the corpus twice.
+
+An exact-match cache suits requests where a stored answer to a repeated input is acceptable, at any temperature, since temperature 0 does not make hosted generation deterministic and repeat answers have to come from the cache. A semantic cache matches by embedding, so different phrasings of one FAQ share an answer. The time to live follows the data, hours for static information and minutes for data that changes, and creative generation, where variety is the point, is not cached.
+
+Keep the circuit breaker per provider rather than global. One provider degrading should shift traffic to another, and a global breaker turns a single vendor's bad afternoon into a full outage.
 
 ## Deployment Patterns
 
@@ -36,10 +42,6 @@ Production systems should not depend on a single LLM provider. A failover archit
 
 **Timeouts** are differentiated by endpoint: Completion 30 seconds, Chat 60 seconds, Agent 5 minutes. At the LLM call level, expected generation length is taken into account. Retry logic considers idempotency: completion is safe, agent workflows are riskier due to side effects. Exponential backoff with jitter: second attempt after 1 second, third after 2-4 seconds with randomization.
 
-## Caching
-
-Exact-match caching suits requests where a stored answer to a repeated input is acceptable, at any temperature. Temperature 0 does not make hosted generation deterministic, so repeat answers come from the cache. Cache key: model, system prompt, user message, generation parameters. Semantic caching uses embeddings: similar queries share a common cache. Effective for FAQ scenarios where different phrasings yield the same answer. TTL depends on data nature: static information is cached for hours, dynamic data requires a short TTL. Caching is not suitable for creative generation where variability is a desired property.
-
 ## Releasing a Change
 
 Classic release strategy assumes one artefact: you built a binary, you ship it gradually, you watch the error rate, you roll back if it spikes. An LLM system has four release surfaces and only the first is a binary.
@@ -55,14 +57,6 @@ The application code is one. The prompt is a second, and it changes far more oft
 **Rollback triggers have to include quality, and quality is slow.** Error rate and latency are visible within minutes, so wire them to automatic rollback in the usual way. A quality regression is silent: the system returns confident, well-formed, wrong answers at the same latency and the same cost. Detecting it needs the continuous evaluation pipeline from Module 11, Continuous Evaluation, and it needs hours rather than minutes. Plan the canary window around the slower signal, and keep the previous configuration warm for the full window rather than tearing it down once the error rate looks clean. An error budget on a judged quality objective turns that slow signal into a rule for when changes wait, as Module 13, Reliability Engineering for Agents describes.
 
 **Blue-green is awkward here, and the reason is instructive.** Blue-green assumes the two environments are equivalent apart from your change. When the model runs on the provider's infrastructure, both environments call the same model, so the switch does not isolate the variable you most want to isolate. Blue-green earns its keep for self-hosted inference, where the model weights genuinely live in the environment you are swapping.
-
-## Central Orchestrator
-
-Every provider call goes through one layer, and that layer owns five things the application code should never see: which provider serves this request, whether the answer is already cached, whether this provider's circuit is open, how long the call took, and what to do when it fails. Scattering those five across call sites is how a codebase ends up with three different retry policies and no way to answer "what did we spend on Claude last week".
-
-Build the cache key by hashing every input that can change the output: model identifier, each message with its role, temperature, and max tokens. Omitting temperature is the classic bug, because an answer cached for a temperature-0 request then gets served to a request that asked for variation. Hash rather than concatenate, since prompts are long and a key that contains the prompt makes the cache store the corpus twice.
-
-Keep the circuit breaker per provider rather than global. One provider degrading should shift traffic to another, and a global breaker turns a single vendor's bad afternoon into a full outage.
 
 ## Asynchronous Processing
 
@@ -142,16 +136,22 @@ Load testing AI systems differs fundamentally from load testing web APIs. A web 
 
 ---
 
+## Design Exercise: Deploying a Research Agent
+
+A research agent takes a question, works for 5 to 40 minutes across web search, a document store, and two model providers, and delivers a report by email. Design its deployment: the request pattern from submission to delivery, the orchestration layer with its fallback chain and per-provider breakers, the checkpoints and idempotency keys that let a restarted worker resume without sending the email twice, the termination grace period, the release gates for each of the four surfaces, and the load test that sets its capacity.
+
+A reviewer can tell the design works when submission returns a task identifier at once and progress streams to the user, when a worker restart resumes from the last completed tool call, when the email carries an idempotency key, when a provider outage moves traffic to a fallback that has had its own evaluation, and when capacity is stated in concurrent sessions at the P99 duration. The contrasting case is a classification endpoint that answers in under a second, where a synchronous call behind the orchestration layer is the whole design.
+
 ## Key Takeaways
 
-1. **Pick the pattern from the operation, not from habit.** Synchronous under 30 seconds, asynchronous with polling for anything longer, SSE when the user should see progress, WebSocket only when the agent has to ask a question mid-run. WebSocket costs sticky sessions or shared state, so do not reach for it to get one-way streaming.
+1. **Pick the pattern from the operation.** Synchronous under 30 seconds, asynchronous with polling for anything longer, SSE when the user should see progress, and WebSocket only when the agent has to ask a question mid-run, since WebSocket costs sticky sessions or shared state.
 
-2. **One orchestration layer owns provider choice, caching, breaking, timing, and failure.** Spread those five across call sites and you get three retry policies and no answer to what you spent per provider. Keep the circuit breaker per provider, since a global one turns one vendor's bad afternoon into your outage.
+2. **One orchestration layer owns provider choice, caching, breaking, timing, and failure.** Spread across call sites, those five give three retry policies and no answer to what each provider cost. Keep the circuit breaker per provider, since a global one turns one vendor's bad afternoon into your outage.
 
 3. **An LLM system has four release surfaces: code, prompt, model version, and retrieval index.** Only the first is a binary, and the third can change without you acting when a provider updates an alias. Pin snapshot model identifiers, record the version with every stored response, and gate all four.
 
-4. **Quality regressions are silent, so plan the canary window around the slow signal.** Error rate and latency surface in minutes and can drive automatic rollback. A model that returns confident wrong answers at normal latency and normal cost surfaces in hours, through the evaluation pipeline in Module 11, Continuous Evaluation. Canary by user rather than by request, and shadow before canary whenever the metric is quality.
+4. **Plan the canary window around the slow signal.** Error rate and latency surface in minutes and can drive automatic rollback, while a model that returns confident wrong answers at normal latency and cost surfaces in hours, through the evaluation pipeline in Module 11, Continuous Evaluation. Canary by user, and shadow before canary whenever the metric is quality.
 
-5. **Agents break the assumptions the rest of this list rests on.** A session runs for minutes to days, makes 1 or 50 model calls for the same nominal task, mutates external state as it goes, and must not be killed mid-action. That means checkpointing after every tool call, idempotency keys so a resumed agent does not send the email twice, a termination grace period of 3 to 5 minutes, and capacity planned at P99 rather than the mean.
+5. **Agents break the assumptions of request serving.** A session runs for minutes to days, makes 1 or 50 model calls for the same nominal task, changes external state, and must not be killed mid-action. Checkpoint after every tool call, use idempotency keys so a resumed agent does not send the email twice, allow a termination grace period of 3 to 5 minutes, and plan capacity at P99.
 
-6. **Capacity for agent systems is measured in concurrent sessions, not requests per second.** Ramp a load test by 1 or 2 users per minute, watch for HTTP 429 as the real saturation signal, and plan production at 60% to 70% of the point where completion rate falls below 95%.
+6. **Size agent capacity in concurrent sessions.** Ramp a load test by 1 or 2 users per minute, read HTTP 429 as the real saturation signal, and plan production at 60% to 70% of the point where completion rate falls below 95%.

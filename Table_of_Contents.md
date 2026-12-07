@@ -1245,36 +1245,29 @@
 ## 12. Observability
 
 ### 12.1 [Tracing and Logging](12_Observability/01_Tracing_and_Logging.md)
-- Unique challenges of LLM system observability
-- Three pillars of observability (Logs, Metrics, Traces)
-- Anatomy of an LLM application trace
-- What to include in a trace
-- Structured logging
-- OpenTelemetry for LLMs
-  - GenAI semantic conventions: still in development in 2026, with renamed attributes, so pin the version
-- Specialized LLM observability platforms: framework-native, self-hostable open source, proxy gateways
-- Storage and retention
+- Anatomy of an LLM application trace: model-call, tool, retrieval, and agent-step spans
+- What to include in a trace, with the versions an incident needs
+- Structured logging with the trace identifier in request-scoped context
+- OpenTelemetry and the GenAI conventions: still in development in 2026, with renamed attributes, so pin the version; trace context across MCP servers and runtimes
+- Observability platforms: framework-native, self-hostable open source, proxy gateways, as dated examples
+- PII masking in traces, tool arguments and results included
+- Multi-tenant tracing
+- Compliance audit trails and retention set from each legal obligation
+- Worked example: a slow agent turn explained by trace propagation (illustrative)
+- Design exercise: observability for a multi-tenant support agent
 
 ### 12.2 [Metrics and Dashboards](12_Observability/02_Metrics_and_Dashboards.md)
-- Metrics philosophy in the world of language models
-- LLM system metrics hierarchy
-- Tokens as the currency of the LLM economy
-- Latency: from first token to completion
-  - Time to First Token (TTFT)
-  - Percentiles (P50, P95, P99)
-- Quality metrics: measuring the immeasurable
-  - Faithfulness, Relevance
-  - Hallucination rate
-- Business metrics and ROI
-  - Cost per conversation
-  - Resolution rate
-  - User satisfaction
-  - Counter-metrics beside each business metric
-- Metrics collection architecture
-- Dashboards: from information to understanding
-- Alerting: balancing sensitivity and noise
-- Cost monitoring and budgeting
-- Production quality monitoring
+- Metrics hierarchy: infrastructure, operational, quality, business
+- Tokens and cost, with token multipliers by language
+- Latency: time to first token and percentiles by query type
+- Quality metrics on a sample
+- Business metrics and ROI, with a counter-metric beside each
+- Collection and the minimal metrics layer
+- Dashboards and alerting with runbooks
+- SLA monitoring for AI systems
+- Cost monitoring and attribution, multi-agent systems included
+- Worked example: a cost spike traced to its cause (illustrative)
+- Design exercise: metrics for a multilingual support assistant
 
 ### 12.3 [LLM Debugging](12_Observability/03_LLM_Debugging.md)
 - Step 1, classify the symptom: five layers with their first checks, slowness and cost, the failing step in a chain or agent
@@ -1313,23 +1306,17 @@
 ## 13. Deployment
 
 ### 13.1 [Deployment Strategies](13_Deployment/01_Deployment_Strategies.md)
-- Deployment specifics in the language model world
-- LLM application architecture
-  - API Gateway
-  - Application Layer
-  - LLM Orchestration Layer
-- Synchronous deployment pattern
-- Asynchronous pattern with polling
-- Server-Sent Events and streaming
-- WebSocket for interactive agents
-- Circuit Breaker and Fallback strategies
+- Central orchestrator: application layers, the provider layer, caching, and per-provider circuit breakers
+- Deployment patterns: synchronous, asynchronous with polling, Server-Sent Events, WebSocket
+- Circuit breaker and fallback strategies
 - **Multi-Provider Failover Architecture** (LiteLLM, cost-aware routing), with the proxy library locked by hash and digest
+- Releasing a change across four surfaces
+- Asynchronous processing, SSE streaming, and WebSocket for agents
 - **Serverless Deployment** (Lambda/Cloud Functions, constraints and when to use)
 - **Agent-Specific Deployment** (long sessions, graceful termination, resource unpredictability, shm-size)
-- Timeout management
-- LLM response caching
-  - Exact match caching
-  - Semantic caching
+- Agent state persistence and recovery
+- Load testing methodology for AI agents
+- Design exercise: deploying a research agent
 
 ### 13.2 [Containerization and Kubernetes](13_Deployment/02_Containerization_and_Kubernetes.md)
 - Containerization as the foundation of modern deployment

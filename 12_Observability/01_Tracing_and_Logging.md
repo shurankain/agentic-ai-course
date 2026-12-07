@@ -1,174 +1,92 @@
 # Tracing and Logging for LLM Applications
 
-## Unique Observability Challenges of LLM Systems
+A failure in an LLM application is explained by the record of what happened in that one request: the exact prompt and context, the parameters, each model call and tool call, and what each returned. The same input can produce a different output next time, an agent turn can make ten model calls, five tool calls, and a retrieval, external providers add their own latency, errors, and rate limits, and every token costs money. Logs and metrics alone cannot rebuild such a request, and a trace can.
 
-Observability of LLM applications differs from traditional systems. Non-determinism means that identical inputs produce different outputs. Understanding a problem requires knowing exactly what happened in a specific request: prompt, context, parameters, response.
-
-Multi-step nature of agents creates complex operation chains. An agent may make ten LLM calls, invoke five tools, and query RAG. Without tracing, localizing the problem is virtually impossible. External dependencies add unreliability: latency, errors, rate limiting. High cost requires tracking every token.
-
-## Three Pillars of Observability
-
-Logs: discrete events with timestamps and context. They provide detailed information about specific events but are difficult to aggregate.
-
-Metrics: aggregated numerical data. They allow seeing trends and anomalies at scale but lack details of specific incidents.
-
-Traces: linked sequences of operations. They reveal the structure of complex operations and time distribution across components.
+The decisions are what each trace records, how it crosses the boundaries an agent's work crosses, where it is stored and for how long, and how personal data in it is protected. The baseline is an OpenTelemetry span for every model call and tool call, with the GenAI semantic conventions pinned to one version, structured logs that carry the trace identifier, personal data masked before anything is stored, and full traces kept for 7 days. Platforms, tenant isolation, and audit trails for regulators each add a requirement the baseline does not meet.
 
 ## Anatomy of an LLM Application Trace
 
-Unlike traditional distributed systems, LLM traces have specific nesting patterns. The root span covers the entire user request, containing a preprocessing span, then the main agent loop span with nested operations: LLM calls for reasoning, tool invocations, final response synthesis. It concludes with a postprocessing span.
+Logs record discrete events and are hard to aggregate, metrics aggregate numbers and lose the single incident, and traces link the operations of one request into a structure that shows where its time went. An LLM application needs all three, and the trace is the one that changes most. A trace has a unique trace_id, timestamps, context metadata, and an overall status. Each span is one operation with a span_id and a parent_span_id, and the spans form a tree.
 
-**Span Design Principles:**
+The root span covers the whole user request. Under it sit a preprocessing span, the span of the agent loop with one child per iteration, and a postprocessing span. A model-call span records the model and provider, the prompt in full or as a hash depending on privacy policy, the response, the token counts, the generation parameters, and the latency. A tool span records the tool name, its parameters, the result, the execution time, and the status. A retrieval span records the query, the retrieved documents with their identifiers and similarity scores, and the time taken. An agent-step span covers one think-and-act iteration of the loop, so the iteration that failed or consumed excessive tokens can be found directly.
 
-**Semantic Boundaries**: each span represents a semantically cohesive operation.
-
-**Measurability**: each span has measurable attributes: duration, token count, result size.
-
-**Debuggability**: spans provide sufficient information for debugging, balancing detail and volume.
-
-**Cardinality Control**: avoid high-cardinality attributes in labels. Use them as metadata instead.
-
-**Trace Components:**
-
-**Trace** contains a unique trace_id, timestamps, context metadata, and overall status.
-
-**Span**: an individual operation with a span_id and a reference to parent_span_id. Spans form a tree structure.
-
-**LLM Span**: a specialized span for model invocation. Contains: model name and provider, the prompt (full text or a hash, depending on privacy policy), response, token count, generation parameters, latency.
-
-**Tool Span** captures tool name, parameters, result, execution time, status.
-
-**Retrieval Span** stores the search query, retrieved documents with IDs, similarity scores, execution time.
-
-**Agent Step Span**: a single agent step in the ReAct loop with think and act phases.
+Each span covers one semantically cohesive operation, carries measurable attributes such as duration, token count, and result size, and holds enough to debug the operation without recording everything. High-cardinality values, such as user and request identifiers, go into span attributes, where they cost little, and stay out of metric labels, where each distinct value creates a new time series.
 
 ## What to Include in a Trace
 
-Required information: identifiers, timestamps, operation type, status, basic metrics.
+Every span carries identifiers, timestamps, an operation type, a status, and basic measurements. Model spans add the provider, the model name, the version, and the parameters, and the request context adds the user, the session, the environment, and the service version. Inputs and outputs are recorded with care for volume, privacy, and security, which leaves four options that combine: record them only for errors, sample them, mask personal data in them, or keep them in separate secure storage.
 
-Model information: provider, name, version, parameters.
-
-Request context: user_id, session_id, environment, service version.
-
-Inputs and outputs, with caution due to data volume, privacy, and security. Trade-offs: logging only for errors, sampling, PII masking, separate secure storage.
-
-For incident work, a trace also needs the versions that let someone rebuild the run: the pinned model snapshot, the prompt and tool schema versions, the version of the policy that authorized each action, and the application version. Module 13, Reliability Engineering for Agents lists the full reproducibility bundle and the owners an incident needs.
+Incident work needs the versions that let someone rebuild the run: the pinned model snapshot, the prompt and tool schema versions, the version of the policy that authorized each action, and the application version. Module 13, Reliability Engineering for Agents lists the full reproducibility bundle and the owners an incident needs. Where an agent's commands run on more than one runtime, two more attributes belong on the span: which runtime class served the operation, and whether it was a cold start. Without the first, a latency distribution has two modes and no explanation. Without the second, container startup looks like a slow tool, and the obvious response is to optimize a tool that was never slow. The model and the runtime also release on different schedules, so a trace that records the model version without the runtime cannot say which of them changed behavior.
 
 ## Structured Logging
 
-Structured logs in JSON format are easy to parse and aggregate. Each log entry contains a trace_id for linking to traces, timestamp, event type, and relevant metadata.
+Structured logs in JSON are easy to parse and aggregate, and each entry carries the trace_id that links it to its trace, a timestamp, an event type, and the relevant metadata. Event types name what happened, such as llm_call_started, llm_call_completed, llm_call_failed, tool_executed, agent_step, and retrieval_completed, and levels separate failures (ERROR), abnormal situations (WARN), normal events (INFO), and detail (DEBUG).
 
-Event types: llm_call_started, llm_call_completed, llm_call_failed, tool_executed, agent_step, retrieval_completed.
+The trace identifier reaches every log line through request-scoped context, such as the mapped diagnostic context of a Java logger or a context variable in Python. The trace starts where the request enters, the current trace and span live in that context so nested calls find their parent without passing it along, and the trace identifier is copied into the logging context so every line, success or error, carries it. When the request ends, the trace is saved and the context cleared, since a pooled thread would otherwise carry the old trace into the next request, and asynchronous code passes the context to each task explicitly, since thread-local storage stays on the thread that set it.
 
-Levels: ERROR for failures, WARN for abnormal situations, INFO for normal events, DEBUG for detailed information.
+## OpenTelemetry and the GenAI Conventions
 
-MDC allows automatically adding trace_id and user_id to all logs within a request scope.
-
-## OpenTelemetry for LLM
-
-OpenTelemetry is the vendor-neutral standard for distributed tracing, and it needs adaptation for LLM use cases.
-
-**Semantic conventions for GenAI.** OpenTelemetry defines semantic conventions for generative AI under the `gen_ai.*` namespace: the provider, the operation, the model requested and the model that served the request, token usage, finish reasons, and, from 2025, spans for creating and invoking agents and for executing tools. Following them is what makes cross-provider dashboards possible, because one panel can show token consumption and latency across hosted and self-hosted models when every instrumentation writes the same attributes.
+OpenTelemetry is the vendor-neutral standard for distributed tracing. It defines semantic conventions for generative AI under the `gen_ai.*` namespace: the provider, the operation, the model requested and the model that served the request, token usage, finish reasons, and, from 2025, spans for creating and invoking agents and for executing tools. Following them is what makes cross-provider dashboards possible, because one panel can show token consumption and latency across hosted and self-hosted models when every instrumentation writes the same attributes.
 
 The conventions were still in Development status in late 2026, and their names changed along the way. In August 2025 the attribute that names the provider was renamed, and in June 2026 the GenAI conventions moved out of the core semantic-conventions repository into one of their own. Instrumentations keep emitting an older version by default and switch to the latest experimental names when `OTEL_SEMCONV_STABILITY_OPT_IN` is set to `gen_ai_latest_experimental`. Pin the convention version your dashboards expect, read the changelog before upgrading instrumentation, and keep attribute names in one place in your queries, so a rename costs one edit.
 
-**Trace context across an MCP boundary.** The MCP 2026-07-28 specification documents OpenTelemetry trace context propagation in the `_meta` field, using the standard `traceparent`, `tracestate`, and `baggage` keys. This is the first standardized way to carry a trace across the client-server boundary, and it closes a specific gap: before it, a span ended at the tool call and resumed as an unrelated trace inside the MCP server, so a slow tool looked like unexplained latency in the agent. Propagating `traceparent` through `_meta` puts the server's work in the same trace as the agent turn that caused it, which is what makes "the agent took 40 seconds" resolvable into which tool, which query, and which downstream call.
+A trace has to cross every boundary the work crosses. The MCP 2026-07-28 specification documents OpenTelemetry trace context propagation in the `_meta` field, using the standard `traceparent`, `tracestate`, and `baggage` keys. Before it, a span ended at the tool call and resumed as an unrelated trace inside the MCP server, so a slow tool looked like unexplained latency in the agent. Propagating `traceparent` puts the server's work in the same trace as the agent turn that caused it, and the same propagation into whatever runtime executes the agent's commands keeps one turn in one trace when it touches several runtimes. The W3C `traceparent` header does the same between services, and a correlation identifier that follows a call chain across agents does it for multi-agent systems.
 
-**Trace context across the execution plane.** The MCP boundary is not the only one an agent trace crosses. Where the agent's commands actually run has become a separate layer from where its decisions are made, see Module 03, Agent Architectures, and by 2026 platforms picked the runtime per operation: a lightweight isolate for a file edit, a full container only when a native binary or a package install demands one. That is good for latency and for isolation, and it fragments the trace, because a single agent turn can touch two or three runtimes with different lifetimes.
+Most LLM frameworks emit OpenTelemetry spans, natively or through instrumentation packages, and Spring AI does so through Micrometer's OTLP bridge. A custom agent wraps each model call and tool call in a span, sets the `gen_ai.*` attributes of the pinned convention version, and exports to any OTLP-compatible backend. One derived metric deserves a place on every dashboard: tokens per successful task completion, which combines cost and quality in one number, and whose rise signals prompt degradation, unnecessary tool calls, or agent loops growing longer.
 
-Instrument it the same way as the MCP boundary, by propagating `traceparent` into whatever the runtime receives. Two attributes are worth setting on the span beyond the standard set: which runtime class served the operation, and whether it was a cold start. Without the first, a latency distribution has two modes and no explanation. Without the second, container startup shows up as slow tool execution, and the obvious response is to optimize a tool that was never slow.
+## Observability Platforms
 
-There is a subtler reason to record the runtime. The model plane and the execution plane release on different schedules, which is the point of separating them, and it means a behavior change can originate in either. A trace that captures the model version but not the runtime leaves you unable to answer which one moved.
+Platforms specialized in LLM observability add what a general tracing backend lacks: an understanding of prompts, completions, and token costs, built-in views, integration with evaluation, and a playground. They come in three kinds. Framework-native platforms, such as LangChain's LangSmith, integrate most deeply with their own framework, with chain views, prompt versioning, datasets built from production traces, and feedback linked to runs. Open-source platforms that a team can host itself, such as Langfuse and Arize Phoenix, suit data-residency and budget constraints. Proxy gateways, such as Helicone, sit between the application and the provider and log every call without instrumentation code.
 
-**Span structure for agent traces.** A typical agent trace has a hierarchical span structure: root span (the full user request) contains an agent loop span, which in turn contains LLM call spans and tool call spans. Each LLM call span captures: model name, prompt hash (not the full prompt text, to preserve privacy and reduce storage), token usage (input and output), latency, and finish reason. Tool call spans capture: tool name, input parameters (with PII masking applied), execution duration, and success or failure status. For multi-step agents, each iteration of the agent loop is a child span. This makes it straightforward to identify which iteration caused a failure or consumed excessive tokens.
-
-**Practical integration.** Most LLM frameworks can emit OpenTelemetry spans, natively or through instrumentation packages, and Spring AI does so through Micrometer's OTLP bridge. For custom agents, wrap each LLM call and tool call in a span, set the `gen_ai.*` attributes of the convention version you pinned, and export to any OTLP-compatible backend. The derived metric to track is **tokens per successful task completion**. This efficiency metric combines cost and quality into a single number. A rising tokens-per-task trend signals prompt degradation, unnecessary tool calls, or agent loops growing longer over time.
-
-## Specialized LLM Observability Platforms
-
-Platforms specialized in LLM observability add what a general tracing backend lacks: an understanding of prompts, completions, and token costs, built-in visualizations, integration with evaluation, and a playground for experiments. They come in three kinds. Ownership and licensing in this market changed often in 2025 and 2026, so check both before committing, and prefer a platform that ingests OpenTelemetry so the instrumentation outlives the platform choice.
-
-**Framework-native platforms** such as LangChain's LangSmith integrate most deeply with their own framework: chain visualization, prompt versioning, datasets built from production traces, user feedback linked to runs, and built-in evaluation. LangSmith offered self-hosting only as an add-on to its Enterprise plan.
-
-**Open-source platforms you can self-host**, such as Langfuse and Arize Phoenix, suit data-residency and budget constraints. Langfuse moved its remaining product features to the MIT license in June 2025 while keeping enterprise security features under a commercial license, and ClickHouse acquired it in January 2026 with no announced licensing change. Phoenix started with embedding and drift analysis, including UMAP views of query clusters, and removed those views along with its model-inference features in February 2026 (Arize Phoenix migration notes, version 13). Its tracing, LLM-based evaluators, and experiments remained.
-
-**Proxy-based gateways** such as Helicone sit between the application and the provider and log every call without instrumentation code. Helicone is open source and self-hostable, and its history shows the ownership risk: Mintlify acquired it in March 2026 and put it into maintenance mode.
-
-## Production Checklist
-
-**Minimum set:**
-- Tracing of all LLM calls with complete information
-- Structured logging with trace_id correlation
-- Error tracking with alerting
-- Cost monitoring with budget alerts
-- Retention policy defined
-
-**Advanced set:**
-- User feedback collection (feedback collection pipeline)
-- Evaluation on golden datasets (weekly)
-- Drift detection on embeddings
-- A/B testing prompts with metrics
-- PII masking in logs
-- Compliance audit trail
+Ownership and licensing in this market changed often in 2025 and 2026, so the products named are dated examples. Langfuse moved its remaining product features to the MIT license in June 2025, and ClickHouse acquired it in January 2026. Phoenix removed its embedding and drift views in February 2026. Mintlify acquired Helicone in March 2026 and put it into maintenance mode. Check a platform's ownership and license before committing, and prefer one that ingests OpenTelemetry, so the instrumentation outlives the platform choice.
 
 ## PII Masking in Traces
 
-LLM traces contain sensitive data by nature: user inputs often include names, emails, phone numbers, addresses, medical information, and financial data. Storing this unmasked creates legal liability under GDPR (EU), CCPA (California), HIPAA (healthcare), and other privacy frameworks. PII masking is not optional for production systems.
+LLM traces contain personal data by nature, since user inputs carry names, emails, phone numbers, addresses, and medical and financial details, and storing them unmasked creates liability under GDPR, CCPA, HIPAA, and other privacy law. What counts as personal data varies by jurisdiction and generally includes email addresses, phone numbers, government identifiers, card and account numbers, physical addresses, full names combined with other identifiers, and medical records. Aggressive masking destroys debugging value, and insufficient masking creates compliance risk.
 
-**What to mask:** Personally identifiable information varies by jurisdiction but generally includes: email addresses, phone numbers, government IDs (SSN, passport), credit card numbers, physical addresses, full names (when combined with other identifiers), medical records, financial account numbers. The challenge: aggressive masking can destroy debugging value, while insufficient masking creates compliance risk.
+Regex-based masking matches structured patterns, such as emails, phone numbers, card numbers, and national identifiers, and it is fast and deterministic and misses unstructured mentions such as an identifier spelled out in words. Named entity recognition, with an open-source library such as Microsoft Presidio, finds people, places, and organizations in free text, with higher recall, more latency, and false positives such as product names taken for people, and on its own it misses card and account numbers. The usual design runs regex first and recognition second, takes the union, and measures recall on a labeled sample of the team's own traces before trusting it. Masking applies to user inputs, model outputs, tool arguments, and tool results, and it leaves trace metadata such as identifiers, timestamps, model names, and token counts alone, since debugging needs them and they hold no personal data.
 
-**Masking approaches, from simple to sophisticated:**
-
-**Regex-based masking**: pattern matching for structured PII (emails, phone numbers, credit cards, SSNs). Fast and deterministic. Handles well-formatted data but misses unstructured mentions ("my social is nine four three..."). Typical implementation: a pre-processing pipeline that runs regex patterns before trace storage. Measure its recall on a labeled sample of your own traces before trusting it.
-
-**NER-based masking**: Named Entity Recognition models identify PERSON, LOCATION, ORGANIZATION entities in free text. Microsoft Presidio is a widely used open-source library for this. Higher recall than regex (catches names, addresses in narrative text) but slower and can produce false positives (masking product names that resemble person names). On its own it misses structured identifiers such as card and account numbers, which is why it is paired with regex.
-
-**Hybrid approach**: regex for structured patterns (fast, cheap, high precision) + NER for unstructured text (higher recall). Run regex first, NER second, and take the union of the results, as regulated deployments commonly do. For LLM traces specifically, apply masking to: user inputs, model outputs, tool call arguments, and tool results. Leave trace metadata (trace_id, timestamps, model name, token counts) unmasked. These are needed for debugging and contain no PII.
-
-**GDPR/CCPA implications for trace storage:** Under GDPR, LLM traces containing personal data are "processing" that requires a legal basis. Article 17 (right to erasure) means you must be able to delete all traces associated with a specific user. This requires indexing traces by user_id, which many observability platforms do not support natively. Retention policies must account for both debugging value (short) and compliance requirements (varies by regulation). A common starting point: 7 days of full traces with masked PII, 90 days of aggregated metrics without PII, and compliance audit trails with pseudonymous identifiers, kept for as long as the obligation behind them requires. Pseudonymized records are still personal data under GDPR (Recital 26), so they need a retention limit like any other.
+Under GDPR, traces that hold personal data are processing that needs a legal basis, and the right to erasure in Article 17 means every trace of a user can be found and deleted, which requires an index by user that many platforms lack. Pseudonymized records are still personal data under GDPR (Recital 26), so they need a retention limit like any other.
 
 ## Multi-Tenant Tracing
 
-When a single observability platform serves multiple customers or business units, tenant isolation in traces becomes critical. Leaking one tenant's trace data to another is a security incident.
+When one observability platform serves several customers or business units, a trace from one tenant reaching another is a security incident. Namespace isolation stores each tenant's traces in its own namespace, such as a project or an organization in the platform, and scopes every query to the authenticated tenant, which is the simplest model and rests on the platform's authorization over shared storage. Where a single flaw in that authorization would be unacceptable, each tenant gets its own instance or database, which costs more to run and makes cross-tenant queries impossible by construction.
 
-**Namespace isolation:** Each tenant's traces are stored in a separate namespace (project in LangSmith, organization in Langfuse), and every query is scoped to the authenticated tenant's namespace. That is the simplest model, and it rests on the platform's authorization checks over shared storage. Where a single flaw in those checks would be unacceptable, give each tenant its own instance or database, which costs more to run and makes cross-tenant queries impossible by construction.
+Retention is set per tenant, since a healthcare tenant may have to keep some records for years under state medical-record laws or HIPAA's six-year rule for its compliance documentation, while a marketing tenant may prefer 30 days to limit its liability. Cost attribution is per tenant as well: each tenant sees only its own token consumption, cost, and performance, which supports chargeback and closes a side channel through which aggregate metrics could reveal a competitor's usage.
 
-**Per-tenant retention policies:** Different tenants may have different compliance requirements. A healthcare tenant may have to keep some records for years, under state medical-record laws or HIPAA's six-year rule for its compliance documentation, while a marketing tenant may prefer 30-day retention to minimize data liability. The observability platform must support per-namespace retention configuration.
+## Compliance Audit Trails and Retention
 
-**Tenant-aware cost attribution:** In multi-tenant deployments, each tenant should see only their own token consumption, cost, and performance metrics. This enables chargeback (billing tenants for their AI usage) and prevents cross-tenant information leakage through side channels (e.g., inferring a competitor's usage volume from aggregate metrics).
+For regulated industries observability is a legal requirement, and auditors ask what data the system processed, what it decided, who approved it, and whether it can be shown to have behaved correctly at a given time. Under HIPAA they ask who accessed patient data, when, for what purpose, and what the system recommended. Under SOX they ask for evidence that internal controls over financial reporting work, which for an AI step that feeds the books means a testable trace of its inputs, outputs, and approvals. Under the EU AI Act they ask for evidence of human oversight of high-risk decisions and for conformity assessment documentation.
 
-## Compliance Audit Trails
+Audit trails go into tamper-evident, append-only storage, where entries cannot be modified or deleted outside a documented process. That process has to exist, because an erasure request under GDPR needs no court order and reaches audit records unless a legal obligation requires keeping them (Article 17(3)(b)). The options are an append-only ledger database such as immudb, cryptographic chaining, in which each entry includes a hash of the previous one, and write-once object storage. The laws themselves name no storage technology: HIPAA requires audit controls and protection against improper alteration (45 CFR 164.312(b) and (c)), and the AI Act requires providers of high-risk systems to keep automatically generated logs for at least six months (Articles 12 and 19). The practical architecture masks personal data, then writes two streams: debugging traces with masked data to the observability platform with short retention, and audit records with pseudonymous identifiers to immutable storage with long retention.
 
-For regulated industries, observability is a legal requirement. Auditors will ask: what data did the AI system process? What decisions did it make? Who approved those decisions? Can you prove the system behaved correctly at a specific point in time?
+Volume makes storage tiered, with recent data in fast storage and older data in archival storage, and sampling keeps it affordable: 1% of requests at random, every error, and every slow request. A common starting retention is 7 days of full traces with masked personal data, 90 days of aggregated metrics, and pseudonymized audit trails for as long as their legal obligation requires. Each period is set from the obligation that covers that kind of record, read before its number is quoted. HIPAA's six years apply to the compliance documentation its rules require, such as the Security Rule's policies, procedures, and records of required actions and assessments (45 CFR 164.316(b)(2)), and reach a trace only where the trace is itself one of those records. HIPAA sets no retention period for medical records, which state law governs (HHS, HIPAA FAQ 580). The seven years usually attributed to SOX bind the auditor, who keeps audit workpapers for seven years after the audit (SEC Rule 2-06 of Regulation S-X, 17 CFR 210.2-06, adopted under section 802 of the Sarbanes-Oxley Act). GDPR requires erasure on request unless a legal obligation requires keeping the record.
 
-**What auditors actually ask for:** In healthcare (HIPAA): who accessed patient data, when, for what purpose, and what the AI recommended. In finance (SOX): evidence that internal controls over financial reporting work, which for an AI step that feeds the books means a trace of its inputs, outputs, and approvals that an auditor can test. In any EU deployment (AI Act): evidence of human oversight for high-risk AI decisions, conformity assessment documentation.
+## Worked Example: A Slow Agent Turn
 
-**Immutable audit logs:** Audit trails belong in tamper-evident, append-only storage where entries cannot be modified or deleted outside a documented process. That process has to exist, because an erasure request under GDPR needs no court order and reaches audit records unless a legal obligation requires keeping them (Article 17(3)(b)). Options: append-only ledger databases (immudb; Amazon QLDB filled this role until AWS retired it in July 2025), cryptographic chaining (each log entry includes a hash of the previous entry), write-once storage (S3 Object Lock, Azure Immutable Blob Storage). Immutable storage costs more, and in regulated deployments it is the usual way to show that records were not altered. The laws themselves name no storage technology: HIPAA requires audit controls and protection against improper alteration (45 CFR 164.312(b) and (c)), and the AI Act requires providers of high-risk systems to keep automatically generated logs for at least six months (Articles 12 and 19).
+The example is illustrative. Users of a support agent report that some answers take 40 seconds, and the dashboards show a P95 latency of 38 seconds with no errors. Before the team propagated trace context into its MCP servers, the traces of these turns showed an agent loop of three iterations in which iteration 2 called `search_tickets` and the span then ended, followed by 31 seconds attributed to nothing, while the MCP server's work appeared as separate traces that nobody linked to the turn.
 
-**Practical architecture:** LLM observability traces, then PII masking pipeline, then two output streams: (1) debugging traces with masked PII to the observability platform (Langfuse, LangSmith) with short retention, and (2) compliance audit records to immutable storage with long retention and full metadata (but PII replaced with pseudonymous identifiers).
+With `traceparent` passed in `_meta`, the same turn becomes one tree. Under the `search_tickets` tool span sits the server's own span, and under that a database query of 29 seconds on a ticket table that lost an index in a migration the week before. The runtime attribute shows a warm container, so startup is ruled out, and the model spans show the model calls were fast, at 1.2 to 2.1 seconds each. Restoring the index brings the turn to 7 seconds.
 
-## Storage and Retention
+The same traces showed a second problem. The tool arguments of `search_tickets` held customer email addresses, because the agent searched by email, and the masking pipeline applied only to user inputs and model outputs. The team extends masking to tool arguments and results, checks recall on 200 labeled spans, and deletes the unmasked traces stored in the previous 7 days.
 
-LLM observability data is voluminous. Tiered storage: hot data in fast storage, cold data in archival storage. Sampling: 1% random + 100% errors + 100% slow requests. Retention policies: 7 days with full prompts (masked PII), 90 days of aggregated metrics, and pseudonymized compliance audit trails for as long as their legal obligation requires. Set each period from the obligation that covers that kind of record, and read the rule before quoting its number. HIPAA's six years apply to the compliance documentation its rules require, such as the Security Rule's policies, procedures, and records of required actions and assessments (45 CFR 164.316(b)(2)), and reach a trace only where the trace is itself one of those records. HIPAA sets no retention period for medical records, which state law governs (HHS, HIPAA FAQ 580). The seven years usually attributed to SOX bind the auditor, who keeps audit workpapers for seven years after the audit (SEC Rule 2-06 of Regulation S-X, 17 CFR 210.2-06, adopted under section 802 of the Sarbanes-Oxley Act). GDPR requires erasure on request unless a legal obligation requires keeping the record.
+The contrasting case is a single model call behind an API with no tools. Its trace is one span, and the request log with the trace identifier already holds everything a debugging session needs.
 
-## Practical Tracing Implementation
+## Design Exercise: Observability for a Multi-Tenant Support Agent
 
-A minimal tracer needs three records. A trace holds its identifier, the user, timestamps, and its spans. A span holds its own identifier, its parent's identifier, an operation type, timestamps, and a status, and a model-call span adds the model and the input and output token counts.
+A support agent serves 40 business customers, two of them clinics, and calls three MCP servers and a retrieval index. Design its observability: the spans and their attributes, the convention version and how a rename is absorbed, how trace context crosses each MCP server and runtime, where masking runs and what it covers, how tenants are isolated, and the retention and audit records for the clinics.
 
-Start the trace where the request enters, keep the current trace and span in request-scoped context so nested calls find their parent without passing it along, and copy the trace identifier into the logging context so every structured log line, success or error, carries it. When the request ends, save the trace and clear the context, because a pooled thread would otherwise carry the old trace into the next request. Asynchronous code has to pass the context to each task explicitly, since thread-local storage stays on the thread that set it.
+A reviewer can tell the design works when a single agent turn appears as one trace through every server and runtime, when tool arguments and results are masked as well as inputs and outputs, when the clinics' traces live in their own instances or namespaces with their own retention, when every trace of a user can be found and deleted on request while audit records follow their legal obligation, and when the dashboards name the convention version they expect. The contrasting case is an internal assistant for one team with no personal data, where a single namespace and the 7-day baseline suffice.
 
 ## Key Takeaways
 
-- **LLM observability rests on three pillars (logs, metrics, and traces) but LLM-specific span types are essential.** Standard distributed tracing must be extended with LLM spans (tokens, prompts, parameters), tool spans, retrieval spans, and agent step spans.
-
-- **PII masking is required for production traces.** Combine regex for structured patterns with NER for free text, measure recall on a labeled sample of your own traces, and mask before storage, in user inputs and model outputs alike.
-
-- **Multi-tenant tracing requires tenant isolation.** A namespace scoped by the platform's authorization is the simplest form and a separate instance per tenant the strongest, and per-tenant retention policies and cost attribution prevent information leakage.
-
-- **Compliance audit trails serve legal requirements as well as debugging.** Append-only logs on tamper-evident storage, such as write-once object storage or a ledger database, are the usual way to meet the audit and integrity duties of HIPAA, SOX, and the EU AI Act, none of which names a storage technology.
-
-- **Follow the GenAI semantic conventions, and pin their version.** They were still in development in 2026 and renamed attributes along the way, so a dashboard depends on a convention version as much as on a schema.
-
-- **Choose a platform by kind, and check its ownership and license.** Framework-native platforms suit teams inside that framework, self-hostable open-source platforms suit data-residency and budget limits, and proxy gateways suit a quick start. Instrument with OpenTelemetry so the platform can change without re-instrumenting.
-
-- **Tiered retention balances debugging value and compliance cost.** 7 days of full traces with masked PII, 90 days of aggregated metrics, and pseudonymized audit trails kept as long as their legal obligation requires is a common starting pattern.
+1. **A trace rebuilds one request.** Record each model call, tool call, retrieval, and agent step as spans in one tree, with the prompt in full or as a hash by policy.
+2. **Record what an incident needs.** Pin the model snapshot and record the prompt, tool schema, policy, application, and runtime versions on the trace.
+3. **Every log line carries the trace identifier.** Keep it in request-scoped context, clear it at the end of the request, and pass it to asynchronous tasks explicitly.
+4. **Follow the GenAI conventions and pin their version.** They were still in development in 2026 and renamed attributes along the way.
+5. **Propagate trace context across every boundary.** MCP servers, runtimes, services, and other agents belong in the same trace as the turn that called them.
+6. **Prefer a platform that ingests OpenTelemetry.** Ownership and licenses in this market changed often, so the instrumentation should outlive the platform.
+7. **Mask before storing, in inputs, outputs, tool arguments, and tool results.** Combine regex and entity recognition, and measure recall on your own traces.
+8. **Isolate tenants by namespace or by instance,** with per-tenant retention and cost attribution.
+9. **Audit trails go to tamper-evident storage with a documented deletion process.** The laws name no technology, and an erasure request can reach audit records.
+10. **Set each retention period from the obligation behind it.** A common start is 7 days of full traces, 90 days of aggregates, and audit records as long as the law requires.

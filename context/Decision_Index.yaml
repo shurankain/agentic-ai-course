@@ -5316,7 +5316,7 @@
     - OpenTelemetry
     - semantic conventions
     - traceparent
-    - LLM span
+    - model-call span
     - structured logging
     - PII masking
     - multi-tenant tracing
@@ -5332,48 +5332,40 @@
     - a stable list of GenAI attribute names
   dependencies: []
   sections:
-    - heading: Unique Observability Challenges of LLM Systems
-      purpose: Non-determinism, multi-step agent chains, unreliable external dependencies, and token cost as reasons LLM systems need request-level traces
-      hash: d59c9eea8082
-    - heading: Three Pillars of Observability
-      purpose: Logs, metrics, and traces, and what each one shows or misses
-      hash: d7ef97e13cab
     - heading: Anatomy of an LLM Application Trace
-      purpose: The nesting of an LLM trace, four span design principles, and LLM, tool, retrieval, and agent-step span contents
-      hash: 060b05a42968
+      purpose: Logs, metrics, and traces, the trace as a tree of model-call, tool, retrieval, and agent-step spans, and span design with cardinality control
+      hash: b99d162fadd3
     - heading: What to Include in a Trace
-      purpose: Required identifiers, model details, request context, and the privacy trade-offs of logging inputs and outputs
-      hash: 9185baacdfdb
+      purpose: Identifiers, model and request context, inputs and outputs under privacy limits, versions for incident work, and runtime class and cold starts
+      hash: a76a8cf3ce04
     - heading: Structured Logging
-      purpose: JSON log entries carrying trace_id, a set of LLM event types, log levels, and MDC for request-scoped fields
-      hash: 3b4a5dfb63ad
-    - heading: OpenTelemetry for LLM
-      purpose: The GenAI semantic conventions and why to pin their version, trace context through MCP and execution runtimes, agent span structure, and tokens per task
-      hash: a6e9b0d1569d
-    - heading: Specialized LLM Observability Platforms
-      purpose: Framework-native, self-hostable open-source, and proxy-gateway platforms, with dated ownership and license changes as the reason to instrument with OpenTelemetry
-      hash: d9cbc1332281
-    - heading: Production Checklist
-      purpose: A minimum and an advanced checklist for tracing, logging, cost alerts, retention, evaluation, and audit
-      hash: 00d14c036acb
+      purpose: JSON logs with the trace identifier, event types and levels, and request-scoped context that is cleared and passed to asynchronous tasks
+      hash: 0c09d9e307d9
+    - heading: OpenTelemetry and the GenAI Conventions
+      purpose: The gen_ai conventions and their renames, pinning a version, trace context across MCP servers, runtimes, services, and agents, and tokens per successful task
+      hash: dadbb88ef06c
+    - heading: Observability Platforms
+      purpose: Framework-native, self-hostable open-source, and proxy-gateway platforms, ownership and license changes as dated examples, and OpenTelemetry ingestion
+      hash: 5ede4ba49e8f
     - heading: PII Masking in Traces
-      purpose: What to mask, regex and NER masking combined, which trace fields to mask, and GDPR erasure and retention duties
-      hash: bca8e755f10a
+      purpose: What counts as personal data, regex and entity recognition combined with measured recall, where masking applies, and erasure under GDPR
+      hash: bde2b3f95ef1
     - heading: Multi-Tenant Tracing
-      purpose: Namespace isolation, per-tenant retention, and tenant-aware cost attribution for a platform shared by customers or business units
-      hash: 453d7f0e3f53
-    - heading: Compliance Audit Trails
-      purpose: What auditors ask for under HIPAA, SOX, and the AI Act, immutable log options, and a two-stream trace architecture
-      hash: 1c011081b015
-    - heading: Storage and Retention
-      purpose: Tiered storage, a sampling mix, retention periods for full traces, metrics, and audit trails, and regulatory retention terms
-      hash: fbc98192f379
-    - heading: Practical Tracing Implementation
-      purpose: Prose walkthrough of a Java trace model and instrumentation service using ThreadLocal context and MDC for log correlation
-      hash: 964a58122989
+      purpose: Namespace isolation against separate instances, per-tenant retention, and per-tenant cost attribution
+      hash: 7f4c4bd1e7ca
+    - heading: Compliance Audit Trails and Retention
+      purpose: What auditors ask under HIPAA, SOX, and the AI Act, tamper-evident storage with a deletion process, two output streams, sampling, and retention set from each obligation
+      hash: 0141fe161565
+    - heading: 'Worked Example: A Slow Agent Turn'
+      purpose: A 40-second agent turn explained once trace context crossed the MCP server, and unmasked tool arguments found in the same traces
+      hash: bb75fef32945
+    - heading: 'Design Exercise: Observability for a Multi-Tenant Support Agent'
+      purpose: Designing spans, propagation, masking, tenant isolation, and retention for a support agent with clinics among its customers
+      hash: 27ffb17768e6
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 665234bba054
+      hash: d9cd3f64610f
+
 - id: metrics-and-dashboards
   kind: lesson
   source_path: 12_Observability/02_Metrics_and_Dashboards.md
@@ -5404,54 +5396,43 @@
   dependencies:
     - tokenization
   sections:
-    - heading: Philosophy of Metrics in the World of Language Models
-      purpose: Why quality metrics outrank speed and uptime for LLM systems, since a fast wrong answer does more harm
-      hash: 52627bed2599
     - heading: Metrics Hierarchy
-      purpose: Infrastructure, LLM operational, quality, and business metrics as four levels, and what each level can tell
-      hash: 131e2b3c29a9
-    - heading: Tokens as the Currency of the LLM Economy
-      purpose: Token ratios by script and for code, the cost formula, output pricing, caching, output limits, model tiering, and token anomalies
-      hash: 76bfa357197f
+      purpose: Infrastructure, operational, quality, and business metrics, each read with the level below it
+      hash: 7139dbc6c051
+    - heading: Tokens and Cost
+      purpose: Cost from input and output tokens, caching and routing, token multipliers by language with an illustrative cost, and token metrics that point to causes
+      hash: 05fa1899240c
     - heading: Latency
-      purpose: The parts of total latency, time to first token from prefill, decode speed, and why percentiles beat averages
-      hash: 840eabf473f6
+      purpose: The components of latency, time to first token and generation, percentiles by query type, and the tail added by queuing and retries
+      hash: b23276ed20b6
     - heading: Quality Metrics
-      purpose: RAG retrieval and answer metrics, hallucination rate and how to measure it, and instruction compliance rate
-      hash: f8c314a83f62
+      purpose: Retrieval metrics, hallucination and compliance rates, user ratings, and drift measured on a sample
+      hash: dd70f907a93d
     - heading: Business Metrics and ROI
-      purpose: Cost per conversation, resolution rate and its vendor-specific definitions, satisfaction scores, retention, and a counter-metric beside each business metric
-      hash: 377bb61d8963
-    - heading: Metrics Collection Architecture
-      purpose: Collection levels, pull versus push models, aggregation windows, and the cost of high-cardinality labels
-      hash: 00a123397c93
-    - heading: Dashboards
-      purpose: Executive, operations, and technical dashboards, with token histograms, latency heatmaps, cost charts, and comparative views
-      hash: 540a1861cc6d
-    - heading: Alerting
-      purpose: Threshold versus anomaly-based alerts, composite alert conditions, and runbooks with LLM-specific checks
-      hash: de6952176d58
-    - heading: Cost Monitoring
-      purpose: Real-time spend against budget, cost attribution, staged budget alerts with automatic actions, and cost insights
-      hash: 6b6b5d19b163
+      purpose: Cost per conversation, resolution rate with its definition, satisfaction and retention, and a counter-metric for each
+      hash: d08514e8a0d3
+    - heading: Collection and the Minimal Metrics Layer
+      purpose: Four fields per call and six aggregates, extensions for production, collection levels, pull and push, aggregation windows, and label cardinality
+      hash: 8c40982fcb19
+    - heading: Dashboards and Alerting
+      purpose: Executive, operations, and technical dashboards, useful views, anomaly detection against thresholds, composite alerts, and runbooks
+      hash: c8e4315e90a4
     - heading: SLA Monitoring for AI Systems
-      purpose: Separate quality and latency SLAs, sampled quality checks with consecutive-window alerts, and SLA dashboards
-      hash: 45261c1d9ab0
-    - heading: Cost Attribution in Multi-Agent Systems
-      purpose: Per-agent token and cost records, per-user and per-feature attribution, and three chargeback models
-      hash: 2b272dd78c89
-    - heading: Token Economics by Language
-      purpose: Rough token multipliers for six languages, an illustrative cost calculation, English system prompts, and tokens per semantic unit
-      hash: b051acc3f1f7
-    - heading: Production Quality Monitoring
-      purpose: Drift detection, sampled evaluation, user feedback, quality gates, and shadow testing on live traffic
-      hash: 5c3e44dd4c8b
-    - heading: What a Minimal Metrics Layer Tracks
-      purpose: Four fields per call, six aggregates, why mean input tokens moves first, and four production extensions
-      hash: f64d84736df3
+      purpose: Separate quality and latency SLAs, a stratified rolling sample with consecutive-window alerts, and the SLA dashboard
+      hash: 04b51d1354eb
+    - heading: Cost Monitoring and Attribution
+      purpose: Budget tracking with stepped alerts and automatic actions, attribution by model, feature, customer, and agent, and chargeback models
+      hash: f864e20d4373
+    - heading: 'Worked Example: A Cost Spike Traced to Its Cause'
+      purpose: A spend rise traced through mean input tokens by feature to a retrieval change that added chunks without adding quality
+      hash: 3b30717bd451
+    - heading: 'Design Exercise: Metrics for a Multilingual Support Assistant'
+      purpose: Designing metrics, attribution, SLAs, and budget alerts for an assistant on four languages and two models
+      hash: b7bb926299cc
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: b9ab30a1012e
+      hash: 89c51e430019
+
 - id: llm-debugging
   kind: lesson
   source_path: 12_Observability/03_LLM_Debugging.md
@@ -5616,27 +5597,18 @@
   dependencies:
     - continuous-evaluation
   sections:
-    - heading: Deployment Specifics in the World of Language Models
-      purpose: Why second-long requests, variable resource use, and provider rate limits and outages break web-service deployment assumptions
-      hash: 5fd86886c692
-    - heading: LLM Application Architecture
-      purpose: An API gateway, application services, and a shared orchestration layer for retries, fallback, caching, and cost over provider abstractions
-      hash: bb1a2fb99ef9
+    - heading: Central Orchestrator
+      purpose: Four layers of an LLM application, the five concerns one provider layer owns, a hashed cache key that includes temperature, exact-match and semantic caching, and per-provider circuit breakers
+      hash: 7bfc4413ffb7
     - heading: Deployment Patterns
       purpose: Synchronous calls, asynchronous polling, SSE, and WebSocket, with the operations each suits and what each requires
       hash: f54a7d67b637
     - heading: Fault Tolerance
       purpose: Circuit breaker settings, four fallback options with fallback models evaluated like the primary, multi-provider failover with a proxy library locked by hash and digest after two compromised releases, cost-aware routing, and timeouts with backoff
       hash: dee6a3c66115
-    - heading: Caching
-      purpose: Exact-match keys, semantic caching for FAQ traffic, TTL by data type, and where caching does not fit
-      hash: 539be0d1b5c5
     - heading: Releasing a Change
       purpose: Four release surfaces, pinned model identifiers, canary by user, shadow traffic for quality, slow quality rollback signals, and blue-green limits
       hash: 4536e3e97783
-    - heading: Central Orchestrator
-      purpose: The five concerns one provider layer owns, a hashed cache key that includes temperature, and per-provider circuit breakers
-      hash: e8857ea2b7d9
     - heading: Asynchronous Processing
       purpose: The submit and status contract with 202 and Retry-After, durable task storage, and progress reporting for agents
       hash: 8e03a94069aa
@@ -5658,9 +5630,13 @@
     - heading: Load Testing Methodology for AI Agents
       purpose: Why web load tests mislead for agents, long-session Locust or k6 scripts, what to measure, and concurrent-session capacity
       hash: f49d2ad0013a
+    - heading: 'Design Exercise: Deploying a Research Agent'
+      purpose: Designing the request pattern, fallback, checkpoints, release gates, and load test for a long-running research agent
+      hash: 0120a23377e7
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 3fe4225ae4dd
+      hash: f1817d8473c3
+
 - id: containerization-and-kubernetes
   kind: lesson
   source_path: 13_Deployment/02_Containerization_and_Kubernetes.md

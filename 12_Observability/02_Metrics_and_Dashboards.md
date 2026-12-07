@@ -1,176 +1,95 @@
 # Metrics and Dashboards for LLM Systems
 
-## Philosophy of Metrics in the World of Language Models
+Response time, request count, and error rate still matter for an LLM system, and they miss what matters most. A system that answers quickly and never crashes while giving wrong answers does more harm than one with a high error rate, so quality metrics come first, and token cost, a dimension ordinary services never had, comes close behind.
 
-Traditional metrics (response time, request count, error rate) remain important but insufficient. LLMs introduce new dimensions: token cost, generation quality, hallucinations, context relevance. A system that responds quickly and does not crash but gives incorrect answers causes more harm than a system with a high error rate. Quality metrics become primary.
+The decisions are which numbers to track at which level, how to turn them into dashboards and alerts that someone acts on, and how to attribute cost to the agents, features, and customers that cause it. The baseline is a minimal metrics layer that records four fields per model call, latency percentiles, a quality score from a sample of responses, and cost split by feature. SLAs, multi-agent attribution, and per-language cost models each answer a question the baseline leaves open.
 
 ## Metrics Hierarchy
 
-At the lowest level: infrastructure metrics: GPU, network, memory. Important for capacity planning but say little about quality.
+Metrics sit on four levels, and each answers different questions. Infrastructure metrics, such as GPU, network, and memory use, plan capacity and say little about quality. LLM operational metrics cover token counts, time to first token, total latency, and the cost of each call: a long time to first token makes a system feel slow, and excess tokens raise cost without raising quality. Quality metrics cover answer accuracy, hallucination rate, the relevance of retrieved documents, and adherence to instructions, measured by human evaluation, a model judge, or automated checks. Business metrics cover conversion, customer satisfaction, resolution time, and support cost saved.
 
-The next level: LLM operational metrics: token count, time to first token (TTFT), total latency, call cost. High TTFT creates the perception of a "thinking" system. Excessive token consumption increases costs without improving quality.
+A dashboard that stops at the second level reports a healthy system while users receive wrong answers, and one that shows only the fourth cannot say why a number moved. Each level is read with the one below it: a fall in resolution rate is explained by a quality score, and a quality score by the token counts, latency, and retrieval behind it.
 
-The third level: quality metrics: answer accuracy, hallucination rate, document relevance, instruction adherence. Measurement requires human evaluation, LLM-as-Judge, or automated checks.
+## Tokens and Cost
 
-At the top: business metrics: conversion, customer satisfaction, problem resolution time, support cost savings.
+Cost per call is input tokens times the input price plus output tokens times the output price, with prices usually quoted per million tokens. Providers price an output token above an input token, at a ratio that differs by provider and model (Module 01, LLM Providers and APIs), so a token cut from the answer saves more than one cut from the prompt, and limiting output length protects against cost spikes. Caching repeated parts of the prompt bills them at a fraction of the input price, and routing simple requests to a cheaper model saves close to the share of traffic routed when the price gap is wide (Module 03, Resource Optimization covers both).
 
-## Tokens as the Currency of the LLM Economy
+Token counts depend on the language. English text averages about 4 characters, or 0.75 words, per token, and code is denser at about 3 characters. Other scripts take more tokens for the same content with tokenizers trained mostly on English. The multipliers below are rough ranges that shift with each tokenizer generation, so they are measured with the tokenizer of the deployed model.
 
-Tokenization algorithms create uneven splitting. English text: ~4 characters or 0.75 words per token. Non-Latin scripts are less efficient: for example, a word in Cyrillic or CJK may take 2-3 tokens, while the English "Hello" takes one. Code is denser: ~3 characters per token.
+| Language | Tokens against English | Reason |
+|---|---|---|
+| English | 1.0x | Majority of the tokenizer's training corpus |
+| German | 1.2-1.3x | Compound words |
+| Ukrainian | 1.7-1.8x | Cyrillic script, less training data |
+| Arabic | 1.5-2.0x | Connected script |
+| Chinese | 1.8-2.5x | A character may be a token of its own |
+| Japanese | 2.0-3.0x | CJK characters and mixed scripts |
 
-A support system operating in a non-Latin-script language can consume 50-200% more tokens than an English-language one, depending on the script and the tokenizer (see the rough multipliers below). RAG with multilingual documents requires different chunking strategies.
-
-Cost is calculated as: input tokens x input price + output tokens x output price (prices are quoted per 1M tokens by most providers).
-
-Providers price an output token higher than an input token, at a ratio that differs by provider and model and appears on each price list (Module 01, LLM Providers and APIs). That makes limiting generation length for brief responses especially important, since a token cut from the answer saves more than a token cut from the prompt.
-
-**Optimization Strategies:**
-
-**Prompt Caching**: providers cache repeated parts of the prompt, charging a lower fee. With proper architecture, this reduces costs by 2-5x.
-
-**Output Limiting** via max_tokens prevents verbose responses. Protects against cost spikes.
-
-**Model Tiering**: simple requests go to cheaper models, complex ones to powerful models. When the price gap between tiers is wide, the saving is close to the share of traffic routed to the cheap tier. Module 01, LLM Providers and APIs works the arithmetic.
-
-Token metrics: average count per request, length distribution, input-to-output ratio, cost breakdown by model. Anomalies point to causes: growing input tokens often mean duplicated context, and unusually long responses often mean a loop.
-
-For RAG, the "tokens per relevant document" metric is important for identifying retrieval inefficiencies.
+In an illustrative support system handling 100K queries a day that would average 500 tokens in English, Japanese at 2 to 3 times the tokens adds 50 to 100 million tokens a day, which at an illustrative 5 dollars per million tokens comes to 90K to 180K dollars a year. System prompts, which repeat on every request, can stay in English and benefit from caching, while responses go out in the user's language. Token metrics then include the count per request and its distribution, the ratio of input to output, the cost by model, tokens per semantic unit by language, and, for retrieval, tokens per relevant document. Growing input tokens often mean duplicated context, and unusually long responses often mean a loop.
 
 ## Latency
 
-Total latency consists of: request processing, retrieval, prompt construction, time to first token, generation time, post-processing.
-
-Time to First Token is a critical metric for interactive applications. It is determined by the prefill phase duration. Long prompts increase TTFT, creating a perception of slowness.
-
-Generation time depends on the number of output tokens and the decode phase speed. For streaming, token flow smoothness is important.
-
-Percentiles are critically important: P50 shows the typical experience, P95, the "unlucky" users, P99, the worst case. Optimizing only averages masks serious problems.
+Total latency is the sum of request processing, retrieval, prompt construction, time to first token, generation, and postprocessing. Time to first token is set by the prefill phase, so long prompts raise it, and for interactive applications it decides whether the system feels slow. Generation time depends on the number of output tokens and the speed of decoding, and streamed output should arrive smoothly. Latency is read in percentiles, never as an average: P50 shows the typical experience, P95 the unlucky users, and P99 the worst case, and an average hides a tail of slow requests that some users meet every day. A reasoning query and a short lookup have different budgets, so percentiles are tracked by query type. Under load, time spent queued for a rate-limited provider and retries after its errors land in the tail first, so the tail is also split by provider and by whether a retry occurred.
 
 ## Quality Metrics
 
-For RAG: Retrieval Precision (proportion of relevant documents), Retrieval Recall (proportion of relevant documents found), Answer Faithfulness (alignment with context), Answer Relevance (alignment with the question).
-
-Hallucination Rate: the proportion of responses containing factually incorrect information. Measurement requires comparison with ground truth, consistency checks, or validation through external sources.
-
-Compliance Rate, how well responses adhere to instructions: format, constraints, style.
+Quality is measured on a sample, since judging every response costs too much. For retrieval, the metrics are precision, the share of retrieved documents that are relevant, recall, the share of relevant documents retrieved, faithfulness of the answer to the context, and relevance of the answer to the question (Module 11, RAG Evaluation). The hallucination rate, the share of responses with factually wrong content, needs ground truth, consistency checks, or validation against external sources, and the compliance rate measures adherence to the requested format, constraints, and style. User ratings are linked to these numbers so the team learns which technical changes users notice, and drift detection watches for gradual decline, which no single day's sample shows. Module 11, Continuous Evaluation covers the sampling, the quality gates before a release, and shadow testing on live traffic.
 
 ## Business Metrics and ROI
 
-Cost per Conversation shows the real cost of serving a single user, including API calls, infrastructure, retrieval, and overhead.
+Cost per conversation is the full cost of serving one user, with model calls, infrastructure, retrieval, and overhead. Resolution rate is the share of requests handled without escalation, and it ties to staff cost saved. Vendors count a resolution differently, some treating a customer who leaves without asking for more help as resolved, so the definition is stated next to the number, and platforms are compared only under one definition. Satisfaction scores such as CSAT and NPS give direct feedback, and retention and engagement show whether the feature keeps its users.
 
-Resolution Rate: the proportion of requests handled without escalation. For chatbots, this is tied to staff cost savings. It is important to track the qualitative Resolution Rate, when the user is genuinely satisfied. Vendors count a resolution differently, some treating a customer who leaves without asking for more help as resolved, so state the definition next to the number and compare platforms only under one definition.
+Every business metric needs a counter-metric that would move if the gain were bought somewhere else: resolution rate beside the share of conversations reopened or repeated within a week, deflection beside the satisfaction of customers who escalated anyway, and cost per conversation beside the escalation rate. A rise in the first with a fall in the second is a trade, and a dashboard shows both side by side. Module 18, Measuring AI Impact covers the designs that tell an effect of the AI from a change in the traffic, and Module 03, Resource Optimization defines cost per accepted task.
 
-User Satisfaction (CSAT, NPS): direct feedback. Correlation with technical metrics helps understand which improvements matter.
+## Collection and the Minimal Metrics Layer
 
-Retention and Engagement indicate the appeal of AI functionality.
+The smallest useful version records four things per model call: the model, the input token count, the output token count, and the cost derived from them against a pricing table. Input and output stay separate, since output is priced higher per token and a total hides which side drives the bill. They aggregate into six numbers: calls, total tokens, mean input tokens, mean output tokens, total cost, and mean cost per call. Mean input tokens moves first when a prompt template changes or context injection grows, so it is worth watching even when the total looks flat.
 
-Every business metric needs a counter-metric that would move if the gain were bought somewhere else: resolution rate with the share of conversations reopened or repeated within a week, deflection with the satisfaction of customers who escalated anyway, and cost per conversation with the escalation rate. A rise in the first with a fall in the second is a trade, and a dashboard shows both side by side. Module 18, Measuring AI Impact covers the designs that tell an effect of the AI from a change in the traffic, and Module 03, Resource Optimization defines cost per accepted task.
+Production systems extend this in four directions: thread-safe counters, histograms instead of means so the tail is visible, export to a time-series system such as Prometheus with Grafana dashboards, and separate metrics for retrieval quality and answer scoring. Collection runs at three levels, the application, the model integration, and the infrastructure. A pull model suits long-lived services, and a push model suits serverless and short-lived workers. Aggregation keeps the last few minutes for detection, hours and days for trends, and longer for capacity planning, and labels such as user or request identifiers stay off metrics, since each distinct value creates a time series and exhausts the monitoring system.
 
-## Metrics Collection Architecture
+## Dashboards and Alerting
 
-Collection at multiple levels: application (request types, results), LLM integration (tokens, latencies, statuses), infrastructure (resources, queues, errors).
+A dashboard is a decision tool, so each panel answers a question someone asks. The structure follows the hierarchy. An executive dashboard shows cost, quality, and satisfaction, an operations dashboard shows latency, errors, and throughput, and a technical dashboard shows token distributions and component performance. Useful views include a histogram of request and response lengths, a heatmap of latency over time, cost by model, feature, and segment, and comparisons across models, prompts, and A/B variants.
 
-The pull model works well for long-lived services. The push model is better for serverless and dynamic environments.
-
-Aggregation at multiple levels: real-time (last few minutes) for rapid problem detection, hourly/daily for trend analysis, long-term for capacity planning.
-
-Avoid high-cardinality labels (user_id, request_id), they quickly exhaust monitoring system resources.
-
-## Dashboards
-
-An effective dashboard is a decision-making tool. Each element answers a specific question.
-
-Structure follows the hierarchy: Executive Dashboard (business metrics: cost, quality, satisfaction), Operations Dashboard (operational health: latencies, errors, throughput), Technical Dashboard (details: token distributions, component performance).
-
-Specific visualizations: Token Distribution Histogram (distribution of request and response lengths), Latency Heatmap (latency distribution over time), Cost Attribution Chart (costs by model, feature, segment).
-
-Comparative Views juxtapose metrics across different models, prompts, and A/B variants.
-
-## Alerting
-
-Traditional threshold-based alerts require careful calibration due to the high variability of LLM metrics.
-
-Anomaly detection is a better fit, the system learns "normal" behavior and alerts on deviations. Effective for metrics with complex seasonality.
-
-Alert composition combines signals: "high latency AND low quality" is more informative than two separate alerts.
-
-Runbooks are an integral part. Each alert is accompanied by instructions: which metrics to check, typical causes, actions to take. For LLMs, specific steps include: checking prompt changes, analyzing token distributions, verifying provider status.
-
-## Cost Monitoring
-
-Real-time Cost Tracking shows the current spending level. Comparison with budget enables early detection of overspending. Forecasting provides time to react.
-
-Cost Attribution breaks down expenses by dimensions: model, feature, segment, request type. Helps identify where overspending occurs.
-
-Budget Alerts warn about approaching limits. Multi-level alerts (50%, 75%, 90%) provide time to react. Automatic actions (switching to a cheaper model, rate limiting) protect against catastrophic overspending.
-
-Cost Optimization Insights suggest optimizations: "Prompt X consumes 40% more tokens," "Caching will save $Y per month."
+LLM metrics vary more than service metrics, so fixed thresholds need careful calibration, and anomaly detection that learns normal behavior suits metrics with complex seasonality (Module 12, LLM Debugging covers the detectors). Composite alerts carry more information than separate ones, as "high latency and low quality" says more than either alone, and every alert comes with a runbook: which metrics to check, the typical causes, and the actions, which for an LLM system include checking recent prompt changes, the token distributions, and the provider's status.
 
 ## SLA Monitoring for AI Systems
 
-Defining SLAs for non-deterministic systems is fundamentally harder than for traditional software. A database either returns the correct result or it does not. An LLM returns answers on a quality spectrum, and "good enough" depends on the use case.
+An SLA for a system that answers on a quality spectrum has two independent dimensions. A quality SLA reads, for example, "95% of responses score above 4.0 on our 1 to 5 rubric, measured by a weekly judge evaluation", and a latency SLA reads "P95 under 10 seconds for standard queries and under 60 seconds for reasoning queries". A fast wrong answer violates the first and a slow right one the second, so they are monitored separately.
 
-**Two SLA dimensions for AI:** Response quality SLA: "95% of responses must score above 4.0 on our 1-5 quality rubric, as measured by weekly LLM-as-Judge evaluation." Latency SLA: "P95 response time must be under 10 seconds for standard queries, under 60 seconds for reasoning queries." These are independent: a fast, wrong answer violates the quality SLA; a slow, correct answer violates the latency SLA. Both must be monitored separately.
+Quality is measured on a rolling sample of 1 to 5% of responses, stratified by query type, since stratification shows more than random sampling, and an alert fires when the sampled quality stays below the threshold for 3 consecutive evaluation windows. The executive view is a traffic light: green when the SLA is met, yellow within 10% of the threshold, red when violated, and the drill-down shows quality and latency trends and compliance by query type, model, and feature, with paging when a breach lasts more than a set number of minutes. Module 13, Reliability Engineering for Agents turns a quality target into an error budget that decides when changes wait, alerts on how fast the budget burns, and measures the judge's own error first.
 
-**Measuring "good enough" at scale.** You cannot evaluate every response with a human or even with LLM-as-Judge (too expensive). Practical approach: sample-based SLA monitoring. Evaluate 1-5% of responses on a rolling basis. If the sampled quality drops below the SLA threshold for 3 consecutive evaluation windows, trigger an alert. The sampling strategy matters: stratified sampling (proportional representation of different query types) is more informative than random sampling.
+## Cost Monitoring and Attribution
 
-**SLA dashboards.** The executive view: a single traffic-light indicator: green (SLA met), yellow (within 10% of threshold), red (SLA violated). Drill-down: quality trend over time, latency percentiles over time, SLA compliance percentage by query type, by model, by feature. Alerts: PagerDuty integration when SLA is breached for more than N consecutive minutes. Module 13, Reliability Engineering for Agents turns a quality target into an error budget that decides when changes wait, alerts on how fast the budget burns, and measures the judge's own error first.
+Cost is tracked against the budget in real time, with a forecast that gives time to react. Budget alerts at 50%, 75%, and 90% warn in steps, and automatic actions at the top, such as switching to a cheaper model or rate limiting, protect against runaway spending, which can also be an attack or an agent stuck in a loop (Module 14, Agent Security).
 
-## Cost Attribution in Multi-Agent Systems
+Cost attribution splits the spend by model, feature, customer segment, and query type, and in a multi-agent system by agent. Each agent invocation records its model, input, output, and thinking tokens, and its cost from the pricing table, so the roles can be compared. In an illustrative system a research agent costs 0.08 dollars per session and a summary agent 0.005, sixteen times less, which shows where optimization pays. Attribution by feature answers whether a feature's AI spend is justified, for example a feature that costs 50K dollars a month and brings in 10K. Where several teams or tenants share the system, chargeback passes each its own token cost, allocates budgets with charges for overages, or splits shared costs by usage, and direct pass-through aligns incentives best, since a team that wastes tokens pays for them.
 
-When a multi-agent system processes a request, the total cost is the sum of all agent invocations, tool calls, and orchestration overhead. Without per-agent cost attribution, you cannot identify which agent is consuming disproportionate resources or optimize the most expensive components.
+## Worked Example: A Cost Spike Traced to Its Cause
 
-**Per-agent cost tracking.** Each agent invocation should record: model used, input tokens, output tokens, thinking tokens (for reasoning models), cost computed from the model's pricing table. Aggregate by agent role to answer: "The research agent costs $0.08 per session on average, while the summary agent costs $0.005." When the research agent consumes 16x the budget of the summary agent, you know where to optimize.
+The example is illustrative. On a Tuesday the daily model spend of a support product is 60% above its 30-day average while traffic is flat, and the 75% budget alert fires two days into the week. Calls per day have not changed, and neither has mean output tokens. Mean input tokens per call has risen from 2,100 to 5,000.
 
-**Per-user and per-feature attribution.** Beyond agent-level, track costs by: user (for chargeback or fair-use policies), feature (which product feature drives the most AI spend), query type (simple queries vs complex reasoning). This enables data-driven decisions: "Feature X costs $50K/month in AI spend but generates $10K in revenue: is it worth it?"
+The split by feature puts almost all of the rise in one feature, answers about orders, whose mean input tokens went from 1,800 to 6,200 on Monday afternoon. A retrieval change deployed then had raised the number of chunks injected into each prompt from 4 to 12. Tokens per relevant document show why the spend bought nothing: the quality sample scored the feature 4.3 before the change and 4.3 after, and the retrieval metrics show that the extra 8 chunks were rarely relevant. The counter-metric, the share of questions repeated within a week, did not move either.
 
-**Chargeback models.** In multi-tenant or multi-department deployments, each team should pay for their AI consumption. Options: direct pass-through (each team pays their actual token costs), tiered allocation (teams get a budget, overages are charged), shared infrastructure cost (AI spend is allocated proportionally to usage). The direct pass-through model aligns incentives best, teams that waste tokens pay for it.
+The team rolls the chunk count back to 4, and spend returns to its average by Wednesday. A panel for mean input tokens by feature, with an alert at 30% above its weekly baseline, now catches such a change on the day it ships.
 
-## Token Economics by Language
+The contrasting case is a spike that comes with a rise in calls and stable tokens per call, such as a marketing campaign that doubles traffic. Each call costs what it did before, and the question becomes whether the budget should grow with the traffic.
 
-Tokenization algorithms create uneven cost distributions across languages. This is a material concern for multilingual deployments: the same semantic content costs different amounts depending on the language. The multipliers below are rough ranges for English-centric BPE tokenizers. They shift with each tokenizer generation, so measure them with the tokenizer of the model you deploy.
+## Design Exercise: Metrics for a Multilingual Support Assistant
 
-| Language | Token Multiplier vs English | Reason | Cost Implication |
-|----------|---------------------------|--------|-----------------|
-| English | 1.0x | BPE training corpus majority | Baseline |
-| German | 1.2-1.3x | Compound words ("Handschuhschneeballwerfer") | +20-30% |
-| Ukrainian | 1.7-1.8x | Cyrillic, less training data | +70-80% |
-| Arabic | 1.5-2.0x | RTL, connected script | +50-100% |
-| Japanese | 2.0-3.0x | CJK characters, mixed scripts | +100-200% |
-| Chinese | 1.8-2.5x | Each character may be a separate token | +80-150% |
+A support assistant answers in English, German, Ukrainian, and Japanese and runs on two models, a cheap one for simple questions and a stronger one for complex questions. Design its metrics: the four levels with one or two numbers each, the token and cost metrics by language and model, the latency percentiles by query type, the quality sample and its stratification, the business metrics with their counter-metrics, the SLA, and the budget alerts with their automatic actions.
 
-**Practical impact.** An illustrative calculation: if Japanese takes 2-3x the tokens of English, a support system handling 100K queries a day that would average 500 tokens in English uses an extra 50 to 100 million tokens a day, which at an illustrative $5 per million tokens comes to $90K to $180K a year. System prompts (which repeat on every request) should be in English where possible. They benefit from prompt caching, which bills cached reads at a fraction of the input price, and from lower tokenization overhead. User-facing responses are generated in the user's language.
-
-**Monitoring recommendation.** Add "tokens per semantic unit" as a metric next to raw token count: token count normalized by the semantic content length. Track this by language to identify tokenization inefficiency and inform model selection (some models handle CJK/Cyrillic better than others).
-
-## Production Quality Monitoring
-
-Drift detection identifies gradual quality degradation.
-
-Sampling-based Evaluation periodically assesses a random sample of responses. For RAG, Faithfulness and Relevance are checked. For generative systems: instruction adherence and absence of hallucinations.
-
-User feedback integration links technical metrics with user ratings.
-
-Automated Quality Gates prevent deploying changes that degrade quality. Continuous Evaluation on live traffic (shadow testing) enables assessing changes before full rollout.
-
-## What a Minimal Metrics Layer Tracks
-
-The smallest useful version records four things per call: the model, the input token count, the output token count, and the cost derived from them against a pricing table. Keep input and output separate rather than summing, since output is priced higher per token and a total hides which side is driving the bill.
-
-Aggregate into six numbers: calls, total tokens, mean input tokens, mean output tokens, total cost, and mean cost per call. Mean input tokens is the one that moves first when a prompt template changes or context injection grows, so it is worth watching even when the total looks flat.
-
-Production systems extend this in four directions: thread safety on the counters, histograms instead of means so the tail is visible, export to Prometheus and Grafana, and separate metrics for retrieval quality and answer scoring.
+A reviewer can tell the design works when cost is attributed by language as well as by model and feature, when the token multipliers were measured with the deployed tokenizer, when the quality sample covers every language in proportion or better, when resolution rate is shown beside repeated questions, and when the alert on the stronger model's share of traffic fires before the budget alert. The contrasting case is an English-only internal tool on one model, where the minimal metrics layer and a latency panel cover most of what anyone asks.
 
 ## Key Takeaways
 
-- **Quality metrics are primary; speed and throughput are secondary.** A fast system that gives wrong answers causes more harm than a slow system with a high error rate.
-
-- **The metrics hierarchy spans four levels: infrastructure, LLM operational, quality, and business.** Each level answers different questions, from GPU utilization to customer satisfaction and ROI.
-
-- **Token economics vary by language.** Japanese can take 2-3x the tokens of English for the same content with English-centric tokenizers, so per-language token counts belong in the cost model. Measure them with your model's tokenizer.
-
-- **SLA monitoring for AI systems requires two independent dimensions: response quality and latency.** Sample-based quality evaluation (1-5% of traffic) with consecutive-window alerting provides practical SLA enforcement for non-deterministic systems.
-
-- **Cost attribution must be granular: per-agent, per-user, per-feature.** Without it, you cannot identify which component consumes disproportionate resources or whether a feature's AI spend is justified by its revenue.
-
-- **Anomaly-based alerting outperforms threshold-based alerting for LLM metrics.** High variability in LLM behavior makes static thresholds unreliable; composite alerts ("high latency AND low quality") reduce noise further.
+1. **Quality metrics come first.** A fast system that gives wrong answers does more harm than a slow one with errors.
+2. **Read each level with the one below it.** Business metrics are explained by quality, and quality by tokens, latency, and retrieval.
+3. **Keep input and output tokens apart.** Output costs more per token, and mean input tokens moves first when a prompt or its context grows.
+4. **Measure token cost per language with the deployed tokenizer.** Some scripts take two to three times the tokens of English for the same content.
+5. **Read latency in percentiles by query type.** An average hides the tail that some users meet every day.
+6. **Measure quality on a stratified sample.** Retrieval metrics, hallucination rate, and compliance rate need ground truth, checks, or a judge.
+7. **Pair every business metric with a counter-metric.** A gain on one with a loss on the other is a trade, and both appear on the dashboard.
+8. **Monitor quality and latency SLAs separately.** Alert when sampled quality stays below its threshold for several windows.
+9. **Attribute cost by model, feature, customer, and agent.** Without attribution nobody knows which part to optimize or whether a feature pays.
+10. **Give every alert a runbook, and prefer composite alerts.** High latency with low quality says more than either alone.
