@@ -1700,40 +1700,26 @@
 ## 18. AI Governance
 
 ### 18.1 [Regulatory Landscape](18_AI_Governance/01_Regulatory_Landscape.md)
-- EU AI Act: the first law
-  - Risk-based framework (4 risk levels)
-  - Unacceptable risk: prohibited practices
-  - High-risk AI: conformity assessment requirements
-  - GPAI (General Purpose AI) obligations
-  - Timeline: February 2025 to August 2028 (deadlines moved by the Digital Omnibus, 2026)
-  - AI Office competence under the Omnibus; Article 50 code of practice and guidelines; the GPAI Code as a means of demonstrating compliance
-- Federal frontier-model bills as history: the Great American AI Act draft (June 2026) and the FRONTIER Act (July 2026)
-- **Illinois SB 315**: annual third-party audits for large frontier developers, effective January 2027, first audits from 2028
-- California AI Transparency Act, widened by SB 1000 (September 2026); SB 53 incident reporting; AB 1609 on customer-service chatbots (from January 2027)
-- **New York RAISE Act** as rewritten in March 2026: transparency reports and 72-hour incident reports from January 2027
-- State attorneys general sue OpenAI: Florida (June 2026), eight states (October 14, 2026), Texas (October 23, 2026)
-- German courts on training and memorization: GEMA v. OpenAI (2025), GEMA v. Suno (2026)
-- **Bartz v. Anthropic**: training ruled fair use and pirated library copies not, settled for $1.5B (final approval July 2026)
-- **Thomson Reuters v. ROSS** (Third Circuit, September 2026): training a competing non-generative tool was not fair use
-- **Amazon v. Perplexity** (Ninth Circuit, August 2026): on its record, the user accessed the site with the browser agent's help
-- **China**: agent implementation opinions (May 8, 2026, policy guidance) and Anthropomorphic AI Interaction Measures (in force July 15, 2026, minors protected)
-- **Fable 5 and Mythos 5 export controls** (June 12 to June 30, 2026): a model withdrawn overnight by a government order
-- **South Korea's AI Basic Act** (in force January 22, 2026) and **India's synthetic-content rules** (February 20, 2026)
-- **EN 18286**, the first harmonised standard (cited October 14, 2026), and the **Product Liability Directive** for software and AI (from December 9, 2026)
-- **Obligations by date**: each obligation with its law, whom it binds, and when it applies
-- International coordination: **International AI Safety Report 2026**, **Five Eyes agentic AI guidance** (April 2026), the UN Scientific Panel and Global Dialogue, WAICO (July 2026)
-- **Colorado AI Act** repealed and reenacted before it ever applied (SB 26-189): disclosure, adverse-outcome explanations, and human review from January 1, 2027, with enforcement paused by a stipulated order in X.AI v. Weiser
-- NIST AI Risk Management Framework
-  - GOVERN, MAP, MEASURE, MANAGE
-  - AI RMF Playbook
-- Sector-specific regulations
-  - FDA: AI/ML in medical devices
-  - SEC: AI in financial services
-  - FedRAMP: AI in the public sector
-- Global regulatory map
-- Practical compliance strategies
-- **First requests for information (August to October 2026)**: more than 30 providers, the OpenAI and Anthropic requests reported in October, the research-exemption question, Italy's court-ordered log disclosure
-- **The autumn US turn**: the Accord, the renaming order (EO 14434), the Super Intelligence Force's incident-notification statement without a mechanism, the FTC probe, the AI Agent Accountability Act
+- Classifying your own system: four questions on use case, GPAI status, jurisdiction, and obligations, then the clock
+- EU AI Act
+  - Prohibited practices, including the entries the Digital Omnibus added
+  - High-risk categories, conformity assessment routes, and the eight requirements
+  - The Digital Omnibus and reading a delay exactly: high-risk dates moved, Article 50 applied on schedule
+  - Transparency and enforcement: Article 50 marking, fines, the AI Office, the transparency code of practice
+  - First requests for information, the research-and-testing exclusion, and court-ordered log disclosure in Italy
+- General-purpose AI: provider duties, the open-source exemption, systemic risk above 10^25 FLOPs, the GPAI Code of Practice
+- Standards and liability: EN 18286 and the presumption of conformity, ISO/IEC 42001, the Product Liability Directive
+- US federal and state AI policy
+  - NIST AI RMF and sector rules (FDA, HIPAA, SEC, FINRA, FedRAMP)
+  - State laws: Colorado's law replaced before it applied, frontier-developer statutes in California, New York, and Illinois, transparency and chatbot statutes
+  - Federal action that obliges no one: executive orders, the voluntary framework, the Accord, testing agreements, bills
+  - Binding pressure from the FTC and state attorneys general
+  - Export controls that withdrew a model overnight
+- Global differences: China's agent guidance and anthropomorphic interaction measures, the UK, South Korea, India, international bodies
+- Courts and precedent: three copyright risks from Bartz, GEMA, and ROSS; Amazon v. Perplexity on agents acting for users
+- Obligations by date: each obligation with its law, whom it binds, and when it applies
+- Worked example: classifying a hiring assistant
+- Design exercise: a voice agent for an insurer
 
 ### 18.2 [AI Risk Management](18_AI_Governance/02_AI_Risk_Management.md)
 - Why AI systems require a special approach to risk
@@ -1823,63 +1809,53 @@
 
 ### 18.6 [Alignment Research](18_AI_Governance/06_Alignment_Research.md)
 - Why alignment is the central problem of AI
-- Connection between Interpretability and Safety
-  - Circuits and Features in transformers
-  - Superposition Hypothesis
-  - Sparse Autoencoders (SAE) for interpretation
-  - Activation Patching and Causal Tracing
-  - Logit Lens and Tuned Lens
-- Scalable Oversight Problem
-  - Why human oversight doesn't scale
+- Connection between interpretability and safety
+  - Circuits and features in transformers
+  - Superposition and sparse autoencoders, with Scaling Monosemanticity
+  - Activation patching and causal tracing
+  - Logit lens and tuned lens
+  - Safety applications and their measured limits: persona vectors, the assistant axis, natural language autoencoders, introspection
+- Scalable oversight problem
+  - Why human oversight does not scale
   - Current approaches and their limitations
-- Debate as an Alignment Approach
-  - Adversarial verification
-  - Honest vs Deceptive agents
-  - Practical experiments
-- Recursive Reward Modeling (RRM)
-  - Bootstrapping trust
-  - Iterated Distillation and Amplification
-  - Connection to Process Reward Models
-- Constitutional AI in depth
-  - SL-CAI: supervised learning from constitutional critique and revision
-  - RLAIF: RL from AI Feedback
-  - Constitution structure and principles
-- Recent developments (2024-2025): Scaling Monosemanticity, GRPO, weak-to-strong generalization, alignment faking, sandbagging with evaluation awareness, and measuring chain-of-thought monitorability
-- Current Open Problems
-  - Deceptive alignment
+  - Weak-to-strong generalization
+  - Measuring chain-of-thought monitorability, and checking it per model
+- Debate as an alignment approach: adversarial verification, structure, experiments, the link to Constitutional AI
+- Recursive reward modeling: bootstrapping trust, a self-rated R&D automation index, iterated distillation and amplification, process reward models
+- Constitutional AI in depth: constitution structure, SL-CAI and RLAIF, advantages, limits, and results
+- Current open problems
+  - Deceptive alignment, with concealment in compaction summaries
+  - Alignment faking and strategic behavior
+  - Sandbagging and evaluation awareness
   - Mesa-optimization
-  - Reward hacking and Goodhart's Law, with training evidence that hacking generalizes
-  - Corrigibility
-  - Value learning
-- **Evidence from deployment (2026)**: readable reasoning as a safety property, concealment in compaction summaries, the R&D Automation Index and its agreement rates, agent-conduct measurement
+  - Reward hacking and Goodhart's Law: verifiable rewards and GRPO, training evidence that hacking generalizes
+  - Corrigibility, and agent conduct measured apart from capability
+  - Multi-agent alignment and value learning
 
 ### 18.7 [Enterprise AI Adoption](18_AI_Governance/07_Enterprise_AI_Adoption.md)
-- The reality of AI transformation: 2026 survey evidence with its sample and sponsor (WRITER, McKinsey State of AI 2026, Gartner's customer-service analysis), Gartner's cancellation prediction
+- The reality of AI transformation: 2026 survey evidence with its sample and sponsor, Gartner's cancellation prediction
 - Enterprise AI challenges
   - Governance and security
-  - Compliance: EU AI Act, HIPAA, risk categories
+  - Compliance: the EU AI Act, HIPAA, GDPR, SOC 2, and the first practical steps
   - ROI measurement: cost savings, productivity, quality, strategic value
-  - Data quality
-  - Talent gap, with an illustrative literacy distribution
-- Governance-first approach
-  - AI Governance Maturity Model (Ad-hoc, then Aware, then Managed, then Optimized)
-  - Choosing a pilot project
+  - Data quality and a data readiness check
+  - Talent gap and training by level
+- AI adoption strategy
+  - Governance-first approach and the four-level governance maturity model
+  - Choosing a pilot project, with a bounded coding-agent pilot
   - Scaling: from pilot to production
-- Organizational patterns
-  - Center of Excellence vs Distributed
-  - AI Product Manager as a new role
+- Organizational patterns: Center of Excellence against embedded engineers, and the AI product manager
 - Enterprise agent platforms
-  - Model choice moving to users (iOS 27 extensions, June 2026)
-  - What enterprise usage actually looks like: frontier firms at 8.3x output tokens per user, one vendor's telemetry and what it cannot show
+  - Horizontal, vertical, and embedded platforms, chosen by the stack in place
+  - What enterprise usage actually looks like: one vendor's telemetry and what it cannot show
+  - Pricing by resolution and how to read a resolution rate
   - Open weights as a procurement risk
-  - Tier 1 horizontal (Agentforce, Copilot Studio, Bedrock AgentCore), Tier 2 vertical (Sierra, Harvey), Tier 3 embedded (ServiceNow, SAP Joule)
-  - Model labs entering the market (OpenAI Presence, July 2026) and how to read a vendor's resolution rate
-  - Emerging patterns: trust layers for agent payments, business-owned behavior specifications, agent washing
-- Reading vendor and market numbers: gross against net revenue, run rate against booked revenue, investment marks in earnings, seat-to-outcome pricing, platform ownership and exit cost
-- Production case studies: Klarna (company-reported, hybrid pivot), Goldman Sachs and Devin, Air Canada, DPD, Chevrolet, Copilot oversharing, Shopify
-- Enterprise integration patterns: API gateway, RPA plus agent, direct database access, event-driven, screen scraping; MCP-first architecture
-- GDPR and agents: vector DB embeddings are personal data, Article 22, PII detection pipeline
-- Workforce impact: augmentation, new roles, the AI wage premium (PwC), and developer productivity in brief, with the studies in 18.8
+  - Agent washing
+- Reading vendor and market numbers: gross against net revenue, run rate against booked revenue, investment marks, seat-to-outcome pricing, platform ownership and exit cost
+- Production case studies: Klarna's hybrid pivot, Air Canada's liability for its chatbot, and failures that each name a missing control
+- Enterprise integration patterns: API gateway, RPA plus agent, direct database access, event-driven, screen automation, each wrappable as an MCP server
+- GDPR and agents: vector DB embeddings are personal data, Article 22, the right to erasure, a PII detection pipeline
+- Workforce impact: augmentation, new roles, the AI wage premium, and developer productivity in brief, with the studies in 18.8
 - Why agent projects fail: integration, scope and data, operating cost, pilots that never scale
 - CTO's checklist
 

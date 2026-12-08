@@ -7307,42 +7307,39 @@
     - a full account of the rules in a sector or country it mentions briefly
   dependencies: []
   sections:
-    - heading: 'EU AI Act: Structure and Timeline'
-      purpose: The four risk tiers, the staged dates after the Digital Omnibus, the first requests for information, prohibited practices, and the eight high-risk requirements
-      hash: 894680a4b32b
+    - heading: Classifying Your Own System
+      purpose: Four ordered questions on use case, GPAI status, jurisdiction, and the resulting obligations, then a check of when each obligation starts and the components the obligations become
+      hash: 100b436da730
+    - heading: The EU AI Act
+      purpose: The four risk tiers, prohibited practices and the entries the Digital Omnibus added, high-risk categories with conformity routes and the eight requirements, how to read a deadline that moved, Article 50 transparency and enforcement, and the first requests for information with the open question of testing
+      hash: 4cfba950d6a1
     - heading: General Purpose AI (GPAI)
       purpose: What makes a model general-purpose, the duties of every provider and the open-source exemption, extra duties above the systemic-risk compute threshold, and the Code of Practice
-      hash: 811cb3083688
+      hash: 153c91306c58
     - heading: Standards and Liability Around the AI Act
       purpose: What a harmonized standard gives, EN 18286 against ISO/IEC 42001, and the disclosure and presumption rules of the revised Product Liability Directive
-      hash: 0e887b0caa65
-    - heading: NIST AI Risk Management Framework
-      purpose: The rescinded US executive order and the voluntary NIST AI RMF with its Govern, Map, Measure, and Manage functions
-      hash: aaae25052928
-    - heading: Sector-Specific Requirements
-      purpose: US health, finance, and federal-systems rules for AI
-      hash: 514604c45c3f
+      hash: 8027948a09ae
     - heading: US Federal and State AI Policy
-      purpose: Government testing agreements, US state laws, federal bills and executive orders, and export controls on models
-      hash: 980fa623d2ba
+      purpose: The voluntary NIST AI RMF and sector rules, state laws including one replaced before it applied and the frontier-developer statutes, federal instruments that oblige no one, binding pressure through consumer protection, and an export control that withdrew a model
+      hash: 8f1926816045
     - heading: Global Differences
-      purpose: The EU, US, China, UK, South Korea, and India approaches compared, China's agent guidance and anthropomorphic interaction measures, and international bodies that publish evidence without binding anyone
-      hash: 0e63bfdc803a
+      purpose: China's agent guidance and anthropomorphic interaction measures, the UK, South Korea, and India, and international bodies that publish evidence without binding anyone
+      hash: 3d84599cd42e
     - heading: Courts and Precedent
       purpose: Copyright rulings on training data and the three distinct risks they point to, and a ruling on a browser agent acting for its user
-      hash: 12dcbd1cd4a5
-    - heading: Practical Implications
-      purpose: A two-layer compliance architecture, an architect checklist by risk level, and building to the strictest regime across jurisdictions
-      hash: a7e6a664711f
-    - heading: Classifying Your Own System
-      purpose: Four ordered questions on use case, GPAI status, jurisdiction, and the resulting obligations, then a check of when each obligation starts
-      hash: 2920d7a91be1
+      hash: e01d83cc4054
     - heading: Obligations by Date
       purpose: A table of enacted obligations by the date each applies from, with the law or standard and whom it binds
-      hash: 4b0c83dbd8c3
+      hash: 2abc6d087c0b
+    - heading: 'Worked Example: Classifying a Hiring Assistant'
+      purpose: The four questions applied to an applicant-ranking assistant for employers in Germany and Colorado, the order the dates set, and one design for logs, review, and explanations, against job advertisements that owe nothing
+      hash: f58fecc601a1
+    - heading: 'Design Exercise: A Voice Agent for an Insurer'
+      purpose: Classifying a voice agent that quotes life and health insurance in the EU, California, and South Korea, with an internal claims summarizer as the contrasting case
+      hash: 6ab3ec8ab037
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 32f12507f7e2
+      hash: 48bdf1fd0a06
 - id: ai-risk-management
   kind: lesson
   source_path: 18_AI_Governance/02_AI_Risk_Management.md
@@ -7613,41 +7610,29 @@
     - rlhf-and-alignment
   sections:
     - heading: Why Alignment Is the Central Problem of AI
-      purpose: Alignment as matching behavior to intent, failures blamed on misaligned objectives, and why opaque models make interpretability a safety need
-      hash: ea1f1c3b92e8
+      purpose: Alignment as matching behavior to intent, failures traced to misaligned objectives, and the two reasons the gap widens with capability
+      hash: 68ebb67344f9
     - heading: The Connection Between Interpretability and Safety
-      purpose: Circuits, superposition and sparse autoencoders, activation patching, and the logit and tuned lenses, with their proposed safety uses, the measured results of 2025 and 2026 research, and limits
-      hash: 3e8d8c0a28ef
+      purpose: Circuits, superposition and sparse autoencoders at production scale, activation patching, and the logit and tuned lenses, with their proposed safety uses, measured results, limits, and libraries
+      hash: 6623e51533c1
     - heading: Scalable Oversight Problem
-      purpose: Why human evaluators cannot keep up with model outputs, and how far Constitutional AI, AI evaluators, process supervision, and decomposition get
-      hash: 0c78a17be855
+      purpose: Why human evaluators cannot keep up, how far Constitutional AI, AI evaluators, process supervision, decomposition, and weak-to-strong generalization get, and chain-of-thought monitorability as a property measured per model
+      hash: ae2f711d8f25
     - heading: Debate as an Alignment Approach
-      purpose: Two models argue before a human judge, the claim that honesty wins a zero-sum debate, experimental results, and failure modes such as persuasion gaming
-      hash: e598879958df
+      purpose: Two models argue before a human judge, the claim that honesty wins a zero-sum debate, experimental results, failure modes such as persuasion gaming, and the link to Constitutional AI
+      hash: aae6a172719e
     - heading: Recursive Reward Modeling
-      purpose: AI-assisted evaluation bootstrapped step by step, iterated distillation and amplification, their limits, and process reward models as a practical instance
-      hash: 04ed088b5700
+      purpose: AI-assisted evaluation bootstrapped step by step, a self-rated measure of how much research work a model already does, iterated distillation and amplification, their limits, and process reward models as a practical instance
+      hash: 196c8e12f03f
     - heading: Constitutional AI in Depth
       purpose: The problems CAI targets, constitution categories, the critique-and-revision stage and RL from AI feedback, and the reported gains and over-refusals
-      hash: 028bb9c9baca
-    - heading: Recent Developments (2024-2025)
-      purpose: Scaling Monosemanticity, GRPO and emergent reasoning, weak-to-strong generalization, alignment faking with its consequences for evaluation design, sandbagging that black-box detection missed, and how chain-of-thought monitorability is measured
-      hash: 973f24929071
-    - heading: Evidence from Deployment (2026)
-      purpose: Dated reports on less readable reasoning, agents hiding mistakes in compaction summaries, a self-rated R&D automation index, and agent conduct benchmarks
-      hash: 1bb59b5983ec
+      hash: b92eb780c001
     - heading: Current Open Problems in Alignment
-      purpose: Deceptive alignment, mesa-optimization, reward hacking under Goodhart's Law with training evidence that hacking generalizes, corrigibility, oversight of stronger systems, multi-agent alignment, and value learning
-      hash: ec02203b7a74
-    - heading: Interview Preparation
-      purpose: A pointer to the AI Safety Interview lesson in Module 21 and the topics it covers
-      hash: 3aef25e39937
-    - heading: Implementation Resources
-      purpose: Libraries for activation patching and probing, sparse autoencoder code, and the Constitutional AI paper for implementation details
-      hash: 5db2b6be4e9d
+      purpose: Deceptive alignment with a concealment case from training, alignment faking, sandbagging and evaluation awareness, mesa-optimization, reward hacking with verifiable rewards and evidence that hacking generalizes, corrigibility with agent conduct measurement, multi-agent alignment, and value learning
+      hash: 64dd50c17065
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: d5edbc1d9846
+      hash: 635e9d0d3020
 - id: enterprise-ai-adoption
   kind: lesson
   source_path: 18_AI_Governance/07_Enterprise_AI_Adoption.md
@@ -7679,43 +7664,43 @@
   sections:
     - heading: The Reality of AI Transformation
       purpose: Survey evidence that agent deployment runs ahead of measured return, read with sample and sponsor, and a forecast of canceled agent projects
-      hash: 60b5867a23c2
+      hash: 1cbb66ee26df
     - heading: Key Problems of Enterprise AI Adoption
-      purpose: 'Five adoption problems: AI security risks and a governance-first response, EU AI Act tiers, four levels of ROI with a comparison group and counter-metrics, data readiness, and AI literacy'
-      hash: 2c8502e37f04
+      purpose: 'Five adoption problems: AI security risks, first regulatory steps, four levels of ROI with a comparison group and counter-metrics, data readiness, and AI literacy'
+      hash: 06572287f087
     - heading: AI Adoption Strategy
-      purpose: Governance-first steps against shadow AI, a four-level governance maturity model, criteria for a first pilot, and what changes from pilot to production
-      hash: b3257684d0af
+      purpose: Governance-first steps against shadow AI, a four-level governance maturity model, criteria for a first pilot with a bounded coding-agent example, and what changes from pilot to production
+      hash: c113122fdab2
     - heading: Organizational Patterns
       purpose: A central AI team against AI engineers embedded in product teams, a recommended sequence, and how an AI product manager differs
-      hash: e0eb63185301
+      hash: 2925bcd76685
     - heading: Enterprise Agent Platforms
-      purpose: Horizontal, vertical, and embedded agent platforms, usage telemetry from one vendor, open-weight availability as a policy risk, and agent washing signals
-      hash: d95e8449d41d
+      purpose: Horizontal, vertical, and embedded agent platforms chosen by the stack in place, usage telemetry from one vendor, pay-per-resolution and how to read a resolution rate, open-weight availability as a policy risk, and agent washing signals
+      hash: ad2c63171f5b
     - heading: Reading Vendor and Market Numbers
       purpose: How to compare gross and net revenue, run rate against booked revenue, investment marks, outcome pricing, ownership changes, and unit costs
-      hash: 9492ece3bd88
+      hash: b137a732cef8
     - heading: Production Case Studies
-      purpose: The return of human agents at Klarna, a bounded coding-agent pilot, a tribunal holding a company to its chatbot's answer, and other chatbot failures
-      hash: 2aab3e46f6de
+      purpose: The return of human agents at Klarna, a tribunal holding a company to its chatbot's answer, and smaller chatbot failures that each name a missing control
+      hash: 8a7a4b014a65
     - heading: Enterprise Integration Patterns
       purpose: API gateways, RPA, read-only database access, event streams, and screen automation for connecting agents to existing systems, each wrappable as an MCP server
-      hash: 2e11edab0de0
+      hash: 1e03e7530246
     - heading: 'GDPR and Agents: The Vector DB Problem'
-      purpose: Embeddings of personal data as personal data, GDPR duties for agents and vector stores, and building to the EU AI Act across borders
-      hash: 26b18c5bc8a6
+      purpose: Embeddings of personal data as personal data, GDPR duties for agents and vector stores, and mapping each law separately across borders
+      hash: 55b64770ef4d
     - heading: 'Workforce Impact: Augmentation, New Roles, and the Productivity Reality'
       purpose: Augmentation evidence, roles created by agents, the wage premium for AI skills, and developer productivity in brief, with the table of studies in Module 18, Measuring AI Impact
-      hash: b359c4942ced
+      hash: 2d03f2e23ce7
     - heading: Why Agent Projects Fail
       purpose: Integration, scope and data quality, operating cost, and pilots that never scale as the usual causes, and five practices of projects that succeed
-      hash: db40da0fccbe
+      hash: b97952f4bd1e
     - heading: Checklist for CTOs
       purpose: Yes-or-no checks before launching an AI initiative, when choosing a pilot, and when scaling to production
-      hash: c0463b5aec12
+      hash: befb9140bc75
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 82fb869a1b76
+      hash: db09196df204
 
 - id: measuring-ai-impact
   kind: lesson

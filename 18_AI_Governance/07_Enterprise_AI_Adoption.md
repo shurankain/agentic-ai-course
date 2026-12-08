@@ -2,112 +2,33 @@
 
 ## The Reality of AI Transformation
 
-While the previous chapters of this course were technical, this chapter is strategic. It is addressed to those who make decisions about AI adoption in organizations: CTOs, VPs of Engineering, technical directors. Here we will discuss what happens in practice when an enterprise begins AI transformation, what problems arise, and how to avoid them.
+An organization that adopts AI decides what to govern before anything ships, which use case to pilot first, how to measure what the pilot returns, and when it is ready for production. This lesson covers those decisions for the people who make them, CTOs, VPs of Engineering, and technical directors, along with the problems that recur once an enterprise starts.
 
-Surveys from 2026 agree on the shape of the gap and disagree on its size, so read each one with its sample and its sponsor. In a survey of 2,400 executives and employees in the US and Europe, run by the AI vendor WRITER with Workplace Intelligence and published in April 2026, 97% of executives said their company had deployed AI agents in the past year, while 29% reported significant ROI from generative AI and 23% from agents. McKinsey's State of AI 2026 (published August 25, 2026; 1,719 respondents in 97 countries) found 40% of respondents at organizations with more than $1 billion in revenue scaling AI agents, up from 27% a year earlier, against 22% at smaller organizations, and 37% attributing at least some EBIT impact to AI, about the same share as in 2025. A Gartner analysis of 432 customer-service AI use cases, released in July 2026, found about a quarter with a positive return, a quarter with a negative one, 11% breaking even, and 42% whose owners could not say what value they produced.
+Surveys from 2026 agree on the shape of the gap between adoption and value and disagree on its size, so each is read with its sample and its sponsor. In a survey of 2,400 executives and employees in the US and Europe, run by the AI vendor WRITER with Workplace Intelligence and published in April 2026, 97% of executives said their company had deployed AI agents in the past year, while 29% reported significant ROI from generative AI and 23% from agents. In McKinsey's State of AI 2026 (1,719 respondents in 97 countries), 37% attributed at least some EBIT impact to AI, about the same share as in 2025. A Gartner analysis of 432 customer-service AI use cases, released in July 2026, found about a quarter with a positive return, a quarter with a negative one, 11% breaking even, and 42% whose owners could not say what value they produced.
 
-Gartner also predicted in June 2025 that over 40% of agentic AI projects would be canceled by the end of 2027, for escalating costs, unclear business value, or inadequate risk controls, and estimated that only about 130 of the thousands of vendors marketing agentic AI were building genuinely agentic products (Gartner press release, June 25, 2025). None of this says agentic AI does not work. It says adoption runs ahead of the organizational work that turns a deployment into measured value, and the rest of this chapter is about that work.
-
----
+Gartner also predicted in June 2025 that over 40% of agentic AI projects would be canceled by the end of 2027, for escalating costs, unclear business value, or inadequate risk controls. The evidence describes adoption running ahead of the organizational work that turns a deployment into measured value, and the rest of this lesson is about that work.
 
 ## Key Problems of Enterprise AI Adoption
 
 ### Governance & Security: The Blind Spot
 
-Technical leaders rank governance and security among their top concerns about AI, and far fewer organizations have a formal AI security strategy to match.
-
-**Why this happens:**
-
-- AI evolves faster than security practices
-- There are no established standards for AI security
-- Traditional security frameworks do not cover AI-specific risks
-- "Let's launch first, then add security"
-
-**Specific risks:**
-
-Each AI-specific risk category requires its own detection and mitigation approach. The table below catalogs the primary risk types, their mechanisms, and concrete examples to help security teams build an appropriate defense posture.
-
-| Risk | Description | Example |
-|------|-------------|---------|
-| **Prompt Injection** | Attacks through user input | A user forces an agent to ignore its instructions |
-| **Data Leakage** | Leakage of sensitive data | RAG returns documents the user has no access to |
-| **Model Extraction** | Extracting model knowledge | A competitor reconstructs proprietary knowledge |
-| **Supply Chain** | Vulnerabilities in dependencies | Compromised embedding model |
-
-**Governance-first approach:**
-
-1. Define the organization's AI risk appetite before starting adoption
-2. Create an AI governance board with representatives from security, legal, and data
-3. Develop a classification for AI use cases (low/medium/high risk)
-4. Implement mandatory review for high-risk applications
+Technical leaders rank governance and security among their top concerns about AI, and far fewer organizations have a formal AI security strategy to match. AI changes faster than security practice, standards for AI security are still forming, traditional frameworks miss AI-specific risks, and teams launch first and plan to add security later. The risks that need their own controls are prompt injection through user input, leakage of data the user should not see, such as retrieval that returns documents outside the user's permissions, extraction of proprietary knowledge from a model, and compromised dependencies such as an embedding model. Module 14, Agent Security covers the technical defenses, and the governance-first approach below is the organizational answer.
 
 ### Compliance & Regulatory: Mounting Pressure
 
-The EU AI Act has come into effect and establishes strict requirements for high-risk AI systems. The Digital Omnibus, in force since July 2026, delayed high-risk enforcement by 12 to 16 months (standalone: December 2027, products: August 2028), but the high-risk requirements themselves are unchanged; AI Regulatory Landscape covers the details, including the prohibitions the Omnibus added. HIPAA, GDPR, and SOC 2 require a specific approach to AI.
-
-**EU AI Act: key categories:**
-
-The EU AI Act classifies AI systems into four risk tiers, each carrying different compliance obligations. Understanding which tier applies to a given use case is the first step in determining the regulatory burden and architectural requirements.
-
-| Category | Description | Requirements |
-|----------|-------------|--------------|
-| **Minimal Risk** | Spam filters, games | No requirements |
-| **Limited Risk** | Chatbots | Transparency (the user must know they are communicating with AI) |
-| **High Risk** | HR, credit scoring, medical devices | Conformity assessment, documentation, human oversight |
-| **Unacceptable** | Social scoring, emotion recognition at work | Prohibited |
-
-**Practical steps:**
-
-- Conduct an AI use case inventory: what AI systems are already in use?
-- Classify each according to the EU AI Act risk level
-- For high-risk systems: begin preparing documentation now
-- Appoint a person responsible for AI compliance
+The EU AI Act sets strict requirements for high-risk systems such as those used in hiring, credit scoring, and medical devices, and the Digital Omnibus moved their deadlines to December 2027 for standalone systems and August 2028 for AI in regulated products without changing the requirements. HIPAA, GDPR, and SOC 2 each need a specific approach to AI. The practical steps come first: inventory the AI systems already in use, classify each by the Act's risk tiers, start the documentation for high-risk systems now, and appoint a person responsible for AI compliance. Module 18, Regulatory Landscape gives the classification method and the dates.
 
 ### ROI Measurement: The Hardest Challenge
 
-Measuring ROI is hard, and the Gartner customer-service analysis above, where 42% of use cases had no stated return, shows how hard:
+Measuring ROI is hard, as the 42% of customer-service use cases with no stated return shows. Value arrives over time, many benefits are qualitative, the effect of AI is hard to separate from other changes, and some use cases create new value instead of improving existing work. A workable framework sorts metrics by how hard they are to measure.
 
-**Why AI ROI is hard to measure:**
+Direct cost savings are the easiest. Time saved on specific tasks converts to money through hourly rates, automated manual work counts in full-time equivalents, and fewer errors count at the cost of each error times the reduction. Productivity gains take moderate effort: output per employee, time to market in days or weeks, and the time a new hire takes to reach full productivity. Quality improvements need indirect indicators such as customer satisfaction, support escalations, and, for development tools, the number and severity of issues found in code review. Strategic value is the hardest to quantify: competitive position, new products and services, and the retention and hiring of strong employees, usually judged qualitatively or through long-term proxies.
 
-- Value is distributed over time (investments now, returns later)
-- Many benefits are qualitative (better user experience, faster decisions)
-- Attribution problem: it is difficult to isolate the AI effect from other factors
-- Some use cases create new value rather than optimizing existing value
-
-**Framework for ROI:**
-
-To effectively measure the return on investment from AI adoption, metrics need to be structured across four levels of measurement difficulty:
-
-**Level one: direct cost savings (easiest to measure):** This accounts for the reduction of time spent on specific tasks, which is easily converted to money through the hourly rate of employees. Automation of manual labor is measured in full-time equivalent (FTE). This allows a direct calculation of saved salary expenses. The reduction in errors is multiplied by the cost of each error and the percentage of reduction.
-
-**Level two: productivity gains (measurable with moderate effort):** The focus is on increasing output per employee, which can be tracked through internal productivity metrics. Reduction in time-to-market is measured in days or weeks and directly impacts competitiveness. Faster onboarding of new employees is reflected in reduced time to full productivity.
-
-**Level three: quality improvements (requires indirect indicators):** This level uses customer satisfaction scores, the number of support escalations, and for development tools, data from code reviews on the number of issues found and their severity.
-
-**Level four: strategic value (hardest to quantify):** This includes competitive advantage in the market, the ability to create fundamentally new products and services, and the impact on retention and attraction of talented employees. These indicators are often assessed qualitatively or through long-term proxy metrics.
-
-**Practical recommendations:**
-
-- Start with use cases where ROI is easy to measure (categories 1-2)
-- Establish baseline metrics BEFORE adoption
-- Compare against teams that do not have the tool yet, and pair each metric with a counter-metric (Module 18, Measuring AI Impact)
-- Define success criteria in advance: how will we know it works?
-- Create a dashboard for tracking AI metrics
+Start with use cases whose return falls in the first two levels, record baseline metrics before adoption, compare against teams that do not have the tool yet, pair each metric with a counter-metric (Module 18, Measuring AI Impact), and agree in advance how success will be recognized.
 
 ### Data Quality: The Root of Problems
 
-Data quality is among the obstacles organizations name most often. Garbage in, garbage out holds for AI with extra force, because a model presents bad input as a fluent answer.
-
-**Typical data problems:**
-
-- Disparate sources without a unified schema
-- Inconsistent formats and naming conventions
-- Stale data (especially critical for RAG)
-- Lack of metadata and lineage
-
-**Data readiness checklist:**
-
-Before launching any AI initiative, assess data readiness across the dimensions below. Each row represents a potential blocker: a "red light" on any dimension signals that data preparation work is needed before the AI project can proceed.
+Data quality is among the obstacles organizations name most often. Garbage in, garbage out holds for AI with extra force, because a model presents bad input as a fluent answer. The usual problems are disparate sources without a unified schema, inconsistent formats and naming, stale data, which matters most for RAG, and missing metadata and lineage. Before any AI initiative, assess data readiness on each row below, and treat a red light on any row as data work that comes before the AI project.
 
 | Aspect | Question | Green Light |
 |--------|----------|-------------|
@@ -120,60 +41,19 @@ Before launching any AI initiative, assess data readiness across the dimensions 
 
 ### Talent Gap: Humans in the Loop
 
-Usage outruns understanding: many employees use AI tools every week without knowing their limitations or good practice.
-
-**Levels of AI literacy:**
-
-AI literacy is not binary; it spans a spectrum from basic awareness to expert-level system building. The shares below are illustrative, a starting assumption to replace with a survey of your own organization before you plan training.
-
-| Level | Description | Share of Employees (illustrative) |
-|-------|-------------|--------------------|
-| **Basic** | Uses ChatGPT for simple tasks | 40-50% |
-| **Intermediate** | Understands prompt engineering, limitations | 20-30% |
-| **Advanced** | Can build AI-powered workflows | 5-10% |
-| **Expert** | Develops AI systems | <5% |
-
-**Training strategy:**
-
-1. **Awareness (everyone):** What AI is, basic capabilities and limitations
-2. **Skill-up (power users):** Prompt engineering, tool-specific training
-3. **Deep dive (builders):** RAG, agents, fine-tuning, evaluation
-4. **Continuous (all levels):** Regular updates on new capabilities
-
----
+Usage outruns understanding: many employees use AI tools every week without knowing their limits or good practice. AI literacy runs from simple use of a chat assistant, through an understanding of prompting and its limits, to building AI-powered workflows and, for a few, building AI systems, and the shares at each level are worth a survey of the organization before training is planned. Training follows the same levels: what AI can and cannot do for everyone, prompting and tool-specific training for power users, RAG, agents, fine-tuning, and evaluation for builders, and regular updates on new capabilities for all.
 
 ## AI Adoption Strategy
 
 ### Governance-First Approach
 
-The traditional approach: experiments first, governance later. This leads to "shadow AI": uncontrolled use of AI tools.
+Experimenting first and governing later produces shadow AI, the uncontrolled use of AI tools. Governance-first reverses the order. Define the organization's AI risk appetite, take an inventory of the AI already in use, write a policy on which use cases are approved, set a process for approving new ones with mandatory review for high-risk applications, and monitor usage and incidents. A governance board with members from security, legal, and data owns the classification of use cases into low, medium, and high risk.
 
-**Governance-first means:**
-
-1. **Inventory:** What AI is already being used in the organization?
-2. **Policy:** Which use cases are approved, and which are not?
-3. **Process:** How does one get approval for a new AI use case?
-4. **Monitoring:** How do we track usage and incidents?
-
-**AI Governance Maturity Model:**
-
-Organizations progress through four main maturity levels in AI governance:
-
-**Level 0: Chaotic Usage (AD-HOC):** At this stage, there is no formalized AI policy. Each employee or team makes decisions individually, without coordination. Leadership has no visibility into which AI tools are being used in the company, creating serious security and compliance risks.
-
-**Level 1: Basic Awareness (AWARE):** The company creates an initial version of an AI policy with high-level general recommendations. Partial visibility into AI tool usage emerges, usually through surveys or voluntary reporting. However, no formal approval process exists yet.
-
-**Level 2: Managed Process (MANAGED):** A formal approval process for new AI use cases is implemented. A risk-level classification of AI applications has been developed. This enables different levels of control. Regular audits of AI system usage are conducted. This is the minimum level for enterprise organizations working with sensitive data.
-
-**Level 3: Optimized Governance (OPTIMIZED):** An AI governance board with representatives from all key functions has been established. Automated monitoring of AI usage with real-time alerts has been implemented. Processes are continuously improved based on collected data and incidents. Risk management is proactive: potential issues are identified before they occur.
+Organizations move through four levels of governance maturity. At the ad hoc level there is no policy, each team decides alone, and leadership cannot see which tools are in use. At the aware level an initial policy with high-level recommendations exists, and visibility comes from surveys or voluntary reports, with no formal approval process. At the managed level a formal approval process, a risk classification, and regular audits of usage are in place, the minimum for an enterprise that handles sensitive data. At the optimized level a governance board drawn from all key functions oversees automated monitoring with real-time alerts, and the processes improve from collected data and incidents, so problems are found before they occur.
 
 ### Pilot Project: How to Choose
 
-Choosing the first AI project is critically important. Success creates momentum; failure sets the organization back by months.
-
-**Criteria for a good pilot:**
-
-Not every AI use case makes a good first project. The criteria below help filter candidates by evaluating both the probability of success and the organizational conditions needed to sustain momentum after the pilot completes.
+The first project sets momentum, and a failure sets an organization back by months. The criteria below filter candidates by the chance of success and by the conditions that keep momentum after the pilot ends.
 
 | Criterion | Meaning | Why It Matters |
 |-----------|---------|----------------|
@@ -183,26 +63,11 @@ Not every AI use case makes a good first project. The criteria below help filter
 | **Champion exists** | There is an interested stakeholder | Will promote and defend it |
 | **Low risk** | Errors are not critical | Can learn without catastrophes |
 
-**Good first projects:**
-
-- Internal knowledge search (RAG over documentation)
-- Code review assistance
-- Customer support FAQ automation
-- Meeting summarization
-
-**Bad first projects:**
-
-- Customer-facing agentic systems
-- High-stakes decision making
-- Compliance-sensitive areas
+Internal knowledge search over documentation, code review assistance, FAQ automation for customer support, and meeting summarization meet these criteria. Customer-facing agentic systems, high-stakes decisions, and compliance-sensitive areas make poor first projects. A conservative enterprise pilots a coding agent the same way: Goldman Sachs announced in July 2025 a pilot of Cognition's Devin that would start with hundreds of instances alongside its 12,000 developers, each supervised by people, and the expected gain was stated before any measurement.
 
 ### Scaling: From Pilot to Production
 
-A successful pilot is only the beginning. Scaling requires a different approach.
-
-**What changes when scaling:**
-
-The transition from pilot to production is where most AI projects fail. Nearly every dimension of the system must be upgraded, and the table below highlights the specific gaps that teams commonly underestimate.
+The transition from pilot to production is where most AI projects fail, since nearly every dimension of the system has to be upgraded.
 
 | Aspect | Pilot | Production |
 |--------|-------|------------|
@@ -213,111 +78,39 @@ The transition from pilot to production is where most AI projects fail. Nearly e
 | **Monitoring** | Manual | Automated |
 | **Support** | Build team | Dedicated ops |
 
-**Common mistakes:**
-
-- "The pilot worked, just add more servers", does not work
-- Underestimating ops complexity for LLM systems
-- Lack of fallback for AI failures
-- Ignoring edge cases (which simply did not occur during the pilot)
-
----
+The common mistakes are adding servers to a pilot and calling it production, underestimating the operational complexity of LLM systems, shipping without a fallback for AI failures, and ignoring the edge cases that simply did not occur during the pilot.
 
 ## Organizational Patterns
 
-### Center of Excellence vs Distributed
+Two approaches organize AI capability. A Center of Excellence (CoE) is a dedicated team of AI experts that serves requests from every other team, and every AI project goes through it. It concentrates scarce expertise, uses expensive specialists efficiently, and keeps approaches, standards, libraries, and tools consistent. It also becomes a bottleneck as requests grow faster than experts can be hired, and it sits far from the business context of the products it serves.
 
-Two main approaches to organizing AI capabilities:
+The distributed approach embeds AI engineers in product teams, one per team or one shared by two or three, with a community of practice that meets regularly for coordination and knowledge sharing. The specialists understand their product, and teams move at their own speed. Effort is duplicated, as teams solve similar problems independently, and practices drift, as each team picks its own stack and its own approach to evaluation and monitoring.
 
-**Centralized approach, Center of Excellence (CoE):**
-
-In this approach, a dedicated team of AI experts is created to serve requests from all other teams in the organization. All AI projects go through this central team.
-
-Advantages of centralization: rare expertise is concentrated in one place. This enables more efficient use of expensive specialists. Consistency in approaches, standards, and tools is ensured. All projects are built using the same methodology, shared libraries, and patterns.
-
-Disadvantages of centralization: the central team quickly becomes a bottleneck: the number of requests grows faster than experts can be hired. The CoE team is far removed from the business context of specific products, leading to a lack of understanding of specifics and priorities.
-
-**Distributed approach: Embedded AI Engineers:**
-
-AI specialists are integrated directly into product teams. Each team has its own AI engineer or shares one with 1-2 other teams. A Community of Practice is created for coordination and knowledge sharing, meeting regularly.
-
-Advantages of distribution: AI specialists are immersed in the business context and understand product specifics. There is no bottleneck: teams can move independently at the speed they need.
-
-Disadvantages of distribution: duplication of effort occurs: different teams solve similar problems independently. Inconsistent practices emerge: each team may choose its own technology stack, its own approaches to evaluation and monitoring.
-
-**Recommendation:** Start with a CoE to build the foundation (standards, tools, training), then transition to a distributed model with a community of practice for coordination. This allows you to get the best of both approaches: unified standards with decentralized execution.
-
-### AI Product Manager: A New Role
-
-AI projects require specific product management. A traditional PM may not understand the specifics of AI.
-
-**AI PM differences:**
-
-- Works with probabilistic outputs (not deterministic features)
-- Understands evaluation metrics (precision/recall, not just NPS)
-- Knows about data requirements and pipeline complexity
-- Manages expectations (AI is not magic)
-
----
+The usual sequence is to start with a CoE that builds the foundation, meaning standards, tools, and training, then move to embedded engineers with a community of practice, which keeps the standards while execution spreads out. AI projects also need product managers who work with probabilistic outputs instead of deterministic features, understand evaluation metrics such as precision and recall as well as NPS, know the data requirements and pipeline complexity, and manage the expectations of stakeholders.
 
 ## Enterprise Agent Platforms
 
-Enterprise agent platforms fall into three tiers, and for most enterprises the choice follows the stack they already run more than technical merit.
-
-**Model choice can sit with the user.** In June 2026 Apple announced Extensions in iOS 27, which let users choose Claude, Gemini, or ChatGPT as the model behind Apple Intelligence features, so the model an employee or a customer uses can become a personal preference instead of an IT policy. An application that hard-codes a single provider cannot follow that choice, so keep the model behind an interface the application can swap.
+Enterprise agent platforms fall into three tiers, and for most enterprises the choice follows the stack they already run more than technical merit. Horizontal platforms put agents inside a suite the company already uses. Salesforce Agentforce runs inside the CRM, where Agent Script executes deterministic steps such as policy checks, discount calculations, and ticket routing as ordinary business logic and leaves to the model only the parts that need language understanding. Microsoft Copilot Studio builds low-code agents across Microsoft's products, and Amazon Bedrock AgentCore offers runtime, memory, a tool gateway, identity, sandboxed code execution, observability, evaluation, and policy as separate services for agents built with any framework or model. Vertical platforms such as Sierra for customer experience and Harvey for legal work sell domain expertise and compliance. Embedded platforms such as ServiceNow Now Assist and SAP Joule build on the workflow data their vendor already holds, an advantage a newcomer cannot copy quickly.
 
 ### What enterprise usage actually looks like
 
-OpenAI published usage telemetry from its enterprise customers on August 12, 2026, and it is the closest thing to hard adoption data this chapter has. Three findings.
+OpenAI published usage telemetry from its enterprise customers on August 12, 2026. The top 10% of companies by activity generated 8.3 times more output tokens per active user than a typical organization, on the same licenses and models, Codex accounted for 64% of combined Codex and ChatGPT enterprise output in June, and plugins were used weekly by 21% of employees at the most active firms against 9% at typical ones. It is one vendor's telemetry, it shows correlation, and heavy token use measures activity without showing value delivered.
 
-The top 10% of companies by activity, which the report calls frontier firms, generate **8.3 times more output tokens per active user** than a typical organization. Same licenses, same models, an order of magnitude difference in what gets produced. **Codex accounted for 64%** of combined Codex and ChatGPT enterprise output in June, so agentic coding is where the volume concentrated rather than chat. And plugins are used weekly by **21% of employees at frontier firms against 9%** at typical ones.
+What it supports is the boundary this lesson keeps returning to. Issuing a chat license produces the typical number. The higher one takes describing the process, connecting the system of record, and configuring permissions, review, and a metric for a completed outcome, which is the distance between buying a tool and changing how work happens.
 
-State the limitation before using any of it. This is one vendor's telemetry, it shows correlation between usage depth, company context, and tooling, and it does not demonstrate productivity gains. Heavy token use is a measure of activity, not of value delivered.
+### Pricing by Resolution
 
-What it does support is the boundary this chapter keeps returning to. Issuing a chat license is easy and produces the typical-organization number. Getting the frontier-firm number requires describing the process, connecting the system of record, and configuring permissions, review, and a metric for a completed outcome. The 8.3x gap is the distance between buying a tool and changing how work happens, and the ROI section above is where that distance gets paid for.
+Outcome pricing moves the definition of success into the contract. Sierra sells customer-experience agents with pay-per-resolution pricing, which ties the vendor's revenue to outcomes and makes "resolved" a contract term, and vendors define it differently: Intercom, for example, counts an "assumed resolution" when a customer leaves after its AI agent's answer without asking for more help (Intercom help center, "Fin AI Agent outcomes"). OpenAI launched its Presence agents in July 2026 with its own support line as the reference customer and said they resolved 75% of inbound issues without a human. A lab that runs its own support on the product absorbs the failure rate itself, which makes the claim stronger than a case study, and also narrow, since inbound support is the most measurable, repetitive, and escalation-tolerant workflow an enterprise has. A 75% rate under OpenAI's definition of resolved does not forecast the rate on a workflow with no escalation path. Agree on the definition, and on what happens when the customer comes back about the same issue, before comparing prices.
 
 ### Open-weight availability as a procurement risk
 
-Whether open-weight models stay available to you is a policy question, and it turned adversarial during 2026.
+Whether open-weight models stay available is a policy question, and it turned adversarial during 2026. In July, Nvidia, Microsoft, Meta, Mistral, and Hugging Face signed an open letter opposing premature restrictions on open-weight models, and OpenAI, Anthropic, Google DeepMind, and SpaceX did not sign, a split that maps onto business model: the labs selling API access to closed weights on one side, those selling hardware, platforms, or distribution on the other. In parallel the US administration accused Moonshot of distilling Anthropic's Fable model to train Kimi K3, Treasury threatened sanctions against Chinese AI firms, and a ban on Chinese open-weight models was reportedly under consideration.
 
-In July, Nvidia, Microsoft, Meta, Mistral, and Hugging Face signed an open letter opposing premature restrictions on open-weight models, arguing that distillation is a long-standing legitimate technique and that open models let defenders keep pace with attackers. **OpenAI, Anthropic, Google DeepMind, and SpaceX did not sign.** The split maps onto business model rather than onto any safety argument: the labs selling API access to closed weights are on one side, the ones selling hardware, platforms, or distribution are on the other.
+An open-weight model chosen for cost, data residency, or independence from a single vendor therefore carries a regulatory availability risk that a hosted API does not, and it points the opposite way from the usual assumption. Self-hosting protects against a vendor withdrawing a model, as happened with the export control on Fable 5 in June 2026, and it gives no protection against a government restricting the weights a team planned to download.
 
-In parallel the US administration accused Moonshot of distilling Anthropic's Fable model to train Kimi K3, Treasury threatened sanctions against Chinese AI firms in July, and a ban on Chinese open-weight models was reportedly under consideration.
+### Agent Washing
 
-For an enterprise architecture decision this matters concretely. An open-weight model chosen for cost, data residency, or independence from a single vendor carries a regulatory availability risk that a hosted API does not, and the risk points the opposite way from the usual assumption. Self-hosting protects you from a vendor withdrawing a model, and it does not protect you from a government restricting the weights you were planning to download. The Fable 5 export ban in June proved the first hazard is real; this fight is about whether the second becomes real too.
-
-### Tier 1: Horizontal Platforms
-
-**Salesforce Agentforce**: agents inside the CRM. Agent Script enables hybrid reasoning: deterministic steps for policy checks, discount calculations, and ticket routing run as classic business logic, while the LLM handles only the parts that need natural language understanding. Salesforce reports usage in agentic "work units", each a completed business operation, a unit a CFO can read more easily than a token count.
-
-**Microsoft Copilot Studio**: low-code agent building for business users, with agents built into Microsoft's products (Outlook, Teams, SharePoint, Dynamics 365, GitHub). Its advantage is distribution through the Microsoft 365 installed base. The cost has two parts: Copilot Studio bills agent use by consumption, while Microsoft 365 Copilot, the assistant inside the apps, is licensed per user, so price both for the whole rollout before comparing them with other usage-priced options.
-
-**Amazon Bedrock AgentCore**: infrastructure for running agents built with any framework or model, offered as separate services: runtime, memory, a tool gateway, identity, sandboxed code execution, a cloud browser, observability, evaluation, and policy.
-
-### Tier 2: Vertical Platforms
-
-**Sierra**: customer-experience agents, sold with pay-per-resolution pricing that ties the vendor's revenue to outcomes. That makes the definition of "resolved" a contract term, and vendors define it differently: Intercom, for example, counts an "assumed resolution" when a customer leaves after its AI agent's answer without asking for more help (Intercom help center, "Fin AI Agent outcomes"). Agree on the definition, and on what happens when the customer comes back about the same issue, before comparing prices.
-
-**Harvey**: legal AI used by large law firms and professional-services networks for contract analysis, due diligence, and legal research. It represents the vertical specialization pattern: domain expertise plus compliance gives pricing power.
-
-### Tier 3: Enterprise-Embedded
-
-**ServiceNow Now Assist**: ITSM agents built on the IT workflow data ServiceNow already holds, an advantage a startup cannot copy quickly.
-
-**SAP Joule**: embedded in SAP for ERP, supply chain, and HR processes.
-
-### The model labs entered this market directly (July 2026)
-
-Through 2025 the frontier labs sold API access and left the enterprise product layer to Salesforce, Microsoft, and ServiceNow. In July 2026 OpenAI moved into it. **OpenAI Presence** (July 22) deploys voice and chat agents across customer and internal workflows with policies, guardrails, and human escalation built in, and OpenAI led with its own support line, where it said Presence resolves **75% of inbound issues without a human**. **ChatGPT Work** (July 9) is an agentic product powered by Codex.
-
-A lab shipping its own support line as the reference customer is a specific kind of claim, and it is stronger than a case study: the vendor is the one absorbing the failure rate. It is also narrow. Inbound support is the most measurable, most repetitive, most escalation-tolerant workflow an enterprise has, which is why it is where every agent platform starts. A 75% resolution rate there, under OpenAI's own definition of resolved, does not forecast the rate on a workflow with no escalation path and no clear definition of resolved.
-
-### Emerging Enterprise Patterns
-
-**Payment networks are building trust layers for agents.** At its Payments Forum on June 10, 2026, Visa added a directory of agents and merchants it has verified as legitimate participants in agentic commerce, a score that tells merchants whether AI agents can navigate and complete tasks on their sites, and a collaboration with OpenAI to let agents initiate payments within user-defined permissions. As agents start to initiate transactions, identity and permission checks move into the payment network itself.
-
-**Business-owned behavior specifications.** Decagon's Agent Operating Procedures are natural-language rules for agent behavior that business teams edit without developers. The pattern separates the specification of behavior, owned by the business, from the implementation, owned by engineering.
-
-**Agent washing.** Gartner estimated in June 2025 that only about 130 of the thousands of vendors marketing agentic AI were building genuinely agentic products, and law firms such as Debevoise & Plimpton have analyzed the disclosure risk of overstated agentic capability, which turns a marketing habit into a legal exposure. Five red flags: claims of full autonomy, no real tool use, weak error handling, no memory between tasks, and vague marketing without concrete capability demonstrations.
+Gartner estimated in June 2025 that only about 130 of the thousands of vendors marketing agentic AI were building genuinely agentic products, and law firms have analyzed the disclosure risk of overstated agentic capability, which turns a marketing habit into a legal exposure. Five signs mark agent washing: claims of full autonomy, no real tool use, weak error handling, no memory between tasks, and marketing without concrete demonstrations of capability.
 
 ## Reading Vendor and Market Numbers
 
@@ -327,125 +120,77 @@ AI market figures age within weeks. The durable skill is reading them correctly.
 
 **Run rate is not revenue.** A run rate takes the latest month and multiplies by twelve, and for a fast-growing company it overstates what the company books in the same year by a wide margin. Use run rate for momentum and booked revenue for anything involving a multiple, a forecast, or a supplier-risk assessment.
 
-**Separate operating results from investment marks.** A cloud provider's reported earnings can swing on the valuation of an AI partner it also sells compute to. Amazon's net income for the second quarter of 2026 included a one-time pre-tax gain of $53.4B, tied largely to the rising value of its Anthropic stake. When you read hyperscaler results as evidence of AI demand, separate the revenue from the mark.
+**Separate operating results from investment marks.** A cloud provider's reported earnings can swing on the valuation of an AI partner it also sells compute to. Amazon's net income for the second quarter of 2026 included a one-time pre-tax gain of $53.4B, tied largely to the rising value of its Anthropic stake. When hyperscaler results are read as evidence of AI demand, the revenue and the mark are read apart.
 
-**Pricing moves from seats to outcomes.** When one AI-equipped user does the work of several, per-seat licenses stop tracking value, and vendors move to usage- and outcome-based pricing, usually a subscription base plus a usage component. GitHub's move of Copilot to usage-based billing on June 1, 2026 is one example. Budget AI tools on usage, and read outcome-priced contracts for their definition of the outcome.
+**Pricing moves from seats to outcomes.** When one AI-equipped user does the work of several, per-seat licenses stop tracking value, and vendors move to usage- and outcome-based pricing, usually a subscription base plus a usage component, as GitHub did with Copilot's usage-based billing on June 1, 2026. Budget AI tools on usage, and read outcome-priced contracts for their definition of the outcome.
 
 **Platform ownership changes the exit cost.** When SpaceX closed its acquisition of Cursor on August 14, 2026, one company came to control the IDE, the agent runtime, the model routing, the telemetry, and the compute underneath, and OpenAI announced it would end Cursor's access to its models under a change-of-ownership clause. An acquirer's neutrality pledge is a promise, so a team that depends on an acquired tool should know where else its data, its routing, and its weights would live. Module 03, Code Generation Agents lists the contract questions to put to a vertically integrated vendor.
 
-**Unit costs and energy.** The price of a fixed capability falls fast while the price of a given GPU can rise; Module 17, Inference Cost Optimization has the measurements. Energy availability limits where AI capacity can be built; Module 15, GPU Architecture covers power per rack and performance per watt.
-
----
+**Unit costs and energy.** The price of a fixed capability falls fast while the price of a given GPU can rise, and Module 17, Inference Cost Optimization has the measurements. Energy availability limits where AI capacity can be built, and Module 15, GPU Architecture covers power per rack and performance per watt.
 
 ## Production Case Studies
 
-Real-world outcomes that validate or challenge the patterns taught in this course.
+Two cases from production carry rules that outlast them, and a few smaller failures each name a missing control.
 
 ### Klarna: The Hybrid Pivot
 
-Klarna's AI agent deployment is one of the most instructive case studies in enterprise AI, both for its success and its course correction.
-
-**The success:** Klarna reported in February 2024 that its AI assistant, built with OpenAI, had handled 2.3 million conversations in its first month, two-thirds of its customer-service chats and the work of about 700 full-time agents, with resolution time down from 11 minutes to under 2 and repeat inquiries down 25%, across 23 markets and more than 35 languages, and it estimated a $40 million profit improvement for 2024. In its third-quarter 2025 results it put the assistant's work at 853 full-time agents and its savings at $60 million. These are the company's own figures.
-
-**The pivot:** In May 2025 Klarna's chief executive told Bloomberg that the company had over-indexed on cost, that quality had suffered, and that it was hiring human agents again, while the assistant kept handling about two-thirds of inquiries. The "replaced 700 agents" narrative described the volume the assistant handled; customers still needed a guaranteed route to a person.
-
-**The lesson for architects:** Full automation is not always the optimal end state. The hybrid pattern (AI for volume, humans for edge cases and emotional interactions) is the real production standard. Design for graceful handoff from the start, not as an afterthought.
-
-### Goldman Sachs + Devin
-
-In July 2025 Goldman Sachs announced a pilot of Cognition's Devin that would start with hundreds of instances working alongside the firm's 12,000 developers, each supervised by people. Its technology chief expected gains of up to three or four times those of earlier AI tools, an expectation stated before any measurement (CNBC interview, July 11, 2025). The case shows how a conservative enterprise adopts a coding agent: a bounded pilot, human review of every change, and a productivity claim that waits for its measurement.
+Klarna reported in February 2024 that its AI assistant, built with OpenAI, had handled 2.3 million conversations in its first month, two-thirds of its customer-service chats and the work of about 700 full-time agents, with resolution time down from 11 minutes to under 2, and it estimated a $40 million profit improvement for 2024. These are the company's own figures. In May 2025 its chief executive told Bloomberg that the company had over-indexed on cost, that quality had suffered, and that it was hiring human agents again, while the assistant kept handling about two-thirds of inquiries. The volume the assistant handled was real, and customers still needed a guaranteed route to a person. The hybrid pattern, AI for volume and people for edge cases and emotional interactions, is the production standard, and the handoff is designed from the start.
 
 ### Air Canada: Liability for What a Chatbot Tells Customers
 
-Air Canada's chatbot hallucinated an entirely fictitious bereavement fare policy: detailed, plausible, and completely wrong. A customer relied on this information and was denied the refund the chatbot had "promised." British Columbia's Civil Resolution Tribunal held the airline liable for negligent misrepresentation (Moffatt v. Air Canada, 2024 BCCRT 149). It rejected the argument that the chatbot was responsible for its own words: the chatbot is part of the airline's website, and the company is responsible for all the information on it. The award was small (CAD $650.88 plus interest), and a small-claims tribunal's decision binds no other court, but it shows that a company can owe customers compensation for what its agent tells them.
-
-**The lesson:** Guardrails are not optional. See Module 14, Moderation and Compliance for compliance architecture.
+Air Canada's chatbot invented a bereavement fare policy that was detailed, plausible, and wrong. A customer relied on it and was refused the refund it had described. British Columbia's Civil Resolution Tribunal held the airline liable for negligent misrepresentation (Moffatt v. Air Canada, 2024 BCCRT 149) and rejected the argument that the chatbot was responsible for its own words, since the chatbot is part of the airline's website and the company is responsible for everything on it. The award was small (CAD $650.88 plus interest), and a small-claims tribunal's decision binds no other court, but it shows that a company can owe customers compensation for what its agent tells them. Module 14, Moderation and Compliance covers the compliance architecture that prevents it.
 
 ### Additional Failure Cases
 
-**DPD (January 2024):** A customer manipulated the chatbot into swearing, criticizing DPD, writing poems about how terrible DPD is, and recommending competitors. The incident went viral (BBC, Guardian, Daily Mail). Root cause: no output filtering, no adversarial prompt detection, no sentiment checking.
-
-**Chevrolet Dealer (December 2023):** A ChatGPT-based dealer chatbot agreed to sell a 2024 Tahoe for $1, "That's a deal, and that's a legally binding offer - no takesies backsies." Other users got it to write Python code instead of selling cars.
-
-**Microsoft Copilot Oversharing (2024-2025):** Copilot exposed confidential documents that users technically had access to but should never have seen: executive salaries, HR disciplinary records, M&A drafts. "Security through obscurity" collapsed the moment AI got search capability. Some organizations paused Copilot rollout pending permissions audits.
-
-### Shopify: AI as Baseline Expectation
-
-Shopify CEO Tobi Lütke published an internal memo (April 2025) that became a reference point for the industry: "Reflexive AI usage is now a baseline expectation at Shopify." Before requesting headcount, teams must prove AI cannot do the work. AI competency is factored into performance reviews and hiring decisions. All employees are provided Copilot, Cursor, and Claude Code. Duolingo went further, replacing some content contractors with AI entirely.
-
----
+DPD's chatbot was manipulated in January 2024 into swearing, criticizing the company, and recommending competitors, for want of output filtering and adversarial-input detection. A car dealer's chatbot agreed in December 2023 to sell a vehicle for $1 and called it a legally binding offer, because nothing limited what it could commit to. Microsoft Copilot surfaced confidential documents that users could technically open but should never have seen, such as executive salaries and disciplinary records, once search made poorly permissioned files easy to find, and some organizations paused their rollouts for permission audits. Security through obscurity ends when an assistant can search.
 
 ## Enterprise Integration Patterns
 
-Integration with existing systems is where many agent projects stall. The obstacle is rarely AI capability; it is the connection to legacy infrastructure.
+Integration with existing systems is where many agent projects stall, and the obstacle is rarely the capability of the AI. Five patterns cover the usual cases, roughly from most to least standard.
 
-Five patterns address different integration scenarios, roughly ordered from most to least standard:
+**1. API gateway layer.** The cleanest integration: a gateway such as MuleSoft, Apache Camel, or Kong exposes internal APIs, and the agent calls standardized REST or GraphQL endpoints. It works when the target systems already have APIs.
 
-**1. API Gateway Layer**: the cleanest integration. Tools like MuleSoft, Apache Camel, or Kong expose internal APIs through a unified gateway. The agent calls standardized REST/GraphQL endpoints. This works when APIs already exist for the target systems.
+**2. RPA and agent hybrid.** For systems without APIs, such as mainframes, green-screen terminals, and legacy desktop applications, an RPA tool handles the UI automation while the agent handles reasoning and orchestration, so the RPA layer clicks buttons, fills forms, and reads screens on the agent's behalf.
 
-**2. RPA + Agent Hybrid**: for systems without APIs: mainframes, green-screen terminals, legacy desktop applications. UiPath or similar RPA tools handle the UI automation, while the AI agent handles reasoning and orchestration. The RPA layer is a "hands" for the agent, clicking buttons, filling forms, reading screens.
+**3. Database direct access.** Text-to-SQL agents query databases through read-only views. Over unmodeled tables a query can run and return a plausible wrong number, so governed metric definitions behind a semantic layer, with text-to-SQL as a checked fallback, are the safer interface for figures a business acts on (Module 06, Structured Data and Semantic Layers). Use read-only credentials under a role that does not own the tables, restrict access to approved views, scope rows with row-level security, and never give an agent write access to a production database without human approval.
 
-**3. Database Direct Access**: Text-to-SQL agents query databases through read-only views. Over unmodeled tables a query can run and return a plausible wrong number, so governed metric definitions behind a semantic layer, with text-to-SQL as a checked fallback, are the safer interface for figures a business acts on (Module 06, Structured Data and Semantic Layers). Use read-only database credentials under a role that does not own the tables, restrict access to pre-approved views, and scope rows with row-level security. Never give an agent write access to a production database without HITL approval.
+**4. Event-driven integration.** Agents subscribe to event streams such as Kafka, RabbitMQ, or SQS and react to business events, which suits real-time workflows such as order processing, alert handling, and escalation routing.
 
-**4. Event-Driven Integration**: agents subscribe to event streams (Kafka, RabbitMQ, SQS) and react to business events. Suitable for real-time workflows: order processing, alert handling, escalation routing. The agent is triggered by events rather than user requests.
+**5. Screen automation with vision.** The last resort: computer use agents work through screenshots and mouse and keyboard actions, for legacy systems with no API, no database access, and no event stream (Module 03, Computer Use Agents).
 
-**5. Screen Scraping with Vision**: the last resort. Computer use agents (Anthropic's computer use, OpenAI's ChatGPT agent) interact with applications through screenshots and mouse/keyboard actions. Useful for the most hopeless legacy systems with no API, no database access, and no event stream. See Module 03, Computer Use Agents.
-
-**MCP-First Architecture:** Each integration pattern above can be wrapped as an MCP server, creating a unified agent-facing interface. The agent does not need to know whether it is calling a REST API, an RPA robot, or a database query: it sees MCP tools with standardized descriptions. Many common enterprise systems already have MCP servers available.
-
----
+Each pattern can be wrapped as an MCP server, so the agent sees standardized tool descriptions whether it is calling a REST API, an RPA robot, or a database query, and many common enterprise systems already have MCP servers.
 
 ## GDPR and Agents: The Vector DB Problem
 
-A frequently overlooked compliance issue: **vector DB embeddings containing personal data are personal data under GDPR.** The embedding is a mathematical transformation of the original text, but it is derived from personal data and can potentially be used to reconstruct or identify people. This means:
+A frequently overlooked compliance issue is that **vector DB embeddings containing personal data are personal data under GDPR.** An embedding is a mathematical transformation of the original text, derived from personal data, and it can potentially be used to reconstruct or identify people. Three consequences follow. Every LLM call with personal data is processing that needs a legal basis. Article 22 requires human oversight for significant automated decisions, so an agent that approves loans, screens CVs, or makes medical recommendations triggers it. And the right to erasure applies, so a deletion request removes the person's data from vector stores as well as relational databases.
 
-- Every LLM call with personal data constitutes "processing" requiring a legal basis under GDPR
-- Article 22 mandates human oversight for "significant automated decisions", an agent approving loans, screening CVs, or making medical recommendations triggers this requirement
-- The right to erasure applies: if a user requests deletion, their data must be removed from vector stores, not just relational databases
+In practice that means a PII detection and redaction pipeline, such as Microsoft Presidio, before LLM calls, consent management that tracks which data each agent processed, retention policies that cover vector stores, an audit trail that logs what the agent did with the personal data masked, and a human in the loop for decisions with material impact on people.
 
-**Practical requirements:**
-- PII detection/redaction pipeline (Microsoft Presidio or equivalent) before LLM calls
-- Consent management tracking which data was processed by which agent
-- Data retention policies covering vector stores (embeddings expire too)
-- Audit trail with masked PII: log what the agent did, not the personal data it processed
-- Human-in-the-loop for decisions with material impact on people
-
-**Cross-border strategy:** build to the strictest applicable rule for each duty, and map every law separately, since no single law covers the others. The EU AI Act imposes none of HIPAA's duties, such as business associate agreements for protected health information, and none of the CCPA's consumer rights, and it leaves the GDPR to apply on its own terms (Article 2(7)). A system that meets the AI Act still needs its privacy and sector obligations checked one by one. See Module 18, Regulatory Landscape and Module 14, Moderation and Compliance for regulatory details.
-
----
+Across borders, build to the strictest applicable rule for each duty and map every law separately, since no single law covers the others. The EU AI Act imposes none of HIPAA's duties, such as business associate agreements for protected health information, and none of the CCPA's consumer rights, and it leaves the GDPR to apply on its own terms (Article 2(7)). Module 18, Regulatory Landscape and Module 14, Moderation and Compliance cover the regulations.
 
 ## Workforce Impact: Augmentation, New Roles, and the Productivity Reality
 
-Module 03, Code Generation Agents covers how developers work with coding agents. This section covers the wider workforce impact and closes with the evidence on what AI tools did to developer productivity.
+Module 03, Code Generation Agents covers how developers work with coding agents. This section covers the wider effect on the workforce and closes with the evidence on developer productivity.
 
-**Augmentation over replacement, but with caveats.** Field studies so far mostly show AI augmenting workers rather than replacing them, and who gains depends on who can direct the AI, verify its output, and correct its mistakes, which favors people with domain knowledge. In a July 2025 Gartner survey of more than 700 CIOs, respondents expected that by 2030 no IT work would be done by humans without AI, 75% would be done by humans augmented by AI, and 25% by AI alone (Gartner press release, October 20, 2025). The augmentation narrative describes the near-term equilibrium, and the long-term trajectory is open: AI that replaces the software tools workers use has the same economic effect on per-seat pricing as replacing the workers.
+Field studies so far mostly show AI augmenting workers rather than replacing them, and who gains depends on who can direct the AI, verify its output, and correct its mistakes, which favors people with domain knowledge. Augmentation describes the near term, and the long-term direction is open, since AI that replaces the software tools workers use has the same economic effect on per-seat pricing as replacing the workers.
 
-**New roles are emerging faster than old ones are disappearing.** Agent product managers (defining agent behavior, guardrails, and escalation policies), AI evaluation writers (creating test suites and golden datasets for agent quality), HITL validators (reviewing agent decisions in high-stakes domains), AI SRE (monitoring agent fleets, debugging non-deterministic systems), and prompt/context engineers (designing system prompts and context pipelines) did not exist three years ago. Workers with advanced AI skills earn **62% more** than peers in equivalent roles without those skills (PwC 2026 Global AI Jobs Barometer, June 15, up from 56% the prior year).
-
-**The warning signal.** When employers prefer hiring people who already have AI skills to retraining their own staff, "AI augments workers" turns into a hiring filter. For organizations, the window for upskilling narrows: a talent gap left open gets harder and more expensive to close the longer it waits.
+New roles appeared: agent product managers who define behavior, guardrails, and escalation policies, writers of evaluation suites and golden datasets, validators who review agent decisions in high-stakes domains, reliability engineers for agent fleets, and engineers of prompts and context. The market pays for the skills, and PwC's 2026 Global AI Jobs Barometer reported that workers with advanced AI skills earned 62% more than peers in equivalent roles without them, up from 56% a year earlier. When employers prefer hiring people who already have the skills to retraining their own staff, augmentation turns into a hiring filter, and a talent gap left open gets harder and more expensive to close the longer it waits.
 
 **Developer productivity: what the studies measured.** Published estimates of what AI does to developer productivity ran from a 19% slowdown for experienced developers in their own mature codebases to about 26% more completed pull requests in field experiments, and most of the spread came from what each study measured, on whom, with which tools, and with what design. Gains were largest for less experienced workers and for tasks inside the model's competence, self-reports ran ahead of measurements, and output volume rose in some studies while quality and stability fell. Module 18, Measuring AI Impact holds the table of studies, the designs that can show cause, and the rule for reporting an effect with its population, task type, tool generation, design, and a quality or stability counter-metric.
 
 ## Why Agent Projects Fail
 
-Agent projects fail for organizational and engineering reasons more often than for lack of model capability, and the causes repeat across reports. Gartner's prediction above names three: escalating costs, unclear business value, and inadequate risk controls. Understanding failure patterns is as important as understanding success patterns.
+Agent projects fail for organizational and engineering reasons more often than for lack of model capability, and the causes repeat across reports. Gartner's prediction above names three: escalating costs, unclear business value, and inadequate risk controls.
 
-**Integration with existing systems.** The AI works in isolation; connecting it to enterprise systems (CRM, ERP, legacy databases, identity providers) is where projects die. Composio, an integration vendor, names three failure modes: RAG that retrieves irrelevant context, integrations that break on schema changes, and agents that waste tokens polling for state instead of receiving events.
+**Integration with existing systems.** The AI works in isolation, and connecting it to CRM, ERP, legacy databases, and identity providers is where projects die. Composio, an integration vendor, names three failure modes: RAG that retrieves irrelevant context, integrations that break on schema changes, and agents that waste tokens polling for state instead of receiving events.
 
-**Scope creep and data quality.** The pilot works on clean demo data; production data is messy, inconsistent, and incomplete. Getting a working demo to cover most production cases takes a fraction of the effort, and the long tail of edge cases consumes the rest.
+**Scope creep and data quality.** The pilot works on clean demo data, and production data is messy, inconsistent, and incomplete. Getting a working demo to cover most production cases takes a fraction of the effort, and the long tail of edge cases consumes the rest.
 
-**Underestimated operating cost.** Development is a minority of three-year cost, and operations (inference, monitoring, maintenance, incident response) consume most of it. See Module 03, Resource Optimization for the full cost framework.
+**Underestimated operating cost.** Development is a minority of three-year cost, and operations, meaning inference, monitoring, maintenance, and incident response, consume most of it (Module 03, Resource Optimization).
 
-**Pilots that never scale.** The gap between "it works in a demo" and "it works reliably at scale with real users" is consistently underestimated.
+**Pilots that never scale.** The gap between working in a demo and working reliably at scale with real users is consistently underestimated.
 
-**What separates the projects that succeed:**
-- Evaluation from day one, not added after launch (see Module 11, Metrics and Benchmarks)
-- Guardrails built into the architecture, not bolted on (see Module 14, Agent Security)
-- Observability that tracks agent decisions, not just latency (see Module 12, AgentOps)
-- Human-in-the-loop for edge cases, with graceful handoff from the start
-- Scope discipline: solve one workflow well before expanding
-
----
+The projects that succeed evaluate from the first day instead of after launch (Module 11, Metrics and Benchmarks), build guardrails into the architecture (Module 14, Agent Security), trace agent decisions as well as latency (Module 12, AgentOps), design the handoff to people for edge cases from the start, and solve one workflow well before expanding.
 
 ## Checklist for CTOs
 
@@ -475,38 +220,15 @@ Agent projects fail for organizational and engineering reasons more often than f
 - [ ] Support processes defined?
 - [ ] Continuous evaluation configured?
 
----
-
 ## Key Takeaways
 
-1. **Adoption runs far ahead of measured value.** In a vendor-run 2026 survey nearly all executives reported deploying agents while 29% saw significant ROI from generative AI, and 37% of McKinsey's 2026 respondents attributed any EBIT impact to AI. Read every such figure with its sample and its sponsor.
-
-2. **Usage depth differs 8.3x between frontier and typical firms.** OpenAI's August 2026 telemetry shows its most active enterprise customers producing 8.3 times more output tokens per active user than typical ones, on the same licenses. Issuing a license gets the typical number; describing the process, connecting the system of record, and configuring permissions and review gets the other one. Treat this as one vendor's correlation rather than proof of productivity.
-
-3. **Compare revenue figures only on the same basis.** Gross and net accounting for cloud-marketplace sales, and run rate against booked revenue, can each move a headline figure by tens of percent; in October 2026 a gross-basis estimate of about $70B for OpenAI met the company's own net figure of about $50B.
-
-4. **Open weights carry a regulatory availability risk that a hosted API does not.** Self-hosting protects you from a vendor withdrawing a model and not from a government restricting the weights. Both hazards became concrete in 2026: the Fable 5 export ban, and an active US policy fight over restricting Chinese open-weight releases.
-
-5. **Vertical integration is a two-sided trade.** When one owner controls IDE, agent runtime, model routing, telemetry, and compute, latency and price fall and switching cost rises. Get answers on data-processing terms, subprocessors, which provider actually served a request, trace and skill export, and a tested exit path before the tooling embeds.
-
-6. **Governance comes first**: start with policy and processes, then scale.
-
-7. **Data quality is the foundation**: a model presents bad input as a fluent answer.
-
-8. **The talent gap is real**: usage outruns understanding, so train before you scale.
-
-9. **A pilot is not production**: start small, prove value, then scale with a different approach to infrastructure, monitoring, and support.
-
-10. **Measure ROI from day one**: baseline metrics before adoption, and a definition of success agreed in advance.
-
-11. **Agent projects fail on integration, scope, data, and operating cost** more often than on model capability. Gartner predicted in June 2025 that over 40% of agentic projects would be canceled by the end of 2027.
-
-12. **The hybrid pattern is the real standard**: Klarna's return to a guaranteed human option after heavy automation shows that full automation is not always optimal.
-
-13. **Enterprise platform choice follows the stack you run**: Salesforce shops use Agentforce, AWS shops use Bedrock AgentCore, Microsoft shops use Copilot Studio. Technical merit is secondary to existing infrastructure.
-
-14. **Agent washing is a legal risk**: Gartner estimated only about 130 of thousands of vendors were building genuinely agentic products, and exaggerated claims create disclosure liability.
-
-15. **Read a resolution rate with its definition**: vendors count resolved differently, so two platforms' rates compare only under one definition, ideally one that checks whether the customer came back about the same issue.
-
-16. **Read a productivity number with its setup.** Studies through mid-2026 ran from a 19% slowdown for experienced developers in their own mature codebases to about 26% more completed pull requests in field experiments. Gains were largest for less experienced workers and inside the model's competence. Self-reports ran ahead of measurements, and output volume rose in some studies while quality and stability fell. Report an effect with its population, task type, tool generation, design, and a quality counter-metric.
+1. **Adoption runs far ahead of measured value.** In a vendor-run 2026 survey 97% of executives reported deploying agents while 29% saw significant ROI from generative AI. Read every such figure with its sample and its sponsor.
+2. **Governance comes first.** An inventory, a policy, an approval process, and a risk classification come before the first pilot, or shadow AI fills the gap.
+3. **Measure ROI from day one.** Record baselines before adoption, compare against teams without the tool, pair each metric with a counter-metric, and agree on success in advance.
+4. **Agent projects fail on integration, data, scope, and operating cost** more often than on model capability. A model presents bad input as a fluent answer, so check data readiness before the project starts.
+5. **A pilot is not production.** Pick a contained, measurable, low-risk pilot with a champion, then scale with production infrastructure, monitoring, security review, and support.
+6. **Design the human handoff and the guardrails from the start.** Klarna returned to a guaranteed human option after heavy automation, and a tribunal held Air Canada to what its chatbot told a customer.
+7. **Usage depth separates firms that hold the same licenses.** OpenAI's telemetry showed its most active enterprise customers producing 8.3 times more output tokens per active user, one vendor's correlation that measures activity and leaves value unmeasured.
+8. **Read market and vendor numbers on the same basis.** Gross against net revenue, run rate against booked revenue, and a resolution rate under its own definition each change what a figure means.
+9. **Platform and model choices carry exit and availability risks.** Platform choice usually follows the stack in place. Self-hosting open weights protects against a vendor withdrawing a model, and a government can still restrict the weights.
+10. **Read a productivity number with its setup.** Published studies ran from a 19% slowdown for experienced developers in their own mature codebases to about 26% more completed pull requests in field experiments. Report an effect with its population, task type, tool generation, design, and a quality counter-metric.
