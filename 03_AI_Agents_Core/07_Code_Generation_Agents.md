@@ -1,27 +1,17 @@
 # Code Generation Agents: From Autocomplete to Autonomous Development
 
-## Evolution of AI in Software Development
-
-The history of AI assistants in programming began with simple autocomplete, suggesting the next few characters based on code statistics. Copilot raised the bar by generating entire functions. The larger shift came when AI systems started solving whole tasks: understanding requirements, exploring the codebase, making changes across multiple files, running tests, and iterating until success.
-
-This chapter examines the spectrum from interactive assistants (Cursor, Copilot) to fully autonomous agents (Devin, OpenHands). Understanding the capabilities and limitations of each approach is critical for an AI architect making tooling decisions for a development team.
-
-Simon Willison wrote in a blog note on January 4, 2026 that GPT-5.2 and Opus 4.5 "in November represent an inflection point" for coding agents, a moment many in the industry came to treat as the category's commercial turn. Benchmarks ran out soon after. SWE-bench Verified saturated in the summer of 2026, with Claude Fable 5 at 95.0% on June 9 (independently confirmed) and Opus 5 at about 96% in July, and by October 2026 the top systems from Anthropic and OpenAI sat within a fraction of a point of each other on harder benchmarks, inside the margin of error. The capability is real, and the ranking between the top systems is something these benchmarks could not settle.
-
----
+A coding agent turns a request into a change to a repository: it reads the code, edits files, runs commands and tests, and iterates until a check passes. This lesson covers the decisions around one: which shape of agent fits which work, what evidence says its change is done, how far verification should go for a given change, and what the agent's own tooling exposes. Public benchmarks settle little of this, since they saturate quickly and stop separating the top systems, so a team's own repositories and acceptance checks decide.
 
 ## Theoretical Foundations: Program Synthesis
 
-Before examining specific tools, it is important to understand the theoretical foundation. Code generation agents solve the problem of **program synthesis**, automatically constructing a program from a specification.
-
 ### From Specification to Program
 
-Program synthesis has existed since the 1960s, when researchers began formalizing the idea of "program from description." The classical formulation:
+Code generation agents solve the problem of **program synthesis**, automatically constructing a program from a specification. The classical formulation, studied since the 1960s:
 
 **Given:** Specification S (what the program should do)
 **Find:** Program P such that P ⊨ S (P satisfies S)
 
-The specification can be expressed in different ways, each offering a different level of precision and a different verification cost. The choice of specification type fundamentally shapes the difficulty of the synthesis problem and determines whether correctness can be checked automatically.
+The form of the specification sets its precision, the cost of verification, and whether correctness can be checked automatically at all.
 
 | Specification Type | Example | Verification Complexity |
 |-----------------|--------|----------------------|
@@ -30,53 +20,51 @@ The specification can be expressed in different ways, each offering a different 
 | **Natural language** | "Sort the list in ascending order" | Requires interpretation |
 | **Types + contracts** | sort: List[T] -> List[T] with pre/post | Partially automatic |
 
-LLM-based code generation is program synthesis with natural language specification. This is the most complex form because:
-1. Natural language is ambiguous
-2. There is no formal way to verify correctness
-3. The specification is often incomplete
+LLM-based code generation is program synthesis from a natural-language specification, the hardest form: natural language is ambiguous, there is no formal way to verify a program against it, and the specification is often incomplete. Much of this lesson is about recovering checkable specifications from it, as tests, contracts, properties, and proofs.
+
+A compiler works on formal languages with precise semantics, through a parse tree and intermediate representations. A language model works on learned representations of text, which is why it can emit code that does not parse, and structured outputs and constrained decoding add formal guarantees on top of its generation.
 
 ### Inductive Program Synthesis
 
-When the specification is given as examples (input-output pairs), the task is called **inductive program synthesis** or **programming by example** (PBE). For instance, from the examples "hello world", then "Hello World", "foo bar", then "Foo Bar", the system must derive a capitalize_words function.
+When the specification is a set of input-output examples, the task is **inductive program synthesis**, or **programming by example** (PBE). From "hello world" to "Hello World" and "foo bar" to "Foo Bar", a system must derive a capitalize_words function. Classical approaches enumerate programs in order of increasing complexity, encode the problem as a SAT or SMT constraint, or maintain a version space of consistent programs. Language models replaced the combinatorial search with generation, and three failure modes remain: a program that fits the examples without generalizing, one hardcoded to the examples, and examples that admit more than one reading.
 
-Classical approaches to PBE:
-- **Enumerative search**: iterating through programs in order of increasing complexity
-- **Constraint-based**: formulating as a SAT/SMT problem
-- **Version space algebra**: maintaining a set of consistent programs
+## Coding Agent Architecture
 
-LLMs reshaped this process by replacing combinatorial search with neural generation. But fundamental problems remain:
-- **Underfitting**: the program works on examples but does not generalize
-- **Overfitting**: the program is hardcoded for specific examples
-- **Ambiguity**: examples admit multiple interpretations
+### The Agentic Coding Loop
 
-### Connection to Compiler Theory
+A coding agent runs a loop of four phases, plan, edit, test, and debug, in which the last feeds back into the first. Planning analyzes the task, explores the codebase for the relevant files and the way the existing code works, decomposes the change, and names the files to modify. Editing generates changes as diffs or whole files, checks their syntax, and applies them. Testing runs the existing tests for regressions and the specific tests for the changed behavior, optionally generates new ones, and collects results, coverage, and errors. Debugging reads the failing tests, error messages, and stack traces, localizes the fault to a file and line, forms a hypothesis about the cause, and starts a new plan or edit.
 
-LLM code generation has an interesting connection to classical compilers. A traditional compiler works through formal phases: Source code, then AST, then IR, then Optimized IR, then Machine code. LLM code generation works differently: Natural language, then Neural "understanding", then Code tokens, then AST.
+The loop stops in one of three ways: the acceptance contract holds, which is success; an iteration limit is reached, which is partial success or failure; or the agent is stuck repeating the same errors and needs a person. Passing tests are evidence for the first case and never sufficient on their own, and The Acceptance Workflow below says what evidence the contract needs. To avoid endless loops, the agent tracks attempts and error patterns, treats the same error over three or more iterations as a stall, and changes strategy instead of retrying. It asks for help when requirements are unclear or admit several readings, and when the error lies outside the code, in infrastructure or permissions.
 
-The key difference: a compiler operates on formal languages with precise semantics; an LLM operates on fuzzy representations. This explains why LLMs can generate syntactically incorrect code, they lack a built-in "parser" for the target language.
+### Context and Tools
 
-Modern approaches (Structured Outputs, constrained decoding) attempt to add formal guarantees on top of neural generation.
+A coding agent has three parts: a context manager that extracts what the task needs from the codebase, a planning module that turns the task into steps, and an execution engine that acts through one tool layer.
 
----
+**Context management** caps the quality of everything else, since an agent that sees only the current file misses the interfaces and tests that constrain a change. The context manager indexes the repository's structure, with embeddings for semantic search and a dependency graph, searches it for the files a task needs, expands the selection with what those files import, call, and inherit, and truncates to the token budget by relevance. Indexing can treat whole files as units, which is simple and wasteful, split code at functions and classes with a parser for each language, use overlapping windows of lines, which is universal and may cut logical blocks, or find semantic boundaries with embeddings.
 
-## IDE-Integrated Tools: Augmenting the Developer
+**Planning** follows Module 03, Planning: steps that name an action, a target file, and a change, each with a success criterion such as passing tests or a clean compile, arranged in sequence, as branches on test results, as nested subtasks, or as loops over files. A compile or test failure, an unexpected dependency, or a repeated error triggers a new plan.
 
-### What the Category Does
+**The tool layer** covers files (read, write atomically, apply a diff), code search (pattern or semantic search, definitions, references), execution (shell commands with a timeout, test runs with parsed results, compilation and type checks), and version control (diff, status, a file's history). Every tool runs inside an isolated environment, a container or a virtual machine, since the agent executes code it wrote from text it read.
 
-IDE tools put a model inside the editor at three depths. Inline completion offers ghost text built from the current file and open tabs. Chat and selection edits work over an index of the repository and return a diff to accept or reject. Agent mode plans a change across files, runs terminal commands and tests, and iterates on failures until a check passes.
+### Where the Loop Runs
 
-The design questions that outlast any product are what context the tool can see (open files, an embedding index of the repository, the language server), which models it can call and whether you can bring your own, where code and telemetry go, and how a change reaches you: an inline suggestion, a diff to review, or a branch.
+The same loop ships in shapes that suit different work.
 
-Generated code needs the same review as human code, and its security record says why. An NYU study had Copilot complete 89 security-relevant scenarios and found about 40% of the 1,689 resulting programs vulnerable (Pearce et al., IEEE S&P 2022, arXiv 2108.09293). A replication with a newer Copilot, limited to Python, found the vulnerable share down from 36.54% to 27.25% (Majdinasab et al., SANER 2024, arXiv 2311.11177).
+**IDE tools** put a model inside the editor at three depths. Inline completion offers ghost text built from the current file and open tabs. Chat and selection edits work over an index of the repository and return a diff to accept or reject. Agent mode plans a change across files, runs terminal commands and tests, and iterates on failures until a check passes. GitHub Copilot and Cursor made these depths familiar.
 
-### Dated History, 2021 to 2026
+**Terminal agents**, such as Anthropic's Claude Code and OpenAI's Codex CLI, run on the developer's machine or a server with full access to the repository: they read any file, run any command, install dependencies, run containers, and commit. Full access is why they need the containment that Module 14, Agent Security describes.
 
-- 2021: GitHub Copilot made inline completion a mass-market product.
-- 2023 to 2024: Cursor built an IDE around the model: a codebase index for retrieval, Cmd+K edits returned as diffs, and Composer for multi-file changes from a natural-language request.
-- 2025: agent modes spread across the category, including Copilot's agent mode in VS Code. In July 2025 Google paid $2.4B to license Windsurf's technology and hire its chief executive, and Cognition, the maker of Devin, acquired the rest of the company.
-- 2026: consolidation and new pricing. Windsurf was rebranded Devin Desktop in June. SpaceX announced an all-stock acquisition of Cursor, valued at about $60B, on June 16 and closed it on August 14. Amazon moved from Q Developer to Kiro, a spec-first IDE, and JetBrains shipped Junie. GitHub Copilot moved from flat seats to usage-based billing on June 1.
+**Hosted and cloud sandbox agents**, such as Devin and OpenAI's Codex, take an assignment, clone the repository into their own environment, and return a pull request or a message. The sandbox isolates the work and limits interaction, which suits batches of well-specified tasks reviewed later better than exploratory debugging. **Open-source agents** such as OpenHands let a team self-host the same loop with any model, so code and data stay in the team's infrastructure.
 
-### Choosing an IDE Tool
+The shapes grew toward each other, with IDE vendors adding cloud agents and hosted agents adding persistent environments, and the split that lasts is between synchronous and asynchronous work. A synchronous agent is a tool used in real time, better for exploration, debugging, and iterative development. An asynchronous agent is a colleague given a bounded, well-specified task, whose pull request is reviewed later. Many teams combine an IDE agent for interactive editing, a terminal agent for repository-wide automation, and a cloud agent for batches. Several agents in parallel help with large refactors across many files, changes that span repositories, simultaneous frontend, backend, and test work, and migrations, while most day-to-day work, a feature, a bug fix, or tests for a bounded scope, needs one agent.
+
+### Patterns Worth Copying
+
+Four features of Claude Code are worth reading as agent-architecture patterns, because each answers a failure mode this module describes. **Sub-agents** partition work so parallel effort does not contend, which is the decomposition lever that Module 04, Multi-Agent System Patterns identifies as the thing that actually helps. **Checkpoints** make an autonomous edit revertible, converting a destructive action into a recoverable one. **Hooks** put deterministic code on either side of a tool call, which is where a policy check belongs, ahead of the side effect and outside the model's judgment. **Scheduled routines** turn an agent from a request handler into a persistent process, which brings the state-management costs that Module 13, Containerization and Kubernetes covers for persistent agent environments. Project memory files such as CLAUDE.md load into every session, so their effect on the agent's work is measured like any other change to the context (Module 11, Evaluating Context Interventions).
+
+The **Architect/Editor dual-role pattern** splits a change between two models: a reasoning model plans the change and a second model turns the plan into code edits. Aider, an open-source terminal agent that commits every edit to Git, introduced it when OpenAI's o1 models reasoned well but often produced malformed edit instructions. The split can also save money when the editor is cheaper and carries most of the tokens. The saving follows from the token split and the price ratio, so measure both.
+
+## Choosing a Tool and Planning the Exit
 
 Feature lists converge within months, so compare tools on the dimensions that decide fit and stay put.
 
@@ -89,202 +77,13 @@ Feature lists converge within months, so compare tools on the dimensions that de
 | Pricing model | Seats, usage, or credits, and what a heavy user costs per month? |
 | Ownership and exit | Who owns the tool and the models behind it, and can settings, rules, and traces be exported? |
 
----
+**Vertical integration puts the model menu in the owner's hands.** When SpaceX closed its acquisition of Cursor on August 14, 2026, a single owner came to control the IDE, the agent runtime, model routing, telemetry, and the compute underneath. That can lower latency and price, since every layer can be tuned against the others. It also raises switching cost at every one of those layers at once, and it makes model neutrality a matter of vendor incentive instead of architecture: nothing forces a router to send work to a competitor's model if the owner's own model is cheaper for the owner.
 
-## Autonomous Coding Agents
+For an enterprise buyer that turns into five questions, none of which an acquisition announcement answers: what the data-processing terms say, who the subprocessors are, which model provider actually served a given request behind the routing layer, whether traces and skills can be exported, and whether an exit path has been tested rather than assumed. Ask them before the integration deepens, because the answers get harder to change once the tooling is embedded.
 
-Autonomous coding agents take a task, explore the repository, edit files, run commands and tests, and iterate until a check passes. Three deployment shapes emerged, and each fits different work.
+The fifth question got a worked answer within weeks, when OpenAI announced that it would end Cursor's access to its models, invoking a change-of-ownership clause. Cursor said OpenAI models carried about 5% of its traffic, a share small enough for Cursor to absorb and large enough to disrupt any customer whose workflow was tuned to an OpenAI model inside it. A tool that routes across vendors inherits every vendor's contract terms with the tool's owner, and a change of owner can remove a model from your stack without anything changing in your own contract.
 
-**Hosted agents that work asynchronously** take an assignment, work in their own environment, and come back with a pull request or a message. Cognition introduced Devin in March 2024 as the "first AI software engineer"; its launch score of 13.86% on SWE-bench was soon surpassed, its pitch moved to an asynchronous "AI teammate" reachable through Slack, and with Devin 2.0 in April 2025 its $500 monthly entry plan gave way to a $20 pay-as-you-go plan billed per unit of agent work.
-
-**Terminal agents** run on the developer's machine or a server with full access to the repository: they read files, search, make targeted edits, run builds and tests, and commit. Anthropic's Claude Code (2025) is the example this course draws on most. Its loop is the generic one: read the relevant files, form a plan, edit and run commands, verify by running tests and checking compilation, and iterate. Full system access lets it install dependencies, run containers, and call APIs, which is also why it needs the containment Module 14, Agent Security describes.
-
-**Cloud sandbox agents** clone a repository into an isolated environment, work there, and return a pull request. OpenAI's Codex (May 2025), built on codex-1, a model derived from o3, ran tasks in parallel this way. The sandbox isolates the work and limits interaction, which suits batch work (assign a batch of tasks, review the pull requests later) better than exploratory debugging.
-
-Open-source agents such as OpenHands (formerly OpenDevin) let a team self-host the same loop with any model, an agent controller planning the steps and a Docker runtime executing them, so code and data stay in the team's infrastructure.
-
-### Patterns Worth Copying
-
-Four features of Claude Code are worth reading as agent-architecture patterns, because each answers a failure mode this module describes. **Sub-agents** partition work so parallel effort does not contend, which is the decomposition lever that Module 04, Multi-Agent System Patterns identifies as the thing that actually helps. **Checkpoints** make an autonomous edit revertible, converting a destructive action into a recoverable one. **Hooks** put deterministic code on either side of a tool call, which is where a policy check belongs, ahead of the side effect and outside the model's judgment. **Scheduled routines** turn an agent from a request handler into a persistent process, which brings the state-management costs that Module 13, Containerization and Kubernetes covers for persistent agent environments. Project memory files such as CLAUDE.md, MCP servers for databases and APIs, and extended thinking before acting complete the toolkit. A memory file loads into every session, so its effect on the agent's work is measured like any other change to the context (Module 11, Evaluating Context Interventions).
-
-By 2026 the shapes were converging: hosted agents gained computer use, browsers, and persistent environments that survive across sessions (OpenAI acquired Ona, formerly Gitpod, for that in June 2026), and IDE vendors added cloud agents of their own. On benchmarks, Claude Sonnet 4 scored 72.7% on SWE-bench Verified with Anthropic's minimal scaffold of a bash tool and a file-editing tool, not inside Claude Code (Claude 4 announcement, May 22, 2025), and later models reached about 96% in July 2026 on a benchmark OpenAI had stopped reporting in February because of flawed tests and contamination (see Benchmarks below).
-
----
-
-## Benchmarks: Measuring Progress
-
-### SWE-bench: Real GitHub Issues
-
-**What it is:**
-- 2,294 real issues from 12 popular Python repositories
-- Requires: understanding the issue, finding the code, fixing it, passing tests
-- The standard coding-agent benchmark from 2024 to 2026, used up by mid-2026
-
-#### SWE-bench Evaluation Methodology
-
-SWE-bench's methodology:
-
-**1. Data Collection:** From 12 popular Python repositories (among them Django, Flask, Requests, scikit-learn, Matplotlib, and SymPy), the authors kept merged pull requests that resolve a GitHub issue and change the repository's tests, then kept only those with at least one test that fails before the fix and passes after it (Jimenez et al., ICLR 2024, arXiv 2310.06770). Final dataset: 2,294 tasks.
-
-**2. Task Structure:** Each task includes an issue description (text from GitHub issue), repository snapshot (code before the fix), failing test (fails before fix, passes after), and ground truth patch (actual PR from maintainers).
-
-**3. Evaluation Process:** The agent receives issue + repo snapshot, generates a patch (code changes), the patch is applied to the snapshot, repository tests are run, evaluation: do the failing tests pass?
-
-The key point: evaluation is **functional**, not textual. The agent does not need to reproduce the exact human patch. It is sufficient for the tests to pass. This is fairer than comparison with a reference solution, and it makes the tests the weak point: tests that miss the requirement accept wrong patches, as the record below shows.
-
-**4. Factors that make SWE-bench challenging:** Multi-file changes (often need to modify several files), understanding the codebase (finding relevant code among thousands of files), domain knowledge (understanding library specifics), test isolation (must not break other tests).
-
-**SWE-bench Verified (2024)** is a curated subset of 500 tasks that OpenAI had human annotators screen for impossible or underspecified problems. Scores rose from 33.2% (GPT-4o, 2024) to 72.7% (Claude Sonnet 4, mid-2025) to about 96% (Claude Opus 5, July 2026), and by the summer of 2026 five models from three labs, one of them open-weight, sat within 1.4 points of each other. By then OpenAI had stopped reporting the benchmark (February 23, 2026), after finding flawed tests or problem statements in most of the hard problems it audited and finding that frontier models could reproduce gold patches verbatim. Read the progression as a record of how fast a benchmark is used up, and see Module 11, Metrics and Benchmarks for the full record.
-
-### SWE-bench Pro (2025)
-
-Scale AI built SWE-bench Pro in 2025 to be harder than Verified: larger multi-file changes, more diverse repositories, and public and private (commercial) splits. It went through the same cycle in a year. OpenAI recommended it in February 2026, then audited its public split in July and found about 30% of the tasks broken. Scale's revised V2 (September 2026) removed 89 invalid tasks, repaired hundreds, and locked network access, and a frontier agent resolved 99.4% of it at launch.
-
-One rule when quoting any coding benchmark: name the harness. In October 2026 three figures circulated as "the best SWE-bench Pro score" and differed by more than 40 points: 89.9% from vendor-reported runs with each lab's own scaffolding, 59.1% to 61.5% on Scale's standardized public set in summer runs that predate V2, and 47.1% on Scale's private commercial set.
-
-### HumanEval: Basic Coding
-
-**What it is:**
-- 164 Python programming problems
-- Function-level generation
-- Automated test verification
-
-**Results:** frontier models passed 90% by 2024 (GPT-4o scored 90.2%).
-
-**Limitations:**
-- Tasks are too simple: frontier models have nearly saturated this benchmark
-- Does not reflect real-world work
-- From 2024 to 2026 SWE-bench took over from HumanEval as the coding benchmark labs reported, until it was used up in turn
-
-### MBPP (Mostly Basic Python Problems)
-
-- 974 programming problems
-- Simpler than HumanEval
-- Greater coverage
-
----
-
-## Coding Agent Architecture
-
-### Agentic Coding Loop: The Autonomous Development Cycle
-
-Before examining the components, it is important to understand the fundamental cycle of a coding agent. The cycle is iterative and driven by feedback, with four sequential phases: **PLAN, then EDIT, then TEST, then DEBUG**, where the last phase creates a feedback loop to the beginning of the cycle. This allows the agent to replan and fix errors until success.
-
-**PLAN Phase:**
-1. Task analysis (issue, feature request)
-2. Codebase exploration (finding relevant files)
-3. Context understanding (how existing code works)
-4. Decomposition into subtasks
-5. Identifying files to modify
-
-**EDIT Phase:**
-1. Generating changes (diffs or full files)
-2. Syntax checking
-3. Applying changes
-4. Optionally: refactoring or formatting
-
-**TEST Phase:**
-1. Running existing tests (regression check)
-2. Running specific tests for modified functionality
-3. Optionally: generating new tests
-4. Collecting results (pass/fail, coverage, errors)
-
-**DEBUG Phase:**
-1. Analyzing failing tests
-2. Interpreting error messages and stack traces
-3. Localizing the error (which file, which line)
-4. Forming a hypothesis about the cause
-5. Transitioning to a new PLAN or EDIT iteration
-
-### Critical Decisions in the Loop
-
-**When to stop?**
-- The acceptance contract holds: success
-- Iteration limit reached: partial success or failure
-- Stuck in a loop (repeating errors): human assistance needed
-
-Passing tests are evidence for the first case and never sufficient on their own. The Acceptance Workflow below says what evidence the contract needs and how to gather it.
-
-**How to avoid infinite loops?**
-- Tracking attempts and error patterns
-- Detecting stalls (same errors for 3+ iterations)
-- Exponential backoff with different strategies
-
-**When to request human assistance?**
-- Unclear requirements
-- Multiple interpretations
-- Errors beyond the scope of code (infrastructure, permissions)
-
-### Core Components
-
-A Coding Agent consists of three main top-level modules: **Context Manager** (managing the codebase and extracting relevant context), **Planning Module** (decomposing tasks into executable steps), and **Execution Engine** (performing actions). All modules operate through a unified **Tool Execution Layer** providing five categories of tools: File IO (reading/writing files), Search (code search), Terminal (command execution), Git (version control), and Test Runner (running tests).
-
-### Context Management
-
-**Goal:** Managing the codebase and extracting relevant context for the task.
-
-**Key functions:**
-- **Indexing:** Building the repository structure, creating embeddings for semantic search, building a dependency graph to understand relationships between modules.
-- **Search:** Semantic search for relevant files based on the task description, using vector embeddings or keyword-based methods.
-- **Expansion:** Automatically adding dependent files (imports, called functions, base classes) for context completeness.
-- **Truncation:** Managing the token limit, selecting the most relevant code sections when the context window is exceeded.
-
-**Indexing strategies:**
-- **Full-file indexing:** The entire file as a unit (simple but wasteful on tokens)
-- **AST-based chunking:** Splitting by functions/classes through parsing (more precise, requires a parser for each language)
-- **Sliding window:** Fixed windows of N lines with overlap (universal but may cut logical blocks)
-- **Semantic chunking:** Using embeddings to determine boundaries of semantic blocks (complex but most intelligent)
-
-### Planning Strategy
-
-**Goal:** Decomposing a high-level task into specific executable steps.
-
-**Planning process:**
-1. **Task analysis:** The LLM parses requirements, identifies key constraints, and determines change scope.
-2. **Codebase exploration:** Finding relevant files, understanding existing architecture, identifying usage patterns.
-3. **Decomposition:** Breaking down into steps specifying the action (read/write/test), target file, and specific changes.
-4. **Verification:** For each step, success criteria are defined (tests pass, code compiles, etc.).
-
-**Plan types:**
-- **Sequential:** Linear sequence of steps (simple but inflexible)
-- **Conditional:** Branching based on results (if tests fail, then debug, else, then continue)
-- **Hierarchical:** Nested sub-tasks with recursive decomposition
-- **Iterative:** Loops for repeating operations (apply fix to each file)
-
-**Replanning triggers:**
-- Compilation/test errors (approach adjustment needed)
-- Discovery of unexpected dependencies (scope expansion)
-- Looping (repeating errors require a strategy change)
-
-### Tool Integration
-
-**Goal:** Providing the agent with capabilities for interacting with the codebase and environment.
-
-**Core tools:**
-
-**File Operations:**
-- `read_file(path)`, reading with encoding handling, large files
-- `write_file(path, content)`, writing with atomic operations for safety
-- `patch_file(path, diff)`, applying a diff instead of full rewrite (more efficient for large files)
-
-**Code Search:**
-- `search_code(query, pattern)`: regex or semantic search
-- `find_definitions(symbol)`, finding function/class definitions
-- `find_references(symbol)`, finding all usages
-
-**Execution:**
-- `run_command(cmd, timeout)`, executing shell commands in a sandbox
-- `run_tests(path, args)`, running the test suite with result parsing
-- `compile_code(files)`: syntax and type checking
-
-**Version Control:**
-- `git_diff()`, viewing changes
-- `git_status()`, working directory state
-- `git_log(file)`: file change history for context
-
-**Sandboxing is critical:** Tools must execute in an isolated environment (Docker, VM, containerized environment) to prevent malicious actions.
-
----
+Access tied to an account carries the same risk at a smaller scale. After announcing Antigravity CLI as the successor to Gemini CLI on May 19, 2026, Google stopped serving Gemini CLI to free, Google AI Pro, and Ultra accounts on June 18, while organizations with Gemini Code Assist licenses and users of paid API keys kept access (Google Developers Blog, May 19, 2026). Teams whose CI jobs ran the tool under personal accounts had one month to migrate. Run automation on credentials and plans the organization owns.
 
 ## The Acceptance Workflow
 
@@ -313,33 +112,17 @@ Generated tests help, with one limit. Tests and code written from the same misre
 
 Verification is proportional to what a wrong change would cost. A corrected typo in a help string needs one look at the rendered text. A change to how refunds are calculated needs the behavior test, its boundary cases, and a contract test, and a schema migration on a large table adds a rehearsal on production-sized data and a tested rollback. The contrasting case is exploratory code that will be thrown away, such as a one-off analysis script, where the report of what was run is still owed and most of the other checks are not.
 
----
+## Benchmarks: What a Score Says
 
-## Integration into the Development Workflow
+SWE-bench scores an agent the way step 6 of the workflow scores a change. From 12 popular Python repositories, among them Django, Flask, and scikit-learn, its authors kept merged pull requests that resolve a GitHub issue and change the repository's tests, and only those with at least one test that fails before the fix and passes after it, 2,294 tasks in all (Jimenez et al., ICLR 2024, arXiv 2310.06770). The agent receives the issue and the repository before the fix, produces a patch, and passes when the failing tests pass and the others still do. The evaluation is functional, so the agent need not reproduce the maintainers' patch. That is fairer than comparison with a reference solution, and it makes the tests the weak point: tests that miss the requirement accept wrong patches.
 
-### Human-AI Collaboration Patterns
+The record shows how fast such a benchmark is used up. SWE-bench Verified is a subset of 500 tasks that OpenAI had human annotators screen for impossible or underspecified problems. Scores rose from 33.2% (GPT-4o, 2024) to 72.7% (Claude Sonnet 4, mid-2025) to about 96% (Claude Opus 5, July 2026), and by the summer of 2026 five models from three labs sat within 1.4 points of each other. By then OpenAI had stopped reporting the benchmark (February 23, 2026), after finding flawed tests or problem statements in most of the hard problems it audited and finding that frontier models could reproduce gold patches verbatim. Scale AI's SWE-bench Pro, built to be harder, went through the same cycle in a year: OpenAI audited its public split and found about 30% of the tasks broken, and Scale's repaired version was saturated at its launch. Module 11, Metrics and Benchmarks keeps the full record.
 
-**Pattern 1: AI-First Draft**: The human describes the task, AI generates an initial implementation, the human reviews and provides feedback, AI refines based on feedback, the human gives final approval and merges. Suitable for new features.
-
-**Pattern 2: AI as Pair Programmer**: The human writes code, AI suggests improvements in real-time, the human accepts/rejects suggestions, AI explains on request. Increases productivity of experienced developers.
-
-**Pattern 3: AI for Tedious Tasks**: The human defines a repetitive task (bulk tests, migrations, boilerplate), AI generates code en masse, the human spot-checks quality, AI fixes identified issues. Saves time on routine work.
-
-**Pattern 4: Autonomous with Checkpoints**: AI works autonomously on a defined task, reaches a checkpoint and requests review, the human checks progress and provides direction, AI continues to the next checkpoint, the human gives final approval. Maximum autonomy with quality control.
-
-### Security Considerations
-
-**1. Code Injection Risks:** The agent may generate unsafe code such as `os.system(user_input)`: generated code must be validated.
-
-**2. Secret Exposure:** The agent may accidentally commit secrets: a pre-commit hook with secret scanning is needed.
-
-**3. Dependency Confusion:** The agent may add incorrect dependencies: package origin verification is needed.
-
----
+Name the harness with any coding score. The same benchmark gives different numbers under each lab's own scaffolding, under the benchmark maker's standardized harness, and on a private split, and Claude Sonnet 4's 72.7% came from a minimal scaffold of a bash tool and a file-editing tool, not from inside Claude Code (Claude 4 announcement, May 22, 2025). Function-level benchmarks such as HumanEval, 164 Python problems that frontier models passed at 90% by 2024, and MBPP, 974 simpler ones, measure too little of real work to separate agents. A team's own repositories, with its own acceptance checks, decide.
 
 ## Connection to Formal Verification
 
-Testing generated code raises a further question: can we **prove** its correctness? This is the intersection of LLM code generation and formal methods.
+Testing generated code raises a further question: can its correctness be proved?
 
 ### Spectrum of Correctness Guarantees
 
@@ -351,10 +134,6 @@ A spectrum of code correctness guarantees exists, from minimal to maximal:
 5. **Proof check**: correctness is mathematically proven
 
 Each level up needs more written down: tests need examples, types need declared interfaces, contracts need pre- and postconditions, and proofs need a complete formal specification. Module 03, Planning has a table of checkers in general, with what each certifies and what each cannot see.
-
-### LLM + Proof Assistants
-
-**AlphaProof** (DeepMind, 2024) demonstrated that LLMs can generate mathematical proofs in Lean. A similar approach is applicable to code: the LLM generates code + proof sketch, the proof assistant (Lean, Coq) verifies, if the proof fails, feedback to the LLM, and the LLM iterates until success.
 
 ### Practical Approximations
 
@@ -368,15 +147,13 @@ Full formal verification is expensive. Practical intermediate approaches:
 
 ### Verified Code Generation, Measured
 
-Vericoding is the name one benchmark gave to generating code together with a machine-checked proof that it meets a formal specification. On its 12,504 specifications in Dafny, Verus, and Lean, the success rates were 82%, 44%, and 27% when a task counted as solved if any of nine models solved it within five attempts, ten on its hardest subset, with the verifier's error messages given on each retry. The best single model in each language reached 67.5%, 30.9%, and 17.9% (Bursuc et al., Beneficial AI Foundation and MIT, arXiv 2509.22908, September 2025, preprint). On DafnyBench, which asks only for the proof annotations of existing programs, the best result rose from 68% in June 2024 to 89% for one model and 96% for the union of models about a year later. A manual check of a sample of solved tasks found about 9% of the specifications too weak and another 15% poor translations of the original problem, so a proof can certify a different task from the one intended.
+Vericoding is the name one benchmark gave to generating code together with a machine-checked proof that it meets a formal specification. The model retries with the verifier's error messages, the loop that DeepMind's AlphaProof runs for mathematical proofs in Lean. On the benchmark's 12,504 specifications in Dafny, Verus, and Lean, with five attempts per task, the best single model in each language reached 67.5%, 30.9%, and 17.9% (Bursuc et al., Beneficial AI Foundation and MIT, arXiv 2509.22908, September 2025, preprint). A manual check of a sample of solved tasks found about 9% of the specifications too weak and another 15% poor translations of the original problem, so a proof can certify a different task from the one intended.
 
-AlgoVeri gave 77 classical algorithms the same functional contracts in all three languages, so the languages could be compared on equal tasks. Success reached 40.3% in Dafny and fell to 24.7% in Verus and 7.8% in Lean, and iterative repair with the verifier's feedback roughly tripled one model family's Dafny pass rate while another family saturated early (Zhao et al., ICML 2026, arXiv 2602.09464 v2). Dafny's automation let models concentrate on the logic, Verus added Rust's memory and ownership rules, and Lean required the proof to be built explicitly.
+AlgoVeri gave 77 classical algorithms the same functional contracts in all three languages, and success fell from 40.3% in Dafny to 24.7% in Verus and 7.8% in Lean (Zhao et al., ICML 2026, arXiv 2602.09464 v2). Dafny's automation let models concentrate on the logic, Verus added Rust's memory and ownership rules, and Lean required the proof to be built explicitly.
 
 A proof certifies the specification as written. Review the specification as an artifact of its own, ideally by someone other than its author, and check that it rules out trivial solutions: a postcondition that is always true is proven by any code. For Rust, two tools cover different ground. Verus checks statically that Rust functions satisfy their specifications in every execution, using solvers to build the proof, and Kani, a bit-precise model checker, checks for undefined behavior, panics, arithmetic overflow, and stated assertions, which makes it useful on unsafe blocks the compiler does not check.
 
 Formal verification pays where a defect is expensive and the specification is short and stable, as with a parser, a cryptographic routine, or a memory allocator. The contrasting case is code whose requirements change every few weeks, where the specification would be rewritten as often as the code, and tests with property checks give most of the assurance for less.
-
----
 
 ## Spec-Driven Development: A New Workflow Pattern
 
@@ -391,9 +168,9 @@ In **spec-driven development**, a person writes down the intent of a change as a
 
 ### What the Evidence Shows
 
-A written spec moves interpretation before delegation, so ambiguities surface while a person can still resolve them instead of in review. The studies of the pattern measured practice more than outcomes. One interviewed 21 practitioners, eight of them tool makers, and analyzed a corpus of 470,795 spec files from 73,030 public GitHub repositories, 266 of them in depth (Agarwal et al., "Spec-Driven Development as Prescribed and as Practiced", arXiv 2608.25202 v5, November 2026, preprint). Practitioners agreed that a spec should capture intent, and many also wrote implementation details into it. They reported more reliable agent behavior, paid for with more planning and review, and the authors suggest that implementation detail may help an agent while making the spec decay faster. Reliability here means what practitioners reported, since the study measured no outcomes.
+A written spec moves interpretation before delegation, so ambiguities surface while a person can still resolve them instead of in review. The studies of the pattern measured practice more than outcomes. One interviewed 21 practitioners and analyzed public spec files at scale (Agarwal et al., "Spec-Driven Development as Prescribed and as Practiced", arXiv 2608.25202 v5, November 2026, preprint). Practitioners agreed that a spec should capture intent, and many also wrote implementation details into it. They reported more reliable agent behavior, paid for with more planning and review, which the study did not measure against outcomes, and the authors suggest that implementation detail may help an agent while making the spec decay faster.
 
-One measured result was small. Spec Kit Agents, a pipeline built on GitHub's Spec Kit with product-manager and developer roles, added read-only hooks that ground each stage in evidence from the repository and hooks that validate intermediate artifacts against the environment. With one model, the hooks raised SWE-bench Lite from 56.5% to 58.2% of 300 issues, and over 128 runs on 32 features in five repositories they raised an LLM judge's quality score by 0.15 on a 1-to-5 scale (Taghavi and Bhavani, arXiv 2604.05278, April 2026, preprint).
+One measured result was small. Spec Kit Agents added hooks that ground each stage of a spec pipeline in evidence from the repository and validate intermediate artifacts against the environment, and with one model the hooks raised SWE-bench Lite from 56.5% to 58.2% of 300 issues (Taghavi and Bhavani, arXiv 2604.05278, April 2026, preprint).
 
 From late 2025, Amazon's Kiro IDE derived properties from requirements written in the EARS notation and generated property-based tests from them, so each requirement had an executable check. Its documentation warned that a property too weak, or one stating the wrong invariant, passes while the behavior is still wrong, and that the tests give evidence of correctness without proving it.
 
@@ -401,75 +178,37 @@ From late 2025, Amazon's Kiro IDE derived properties from requirements written i
 
 **Good specs include:** API contracts (request/response schemas), data models with field descriptions, error handling requirements, edge cases enumerated explicitly, acceptance criteria that map to testable conditions.
 
-**The spec is the new bottleneck.** Writing a good spec takes significant thought: arguably the hardest part of software engineering. But the spec is also the most valuable artifact: it is documentation, test criteria, and implementation guide simultaneously.
+**The spec becomes the bottleneck.** Writing a good one is hard thinking, and the result is documentation, test criteria, and implementation guide at once.
 
 **Keep intent apart from implementation detail.** Requirements, interfaces, and acceptance criteria change slowly, while file layouts and function names change with every refactor. A spec that mixes them goes stale in its detailed parts first, so date those parts or move them into the task list. Review the spec as an artifact of its own, since tests and properties derived from it certify the spec as written.
 
-**Every agent shape supports the pattern:** terminal agents read spec files from the repository and implement across the codebase, cloud agents take a spec as the task description and return a pull request, and IDE agents read it in context and produce multi-file changes.
+## Integration into the Development Workflow
 
----
+### Human-AI Collaboration Patterns
 
-## Terminal Agents: A New Category
+**Pattern 1: AI-First Draft**: The human describes the task, AI generates an initial implementation, the human reviews and provides feedback, AI refines based on feedback, the human gives final approval and merges. Suitable for new features.
 
-A distinct category emerged in 2025 and 2026: agents that operate directly in the terminal or shell, outside any IDE. Terminal agents represent a philosophical shift from "AI assists while you code" to "AI codes while you oversee."
+**Pattern 2: AI as Pair Programmer**: The human writes code, AI suggests improvements in real time, the human accepts or rejects suggestions, AI explains on request. Suits experienced developers working in code they know.
 
-**Why terminal agents?** IDE agents are constrained by the editor paradigm. They operate on files the user has open. Terminal agents operate on entire repositories: they can read any file, run any command, execute tests, install dependencies, interact with Git, and iterate autonomously. This makes them closer to "agentic engineering" (Karpathy's term for the successor to vibe coding) than to autocomplete.
+**Pattern 3: AI for Tedious Tasks**: The human defines a repetitive task (bulk tests, migrations, boilerplate), AI generates code en masse, the human spot-checks quality, AI fixes identified issues. Saves time on routine work.
 
-**Dated examples.** Anthropic's Claude Code (2025) and OpenAI's open-source Codex CLI (2025, later rewritten in Rust) defined the category, and both grew background sessions, subagents, goal-oriented modes, and remote monitoring through 2026. Google's history shows the operational risk in account-based access: after announcing Antigravity CLI as the successor to Gemini CLI on May 19, 2026, Google stopped serving Gemini CLI to free, Google AI Pro, and Ultra accounts on June 18, while organizations with Gemini Code Assist Standard or Enterprise licenses and users of paid API keys kept access (Google Developers Blog, May 19, 2026). Teams whose CI jobs ran Gemini CLI under personal accounts had one month to migrate.
+**Pattern 4: Autonomous with Checkpoints**: AI works autonomously on a defined task, reaches a checkpoint and requests review, the human checks progress and provides direction, AI continues to the next checkpoint, the human gives final approval. The most autonomy that still keeps a person on each stage.
 
-**Aider**, an open-source terminal agent, is Git-native: every edit is automatically committed, which makes changes easy to review and revert. It pioneered the **Architect/Editor dual-role pattern**: a reasoning model plans the change and a second model turns the plan into code edits. Aider introduced it in September 2024 because OpenAI's o1 models reasoned well but often produced malformed edit instructions, and the pairing of o1-preview with an editor model reached 85% on Aider's own editing benchmark. The pattern can also save money when the editor is cheaper and carries most of the tokens. The saving follows from the token split and the price ratio, so measure both. It generalizes: any agent system can split "thinking" and "doing" across model tiers.
+### Productivity and Cost
 
-**Composing agents by shape.** Many teams combine agents instead of choosing one: an IDE agent for interactive editing, a terminal agent for repository-wide automation, and a cloud agent for batch tasks. The split that lasts is between interactive work, with a person in the loop in real time, and autonomous work that is assigned and reviewed later.
+Measured individual gains are modest and conditional. Controlled studies published up to July 2026 ranged from a 19% slowdown for experienced developers working in their own mature codebases (METR, 2025) to about a quarter more completed pull requests in field experiments, with the largest gains for less experienced developers. Module 18, Measuring AI Impact collects the studies with their designs, populations, and tool generations, and the designs that can show whether a tool helped. Typing code got faster, and the thinking, architecture, debugging, and review still took human time.
 
----
+A developer who runs several agents in parallel moves toward an orchestrator's work: writing specifications, reviewing agent output, managing context, and making architectural decisions. The gain claimed for that shift is unmeasured, and the skill it rewards is the old one of stating requirements clearly enough for someone else to implement them.
 
-## Vertical Integration and Tool Ownership
-
-**Vertical integration puts the model menu in the owner's hands.** When SpaceX closed its acquisition of Cursor on August 14, 2026, a single owner came to control the IDE, the agent runtime, model routing, telemetry, and the compute underneath. That can lower latency and price, since every layer can be tuned against the others. It also raises switching cost at every one of those layers at once, and it makes model neutrality a matter of vendor incentive instead of architecture: nothing forces a router to send work to a competitor's model if the owner's own model is cheaper for the owner.
-
-For an enterprise buyer that turns into five specific questions, none of which an acquisition announcement answers: what the data-processing terms say, who the subprocessors are, which model provider actually served a given request behind the routing layer, whether traces and skills can be exported, and whether an exit path has been tested rather than assumed. Ask them before the integration deepens, because the answers get harder to change once the tooling is embedded.
-
-The fifth question got a worked answer within weeks, when OpenAI announced that it would end Cursor's access to its models, invoking a change-of-ownership clause and citing past contract disputes with Musk's companies. Cursor said OpenAI models carried about 5% of its traffic, a share small enough for Cursor to absorb and large enough to disrupt any customer whose workflow was tuned to an OpenAI model inside it. Read it from the buyer's side: a tool that routes across vendors inherits every vendor's contract terms with the tool's owner, and a change of owner can remove a model from your stack without anything changing in your own contract.
-
----
-
-## Multi-Agent Coding
-
-Single-agent coding handles most tasks well, but certain scenarios benefit from multiple agents coordinating. Dated examples from 2025 and 2026 show the forms it took: a team of Claude Code instances working on different parts of a task in parallel (Anthropic's Agent Teams), a macOS application that split a task across specialized subagents fed by a shared codebase index (Augment's Intent), and GitHub letting developers assign an issue to Claude or Codex alongside Copilot (Agent HQ).
-
-**When multi-agent coding helps:** Large refactors spanning many files, cross-repository changes, simultaneous frontend + backend + tests, code migration projects. **When single-agent suffices:** Most day-to-day development tasks, adding features, fixing bugs, writing tests for a bounded scope.
-
-**Synchronous and asynchronous agents divide the work.** An asynchronous agent is a colleague you delegate to: you assign a bounded, well-specified task and come back to a finished pull request. A synchronous agent is a tool you work with in real time, better for exploration, debugging, and iterative development.
-
----
-
-## The "1000x Developer" Reality
-
-The phrase "1000x developer" has entered the discourse, but the reality is more nuanced than the marketing.
-
-**Measured individual gains are modest and conditional.** Controlled studies published up to July 2026 ranged from a 19% slowdown for experienced developers working in their own mature codebases (METR, 2025) to about a quarter more completed pull requests in field experiments, with the largest gains for less experienced developers. Module 18, Measuring AI Impact collects the studies with their designs, populations, and tool generations, and the designs that can show whether a tool helped. Typing code got faster, and the thinking, architecture, debugging, and review still took human time.
-
-**The real multiplier comes from orchestrating agent fleets.** Instead of one developer using one agent, a developer assigns tasks to multiple autonomous agents running in parallel, each working on a different file, feature, or repository. The output is not "writing code 1000x faster" but "managing systems that write code", a coordination challenge more than a coding challenge.
-
-This creates a new **"Orchestrator" role** distinct from the traditional "Coder" role. The orchestrator writes specifications, reviews agent output, manages context, and makes architectural decisions. The shift is from "how do I implement this?" to "how do I specify this clearly enough for agents to implement?", which is a return to the core skill of software engineering: clear thinking about requirements.
-
-**The cost reality, as dated history.** Uber's chief technology officer confirmed in the spring of 2026 that the company had exhausted its planned 2026 AI budget by April, after Claude Code spread across its roughly 5,000 engineers, from 32% of them in February to 84% classified as agentic coding users by March. Forbes put the average at $150 to $250 per engineer a month, with power users at $500 to $2,000, and internal leaderboards ranked engineers by usage (reported by The Information in April 2026 and by Forbes on May 17, 2026). Usage-based tools with incentives to use them more can consume a budget faster than they generate value, so set per-engineer budgets and cost alerts, route routine tasks to cheap models, and plan AI tool spend as infrastructure capacity.
-
----
+Usage-based tools can spend a budget faster than they return value. Uber's chief technology officer confirmed in the spring of 2026 that the company had exhausted its planned 2026 AI budget by April, after Claude Code spread across its roughly 5,000 engineers (reported by The Information in April 2026 and by Forbes on May 17, 2026). Set per-engineer budgets and cost alerts, route routine tasks to cheap models, and plan AI tool spend as infrastructure capacity.
 
 ## AI Coding Agent Supply Chain Security
 
-AI-generated code introduces attack vectors that do not exist in human-written code.
+Generated code and the agent's own tooling both open attack paths that human-written code does not. The code needs at least the review human code gets: an NYU study had Copilot complete 89 security-relevant scenarios and found about 40% of the 1,689 resulting programs vulnerable (Pearce et al., IEEE S&P 2022, arXiv 2108.09293), and a replication with a newer Copilot, limited to Python, found fewer, still more than a quarter (Majdinasab et al., SANER 2024, arXiv 2311.11177). Three risks sit in the code itself: the agent may write unsafe constructs such as `os.system(user_input)`, so generated code goes through the same static analysis as any other; it may commit secrets, so a pre-commit hook scans for them; and it may add the wrong dependency, so each package's origin is checked.
 
 ### Hallucinated Package Attacks
 
-LLMs sometimes suggest package names that do not exist. Attackers monitor these hallucinated names, register them on PyPI/npm/RubyGems with malicious payloads, and wait for developers (or agents) to install them. This is a documented and actively exploited supply chain attack vector.
-
-**How it works:**
-1. An LLM generates code with `import acme_utils_pro` and a matching `acme-utils-pro` dependency, a plausible but non-existent package
-2. Attackers monitor LLM outputs (via public code, forums, research) to identify commonly hallucinated names
-3. They register `acme-utils-pro` on PyPI with malware (credential theft, backdoor, cryptominer)
-4. Developers or automated agents run `pip install acme-utils-pro`: the attack succeeds
+LLMs sometimes suggest package names that do not exist. Attackers watch for the names models tend to invent, register them on PyPI, npm, or RubyGems with malicious payloads, and wait for developers or agents to install them. A model generates `import acme_utils_pro` with a matching `acme-utils-pro` dependency, a plausible package that does not exist, an attacker registers `acme-utils-pro` with a credential stealer or a backdoor, and the next `pip install acme-utils-pro` runs it.
 
 **Mitigations:**
 - Verify every dependency against known-good registries before installation
@@ -480,7 +219,7 @@ LLMs sometimes suggest package names that do not exist. Attackers monitor these 
 
 ### Pins, Hooks, and the Workspace
 
-Two September 2026 disclosures moved the attack surface from the code an agent writes to the agent tooling itself. Module 14, Agent Security states the rule behind each; the controls they imply belong here.
+Two disclosures in September 2026 moved the attack surface from the code an agent writes to the agent tooling itself. Module 14, Agent Security states the rule behind each, and the controls they imply belong here.
 
 **A pin is a claim, a verification is a check.** Plugin4Shell showed that the plugin marketplaces of four major coding agents pinned plugins to a reviewed commit and never confirmed that the code on disk matched it. Label each supply-chain control by which of the two it is. Lockfile hashes that the installer verifies are checks; a commit reference recorded in a manifest is a claim until something compares it with what was fetched.
 
@@ -488,36 +227,21 @@ Two September 2026 disclosures moved the attack surface from the code an agent w
 
 ### AI-to-AI Code Review
 
-A defense pattern gaining traction: use one AI agent to security-review code produced by another. The reviewer agent operates with a security-focused system prompt and checks for known vulnerability patterns, suspicious dependencies, and unsafe operations. This is not a replacement for human review but adds a fast automated layer.
-
-**Pattern:** Generator agent writes code, then Reviewer agent (different model or different prompt) audits for security issues, then flagged items require human sign-off.
+One agent can review another's code for security. A reviewer with a security-focused prompt, ideally a different model, checks the generator's output for known vulnerability patterns, suspicious dependencies, and unsafe operations, and flagged items go to a person for sign-off. The review adds a fast automated layer in front of human review and replaces none of it.
 
 ### MCP Tool Description Injection
 
-Coding agents that use MCP servers to access tools (file systems, databases, APIs) are vulnerable to tool description injection. A malicious MCP server can craft tool descriptions that manipulate the agent into executing unintended operations. The CurXecute vulnerability in Cursor (CVE-2025-54135, disclosed by Aim Labs in August 2025) showed a related chain: instructions planted in a public Slack channel reached the agent through a connected MCP server and made it rewrite the MCP configuration, which Cursor then started without asking, running the attacker's command. Cursor fixed it in version 1.3. See Module 14, Agent Security for MCP security incidents and mitigations.
-
----
+Coding agents that reach tools through MCP servers are exposed to instructions planted in tool descriptions and in the data those tools return. In CurXecute (CVE-2025-54135, disclosed by Aim Labs in August 2025), instructions planted in a public Slack channel reached Cursor's agent through a connected MCP server and made it rewrite the MCP configuration, which Cursor then started without asking, running the attacker's command. See Module 14, Agent Security for MCP security incidents and mitigations.
 
 ## Key Takeaways
 
-1. **IDE tools augment the developer** at three depths, from inline completion to agent modes that edit across files and run tests. Compare them on context depth, model choice, data handling, pricing, and exit
-
-2. **Autonomous agents solve tasks end-to-end** on the tasks benchmarks contain. Scores in the nineties on SWE-bench Verified said more about the benchmark than about the agents: on Scale's private commercial set in mid-2026 the same class of system solved fewer than half of the tasks
-
-3. **Coding benchmarks are used up within a year or two**: SWE-bench Verified saturated by mid-2026, and SWE-bench Pro, its successor, was found about 30% broken and saturated again after repair. A coding score means something only with its harness, its version, and who ran it named, and your own repositories decide
-
-4. **Context management caps quality**: an agent that sees only the current file misses the interfaces and tests that constrain the change
-
-5. **Spec-driven development** writes intent down before delegation. Practitioners reported more reliable agents at the price of more planning and review, the one measured gain was small, and implementation detail in a spec goes stale first. Tests and properties derived from a spec certify the spec as written
-
-6. **Done means the acceptance contract holds**: evidence that the requested behavior changed, tests not weakened, scope kept, checks chosen by the kind of change, and a report of the checks actually run. Tests written from the same misreading as the code agree with it, so the deciding checks need a different source of truth
-
-7. **Verified code generation can be measured, and a proof certifies the specification as written**: on one benchmark nine models together solved 82% of Dafny tasks and 27% of Lean tasks, the best single model fewer, and a sample of the successes included weak specifications
-
-8. **Security concerns remain:** code injection, secrets, dependencies, hallucinated packages
-
-9. **Supply chain security is an emerging concern**: AI-generated code introduces new attack vectors, including hallucinated package attacks where LLMs suggest non-existent packages that attackers register with malware
-
-10. **Products converge and change hands within months**: by 2026 IDE tools, terminal agents, and cloud agents had grown toward each other, and acquisitions changed who owned the IDE, the runtime, and the routing. Ask the five ownership questions before integrating deeply
-
-11. **Terminal agents and cloud agents** are two complementary shapes: interactive work with a person in the loop, and asynchronous work assigned and reviewed later
+1. **Choose the agent's shape by the work.** IDE tools suit interactive editing, terminal agents repository-wide automation, and cloud agents batches of well-specified tasks reviewed later. One agent suffices for most day-to-day work.
+2. **Context management caps quality.** An agent that sees only the current file misses the interfaces and tests that constrain the change.
+3. **Done means the acceptance contract holds.** The requested behavior demonstrably changed, tests were not weakened, scope was kept, and the report lists the checks actually run. Checks written from the same misreading as the code agree with it, so the deciding ones need a different source of truth.
+4. **Verify in proportion to the cost of a wrong change.** A typo needs one look, a refund calculation needs behavior and contract tests, and a migration adds a rehearsal and a tested rollback.
+5. **Coding benchmarks are used up within a year or two.** SWE-bench Verified saturated, and SWE-bench Pro, its successor, was found about 30% broken and saturated again after repair. A score needs its harness, version, and runner named, and your own repositories decide.
+6. **A proof certifies the specification as written.** Solved verification tasks included weak specifications, so review the specification as an artifact of its own.
+7. **Spec-driven development writes intent down before delegation.** Practitioners reported more reliable agents at the price of more planning and review, the one measured gain was small, and implementation detail in a spec goes stale first.
+8. **Measured productivity gains are modest and conditional.** They ranged from a slowdown for experienced developers in their own codebases to more completed pull requests in field experiments, and usage-based tools can outspend the value they return.
+9. **Ownership is part of the tool.** A change of owner can remove a model from your stack without any change to your own contract, so ask the five ownership questions and test the exit before integrating deeply.
+10. **The agent's supply chain is an attack surface.** Hallucinated packages, pins nobody verifies, workspace files the host executes, and instructions planted in tool descriptions each need a check outside the model.

@@ -1,20 +1,13 @@
 # Agent Planning
 
-Planning is the capability that separates primitive reactive systems from genuinely intelligent agents. A simple agent reacts to a stimulus, performs an action, and moves on to the next stimulus. A planning agent sees further: it analyzes the task, breaks it into steps, anticipates obstacles, and builds a strategy for reaching the goal.
-
-Consider the difference between a navigator that shows only the next turn and one that builds a complete route accounting for traffic, fuel stops, and arrival time. Both perform navigation, but the second provides a qualitatively different level of utility.
-
-In the world of AI agents, planning enables solving complex multi-step tasks that are beyond the reach of simple ReAct agents.
-
----
+Planning decides the order of an agent's actions before it takes them. This lesson covers how to break a task into steps, what to plan with, and what checks a plan before it runs: a language model drafting steps, a classical planner searching a formal model, or a solver over explicit constraints. The choice depends on whether the domain can be written down and on what a wrong step costs, and a plan a language model wrote stays a hypothesis until a checker that holds a model of the domain has accepted it.
 
 ## Task Decomposition
 
 ### From Complex to Simple
 
-Decomposition is the art of breaking a complex task into manageable subtasks. This is the first and arguably the most important step of planning. A task that seems insurmountable as a whole becomes feasible when broken down into a sequence of simple steps.
+Decomposition breaks a task into subtasks small enough to execute and check, and it is the first step of planning. Take "Analyze competitors and prepare a report." An agent that attempts it in one pass mixes gathering, analysis, and writing. Decomposed, it becomes six steps:
 
-Consider the example: "Analyze competitors and prepare a report." This is a vague, high-level task. How should it be executed? A novice agent would attempt everything at once and get confused. An experienced agent first decomposes the task:
 1. Identify the list of key competitors
 2. Gather information on each competitor
 3. Analyze strengths and weaknesses
@@ -22,93 +15,53 @@ Consider the example: "Analyze competitors and prepare a report." This is a vagu
 5. Formulate recommendations
 6. Prepare the final report
 
-Each step is now concrete. Dependencies become visible: you cannot analyze competitors without first gathering information about them; you cannot formulate recommendations without performing a comparison.
+Each step is now concrete, and the dependencies become visible: the analysis needs the gathered information, and the recommendations need the comparison.
 
 ### Principles of Effective Decomposition
 
-Good decomposition follows several principles.
-
 **Atomicity**: each subtask should be simple enough to be completed in a single step or with a minimal number of actions. If a subtask is still too complex, it needs to be broken down further.
 
-**Independence**: where possible, subtasks should be independent of each other. This allows parallel execution and simplifies error recovery. If task A does not depend on task B, they can be executed simultaneously.
+**Independence**: where possible, subtasks should be independent of each other. This allows parallel execution and simplifies error recovery.
 
-**Logical sequence**: steps should follow the order in which they are naturally performed. You cannot put the cart before the horse. Each step must have all necessary input data from previous steps.
+**Logical sequence**: each step must have all the input data it needs from earlier steps.
 
-**Measurability of results**: for each subtask, it should be clear what constitutes successful completion. "Gather information on competitors", when is this considered done? When information on five competitors has been collected? Ten? When the information includes specific data points?
+**Measurability of results**: for each subtask, it should be clear what constitutes successful completion. "Gather information on competitors" is done when? After five competitors or ten, and with which data points for each?
 
-### Complexity Assessment
-
-Not all subtasks are equal. Some are trivial, others require significant effort. Complexity assessment helps allocate resources properly and set realistic expectations.
-
-Complexity can be measured on scales: the number of tools required, the volume of data to process, the probability of errors, the execution time. An agent can use these estimates for prioritization: start with simple tasks for quick wins, or conversely, tackle complex tasks while resources are available.
-
----
+Subtasks also differ in effort. Rating each by the tools it needs, the data it processes, its chance of error, and its execution time helps allocate the budget and set expectations, and lets the agent choose between quick results first and the hard work while the budget is still large.
 
 ## Hierarchical Planning
 
 ### Multi-Level Structure
 
-Hierarchical planning organizes tasks into multiple levels of abstraction. At the top level are global goals. Each goal is broken down into subgoals. Subgoals are broken down into concrete actions.
-
-This is similar to military strategy. The commander-in-chief defines the strategic objective: "Capture the city." Generals develop the operational plan: "Surround the city, block supply lines, conduct the assault." Officers plan tactical actions: "First company takes position X, second company provides cover."
-
-Each level operates at its own scale and in its own language. The commander-in-chief does not think about every soldier's position. A soldier does not think about the campaign's global strategy. But all levels are aligned and work toward a common goal.
+Hierarchical planning organizes tasks into levels of abstraction: goals at the top, subgoals beneath them, and concrete actions at the bottom. The competitor report above is one goal. Its subgoals are gathering, analysis, and writing, and gathering breaks into searches, page reads, and extractions, each a tool call. Each level works at its own scale. The top level decides what the report must answer without choosing search queries, and the bottom level runs queries without revisiting the report's purpose.
 
 ### Advantages of Hierarchy
 
-Hierarchical planning provides several advantages.
-
-**Complexity management**: at each level, only a limited number of elements are considered. Instead of a hundred actions, ten subgoals, each containing ten actions.
-
-**Flexibility**: if the plan at a lower level does not work, only that level needs changing without affecting upper levels. If a tactic fails, a different tactic can be tried within the same strategy.
-
-**Reusability**: standard subgoals and plans can be used in different contexts. "Gather information about a company" is a standard subtask applicable to many situations.
-
-**Explainability**: hierarchy makes the plan understandable to humans. The logic can be explained at any level of detail.
-
-### Dynamic Refinement
-
-A hierarchical plan does not have to be built entirely in advance. Upper levels can be defined at the start, while lower levels are refined during execution.
-
-This is particularly useful when complete information is unavailable at the outset. The agent knows it needs to "gather information about competitors," but the specific sources and methods will be determined during the process.
-
-Dynamic refinement saves resources: there is no need to plan in detail steps that may change. However, it requires the ability to revise and augment the plan on the fly.
+A hierarchy keeps each level small: ten subgoals of ten actions each, where a flat plan would hold a hundred actions. A failed tactic changes only its own level, standard subgoals such as "gather information about a company" are reused across tasks, and people can read the plan at any level of detail. Lower levels need not be planned in advance: they can be refined during execution, as Incremental Plan Refinement below describes.
 
 ### Hierarchical Task Networks (HTN): A Formal Perspective
 
-HTN is a formalism for hierarchical planning that divides tasks into two types:
-
-**Primitive tasks**: directly executable actions that correspond to tool calls. They have preconditions (what must be true before execution) and effects (what changes after execution). Examples: send an email, search the web, read a file.
-
-**Compound tasks**: high-level abstractions that are not executed directly but decomposed into subtasks. For each compound task, several decomposition methods are defined, different ways to accomplish it. Examples: research a topic, prepare a report, deploy an application.
-
-Each decomposition method includes preconditions (when this method is applicable) and a sequence of subtasks (how exactly to accomplish the compound task using this method). For example, the task "prepare a report" may have two methods: (1) research and write from scratch, (2) use an existing template. The choice of method depends on context.
+HTN is a formalism for hierarchical planning with two kinds of task. **Primitive tasks** are directly executable actions that correspond to tool calls, such as sending an email or reading a file, each with preconditions (what must be true before it runs) and effects (what changes after). **Compound tasks**, such as researching a topic or deploying an application, are never executed directly. Each has one or more decomposition methods, and each method has preconditions that say when it applies and a sequence of subtasks. "Prepare a report" may have two methods, writing from scratch or filling an existing template, and the context decides between them.
 
 **The HTN planning algorithm** works recursively: if all tasks are primitive, the plan is ready; otherwise, the first compound task is selected, an applicable method is chosen for it, the task is replaced with the method's subtasks, and the process repeats.
 
-**Difference from classical planning:** Classical planning (STRIPS) works with a goal state and searches for any way to achieve it, which can be inefficient. HTN encodes domain expert knowledge in decomposition methods, guiding the search but limiting flexibility: only tasks with defined methods can be solved.
-
-**Application to LLM agents:** Language models can act as HTN planners, selecting decomposition methods based on natural language reasoning. The agent analyzes preconditions, selects an appropriate method, then recursively decomposes subtasks until it obtains a sequence of primitive actions.
-
----
+Classical planning in the STRIPS style searches for any way to reach a goal state, which can be inefficient. HTN encodes expert knowledge in its methods, which guides the search and limits it: only tasks with defined methods can be solved. A language model can act as an HTN planner, choosing among methods by reasoning in natural language and decomposing until only primitive actions remain.
 
 ## Classical AI Planning: Theoretical Foundations
 
 ### From Formal Logic to Practical Systems
 
-Before moving to modern approaches, it is important to understand classical planning algorithms that formed the foundation of all AI decision-making systems.
+Classical planning algorithms supply the vocabulary the rest of this lesson uses.
 
 **Two approaches to plan search:**
 
 State-space search starts from the initial world state and applies actions until the goal state is reached. This can be done forward (from start to goal) or backward (regression: from goal to start, determining what is needed to achieve it).
 
-Plan-space search works differently: it starts with an "empty" plan containing only the start and goal, then gradually adds actions and ordering constraints, resolving conflicts between actions.
+Plan-space search starts from an empty plan holding only the start and the goal, and adds actions and ordering constraints, resolving conflicts between actions as it goes.
 
 **Partial-Order Planning:**
 
-Unlike a linear plan (strict sequence A, then B, then C, then D), a partial-order plan defines ordering only where dependencies exist. If actions B and C are independent, the plan can represent them as parallel branches after A and before D.
-
-Advantages: greater flexibility (fewer unnecessary ordering constraints), parallelism expressed naturally, fewer backtracks during solution search.
+A partial-order plan orders actions only where dependencies exist. If actions B and C are independent, the plan can hold them as parallel branches after A and before D, with fewer unnecessary ordering constraints and fewer backtracks during the search than a strict sequence.
 
 **Causal links and threat detection:**
 
@@ -119,8 +72,6 @@ Example: if the action "pick up block" creates the condition "block in hand," wh
 ### Connection Between Classical and LLM Planning
 
 LLM agents implicitly implement classical planning concepts: state representation (context + memory), action selection (semantic tool matching), goal regression ("What is needed for X?" in CoT), partial-order planning (parallel steps), causal links (explicit dependencies), threat detection (conflict validation).
-
----
 
 ## GOAP Algorithm
 
@@ -137,63 +88,25 @@ The goal is formulated as a desired state: a set of variables that must become t
 
 ### Plan Search
 
-GOAP uses pathfinding algorithms (typically A*) to find the optimal plan. The process:
-1. Start from the current state
-2. Consider all actions whose preconditions are satisfied
-3. For each action, compute the new state (by applying effects)
-4. Estimate the "distance" from the new state to the goal (heuristic)
-5. Select the most promising direction and continue searching
-6. Repeat until the goal state is reached
-
-The heuristic is critically important for efficiency. A simple heuristic: the number of mismatched variables between the current and goal states. More sophisticated heuristics account for domain semantics.
+GOAP finds the cheapest plan with a pathfinding algorithm, typically A*. From the current state it considers every action whose preconditions hold, applies each action's effects to get a new state, estimates the distance from that state to the goal with a heuristic, and expands the most promising state until the goal holds. The heuristic decides how efficient the search is. A simple one counts the variables that differ between the current and goal states, and better ones use the semantics of the domain.
 
 ### Applicability to AI Agents
 
-GOAP excels for tasks with well-defined states and actions: system configuration, API call sequences, workflows with fixed stages.
-
-However, the world of LLM agents is often more ambiguous. States are hard to formalize as boolean variables. Action effects are nondeterministic (an API may return an unexpected result). Cost varies and depends on context.
-
-Nevertheless, GOAP concepts are valuable. Thinking in terms of "preconditions, then action, then effects" helps structure planning. GOAP can be used for subtasks with formalizable states, while LLMs handle high-level planning and uncertainty.
-
----
+GOAP excels for tasks with well-defined states and actions: system configuration, API call sequences, workflows with fixed stages. The world of LLM agents is often more ambiguous. States are hard to formalize as boolean variables, action effects are nondeterministic (an API may return an unexpected result), and cost depends on context. Thinking in preconditions, actions, and effects still structures planning, and a design can use GOAP for subtasks with formalizable states while the language model handles high-level planning and uncertainty.
 
 ## Planning with LLMs
 
-### LLM as a General-Purpose Planner
+A language model plans in natural language from a task description and a list of tools, with no formal model of states and actions. It has absorbed from its training text how people structure multi-step work, it accepts a constraint stated in plain words, such as "ensure the user is authorized before modifying data", and it adapts a plan to the resources, priorities, and risks the request mentions. A planning prompt gives it what any planner needs: a specific goal with success criteria and constraints, the tools with their parameters, limits, and side effects, an output format with steps, dependencies, and fallbacks, and the trade-offs to favor.
 
-Language models open a radically new approach to planning. In place of formal algorithms that require a strict specification of states and actions, the model reasons in natural language. The model receives a task description in human language, a list of available tools, and generates a structured execution plan.
+Checked by a plan validator, such plans fail in ways the prose does not show. On PlanBench, built from classical planning domains, OpenAI's o1-preview, a reasoning model, was given 100 Blocksworld problems altered so that no plan existed, and it said so for 27% and returned a full plan, necessarily wrong, for 54% (Valmeekam, Stechly, and Kambhampati, arXiv 2409.13373, 2024, preprint). Later frontier models came out competitive with classical planners on satisficing tasks scored by a validator, with one attempt per task and, by the authors' unmeasured estimate, orders of magnitude more energy and time (Corrêa, Pereira, and Seipp, arXiv 2511.09378 v2, 2026, preprint). A classical planner's plans are valid by construction.
 
-Three properties make the approach practical:
+## Plan Validation and Optimization
 
-**Implicit knowledge of planning patterns.** Models are trained on massive text corpora: instructions, recipes, business plans, technical specifications, procedures, algorithms. They have learned how humans structure multi-step tasks, which steps typically come first, and which dependencies are typical for different domains.
-
-**Flexibility of formulation.** There is no need to formalize states as boolean variables or describe preconditions in first-order logic. It suffices to say: "Ensure the user is authorized before modifying data." The model understands the semantics and translates this into concrete steps.
-
-**Context adaptation.** The same type of task may require different plans depending on context. An LLM accounts for nuances: available resources, priorities, time constraints, risks.
-
-Checked by a plan validator, the plans fail often. On PlanBench, a benchmark built from classical planning domains, GPT-4 given one example produced a valid plan for 34% of 600 Blocksworld problems, and for about 4% once the names of actions and predicates were disguised (Valmeekam et al., NeurIPS 2023 Datasets and Benchmarks Track, arXiv 2206.10498). In September 2024 the same group reported that OpenAI's o1-preview, prompted without examples, produced valid plans for 97.8% of the standard problems, 52.8% of the disguised ones, and 23.6% of 110 larger problems that needed 20 to 40 steps (Valmeekam, Stechly, and Kambhampati, arXiv 2409.13373, preprint). Given 100 Blocksworld problems altered so that no plan existed, it said so for 27% and returned a full plan, necessarily wrong, for 54%. Per problem it cost about 23 times as much as GPT-4 in the same study, while Fast Downward, a classical planner, solved all 600 standard problems in 0.265 seconds each on average, and a sound planner's plans are valid by construction. Even the stronger model failed on about half of the disguised problems and three quarters of the long ones, so the validation step below belongs in any LLM planner.
-
-### Structure of an Effective Planning Prompt
-
-Plan quality depends on prompt quality. An effective prompt includes:
-
-**1. Clear task description:** A specific goal (not "improve the system" but "reduce API response time by 20%"), success criteria, constraints (time, resources, business).
-
-**2. Available tools:** Name, purpose, parameters, return values, limitations (rate limits, side effects).
-
-**3. Output format:** Step structure (action, tool, input data, result), explicit dependencies, optionally, complexity, fallback alternatives on errors.
-
-**4. Quality criteria:** Speed vs. reliability? Risk tolerance or conservatism? Minimize calls or cost?
-
-**5. Examples (few-shot):** Sample plans for similar tasks, examples of good/bad planning.
-
-### Plan Validation and Optimization
-
-Typical problems with LLM-generated plans: missing steps, incorrect dependencies, cycles, inefficient sequencing, nonexistent tools.
+Plans written by a language model miss steps, get dependencies wrong, contain cycles, order work badly, and name tools that do not exist.
 
 **Validation:** Run the sound checks first: formal checks (the dependency graph checked for cycles, every named tool checked for existence), a simulation (dry run without execution), and a plan validator or solver where the domain has one. An LLM critique ("check the plan for correctness, completeness, optimality") is a heuristic that runs after them and replaces none of them, since the critic can share the planner's blind spots (Module 03, Problem Framing and Baselines, on checking a formulation before trusting its solution).
 
-Checkers differ in what they can certify, and the order of trust follows from that. The table lists the common ones with what each certifies and what it cannot see, and critique sits at the bottom because it certifies nothing.
+Checkers differ in what they can certify, and the order of trust follows from that. Critique sits at the bottom of the table because it certifies nothing.
 
 | Checker | What it certifies | What it cannot see |
 |---|---|---|
@@ -205,33 +118,25 @@ Checkers differ in what they can certify, and the order of trust follows from th
 | Proof checker | A program meets its formal specification | Whether the specification says what was meant |
 | LLM critique or judge | Nothing. It offers an opinion that may catch an omission | The blind spots it shares with the planner |
 
-A controlled comparison shows the gap between the bottom row and the rest. With GPT-4 on 100 instances per domain, self-critique lowered accuracy on graph coloring from 16% to 2% and on Mystery Blocksworld from 4% to 0%, and raised it on Blocksworld from 40% to 55%. A sound external verifier raised graph coloring to between 34% and 38% and Blocksworld to between 60% and 87%, with the higher figures when its feedback described more of the error (Stechly, Valmeekam, and Kambhampati, ICLR 2025, arXiv 2402.08115). Plain resampling with the verifier as a filter came close to the feedback results, so the accept-or-reject signal carried most of the gain. The study used one 2023 model and small samples. The direction of the result is the part that carries over: a critic without a model of the domain can talk the planner out of a correct answer.
+A controlled comparison shows the gap between the bottom row and the rest. With GPT-4, self-critique lowered accuracy on graph coloring from 16% to 2%, while a sound external verifier raised it to between 34% and 38%, and plain resampling with the verifier as a filter came close to the verifier's detailed feedback (Stechly, Valmeekam, and Kambhampati, ICLR 2025, arXiv 2402.08115). A critic without a model of the domain can talk the planner out of a correct answer, and most of the gain comes from a checker's accept-or-reject signal.
 
-**The LLM-Modulo loop.** Kambhampati and colleagues built an architecture on results like this one in a position paper (ICML 2024, arXiv 2402.01817). The language model generates a candidate plan, a bank of critics evaluates it, and a controller pools their critiques into the next prompt, until every critic accepts or a budget runs out. Hard critics check correctness against a model of the domain, with VAL for PDDL as the standard example, and soft critics judge style and preferences, possibly with a language model. The framework's soundness comes from the hard critics alone. The paper's broad claim that autoregressive models cannot plan by themselves was a position taken against the models of its time, and the planner comparison below cuts against it. The reusable idea is precise feedback from a checker that holds an explicit model of the domain.
-
-A case study by the same group ran the loop on TravelPlanning, a benchmark of itinerary requests with hard constraints such as budget and room type and commonsense requirements such as varied restaurants. On its 180 validation queries, in the benchmark's sole-planning mode, where the relevant listings are handed to the model, GPT-4-Turbo's final pass rate rose from 4.4% to 20.6%, 4.6 times the baseline, with up to 10 rounds of feedback (Gundawar et al., arXiv 2405.20625, May 2024, workshop paper). The critics were built from the benchmark's own evaluation constraints, so the planner was corrected against the rules that scored it. A deployed planner gets that advantage only for the rules someone has written down.
-
-**Validators and classical planners.** Scored by a validator, frontier models came out competitive with classical planners on satisficing tasks in a 2026 study. On 360 new tasks in eight domains from the learning track of the 2023 International Planning Competition, with VAL checking every plan, Gemini 3.1 Pro solved 245 against 234 for the best planner tested, and 231 when the domains' names were obfuscated (Corrêa, Pereira, and Seipp, arXiv 2511.09378 v2, May 2026, preprint). The limits weigh as much as the headline. Each model had one attempt per task. Only satisficing planning was tested, with plan cost and optimal, temporal, and numeric planning left out. The model often recognized the domain behind the obfuscated names, and two of the authors had co-developed one of the baseline planners. The planners ran on one CPU core with 8 GiB of memory and usually finished within seconds, and the authors estimate, without measuring it, that the models used orders of magnitude more energy and time.
+**The LLM-Modulo loop** turns that result into an architecture (Kambhampati and colleagues, position paper, ICML 2024, arXiv 2402.01817). The language model generates a candidate plan, a bank of critics evaluates it, and a controller pools their critiques into the next prompt, until every critic accepts or a budget runs out. Hard critics check correctness against a model of the domain, with VAL for PDDL as the standard example, and soft critics judge style and preferences, possibly with a language model. The framework's soundness comes from the hard critics alone. On TravelPlanning, itinerary requests with hard constraints such as budget and room type, the loop raised GPT-4-Turbo's final pass rate from 4.4% to 20.6% with critics built from the benchmark's own evaluation constraints (Gundawar et al., arXiv 2405.20625, 2024, workshop paper), so a deployed planner gets that gain only for the rules someone has written down.
 
 Use a sound checker wherever the domain has one, and run a critique after it as a heuristic. The contrasting case is a plan with no formal model to check against, such as an outline for a research report, where critique and a person's review are the checks available and the plan's steps should be cheap to undo.
 
-**Optimization:** Identifying parallelism (graph analysis), removing redundancy (merging duplicates), reordering (minimizing context switches).
-
----
+A plan that passes can still be improved: independent steps can run in parallel (Parallel Execution below), duplicate steps can merge, and reordering can cut the switches between tools and contexts.
 
 ## Formalize, Then Solve
 
-When a domain can be written in a planning language, the language model can translate each request into that language, and a classical planner can do the search. LLM+P did this on seven domains from past planning competitions, with 20 tasks each: GPT-4 wrote the PDDL problem file from a natural-language description, Fast Downward searched for a plan within 200 seconds, and the model translated the plan back into prose (Liu et al., arXiv 2304.11477, 2023, preprint). It produced optimal plans for most of the tasks, where GPT-4 planning directly failed to produce even a feasible plan for most of them. Two assumptions carried the result, and a deployment has to meet both: a human expert wrote the domain file, with every action's preconditions and effects, and the model saw one example problem with its PDDL. Without the example the translations failed, and with it most failures were problem files that left out an initial condition, which made the task unsolvable.
+When a domain can be written in a planning language, the language model can translate each request into that language, and a classical planner can do the search. LLM+P did this on seven domains from past planning competitions, with 20 tasks each: GPT-4 wrote the PDDL problem file from a natural-language description, Fast Downward searched for a plan, and the model translated the plan back into prose (Liu et al., arXiv 2304.11477, 2023, preprint). It produced optimal plans for most tasks where GPT-4 planning directly failed to find even a feasible plan. The result rested on a domain file written by a human expert and one example problem with its PDDL. Without the example the translations failed, and with it most failures were problem files that left out an initial condition.
 
-A later study had the model write the complete PDDL representation from descriptions at several levels of naturalness, where earlier work, LLM+P included, had it write only part. Most sufficiently large models formalized better than they planned directly, their formalizations held up when names were changed, and accuracy fell as the descriptions read more like the way people write (Huang and Zhang, ACL 2025, arXiv 2412.09879).
+A later study had models write the complete PDDL representation, and most sufficiently large models formalized better than they planned directly, with accuracy falling as the descriptions read more like the way people write (Huang and Zhang, ACL 2025, arXiv 2412.09879).
 
 A translation can pass every automatic check and still be wrong. On Planetarium, GPT-4o's zero-shot translations of planning problems into PDDL problem files were 96.1% parseable and 94.4% solvable, and 24.8% were equivalent to the intended problem (Zuo et al., NAACL 2025, arXiv 2407.03321). A planner given a solvable translation returns a valid plan for the problem it was handed, which can differ from the problem the user asked about, and the validator confirms that plan against the same mistranslated model.
 
 Test the formalization apart from the plan. Keep small instances with known answers and check that the formal model reproduces them. Check each initial condition and each goal against the sentence of the request it encodes. When a plan's effects are costly, have a person or an independently produced translation compare the formal goal with the request. When the planner reports a task unsolvable, look first for a missing initial condition. Module 03, Problem Framing and Baselines applies the same discipline to optimization models, where a wrong formulation also solves silently to the optimum of the wrong problem.
 
 Formalize when the domain's actions can be written once, reviewed, and reused across many requests, as with warehouse moves or deployment steps. The contrasting case is a one-off task in a domain nobody has modeled, where writing and checking a domain file costs more than checking a direct plan with a dry run.
-
----
 
 ## Solver-Assisted Planning
 
@@ -300,13 +205,11 @@ A checker accepts the model of the world it was given. If extraction from the re
 
 Use the solver loop when the hard constraints are explicit and breaking one is costly, as with a migration that must not run two schema changes at once or a roster bound by labor rules. While stakeholders still dispute the rules, the work is eliciting and recording them, because a solve run first gives a precise answer to an unsettled question. For a handful of steps with no shared resource, a dependency check and a dry run are enough.
 
----
-
 ## Relationship Between Planning and Reinforcement Learning
 
 ### Planning as Search
 
-At a fundamental level, planning is search in the space of action sequences. This creates a connection to reinforcement learning (RL), where the agent also searches for an optimal policy.
+Planning is search in the space of action sequences, which connects it to reinforcement learning (RL), where an agent also searches for a good policy.
 
 **Model-Free vs. Model-Based RL:**
 
@@ -320,41 +223,15 @@ An LLM can serve as an approximate world model: asked what an action will lead t
 
 ### Monte Carlo Tree Search and LLMs
 
-MCTS is an algorithm from model-based RL, applied in LATS.
+MCTS is a model-based search algorithm, and LATS applies it to agents. Each cycle selects a promising node on a tree of thoughts by an upper confidence bound, expands it with continuations the language model generates, simulates a rollout guided by the model, and propagates the result back to update the scores of the nodes on the path. A value function, V(state), estimates how close a state is to the goal, which lets the search prioritize promising branches, prune weak ones, and balance exploration against exploitation.
 
-**MCTS cycle:** Selection (node selection), then Expansion (generating continuations), then Simulation (playout), then Backpropagation (updating evaluations).
-
-**Adaptation for LLMs:** Selection with UCB on a thought tree, Expansion via LLM, Simulation as LLM-guided rollout, Backprop updates node scores.
-
-**Value Function:** V(state) estimates proximity to the goal. It enables prioritizing promising branches, pruning unpromising ones, and balancing exploration/exploitation.
-
-### When to Use Which Approach
-
-**Deterministic tasks with full information:** Classical planning (exact search is efficient).
-
-**Uncertainty in outcomes:** Model-based RL approaches (accounting for probabilities and expected rewards).
-
-**Feedback only at the end:** MCTS/Tree Search (rollouts for evaluating intermediate states).
-
-**Continuous feedback:** Online replanning (adaptation in progress).
-
-The connection between planning and RL gives agent designers decades of research to draw on.
-
----
+Across these methods, classical planning suits deterministic tasks with full information, model-based methods suit uncertain outcomes, tree search suits tasks whose feedback arrives only at the end, and online replanning suits continuous feedback.
 
 ## Adaptive Planning
 
 ### Reality vs. Plan
 
-No plan survives contact with reality unchanged. Tools fail. Data differs from expectations. New information emerges that changes priorities. Requirements evolve during execution.
-
-Adaptive planning is the ability to adjust the plan during execution without losing the overall direction toward the goal. That takes continuous monitoring of the situation and readiness to revise the approach, well beyond catching errors.
-
-An agent with adaptive planning asks itself questions at every step:
-- Is this still the best path to the goal?
-- Has new information emerged that changes the optimal strategy?
-- Have any steps become unnecessary or impossible?
-- Can the goal be reached faster or more reliably by a different method?
+Plans meet tools that fail, data that differs from expectations, new information that changes priorities, and requirements that change during execution. Adaptive planning adjusts the plan during execution without losing the goal. At each step the agent asks whether this is still the best path, whether new information changes the strategy, whether some steps have become unnecessary or impossible, and whether another method would reach the goal faster or more reliably.
 
 ### Replanning Strategies on Errors
 
@@ -370,31 +247,25 @@ When a plan step fails, the agent has four primary strategies. The choice depend
 
 ### Incremental Plan Refinement
 
-Sometimes a plan needs refinement not because of errors but because new information makes subsequent steps more precise.
+Sometimes a plan needs refinement because new information makes later steps more precise, with no error involved.
 
-**Example:** The agent identified competitors and discovered: there are not 5 but 20; some are startups with minimal information, others are corporations with extensive reports. This affects the plan: narrow to top 5, split the analysis (overview of all + detailed analysis for the important ones), adapt collection methods (social media for startups, financial reports for corporations).
+**Example:** The agent identified competitors and found 20 where it expected 5. Some are startups with little public information, others corporations with extensive reports. The plan changes: narrow to the top five, split the analysis into an overview of all and a detailed analysis of the important ones, and adapt collection methods (social media for startups, financial reports for corporations).
 
-**Principle:** The plan evolves based on accumulated knowledge. Each step provides information for refining the remaining steps. This is not rewriting but organic evolution.
-
-**Balance between planning and execution:** Too much detail upfront: wasted effort on steps that will change. Too little: chaotic wandering. The optimum: a detailed plan for 2-3 steps ahead, a rough plan for the entire task, refinement as progress is made.
+Each step provides information for refining the remaining steps. Too much detail upfront wastes effort on steps that will change, and too little leaves the agent wandering. A workable balance is a detailed plan for the next two or three steps, a rough plan for the entire task, and refinement as progress is made.
 
 ### Reasoning Models and Planning
 
-Reasoning models change how much planning has to be built around the model. These models can perform multi-step planning, contingency analysis, and replanning internally within a single generation pass, tasks that previously required explicit Plan-and-Execute frameworks.
+A reasoning model can plan, analyze contingencies, and replan inside a single generation, work that used to need an explicit Plan-and-Execute framework. For tasks of moderate complexity, about five to ten steps, it can form and adapt the plan in its thinking phase, without a separate planning agent or a state machine around it.
 
-**What changes:** For moderate-complexity tasks (5-10 steps), a reasoning model can generate and adapt a plan within its thinking phase, eliminating the need for a separate planning agent or LangGraph state machine. The model naturally handles the "plan, then encounter obstacle, then replan" cycle inside its reasoning tokens.
+Long-running tasks with dozens of steps, external checkpoints, human approval, or coordination across specialized agents still need an explicit plan, since the model's context window and token budget limit how much planning it can hold. A plan formed internally also needs the checks any plan needs: the reasoning model in the PlanBench study above returned full plans for more than half of the problems that had none.
 
-**What stays the same:** For long-running tasks with dozens of steps, external checkpointing, human-in-the-loop approval, or coordination across multiple specialized agents, explicit planning frameworks remain essential. The reasoning model's context window and token budget impose natural limits on how much planning complexity can be internalized.
-
-**Practical rule of thumb:** If the task fits in one session of model calls, one per tool call, with the reasoning carried across them, let the reasoning model plan internally. If the task spans multiple sessions, requires persistent state, or needs human approval at intermediate steps: use an explicit planning framework.
-
----
+**Practical rule of thumb:** If the task fits in one session of model calls, one per tool call, with the reasoning carried across them, let the reasoning model plan internally. If the task spans multiple sessions, requires persistent state, or needs human approval at intermediate steps, use an explicit planning framework.
 
 ## Parallel Execution
 
 ### Identifying Parallel Steps
 
-Not all plan steps must be executed sequentially. If two steps do not depend on each other, they can be executed in parallel, speeding up execution and using resources more efficiently.
+Steps that do not depend on each other can run in parallel, which shortens the run.
 
 **Dependency analysis:** Step B depends on step A if:
 - B uses the result of A's execution (data dependency)
@@ -403,13 +274,7 @@ Not all plan steps must be executed sequentially. If two steps do not depend on 
 
 If none of these conditions hold, the steps are independent and can execute in parallel.
 
-**Building the execution graph:** In practice, identifying parallelism means building a DAG (directed acyclic graph) of dependencies. Nodes are plan steps, edges are dependencies. Then the graph is partitioned into levels:
-- Level 1: steps with no input dependencies (can execute immediately)
-- Level 2: steps depending only on level 1 (execute after level 1 completes)
-- Level 3: steps with at least one dependency in level 2
-- And so on
-
-Within each level, all steps execute in parallel.
+**Building the execution graph:** Identifying parallelism means building a DAG (directed acyclic graph) whose nodes are plan steps and whose edges are dependencies, then partitioning it into levels. Level 1 holds the steps with no input dependencies, which can run immediately, and each later level holds the steps whose dependencies all sit in earlier levels. All steps within a level run in parallel.
 
 ### Error Handling Strategies for Parallelism
 
@@ -423,7 +288,7 @@ What happens if one of the parallel steps fails?
 
 ### Limitations and Balancing Parallelism
 
-Parallelism is not free. Limitations:
+Parallelism has costs and limits:
 
 **API:** Rate limits (requests/time), concurrency limits (simultaneous connections), quota limits (volume per period).
 
@@ -433,9 +298,7 @@ Parallelism is not free. Limitations:
 
 **Balancing:** Dynamic concurrency limiting (start conservatively, adapt). Prioritization (important steps first). Batching (grouping small operations).
 
-**Trade-off:** More parallelism = faster but more complex and riskier. Less = more reliable but slower.
-
----
+More parallelism finishes sooner and is harder to get right, and less is slower and easier to make reliable.
 
 ## Design Exercise: A Migration Schedule With a Constraint Checker
 
@@ -450,24 +313,24 @@ Test the design on four cases, each with the behavior a correct design shows.
 
 A reviewer can tell the design works when every report carries the solver's status and the list of constraints it was checked against, each hard constraint cites its source, the agent never relaxes a hard constraint on its own, and the approved schedule is checked against the current rules once more before its first step runs.
 
----
-
 ## Key Takeaways
 
-**Decomposition is the foundation of planning.** Breaking a complex task into atomic subtasks makes it feasible. Good decomposition accounts for dependencies, complexity, and measurability of results.
+**Decomposition is the foundation of planning.** Breaking a complex task into atomic subtasks makes it feasible. Good decomposition accounts for dependencies, effort, and measurable completion.
 
-**Hierarchy manages complexity.** A multi-level structure (goals, then subgoals, then actions) enables working with tasks of any scale. HTN encodes expert knowledge in decomposition methods.
+**Hierarchy manages complexity.** Goals, subgoals, and actions let a plan work at any scale and refine its lower levels during execution. HTN encodes expert knowledge in decomposition methods.
 
-**Classical algorithms remain relevant.** GOAP, Partial-Order Planning, the connection with RL. All of this provides a conceptual foundation for designing LLM agents.
+**Classical planning supplies the vocabulary.** Preconditions and effects, partial orders with causal links, GOAP's cost-guided search, and model-based RL give an LLM agent's planning its structure.
 
-**LLMs are flexible planners, and their plans need checking.** Language models generate plans in natural language from implicit knowledge of patterns. On classical planning benchmarks many of those plans failed a validator, more often on disguised or long problems, and one reasoning model returned full plans for more than half of a set of problems that had no solution, so validate a plan before executing it.
+**A model's plan is a hypothesis until a checker accepts it.** Validators rejected many model-written plans, and one reasoning model returned full plans for more than half of a set of problems that had no solution. Competitive results on satisficing tasks came with one attempt per task and far higher cost.
 
-**A sound checker outranks a critic.** Self-critique lowered accuracy where a verifier with a model of the domain raised it. LLM-Modulo feeds the verifier's errors back to the model as the next prompt. Scored by a validator, frontier models matched classical planners on satisficing tasks in one 2026 study, at a far higher cost per plan by the authors' estimate.
+**A sound checker outranks a critic.** Self-critique lowered accuracy where a verifier with a model of the domain raised it, and LLM-Modulo feeds the verifier's errors back as the next prompt.
 
-**Formalize, then solve, and test the formalization.** A planner certifies the problem it was handed. In one benchmark, translations of planning problems into PDDL were mostly solvable and mostly wrong, so check initial conditions and goals against the request and keep small instances with known answers.
+**Formalize, then solve, and test the formalization.** A planner certifies the problem it was handed. Translations of planning problems into PDDL were mostly solvable and mostly wrong in one benchmark, so check initial conditions and goals against the request and keep small instances with known answers.
 
 **A solver's status is part of its answer.** Keep hard constraints and preferences apart with the authority behind each, report OPTIMAL, FEASIBLE, INFEASIBLE, MODEL_INVALID, or UNKNOWN as the solver gave it, and never read UNKNOWN after a time limit as proof that no plan exists.
 
-**Adaptability is critical.** Reality always differs from expectations. Four strategies for responding to errors (Retry, Modify, Alternative, Replan) plus incremental refinement ensure resilience.
+**Match the response to the failure.** Retry transient errors with backoff and never retry a timed-out write blindly, modify wrong parameters, switch to an alternative when an action is impossible, and replan when several failures point to a wrong approach.
 
-**Parallelism accelerates but adds complexity.** Independent steps can execute simultaneously. Resource constraints must be considered, an error handling strategy chosen (fail-fast vs. fail-safe), and speed balanced against reliability.
+**Plan inside one session, and explicitly across sessions.** A reasoning model can plan a task that fits in one session. Persistent state, approvals, or many sessions need an explicit plan.
+
+**Parallelism accelerates and adds complexity.** Independent steps can run at the same time within rate, resource, and write-conflict limits, under a chosen failure policy.

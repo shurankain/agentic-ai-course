@@ -1082,7 +1082,7 @@
       hash: fe251976ce41
     - heading: A Decision Procedure for Choosing the Formulation
       purpose: Nine ordered steps from naming the output to a per-record pipeline, and a closing check on the baseline, contamination, and who built the benchmark
-      hash: 3753d730611a
+      hash: e9c8d9e21dfa
     - heading: Six Roles for the Language Model
       purpose: Solver, modeler, interface, search operator, context provider, or absent, and why the product need not inherit the assistant's loop
       hash: 2948b860280a
@@ -1091,37 +1091,34 @@
       hash: 042eaf1745a4
     - heading: 'Prediction: Events, Series, and Tables'
       purpose: Evidence on model forecasters, pretrained series models, and tabular models, with the classical checks any predictor needs
-      hash: cf1a8a5959dd
+      hash: 691dfdcb8db8
     - heading: 'Search: When the Answer Already Exists'
       purpose: Retrieval with reranking as the default, where models help inside retrieval, and exact lookup for a known identifier
-      hash: 71d5ae86c09d
+      hash: 67e1353259f8
     - heading: 'Optimization: The Model Formulates and the Solver Solves'
       purpose: Why the model writes the formulation and a solver solves it, with evidence on direct solving, evolutionary search, and solver statuses
-      hash: b92d2a748fcc
+      hash: 2799eabb7564
     - heading: 'Causal Questions: Identification Before Estimation'
       purpose: Estimand, graph, identification, estimation, and refutation in that order, and the four artifacts called an explanation
-      hash: 75fed4bdb1ab
+      hash: be7589d1f11f
     - heading: 'Data Work: Governed Figures and Judgments Over Many Records'
       purpose: Semantic layers that fail closed, per-record pipelines that compute counts in code, the accounting a total or a claim of absence needs, and samples for main themes
-      hash: 5c0b7e9c9e43
+      hash: 8fe3b33a3d45
     - heading: 'Worked Case: "Help Us Reduce Avoidable Customer Churn"'
       purpose: An illustrative churn request split into five questions, with the trap of reading risk as the benefit of an offer
-      hash: afc9f7c1925b
+      hash: 1dd26ea0c10d
     - heading: 'Contrasting Cases: What Changes and What Stays'
       purpose: Six pairs of similar requests, the design decision that changes in each, and the parts that survive
       hash: 01cde472e117
     - heading: 'Bounded Exploration: When an Adaptive Agent Earns Its Place'
       purpose: When an open investigation or an authorized prototype justifies an adaptive agent, and how to compare it with a baseline fairly
       hash: 2c1d0765de5e
-    - heading: Anti-Patterns
-      purpose: Eight designs that give the language model work another component does better
-      hash: 4fc22478b37b
     - heading: 'Design Exercise: Ten Project Briefs'
       purpose: Ten briefs to frame with a baseline, a model role, a success criterion, and a condition that invalidates the design
       hash: 023b14be6629
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 45138c979cb3
+      hash: cea8324e6e6d
 - id: what-is-ai-agent
   kind: lesson
   source_path: 03_AI_Agents_Core/01_What_is_AI_Agent.md
@@ -1355,41 +1352,44 @@
     - agent-architectures
   sections:
     - heading: Task Decomposition
-      purpose: Splitting a task into subtasks by atomicity, independence, logical order, and measurable completion, and rating subtask complexity
-      hash: 2f3080165051
+      purpose: Splitting a task into subtasks by atomicity, independence, logical order, and measurable completion, and rating the effort of each
+      hash: 4b527b5a3b28
     - heading: Hierarchical Planning
-      purpose: Goals, subgoals, and actions in levels, refinement during execution, and HTN with primitive and compound tasks and decomposition methods
-      hash: 2a3f6ba5e597
+      purpose: Goals, subgoals, and actions in levels, what a hierarchy buys, and HTN with primitive and compound tasks and decomposition methods
+      hash: f983f8b7bd2a
     - heading: 'Classical AI Planning: Theoretical Foundations'
       purpose: State-space and plan-space search, partial-order plans with causal links and threat resolution, and their implicit counterparts in LLM agents
-      hash: 59477a22e17f
+      hash: 556294b942ed
     - heading: GOAP Algorithm
       purpose: Boolean world state, actions with preconditions, effects, and cost, A* plan search, and where GOAP fits inside an LLM agent
-      hash: 497adf38be87
+      hash: 1cd6e9b17574
     - heading: Planning with LLMs
-      purpose: Why language models can plan from natural language, PlanBench failure and cost figures, the parts of a planning prompt, what each checker certifies, self-critique against a sound verifier, the LLM-Modulo loop, and validator-checked models against classical planners
-      hash: e8a2bcb11964
+      purpose: Why language models can plan from natural language, what a planning prompt gives them, and validator evidence on plans returned for unsolvable problems and on models against classical planners
+      hash: 336f20c9b077
+    - heading: Plan Validation and Optimization
+      purpose: What each checker certifies and cannot see, self-critique against a sound verifier, the LLM-Modulo loop with one measured case, and when critique is the only check available
+      hash: 2ef798f43d41
     - heading: Formalize, Then Solve
       purpose: LLM+P with a human-written domain file, formalization by larger models, solvable PDDL translations that were wrong, and how to test a formalization apart from its plan
-      hash: e7a5a8bcc56b
+      hash: 858900c53d9d
     - heading: Solver-Assisted Planning
       purpose: The propose, check, and revise loop for schedules and allocations, hard constraints and preferences with their authority, the five CP-SAT statuses with a tested sketch, and checking the modeled world against the real one
-      hash: 8cfffe587c64
+      hash: 204ea77f6fc5
     - heading: Relationship Between Planning and Reinforcement Learning
       purpose: Model-free and model-based RL as analogies for agents, the LLM as an unverified world model, MCTS, and which approach suits which task
-      hash: f3a16998ff38
+      hash: 96bcc895e87f
     - heading: Adaptive Planning
       purpose: Four replanning strategies with when to use and avoid each, incremental refinement, and when a reasoning model can plan internally
-      hash: b8fe3fcd9189
+      hash: abfed181792d
     - heading: Parallel Execution
       purpose: Three kinds of step dependency, a leveled DAG for parallel steps, fail-fast and fail-safe policies, and the limits on concurrency
-      hash: fca5216130d2
+      hash: bb6c285c5817
     - heading: 'Design Exercise: A Migration Schedule With a Constraint Checker'
       purpose: Four cases for a migration schedule, a missing duration, two feasible trade-offs, an injected time limit, and a window narrowed after approval, with what a reviewer checks
-      hash: b708c394c676
+      hash: f2c0f05ee354
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 08b33026931a
+      hash: 229e4f94e3af
 - id: memory-systems
   kind: lesson
   source_path: 03_AI_Agents_Core/05_Memory_Systems.md
@@ -1565,58 +1565,40 @@
     - an agent installs dependencies, runs plugins, or writes files that host tools later execute
   avoid_using_as:
     - a current ranking of coding tools or benchmark leaders, since its scores and ownership facts are dated
-    - evidence that orchestrating agent fleets multiplies developer output, which it asserts without measurement
+    - evidence that orchestrating agent fleets multiplies developer output, which it marks as unmeasured
     - a tutorial for Dafny, Verus, Lean, or Kani, which it names with their measured results only
   dependencies: []
   sections:
-    - heading: Evolution of AI in Software Development
-      purpose: The path from autocomplete to agents that solve whole tasks, and why saturated benchmarks could not rank the top systems
-      hash: 0c1d70e408f5
     - heading: 'Theoretical Foundations: Program Synthesis'
-      purpose: Code generation as program synthesis from four specification types, programming by example and its failure modes, and the contrast with compilers
-      hash: df762dc05c6b
-    - heading: 'IDE-Integrated Tools: Augmenting the Developer'
-      purpose: Three depths of IDE assistance, the security record of generated code, a dated history of the category, and six dimensions for choosing a tool
-      hash: 2904f166a0a4
-    - heading: Autonomous Coding Agents
-      purpose: Hosted, terminal, and cloud sandbox agents and what each fits, and four patterns worth copying (sub-agents, checkpoints, hooks, scheduled routines)
-      hash: 7a59fdf5a491
-    - heading: 'Benchmarks: Measuring Progress'
-      purpose: How SWE-bench builds and scores tasks, how Verified and Pro saturated or broke, why a score needs its harness, and HumanEval and MBPP
-      hash: 0a66323f9751
+      purpose: Code generation as program synthesis from four specification types, why natural language is the hardest, the contrast with compilers, and programming by example with its failure modes
+      hash: c4e29738119f
     - heading: Coding Agent Architecture
-      purpose: The plan, edit, test, debug loop, stop conditions under an acceptance contract, context indexing strategies, plan types, and the core tool set
-      hash: 63711d617817
+      purpose: The plan, edit, test, debug loop and its stop conditions, context management and the tool layer, IDE, terminal, and cloud shapes for synchronous and asynchronous work, and patterns worth copying, the Architect/Editor split among them
+      hash: b563051bcfd0
+    - heading: Choosing a Tool and Planning the Exit
+      purpose: Six dimensions for comparing tools, what vertical integration does to the model menu, five questions for a buyer, and two cases of a model or a tool withdrawn by its owner
+      hash: 031d9e582177
     - heading: The Acceptance Workflow
       purpose: Seven steps from requirement to report, an illustrative completion report, checks with a different source of truth than the code, and verification in proportion to the cost of a wrong change
-      hash: 0b30633b21cd
-    - heading: Integration into the Development Workflow
-      purpose: Four human-AI collaboration patterns and three security risks in generated code, with the control for each
-      hash: f8f67ae679e9
+      hash: ea99820b25eb
+    - heading: 'Benchmarks: What a Score Says'
+      purpose: How SWE-bench builds and scores tasks, how Verified and Pro saturated or broke, why a score needs its harness, and why a team's own repositories decide
+      hash: af0cb79dfb2e
     - heading: Connection to Formal Verification
-      purpose: Five levels of correctness guarantee, proof assistants, practical approximations, measured vericoding and AlgoVeri results with weak specifications, and Verus and Kani for Rust
-      hash: 9e93d4f3fb92
+      purpose: Five levels of correctness guarantee, practical approximations, measured vericoding and AlgoVeri results with weak specifications, and Verus and Kani for Rust
+      hash: 6d392cb5f656
     - heading: 'Spec-Driven Development: A New Workflow Pattern'
       purpose: Four steps from spec to implementation, what practitioners reported and the one measured gain, property-based tests derived from requirements, and keeping intent apart from implementation detail
-      hash: c859ad079b5b
-    - heading: 'Terminal Agents: A New Category'
-      purpose: Why terminal agents reach the whole repository, account-based access as an operational risk, Aider's architect and editor split, and composing IDE, terminal, and cloud agents
-      hash: dfa298d2b359
-    - heading: Vertical Integration and Tool Ownership
-      purpose: One owner controlling the IDE, agent runtime, model routing, and compute, five questions a buyer should ask, and a change of owner removing a model from the stack
-      hash: eaeeb77d2f56
-    - heading: Multi-Agent Coding
-      purpose: Dated examples of parallel coding agents, when multiple agents help versus one, and how synchronous and asynchronous agents divide work
-      hash: 039d1ce03ccd
-    - heading: The "1000x Developer" Reality
-      purpose: Measured productivity gains as modest and conditional with a pointer to how they were measured, the orchestrator role, and a dated case of usage-based tools exhausting a budget
-      hash: 39521b495abb
+      hash: 4d0ab8a65b0c
+    - heading: Integration into the Development Workflow
+      purpose: Four human-AI collaboration patterns, measured productivity gains with a pointer to how they were measured, the unmeasured orchestrator role, and a dated case of usage-based tools exhausting a budget
+      hash: 9c39852c8583
     - heading: AI Coding Agent Supply Chain Security
-      purpose: Hallucinated package attacks and mitigations, pins versus verification, the workspace as untrusted host input, AI-to-AI review, and MCP description injection
-      hash: 9ec96d1e8a5f
+      purpose: The security record of generated code, hallucinated package attacks and mitigations, pins versus verification, the workspace as untrusted host input, AI-to-AI review, and MCP description injection
+      hash: b6c990a8af7a
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 4f4d5d34dfef
+      hash: 8931988c6db4
 - id: process-reward-models
   kind: lesson
   source_path: 03_AI_Agents_Core/08_Process_Reward_Models.md

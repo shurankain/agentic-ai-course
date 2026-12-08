@@ -274,13 +274,13 @@
 - A nine-step decision procedure for choosing the formulation, and the checks that apply wherever a task stops
 - Six roles for the language model, from solver to absent
 - Baselines for common requests
-- Prediction: event forecasting (ForecastBench, Metaculus), time series (fev-bench, a seasonal-naive backtest), tables (TabPFN, TabArena, BeyondArena), the classical machine-learning minimum
+- Prediction: event forecasting (ForecastBench), time series (fev-bench, a seasonal-naive backtest), tables (TabArena, BeyondArena), the classical machine-learning minimum
 - Search: retrieval with reranking, generative retrieval at scale, reasoning-intensive queries (BRIGHT)
-- Optimization: the model formulates and the solver solves; noisy optimization benchmarks, direct solving (OPRO, ConstraintBench), evolutionary search (AlphaEvolve, FunSearch), solver statuses
-- Causal questions: identification before estimation; Tübingen pairs, Corr2Cause, CauSciBench; four kinds of explanation
-- Data work: semantic layers against raw text-to-SQL; per-record pipelines
+- Optimization: the model formulates and the solver solves; direct solving (ConstraintBench), noisy optimization benchmarks, the model as the interface to a solver, evolutionary search (AlphaEvolve, FunSearch), solver statuses
+- Causal questions: identification before estimation; Tübingen pairs, CauSciBench; four kinds of explanation
+- Data work: semantic layers against raw text-to-SQL; per-record pipelines; what a total or a claim of absence must account for
 - Worked case: reducing avoidable churn (illustrative); six contrasting pairs; bounded exploration
-- Anti-patterns and a design exercise with ten project briefs
+- A design exercise with ten project briefs
 
 ### 03.1 [What is an AI Agent](03_AI_Agents_Core/01_What_is_AI_Agent.md)
 - The agent loop at runtime: the model proposes, the harness checks, executes, records, and stops the run
@@ -320,13 +320,15 @@
 
 ### 03.4 [Planning](03_AI_Agents_Core/04_Planning.md)
 - Task decomposition
-- Hierarchical planning
+- Hierarchical planning and HTN
+- Classical planning: state-space and plan-space search, partial-order plans with causal links
 - GOAP algorithm (Goal-Oriented Action Planning)
-- Planning with LLMs, and how often their plans failed a validator on PlanBench (2023, 2024)
-- Plan validation: what each checker certifies, self-critique against a sound verifier, the LLM-Modulo loop, and frontier models against classical planners with VAL (2026)
+- Planning with LLMs: what a planning prompt gives the model, plans returned for problems with no solution, and models against classical planners
+- Plan validation: what each checker certifies, self-critique against a sound verifier, and the LLM-Modulo loop
 - Formalize, then solve: LLM+P, formalization accuracy, and PDDL translations that were solvable and wrong
 - Solver-assisted planning: hard constraints and preferences with their authority, the five CP-SAT statuses, and a tested status sketch
-- Adaptive planning
+- Planning and reinforcement learning: the LLM as an unverified world model, MCTS
+- Adaptive planning: four replanning strategies, and when a reasoning model can plan internally
 - Parallel execution
 - Design exercise: a migration schedule with a constraint checker
 
@@ -370,37 +372,26 @@
 - Computer-use environments, with products as dated examples
 
 ### 03.7 [Code Generation Agents](03_AI_Agents_Core/07_Code_Generation_Agents.md)
-- From autocomplete to autonomous developers
-- IDE-integrated tools
-  - What the category does: inline completion, edits over an indexed repository, agent mode
-  - Dated history, 2021 to 2026: Copilot, Cursor, the Windsurf deal, consolidation, usage-based pricing
-  - Choosing an IDE tool: context depth, agent capability, model choice, data handling, pricing, ownership and exit
-- Autonomous coding agents
-  - Three deployment shapes: hosted asynchronous agents (Devin), terminal agents (Claude Code), and cloud sandbox agents (Codex), plus self-hosted open source (OpenHands)
-  - Patterns worth copying: sub-agents, checkpoints, hooks, scheduled routines
-- SWE-bench: the coding-agent benchmark of 2024 to 2026
+- Program synthesis: four kinds of specification, and programming by example
+- Coding agent architecture
+  - The plan, edit, test, debug loop and when it stops
+  - Context management and the tool layer
+  - Where the loop runs: IDE, terminal, and cloud agents, for synchronous and asynchronous work
+  - Patterns worth copying: sub-agents, checkpoints, hooks, scheduled routines, and the Architect/Editor split
+- Choosing a tool and planning the exit: six dimensions, vertical integration and the five contract questions, with OpenAI's announced Cursor cutoff and Gemini CLI's account-based cutoff as cases
+- **The acceptance workflow**: seven steps from requirement to report, proportional verification, and checks with a different source of truth than the code
+- Benchmarks: what a SWE-bench score says
   - SWE-bench Verified: from 33.2% (2024) to about 96% (July 2026), dropped by OpenAI in February 2026
   - SWE-bench Pro: about 30% of public tasks found broken (July 2026), repaired V2 saturated at launch; name the harness with any score
-- Architectural patterns
-  - Plan, then Edit, then Test, then Debug loop
-  - Codebase understanding via RAG
-  - Multi-file editing
-- Code agent security
-  - Sandboxed execution
-  - Git-based changes
-  - Review before commit
-- **The acceptance workflow**: seven steps from requirement to report, proportional verification, and checks with a different source of truth than the code
 - **Formal verification, measured**: vericoding and AlgoVeri results, a proof certifying the specification as written, Verus and Kani for Rust
 - **Spec-driven development**: what practitioners reported, the one measured gain, and property-based tests derived from requirements
-- **Terminal agents**: Gemini CLI's account-based cutoff as a migration lesson (June 2026) and Aider's Architect/Editor pattern
-- **Vertical integration**: the SpaceX and Cursor deal, closed August 14, 2026, put IDE, runtime, routing, telemetry, and compute under one owner. The five contract questions, with OpenAI's announced Cursor cutoff as a worked exit-path case
-- **Synchronous and asynchronous agents**: when multi-agent coding helps and when one agent suffices
-- **The cost reality**: Uber exhausted its planned 2026 AI budget by April, as dated history
+- Integration into the development workflow: four collaboration patterns, measured productivity gains, and the cost reality as dated history
 - AI coding agent supply chain security
+  - The security record of generated code
   - Hallucinated package attacks
+  - **Pins, hooks, and the workspace**: Plugin4Shell and sandbox escapes through host-trusted files
   - AI-to-AI code review
   - MCP tool description injection, with CurXecute (2025) as the worked case
-- **Pins, hooks, and the workspace**: Plugin4Shell and sandbox escapes through host-trusted files
 
 ### 03.8 [Process Reward Models](03_AI_Agents_Core/08_Process_Reward_Models.md)
 - Why separate reward models for agents

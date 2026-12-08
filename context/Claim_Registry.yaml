@@ -1055,9 +1055,6 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: Forecasting Time Series
       reads: "the ablations beat Time-LLM in 26 of 26 dataset-metric cases"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: Forecasting Time Series
-      reads: "trained in 2.17 minutes on the Weather dataset, where Time-LLM took 3,003"
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "the ablations beat Time-LLM in 26 of 26 dataset-metric cases and trained in 2.17 minutes on the Weather dataset where Time-LLM took 3,003"
@@ -1113,9 +1110,6 @@
     Formal inference over symbolic variables in templated text; causal questions that need world
     knowledge were not tested; 2023 models without reasoning training.
   course_locations:
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Causal Questions: Identification Before Estimation"
-      reads: "the best of 17 models scored 33.38 F1 against 20.38 for random guessing"
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
       reads: "17 models scored at best 33.38 F1 against 20.38 for random guessing"
@@ -1182,12 +1176,6 @@
     with two of the models tested; the paper labels the document 4 KB while its own character
     count implies about 9 KB; an agentic tool-use variant did not beat the schema-only baseline.
   course_locations:
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Data Work: Governed Figures and Judgments Over Many Records"
-      reads: "a hand-written semantic-layer document of 8,969 characters"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Data Work: Governed Figures and Judgments Over Many Records"
-      reads: "by 17.2 to 23.2 points across three models"
     - file: 06_RAG/08_Structured_Data_and_Semantic_Layers.md
       heading: Model the Data First
       reads: "Adding a hand-written semantic-layer document of 8,969 characters to the schema prompt raised single-shot accuracy on 99 retail questions over 25 tables by 17.2 to 23.2 points across three models"
@@ -1221,10 +1209,7 @@
       reads: "self-critique lowered accuracy on graph coloring from 16% to 2% and raised Blocksworld planning from 40% to 55%, while a sound external verifier raised the same tasks to 34% to 38% and 60% to 87%"
     - file: 03_AI_Agents_Core/04_Planning.md
       heading: Plan Validation and Optimization
-      reads: "self-critique lowered accuracy on graph coloring from 16% to 2% and on Mystery Blocksworld from 4% to 0%, and raised it on Blocksworld from 40% to 55%"
-    - file: 03_AI_Agents_Core/04_Planning.md
-      heading: Plan Validation and Optimization
-      reads: "A sound external verifier raised graph coloring to between 34% and 38% and Blocksworld to between 60% and 87%"
+      reads: "self-critique lowered accuracy on graph coloring from 16% to 2%, while a sound external verifier raised it to between 34% and 38%"
   status: verified
   superseded_by: []
 
@@ -1246,11 +1231,8 @@
     often recognized the domain in obfuscated tasks.
   course_locations:
     - file: 03_AI_Agents_Core/04_Planning.md
-      heading: Plan Validation and Optimization
-      reads: "On 360 new tasks in eight domains from the learning track of the 2023 International Planning Competition, with VAL checking every plan, Gemini 3.1 Pro solved 245 against 234 for the best planner tested, and 231 when the domains' names were obfuscated"
-    - file: 03_AI_Agents_Core/04_Planning.md
-      heading: Plan Validation and Optimization
-      reads: "The planners ran on one CPU core with 8 GiB of memory"
+      heading: Planning with LLMs
+      reads: "Later frontier models came out competitive with classical planners on satisficing tasks scored by a validator"
   status: verified
   superseded_by: []
 
@@ -1398,14 +1380,8 @@
     alternative; preview models of one vendor; costs depend on the prices of the time.
   course_locations:
     - file: 03_AI_Agents_Core/04_Planning.md
-      heading: LLM as a General-Purpose Planner
-      reads: "produced valid plans for 97.8% of the standard problems, 52.8% of the disguised ones, and 23.6% of 110 larger problems that needed 20 to 40 steps"
-    - file: 03_AI_Agents_Core/04_Planning.md
-      heading: LLM as a General-Purpose Planner
-      reads: "Given 100 Blocksworld problems altered so that no plan existed, it said so for 27% and returned a full plan, necessarily wrong, for 54%"
-    - file: 03_AI_Agents_Core/04_Planning.md
-      heading: LLM as a General-Purpose Planner
-      reads: "Per problem it cost about 23 times as much as GPT-4 in the same study, while Fast Downward, a classical planner, solved all 600 standard problems in 0.265 seconds each on average"
+      heading: Planning with LLMs
+      reads: "was given 100 Blocksworld problems altered so that no plan existed, and it said so for 27% and returned a full plan, necessarily wrong, for 54%"
   status: verified
   superseded_by: []
 
@@ -1432,7 +1408,7 @@
   course_locations:
     - file: 03_AI_Agents_Core/04_Planning.md
       heading: Plan Validation and Optimization
-      reads: "On its 180 validation queries, in the benchmark's sole-planning mode, where the relevant listings are handed to the model, GPT-4-Turbo's final pass rate rose from 4.4% to 20.6%, 4.6 times the baseline, with up to 10 rounds of feedback"
+      reads: "the loop raised GPT-4-Turbo's final pass rate from 4.4% to 20.6%"
   status: verified
   superseded_by: []
 
@@ -1461,7 +1437,7 @@
       reads: "LLM+P did this on seven domains from past planning competitions, with 20 tasks each"
     - file: 03_AI_Agents_Core/04_Planning.md
       heading: Formalize, Then Solve
-      reads: "GPT-4 wrote the PDDL problem file from a natural-language description, Fast Downward searched for a plan within 200 seconds"
+      reads: "GPT-4 wrote the PDDL problem file from a natural-language description, Fast Downward searched for a plan"
   status: verified
   superseded_by: []
 
@@ -1484,7 +1460,7 @@
   course_locations:
     - file: 03_AI_Agents_Core/04_Planning.md
       heading: Formalize, Then Solve
-      reads: "Most sufficiently large models formalized better than they planned directly, their formalizations held up when names were changed, and accuracy fell as the descriptions read more like the way people write"
+      reads: "most sufficiently large models formalized better than they planned directly"
   status: verified
   superseded_by: []
 
@@ -1508,7 +1484,7 @@
   course_locations:
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
       heading: What the Evidence Shows
-      reads: "One interviewed 21 practitioners, eight of them tool makers, and analyzed a corpus of 470,795 spec files from 73,030 public GitHub repositories, 266 of them in depth"
+      reads: "One interviewed 21 practitioners and analyzed public spec files at scale"
   status: verified
   superseded_by: []
 
@@ -1532,7 +1508,7 @@
   course_locations:
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
       heading: What the Evidence Shows
-      reads: "the hooks raised SWE-bench Lite from 56.5% to 58.2% of 300 issues, and over 128 runs on 32 features in five repositories they raised an LLM judge's quality score by 0.15 on a 1-to-5 scale"
+      reads: "with one model the hooks raised SWE-bench Lite from 56.5% to 58.2% of 300 issues"
   status: verified
   superseded_by: []
 
@@ -1561,19 +1537,10 @@
   course_locations:
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
       heading: Verified Code Generation, Measured
-      reads: "On its 12,504 specifications in Dafny, Verus, and Lean, the success rates were 82%, 44%, and 27% when a task counted as solved if any of nine models solved it within five attempts, ten on its hardest subset"
-    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
-      heading: Verified Code Generation, Measured
-      reads: "The best single model in each language reached 67.5%, 30.9%, and 17.9%"
-    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
-      heading: Verified Code Generation, Measured
-      reads: "the best result rose from 68% in June 2024 to 89% for one model and 96% for the union of models about a year later"
+      reads: "the best single model in each language reached 67.5%, 30.9%, and 17.9%"
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
       heading: Verified Code Generation, Measured
       reads: "found about 9% of the specifications too weak and another 15% poor translations of the original problem"
-    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
-      heading: Key Takeaways
-      reads: "nine models together solved 82% of Dafny tasks and 27% of Lean tasks"
   status: verified
   superseded_by: []
 
@@ -1598,7 +1565,7 @@
       reads: "AlgoVeri gave 77 classical algorithms the same functional contracts in all three languages"
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
       heading: Verified Code Generation, Measured
-      reads: "Success reached 40.3% in Dafny and fell to 24.7% in Verus and 7.8% in Lean"
+      reads: "success fell from 40.3% in Dafny to 24.7% in Verus and 7.8% in Lean"
   status: verified
   superseded_by: []
 
@@ -4743,11 +4710,8 @@
       heading: The SWE-bench Record
       reads: "Scores on Verified rose from 72.7% (Claude Sonnet 4) to about 96% (Claude Opus 5, July 2026)"
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
-      heading: SWE-bench Evaluation Methodology
+      heading: "Benchmarks: What a Score Says"
       reads: "Scores rose from 33.2% (GPT-4o, 2024) to 72.7% (Claude Sonnet 4, mid-2025) to about 96% (Claude Opus 5, July 2026)"
-    - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
-      heading: Evolution of AI in Software Development
-      reads: "Claude Fable 5 at 95.0% on June 9"
     - file: Table_of_Contents.md
       heading: 03.7 [Code Generation Agents](03_AI_Agents_Core/07_Code_Generation_Agents.md)
       reads: "SWE-bench Verified: from 33.2% (2024) to about 96% (July 2026)"
@@ -4771,7 +4735,7 @@
       heading: The SWE-bench Record
       reads: "found material flaws in the tests or problem statements of 59.4% of them"
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
-      heading: SWE-bench Evaluation Methodology
+      heading: "Benchmarks: What a Score Says"
       reads: "OpenAI had stopped reporting the benchmark (February 23, 2026)"
     - file: 11_Evaluation_Testing/06_Evaluation_Integrity.md
       heading: Six Failure Types and the Response to Each
@@ -4805,7 +4769,7 @@
       heading: Key Takeaways
       reads: "found about 30% of SWE-bench Pro's public tasks broken in July 2026"
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
-      heading: SWE-bench Pro (2025)
+      heading: "Benchmarks: What a Score Says"
       reads: "found about 30% of the tasks broken"
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
       heading: Key Takeaways
@@ -5588,7 +5552,7 @@
       heading: Key Takeaways
       reads: "a 19% slowdown for experienced developers in their own mature codebases"
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
-      heading: The "1000x Developer" Reality
+      heading: Productivity and Cost
       reads: "a 19% slowdown for experienced developers working in their own mature codebases"
     - file: context/01_Decision_Principles.md
       heading: Figures and their setups
@@ -5788,7 +5752,7 @@
     share down from 36.54% to 27.25%.
   course_locations:
     - file: 03_AI_Agents_Core/07_Code_Generation_Agents.md
-      heading: What the Category Does
+      heading: AI Coding Agent Supply Chain Security
       reads: "found about 40% of the 1,689 resulting programs vulnerable"
   status: verified
   superseded_by: []
@@ -6366,7 +6330,7 @@
   course_locations:
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: Forecasting Future Events
-      reads: "with a Brier score of 0.096 against 0.122 for the best model"
+      reads: "superforecasters led clearly at launch"
   status: verified
   superseded_by: [forecastbench-parity-2026]
 
@@ -6393,9 +6357,6 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: Forecasting Future Events
       reads: "with one-sided p-values of 0.14 to 0.41 for superforecaster superiority"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: Key Takeaways
-      reads: "systems from three teams were statistically indistinguishable from a 2024 superforecaster panel by July 2026"
   status: verified
   superseded_by: []
 
@@ -6417,13 +6378,7 @@
   applicability_limits: >-
     Small subgroup samples; bot makers could change their bots during a tournament; a
     non-significant gap is weak evidence of equality.
-  course_locations:
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: Forecasting Future Events
-      reads: "-20.03 from the bots' side (95% CI -28.63 to -11.41, 93 questions)"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: Forecasting Future Events
-      reads: "the gap was -1.25 (95% CI -4.87 to 2.37)"
+  course_locations: []
   status: verified
   superseded_by: []
 
@@ -6447,9 +6402,6 @@
     Seven of the eight authors wrote the Chronos-2 report; win rates change as models are added;
     the leakage check relies on self-reports.
   course_locations:
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: Forecasting Time Series
-      reads: "100 forecasting tasks from 96 datasets, 46 of them with covariates"
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: Forecasting Time Series
       reads: "had a probabilistic win rate of 91.4%, against 45.5% for an ensemble of statistical models and 19.6% for seasonal naive"
@@ -6477,7 +6429,7 @@
   course_locations:
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: Forecasting Time Series
-      reads: "In Context is Key, 71 tasks built so that the text is necessary, prompting Llama 3.1 405B directly with the series and the text improved its probabilistic error score by 67.1% over the series alone"
+      reads: "Context is Key, a benchmark of tasks built so that the text is necessary, measures the upper end of that gain"
   status: verified
   superseded_by: []
 
@@ -6498,10 +6450,7 @@
   applicability_limits: >-
     Limited to 10,000 samples and 500 features; on regression, tuned TabPFN needed 300 seconds to
     beat four-hour AutoGluon; the GPU asymmetry favors TabPFN on time.
-  course_locations:
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: Predicting From Tables
-      reads: "in an average of 2.8 seconds per dataset on 29 classification datasets with at most 10,000 samples, 500 features, and 10 classes"
+  course_locations: []
   status: verified
   superseded_by: []
 
@@ -6556,9 +6505,6 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: Predicting From Tables
       reads: "in 86% of 70 dataset-model comparisons across 18 tables"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: Predicting From Tables
-      reads: "a median of 5.9% of the training set"
   status: verified
   superseded_by: []
 
@@ -6582,7 +6528,7 @@
   course_locations:
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Search: When the Answer Already Exists"
-      reads: "on 8.8 million MS MARCO passages the best generative retriever reached 26.7 MRR@10, against 34.8 for a dense dual encoder"
+      reads: "fell well behind a dense retriever on 8.8 million passages"
     - file: 06_RAG/04_Retrieval_Methods.md
       heading: The Role of Retrieval in RAG
       reads: "on 8.8 million MS MARCO passages the best generative retriever reached 26.7 MRR@10, against 34.8 for a dense dual encoder"
@@ -6606,12 +6552,6 @@
     The 59.0 and the 18.3 come from different benchmarks; v1 reported 18.0 and 1,398 queries; a
     different model scored best on BRIGHT.
   course_locations:
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Search: When the Answer Already Exists"
-      reads: "BRIGHT built 1,384 such queries across 12 datasets"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Search: When the Answer Already Exists"
-      reads: "averaged 18.3 on BRIGHT"
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Search: When the Answer Already Exists"
       reads: "raised BM25's average by 12.2 points"
@@ -7215,9 +7155,6 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Optimization: The Model Formulates and the Solver Solves"
       reads: "at least 26.4% of NL4Opt's 289 test instances and at least 54.0% of IndustryOR's 100"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Optimization: The Model Formulates and the Solver Solves"
-      reads: "GPT-4o with standard prompting scored 61.2% and 38.1%, against 73.8% and 42.9% for ORLM-LLaMA-3-8B"
   status: verified
   superseded_by: []
 
@@ -7235,10 +7172,7 @@
   applicability_limits: >-
     Measured before the NL4Opt error audit; small ComplexOR sample; later versions of the system
     reported different headline gains.
-  course_locations:
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Optimization: The Model Formulates and the Solver Solves"
-      reads: "solved 78.8% of NL4Opt and 72.0% of NLP4LP problems, against 64.2% and 53.1%"
+  course_locations: []
   status: verified
   superseded_by: []
 
@@ -7256,13 +7190,7 @@
   applicability_limits: >-
     Five instances per size; context length caps the problem size; the authors say the method is
     not meant to compete with solvers.
-  course_locations:
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Optimization: The Model Formulates and the Solver Solves"
-      reads: "GPT-4 found the optimal tour on all five 10-city traveling-salesman instances"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Optimization: The Model Formulates and the Solver Solves"
-      reads: "with a 0.2% optimality gap against 1.4%, and at 50 cities GPT-4's 11.0% gap was comparable to the heuristic's 9.8%"
+  course_locations: []
   status: verified
   superseded_by: []
 
@@ -7286,12 +7214,6 @@
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Optimization: The Model Formulates and the Solver Solves"
       reads: "multiply two 4x4 complex matrices with 48 scalar multiplications"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Optimization: The Model Formulates and the Solver Solves"
-      reads: "recovered on average 0.7% of Google's fleet-wide compute"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Optimization: The Model Formulates and the Solver Solves"
-      reads: "sped up one Gemini kernel by 23% on average, which cut Gemini's training time by 1%"
   status: verified
   superseded_by: []
 
@@ -7313,7 +7235,7 @@
   course_locations:
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Optimization: The Model Formulates and the Solver Solves"
-      reads: "it improved 23 known bounds, 4 of which others later beat, and fell short of the literature on 8, while the other 36 matched a known result or had no bound to compare against"
+      reads: "it improved 23 known bounds, 4 of which others later beat, and fell short of the literature on 8"
   status: verified
   superseded_by: []
 
@@ -7359,7 +7281,7 @@
   course_locations:
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Optimization: The Model Formulates and the Solver Solves"
-      reads: "Sakana AI reported a circle-packing result from about 150 evaluated programs with ShinkaEvolve"
+      reads: "simple baselines were competitive with code evolution"
   status: verified
   superseded_by: []
 
@@ -7404,7 +7326,7 @@
   course_locations:
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Causal Questions: Identification Before Estimation"
-      reads: "GPT-4 reached 96% accuracy (97% weighted) on 108 Tübingen cause-effect pairs from the variable names alone, against 83% for the best data-driven discovery algorithm"
+      reads: "GPT-4 named the causal direction of the Tübingen cause-effect pairs more accurately than the best data-driven discovery algorithm"
   status: verified
   superseded_by: []
 
@@ -7430,13 +7352,7 @@
   course_locations:
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Causal Questions: Identification Before Estimation"
-      reads: "the lowest mean relative error of an effect estimate was 48.96%"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Causal Questions: Identification Before Estimation"
-      reads: "Method choice was 32.58% to 77.17% accurate"
-    - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
-      heading: "Causal Questions: Identification Before Estimation"
-      reads: "Estimates within 5% of the reference averaged 14.4% on real studies against 53% on synthetic tasks"
+      reads: "estimates within 5% of the reference averaged 14.4% on real studies against 53% on synthetic tasks"
   status: verified
   superseded_by: []
 
@@ -7456,6 +7372,6 @@
   course_locations:
     - file: 03_AI_Agents_Core/00_Problem_Framing_and_Baselines.md
       heading: "Causal Questions: Identification Before Estimation"
-      reads: "cut GPT-3.5's accuracy by up to 36 points across 13 BIG-Bench Hard tasks, and 1 of 426 hand-checked explanations behind biased answers mentioned the bias"
+      reads: "1 of 426 hand-checked explanations behind biased answers mentioned the bias"
   status: verified
   superseded_by: []
