@@ -318,8 +318,8 @@
       purpose: The messages format and its roles, the core request parameters, and the response fields a cost model and an agent loop read
       hash: 3c21a4241024
     - heading: 'Pricing: How Cost Is Structured'
-      purpose: Stable pricing patterns, why per-token price differs from per-task cost, prompt caching break-even with worked numbers, and batch API design
-      hash: d503cd3341e7
+      purpose: Stable pricing patterns, why per-token price differs from per-task cost, how prompt caching works with its break-even formula, worked numbers, and the mistakes that defeat it, and batch API design
+      hash: 56f15930303a
     - heading: Choosing a Model for a Task
       purpose: Starting tiers, measurements, and escalation triggers for six task types, and why benchmark rankings cannot replace measurement
       hash: a4f1b430b0c0
@@ -327,8 +327,8 @@
       purpose: The five-step tool-calling loop, details that differ between providers, and what constrained decoding does and does not guarantee
       hash: 93fc99aa3f47
     - heading: Reliability Strategies
-      purpose: Multi-provider fallback, rate-limit handling, timeouts with backoff, jitter, and circuit breakers, latency percentiles, Little's law, and degradation by load level
-      hash: 8547f65d168c
+      purpose: Multi-provider fallback, rate-limit handling, timeouts with backoff and jitter, latency percentiles, and Little's law, with degradation levels and the circuit breaker left to their home lesson
+      hash: d3db7a70c570
     - heading: Provider Abstraction Layers
       purpose: What libraries and gateways that put many models behind one interface buy and cost, including late provider features and gateway risk
       hash: dd9d6be3506e
@@ -380,14 +380,14 @@
       purpose: Request and token limits, exponential backoff with jitter, Retry-After, a token bucket for proactive control, and a pointer to queueing theory
       hash: 6bf8d43a1919
     - heading: Caching
-      purpose: Exact-match and semantic caching, a table of cosine thresholds by hit rate and false-positive risk, invalidation methods, and provider prompt caching
-      hash: 0a3bf1f048a1
+      purpose: Exact-match and semantic caching, a table of cosine thresholds by hit rate and false-positive risk, invalidation methods, and how provider prompt caching differs from an answer cache
+      hash: 6e87e88dcc4a
     - heading: Cost Optimization
       purpose: Routing queries by complexity to cheaper models, compressing prompts, and batch APIs for work that can wait
       hash: 0d8ef61baade
     - heading: Error Handling
-      purpose: Five API error types and the response to each, the circuit breaker's three states, and fallbacks including a stale cache
-      hash: cc8f6417515e
+      purpose: Five API error types and the response to each, the circuit breaker's states and transitions, fallbacks including a stale cache, and degradation levels by load and failure decided before an incident
+      hash: 6e32dc054cdb
     - heading: Monitoring and Metrics
       purpose: Metrics to track, alert thresholds for errors, latency, cost, and cache hits, and distributed tracing across agent calls
       hash: eb527c01aa40
@@ -396,7 +396,7 @@
       hash: 742dc5073e1b
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 975d9810c1da
+      hash: 6480c63ba32d
 - id: modern-architectures
   kind: lesson
   source_path: 01_LLM_Fundamentals/07_Modern_Architectures.md
@@ -1792,10 +1792,10 @@
       hash: 128e7263b923
     - heading: Caching Strategies
       purpose: Semantic caching and where it fails, TTL tiers for responses, provider prompt caching, and why static content goes first in every call
-      hash: 6b7fd31e9de9
+      hash: 03499410b325
     - heading: Exception Handling
-      purpose: Four degradation levels, retry strategies matched to error type with exponential backoff, and circuit breaker states and transitions
-      hash: b98c996ed67a
+      purpose: Why an agent loop needs the single-call failure patterns of its home lesson, and retry strategies matched to error type, with a write's outcome checked before any retry
+      hash: 56ac70320ce9
     - heading: Prioritization in Multi-Agent Systems
       purpose: Resources agents compete for, four priority tiers, and round-robin, weighted fair queuing, and priority with fair share
       hash: 58bc3fb7a66f
@@ -2168,8 +2168,8 @@
       purpose: Shared blackboard state against isolated state with messages, CQRS-like event logs and event sourcing, and merge strategies for concurrent writes
       hash: e648209db560
     - heading: Error Handling in Multi-Agent Systems
-      purpose: Choices after a mid-pipeline failure, retries with backoff and idempotency, circuit breakers, sagas whose compensations can fail, and four degradation tiers
-      hash: 8bac9e24f4f9
+      purpose: Choices after a mid-pipeline failure, retries with backoff and idempotency, circuit breakers, sagas whose compensations can fail, and four degradation tiers with a general agent standing in for a specialist that is down
+      hash: 72285e311c82
     - heading: Resource Management Across Agents
       purpose: Token budgets per agent, a shared rate limiter or proxy, priority queuing, and watchdog limits on time, iterations, and spend
       hash: 575f4c473454
@@ -2180,8 +2180,8 @@
       purpose: Why agents with diverging local views need consensus, a coordinator protocol with its single point of failure, and Raft or Paxos
       hash: 539e0613d972
     - heading: Agent Lifecycle Management
-      purpose: Creating agents per task from a pool, health checks, heartbeats, watchdog timers, and degrading openly when a specialist is down
-      hash: 121649fb1fb5
+      purpose: Creating agents per task from a pool, health checks, heartbeats, and watchdog timers
+      hash: b241395ca121
     - heading: Scaling
       purpose: Vertical, horizontal, sharded, and automatic scaling, with measured evidence that adding agents to shared work lowered merged output
       hash: bde275e198d2
@@ -2312,7 +2312,7 @@
       hash: 0a0422f502bc
     - heading: 'Error Propagation: How Errors Spread in MAS'
       purpose: A dependency-graph model of propagation, cascade amplification, knowledge provenance, confidence bounded by premises once calibration is checked, verification points, and circuit breakers
-      hash: 14d48122df4c
+      hash: 51cd1ed815c3
     - heading: 'What Actually Goes Wrong: Measured Failure Modes'
       purpose: Measured results on search breadth and team size, five failure modes such as herding and false consensus, distributed-systems fixes, and an equal-scope test
       hash: 3a502f36cae3
@@ -3873,9 +3873,8 @@
     Conversation metrics such as resolution, turns, CSAT, and abandonment need per-intent
     baselines and one fixed definition.
   topics:
-    - progressive escalation
     - persona design
-    - graceful degradation
+    - progressive escalation
     - resolution rate
     - good abandonment
     - CSAT prediction
@@ -3899,8 +3898,8 @@
       purpose: Linear flows, branching flows whose paths multiply with each branch point, and state graphs that allow movement in any direction
       hash: 0e92dc598db6
     - heading: Handling Misunderstanding
-      purpose: Clarifying questions, paraphrasing, offering options, and honest graceful degradation in place of pretending to understand
-      hash: 7362fc1a63d1
+      purpose: Clarifying questions, paraphrasing, offering options, and admitting a misunderstanding instead of pretending to understand
+      hash: 28b7ae8c5723
     - heading: Fallback Strategies
       purpose: A three-step progressive escalation, handoff to a human with context preserved, and alternative channels
       hash: 12f046d2ad95
@@ -5629,7 +5628,7 @@
       hash: f54a7d67b637
     - heading: Fault Tolerance
       purpose: Circuit breaker settings, four fallback options with fallback models evaluated like the primary, multi-provider failover with a proxy library locked by hash and digest after two compromised releases, cost-aware routing, and timeouts with backoff
-      hash: dee6a3c66115
+      hash: 974833027f66
     - heading: Releasing a Change
       purpose: Four release surfaces, pinned model identifiers, canary by user, shadow traffic for quality, slow quality rollback signals, and blue-green limits
       hash: 4536e3e97783
@@ -6210,8 +6209,8 @@
       purpose: A support bot's intents, responses, and flows for off-topic, social engineering, and repeated questions, the config directory layout, and how an application wraps its model calls with the rails runtime
       hash: 34eca6b1b522
     - heading: Production Deployment
-      purpose: Embedded library, API server, and sidecar deployment, the latency of rails that call a model, stateless scaling, rail monitoring, and fail-closed or fail-open fallbacks
-      hash: 098825c1d618
+      purpose: Embedded library, API server, and sidecar deployment, the latency of rails that call a model, stateless scaling, and rail monitoring
+      hash: dd7d943ee4e4
     - heading: 'Colang 2.0: A Redesigned Rail Language'
       purpose: Colang 2.0 from its February 2024 preview through November 2026, when 1.0 was still the default, and its four changes, flows as the single construct, event matching, explicit activation, and awaited actions
       hash: fa99f6ca8b19
@@ -6223,13 +6222,13 @@
       hash: 0cda276a58d9
     - heading: Security Patterns and Best Practices
       purpose: Layered regex, semantic, and business-rule checks, fail-closed and fail-open handling, rail metrics, and unit, red-team, and regression tests
-      hash: 1e8bf8a303eb
+      hash: 06690d74db71
     - heading: Illustrative Use Cases
       purpose: Design sketches of rail setups by rail type for a banking bot, a physician's assistant, and a retail support bot
       hash: 0ea46a63f266
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 1e0b0b917cca
+      hash: 29d422bd040c
 # Module 15: GPU Architecture
 
 - id: tool-policy-enforcement
@@ -7160,8 +7159,8 @@
       purpose: Memory against compute when serving mixture-of-experts models, multi-GPU placement, expert offloading, quantization, and the cache saving from MLA
       hash: 40361e5bbd34
     - heading: Prompt Caching Economics
-      purpose: How provider prefix caching discounts repeated prefixes, the write premium on short sessions, prompt layout for agents, and batch APIs for deferred work
-      hash: 5381aeecd206
+      purpose: Why prompt caching is a top lever for API inference, the four parameters to read per provider, a worked agent example whose saving scales with the model's price, and batch APIs for deferred work
+      hash: aa4b48f28881
     - heading: Queueing Theory for Capacity Planning
       purpose: Little's Law and M/M/c utilization applied to LLM latency, with worked sizing of workers and headroom for bursts
       hash: b76dd4989b07
@@ -7227,8 +7226,8 @@
       purpose: Context length by application, GPU memory by context length, and how prefill and decode latency behave over that range
       hash: 318913a0bb4b
     - heading: Prompt Caching Changes the Arithmetic
-      purpose: How a cached stable prefix cuts the cost of repeated questions, three rules that follow from exact-prefix keying, and when RAG still wins
-      hash: ae74fc013f89
+      purpose: How a cached stable prefix cuts the cost of repeated questions against a long document, how far caching narrows the gap with RAG, and when RAG still wins
+      hash: bb07fd34b3ac
     - heading: Long Context in the Price List
       purpose: Provider price steps above an input length, why an agent's growing history crosses them mid-session, and the self-hosted counterpart of prefix reuse
       hash: a065eab0bdf3

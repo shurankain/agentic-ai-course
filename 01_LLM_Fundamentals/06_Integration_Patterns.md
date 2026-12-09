@@ -154,7 +154,7 @@ Proper capacity planning for LLM systems requires understanding Little's Law (`L
 
 ## Caching
 
-Caching is one of the most effective ways to optimize LLM integration. It reduces costs, decreases latency, and alleviates API load.
+Caching is one of the most effective ways to optimize LLM integration. It reduces costs, decreases latency, and alleviates API load. The caches below store answers. Provider prompt caching is a different mechanism, which bills a repeated prompt prefix at a discount and never returns a stored answer (Module 01, LLM Providers and APIs).
 
 ### Exact Match Caching
 
@@ -239,12 +239,6 @@ Add a version tag to the cache key. When prompts change, use a new version, and 
 
 A tag-based grouping pattern enables invalidating entire categories of queries. When saving a response, tags are added (e.g., "weather" and "moscow"), and then all entries with the "weather" tag can be invalidated with a single command. This is convenient for topic-specific data updates.
 
-### Provider-Level Prompt Caching
-
-OpenAI and Anthropic offer built-in caching of system prompts. If the prefix of your request (system prompt) repeats, you receive a discount on input tokens.
-
-For agents, this is particularly beneficial: the system prompt and tool descriptions are the same in every request and can amount to thousands of tokens.
-
 ---
 
 ## Cost Optimization
@@ -300,23 +294,33 @@ LLM APIs can return different types of errors:
 
 ### Circuit Breaker
 
-The Circuit Breaker pattern prevents cascading failures:
+A circuit breaker keeps one failing dependency from dragging down everything that calls it. It has three states:
 
-**Closed (normal state):** requests pass through to the API
+**Closed (normal state):** requests pass through to the API.
 
-**Open (failure state):** after N consecutive errors, the circuit "opens": requests immediately return an error without attempting to reach the API
+**Open (failure state):** after N failures within M seconds, the circuit opens, and requests fail at once without reaching the API.
 
-**Half-Open (probe state):** periodically allows a single request through to check availability. If successful: returns to Closed; if not: remains Open.
+**Half-Open (probe state):** after a cooldown, one test request goes through. If it succeeds, the circuit closes; if it fails, the circuit opens for another cooldown.
 
-This protects the system: when the API is unavailable, resources are not wasted on futile attempts, and errors are returned to the user quickly.
+When the API is down, no time or quota goes to futile attempts, and the user gets a quick answer, an error or a fallback. The same mechanism works between agents, with poor answers as the trip condition (Module 04, Consensus and Reliability of Multi-Agent Systems).
 
-### Fallback Strategies
+### Fallbacks and Graceful Degradation
 
-**Fallback to an alternative provider:** if OpenAI is unavailable, try Anthropic.
+**Fallback to an alternative provider:** if one provider is unavailable, send the request to another. Test the fallback like the primary, on every feature the request needs (Module 13, Reliability Engineering for Agents).
 
-**Graceful degradation:** if the LLM is unavailable, return a pre-prepared response or a simplified version of the functionality.
+**Stale cache:** on error, return an older cached response where old data is better than none.
 
-**Stale cache:** on error, return an outdated cached response. Old data is better than no data.
+**Graceful degradation:** decide before an incident what the system does at each level of load or failure, so that it degrades predictably instead of failing all at once:
+
+| Level | Trigger | Behavior |
+|-------|---------|----------|
+| Normal | Everything operational | Full functionality on the primary provider |
+| High load | Traffic near the limits | Shed low-priority requests |
+| Degraded | Overload or model timeouts | A faster or cheaper fallback model |
+| Limited | API unavailable | Cached responses only |
+| Minimal | Critical failure | Static responses or simplified functionality |
+
+At every level the user learns what is reduced. A system that fails silently, or pretends to answer, does more harm than one that says a function is unavailable. Multi-agent pipelines add tiers of their own, such as partial results with a warning (Module 04, Agent Orchestration), and a safety check needs its own decision on whether a failed check blocks the request (Module 14, NeMo Guardrails).
 
 ---
 
@@ -373,6 +377,6 @@ A reviewer can tell the design works when no request thread blocks on the model,
 
 5. **Complexity-based routing** allows using cheap models for simple tasks, saving budget.
 
-6. **Circuit breaker and fallback** ensure reliability. The system must function even during provider outages.
+6. **Circuit breakers, fallbacks, and degradation levels decided in advance** keep the system working, at reduced function, through provider outages.
 
 7. **Monitoring** covers latency, tokens, cost, and errors. Without metrics, you are flying blind.

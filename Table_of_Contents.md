@@ -104,7 +104,7 @@
   - Exact match caching
   - Semantic caching
 - Cost optimization
-- Error handling
+- Error handling: error types, the circuit breaker, fallbacks, and degradation levels by load and failure
 - Monitoring and metrics
 - A design exercise on integrating a summary feature
 
@@ -441,19 +441,16 @@
 - Token Budgeting
   - Static vs Dynamic budgets
   - Per-step allocation
-  - Graceful degradation
 - Semantic Caching
   - Exact match vs Semantic similarity
   - Cache invalidation strategies
   - When semantic caching pays and when it does not
-- Circuit Breaker Pattern for LLMs
-  - States: Closed, then Open, then Half-Open
-  - Fallback strategies
+- Exception handling for agent loops: retry strategies matched to the error type
 - Rate Limiting and Priority Queues
 - Monitoring and Cost Alerts
 - Agent Distillation: prototype, then trace, then fine-tune, then deploy
   - Budget control: a token budget or an effort level per agent step
-- KV-Cache Management for Multi-Turn Agents (prefix caching, with savings that depend on reuse)
+- Prompt caching in agent loops: static content first, and the cache a model switch gives up
 - **Agent Project Economics**: TCO framework (development as a minority of three-year cost, a planning heuristic), complexity-based cost table of illustrative bands
 - Build vs Buy Thresholds (a heuristic: buy below about 10K interactions a month, build above about 200K, a gray zone between)
 - The 70/30 Hybrid Model Strategy (a cheap tier for volume, open-weight or hosted, and a frontier tier for complex reasoning)
@@ -1439,7 +1436,7 @@
 - Production Deployment
 - Colang 2.0 as dated history: a preview in February 2024, still a beta in November 2026
 - Comparison with alternatives (Guardrails AI, Custom)
-- Best Practices: Layered Defense, Graceful Degradation
+- Best Practices: Layered Defense, Fail Closed or Open When a Rail Check Fails
 
 ### 14.6 [Tool Policy and Information-Flow Enforcement](14_Security_Safety/06_Tool_Policy_Enforcement.md)
 - Enforcement Immediately Before the Action: current state, resolved arguments, and separate records for the proposal and the decision

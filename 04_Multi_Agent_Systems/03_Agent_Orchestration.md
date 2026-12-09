@@ -128,7 +128,7 @@ A single agent failing in a multi-agent pipeline can cascade unpredictably. Erro
 
 **Saga pattern for multi-agent transactions.** Each agent action is paired with a compensating action that runs when a later step fails, and each compensation is a new action that can fail in turn. Agent A books a hotel, Agent B books a non-refundable flight, and Agent C fails to take payment. Cancelling the hotel succeeds, cancelling the flight returns only the taxes, and the saga ends with a ticket nobody paid for, a loss that no compensation covers, and a person who has to decide what happens next. Module 03, Durable Execution and Side Effects covers compensation, effects that cannot be undone, and the reconciliation that catches failed compensations.
 
-**Graceful degradation tiers.** Tier 1: retry the failed agent. Tier 2: fall back to a simpler model (cheaper agent as backup). Tier 3: return partial results with a warning. Tier 4: honestly report the failure. Each tier should be configurable per agent and per task criticality.
+**Graceful degradation tiers.** Tier 1: retry the failed agent. Tier 2: fall back to a simpler model (cheaper agent as backup). Tier 3: return partial results with a warning. Tier 4: honestly report the failure. Each tier should be configurable per agent and per task criticality. If a specialist agent is down, a general-purpose agent can take its requests with a warning about reduced quality, and the one outcome to rule out is a silent failure. Module 01, Integration Patterns covers the single-call patterns underneath: the circuit breaker, fallbacks, and degradation levels.
 
 ## Resource Management Across Agents
 
@@ -219,12 +219,6 @@ Health checks - periodic checks that an agent is responding and functioning corr
 Heartbeats - agents periodically send "I'm alive" signals to the orchestrator. Absence of a signal is interpreted as a failure.
 
 Watchdog timers - if an agent does not complete a task within the expected time, a timer fires and the task is reassigned to another agent.
-
-### Graceful Degradation
-
-When agents go down, the system must continue operating, albeit with reduced functionality.
-
-If the flight specialist agent is unavailable, the system can either route requests to a general-purpose agent (with a warning about possible quality reduction) or honestly inform the user that the function is temporarily unavailable. What the system absolutely must not do is silently crash or return an error without explanation.
 
 ## Scaling
 

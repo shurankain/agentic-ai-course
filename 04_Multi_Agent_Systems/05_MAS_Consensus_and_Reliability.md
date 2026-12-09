@@ -252,9 +252,7 @@ This increases cost and latency but prevents error propagation. The frequency of
 
 ### Circuit Breakers
 
-By analogy with electrical fuses, a circuit breaker in MAS is a mechanism that "disconnects" part of the system when problems are detected.
-
-If an agent starts returning results with very low confidence, or its answers contradict baseline checks, or it responds too slowly, the circuit breaker switches the system to "safe mode": routing requests to other agents, requesting human review, or returning an honest "I don't know" instead of a potentially incorrect answer.
+The circuit breaker of Module 01, Integration Patterns works between agents too, with the quality of answers as a trip condition. If an agent starts returning results with very low confidence, contradicts baseline checks, or responds too slowly, the breaker switches the system to a safe mode: routing requests to other agents, requesting human review, or returning an honest "I don't know" instead of a potentially incorrect answer.
 
 ---
 

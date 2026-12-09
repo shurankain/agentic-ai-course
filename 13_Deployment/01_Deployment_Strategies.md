@@ -28,7 +28,7 @@ Keep the circuit breaker per provider rather than global. One provider degrading
 
 ## Fault Tolerance
 
-**Circuit Breaker** prevents cascading failures. When the error threshold is reached (50% over 10 calls), the circuit opens, and subsequent requests immediately return an error. After 30 seconds: a probe call; on success, the circuit closes again.
+**Circuit Breaker** prevents cascading failures, with the states and the degradation levels taught in Module 01, Integration Patterns. A typical configuration opens the circuit when errors reach 50% over 10 calls, fails requests at once while it is open, and sends a probe call after 30 seconds; on success, the circuit closes again.
 
 **Fallback strategies**: switching to an alternative provider, degrading to a cheaper tier of the same provider, a cached response for similar queries, or an honest unavailability message. The choice depends on quality and availability requirements. A multi-provider setup requires a unified interface. A fallback model needs the same evaluation as the primary, because it can differ in tool calling, structured output, context limits, and refusals (Module 13, Reliability Engineering for Agents).
 

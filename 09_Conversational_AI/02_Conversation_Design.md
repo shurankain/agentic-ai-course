@@ -36,9 +36,7 @@ Paraphrase what was heard: "If I understood correctly, you're looking for a flig
 
 When there is complete ambiguity, offer options: "I can help with booking, finding information, or modifying an order. What do you need?" A structured choice is easier than an open-ended question.
 
-### Graceful Degradation
-
-If nothing works, acknowledge limitations honestly: "Unfortunately, I didn't understand your request. Could you rephrase it?" The worst approach is pretending to understand when you do not. This leads to incorrect actions and loss of trust.
+If nothing works, acknowledge the limitation honestly: "Unfortunately, I didn't understand your request. Could you rephrase it?" The worst approach is pretending to understand when you do not, which leads to incorrect actions and loss of trust, and the fallback strategies below take over from there.
 
 ## Fallback Strategies
 

@@ -207,20 +207,9 @@ Prompt caching saves the computed state (the KV cache) of the beginning of a pro
 - The system prompt and the beginning of the messages must match
 - The prefix must exceed a minimum length set by the provider, on the order of a thousand tokens or more
 
-**When caching pays.** The saving depends on how often a prefix is reused within its time to live, how much of the prompt the prefix covers, and what writing the cache costs. Take an illustrative pricing where a cache write costs 1.25 times the normal input rate and a cache read 0.1 times. A prefix used once costs 25% more with caching than without. Used twice within the time to live, it costs 1.35 units against 2, about 32% less. Used ten times, it costs 2.15 units against 10, about 78% less. A one-call task loses money to caching; an agent with a long fixed system prompt and steady traffic saves most of the prefix cost.
+**When caching pays.** The saving depends on how often a prefix is reused within its time to live, how much of the prompt the prefix covers, and what writing the cache costs. With cached input billed at a fraction r of the input price and a write premium w, a prefix reused over n calls costs (1 + w) + (n - 1) x r units against n without caching. Take an illustrative pricing where a cache write costs 1.25 times the normal input rate and a cache read 0.1 times. A prefix used once costs 25% more with caching than without. Used twice within the time to live, it costs 1.35 units against 2, about 32% less. Used ten times, it costs 2.15 units against 10, about 78% less. A one-call task loses money to caching, while an agent with a long fixed system prompt and steady traffic saves most of the prefix cost. The saving also grows with the price of the model, so it matters most against a frontier tier.
 
-**Prompt structure for caching.** Put stable content first and variable content last: the system prompt, then few-shot examples, then shared context such as documents reused across requests, then the user message, which is unique to each request and never cached.
-
-**Caching works well with:**
-- A long system prompt with detailed instructions
-- Many few-shot examples in every request
-- Shared context reused across requests
-- Requests frequent enough that the cache does not expire between them
-
-**Caching helps little with:**
-- Short prompts below the minimum prefix length
-- Context that changes on every request, such as retrieval results from different documents
-- Infrequent requests, where the cache expires first
+**Prompt structure for caching.** Put stable content first and variable content last: the system prompt and the tool descriptions, then few-shot examples, then shared context such as documents reused across requests, then the conversation and the user message, which change on every request. Three mistakes defeat the cache. Anything that varies near the top, such as a timestamp or a session identifier, changes the prefix on every call. A gap longer than the time to live, such as a user returning after lunch, forces a fresh write. A switch of model in mid-conversation drops the cache, a cost any routing logic has to count (Module 03, Resource Optimization).
 
 ### Batching API: Architecture and Economics
 
@@ -318,7 +307,7 @@ LLM requests take from about a second to several minutes for reasoning models. R
 - Timeouts set from measured latency: start from the latency distribution of your own traffic for each task type, with longer limits for reasoning calls, and adjust as models change
 - Retry with exponential backoff: start at about 1 second and double up to a maximum
 - Jitter: add randomness to the delay to avoid a thundering herd
-- Circuit breaker: after N consecutive errors, stop trying and fail fast
+- Circuit breaker: after repeated errors, stop calling the provider and fail fast (Module 01, Integration Patterns)
 - One retry layer: provider SDKs often retry transient errors themselves, and a second retry layer on top multiplies the attempts and can repeat tool calls with side effects
 
 ### SLA and Reliability Engineering for LLM APIs
@@ -344,20 +333,9 @@ What providers guarantee and what they typically deliver are different numbers, 
 4. **Cost per request and per accepted task**: for budget alerting
 5. **Thinking-token ratio**: for reasoning models, thinking tokens against visible output
 
-**Degradation strategies.** Define what the system does at each load level before it happens:
+**Degradation strategies.** Decide before an incident what the system does at each level of load, from shedding low-priority requests to serving cached responses. Module 01, Integration Patterns sets out the levels together with the circuit breaker and fallbacks.
 
-| Load level | Strategy |
-|------------------|-----------|
-| Normal | All requests to the primary provider |
-| High | Shed low-priority requests |
-| Overload | Fall back to a faster or cheaper model |
-| Emergency | Degrade gracefully: cached responses, simplified prompts |
-
-**Practical recommendations:**
-1. **Never rely on a single provider**: even a 99.9% SLA allows about 8.8 hours of downtime a year, and retirements and policy actions are not covered by it
-2. **Measure your own metrics**: a provider's SLA is not your user experience
-3. **Plan for bursts**: LLM load is often spiky, for example at the start of the business day
-4. **Budget for latency**: if P99 is 30 seconds, the timeout has to exceed 30 seconds
+**Practical recommendations.** Never rely on a single provider: even a 99.9% SLA allows about 8.8 hours of downtime a year, and retirements and policy actions are not covered by it. Measure your own metrics, since a provider's SLA is not your users' experience, plan for bursts such as the start of the business day, and set timeouts above the P99 you measured.
 
 ---
 

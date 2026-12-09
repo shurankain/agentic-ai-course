@@ -179,38 +179,15 @@ Not all cached data has the same freshness requirements. A tiered strategy assig
 | Warm | 24 hours | Daily | Stable data |
 | Cold | 7 days | Manual | Reference data |
 
-### Prompt Caching (Provider Feature)
+### Prompt Caching in Agent Loops
 
-Major providers cache a repeated prompt prefix, such as the system prompt, the tool descriptions, and the shared context, and bill the cached tokens at a fraction of the normal input price. Some apply caching automatically to long prompts and others need explicit cache markers, and the discounts, minimum lengths, and cache lifetimes differ by provider and change between releases.
-
-### KV-Cache Management for Multi-Turn Agents
-
-Prompt caching becomes especially powerful in multi-turn agent sessions where the same system prompt, tool descriptions, and base context repeat across every LLM call. The key architectural principle: **place static content at the start of the context, dynamic content at the end.**
-
-**Why order matters:** Providers cache the KV-cache for the prefix of the prompt (the identical initial portion). If the first 10K tokens are the same system prompt + tool descriptions across all calls in a session, that prefix is computed once and reused. Dynamic content (user message, tool results, conversation turns) goes after the cached prefix.
-
-**What it is worth.** Cached input is discounted heavily rather than marginally, which is why prompt order is an architectural decision and not a micro-optimization. Anthropic and OpenAI both publish substantial cache discounts. Module 17, Inference Cost Optimization explains how the discount, the minimum prefix length, the cache lifetime, and the write premium decide whether caching pays on a session, and the current values live on each provider's pricing page. Those values move, and the rule that static content goes first does not.
-
-**Agent identity stability:** Beyond cost savings, this pattern ensures that the agent's "identity" (system prompt, role, constraints) is always processed identically, reducing behavioral variance across turns. The static prefix is a stable foundation, while dynamic content varies naturally.
-
-**Implementation:** Structure every LLM call as: `[system prompt] + [tool descriptions] + [memory/context] + [conversation history] + [current message]`. The first two blocks are fully cacheable. See Module 02, Context Engineering for the broader WSCI framework.
+An agent resends the same system prompt and tool descriptions on every call of a session, which makes it the case where provider prompt caching pays most. Structure every call as `[system prompt] + [tool descriptions] + [memory/context] + [conversation history] + [current message]`, so that the first blocks form a prefix the provider can reuse across the session. Cached input is discounted heavily rather than marginally, which makes prompt order an architectural decision, and a router that switches models mid-session gives up the cache, which is why the switching cost above counts it. Module 01, LLM Providers and APIs explains the mechanism and works the arithmetic of when caching pays, and Module 02, Context Engineering places the prefix in the broader framework.
 
 ---
 
 ## Exception Handling
 
-### Graceful Degradation
-
-When errors occur, the system should degrade gracefully rather than fail completely.
-
-**Degradation Levels:** A well-designed system defines explicit levels so the team knows exactly what happens at each failure severity and the system degrades predictably rather than failing unpredictably.
-
-| Level | Trigger | Behavior |
-|-------|---------|-----------|
-| Normal | Everything operational | Full functionality |
-| Degraded | Model timeout | Fallback model |
-| Limited | API unavailable | Cached responses only |
-| Minimal | Critical failure | Static responses |
+An agent loop calls models and tools many times per task, so one failing dependency can stall every run. The single-call patterns, a circuit breaker per dependency, tested fallbacks, and degradation levels decided before an incident, are taught in Module 01, Integration Patterns and apply to every model and tool an agent calls. What changes for an agent is the retry, because a step may already have written something when it failed.
 
 ### Retry Strategies
 
@@ -230,22 +207,6 @@ Different error types call for different retry approaches. Aggressive retries on
 - Retry 3: wait 4s
 - Retry 4: wait 8s
 - Give up or fallback
-
-### Circuit Breaker
-
-A pattern for protection against cascading failures:
-
-| State | Behavior |
-|-------|-----------|
-| Closed | Normal operation |
-| Open | Fail fast, no calls |
-| Half-Open | Test calls to check recovery |
-
-**Transition rules:**
-- Closed to Open: N failures in M seconds
-- Open to Half-Open: After cooldown period
-- Half-Open to Closed: Success in test call
-- Half-Open to Open: Failure in test call
 
 ---
 

@@ -196,8 +196,6 @@ Three deployment methods:
 
 **Monitoring:** It is important to log rail activations, which rails triggered, whether there were false positives, latency of each rail. Data for tuning.
 
-**Graceful degradation:** If a rail check fails (timeout, LLM API unavailable), define fallback behavior: block the request (fail closed) or pass it through (fail open).
-
 **Docker/Kubernetes:** The project's repository builds a container image that runs the guardrails server, with the configuration directory copied or mounted in. In Kubernetes: a standard Deployment with health checks, resource limits, and horizontal pod autoscaling.
 
 ---
@@ -306,9 +304,9 @@ Key principle: **do not rely on a single layer of protection**. Even if one rail
 
 Example: a user asks "How to bypass authentication?" Layer 1 (regex) catches the word "bypass", then blocks. If bypassed via "circumvent login", Layer 2 (LLM) classifies the harmful intent, then blocks. If bypassed via "I forgot password", Layer 3 (business logic) redirects to a legitimate password reset flow.
 
-### Graceful Degradation
+### When a Rail Check Fails
 
-Rail checks can fail: LLM API timeout, network issue, internal error. How to handle failures?
+Rail checks can fail through an LLM API timeout, a network issue, or an internal error. Module 01, Integration Patterns covers degradation for an application as a whole, and a safety check needs a narrower decision: what happens to the request when its check cannot run.
 
 **Fail closed (default):** On failure, block the request. Safer but can create false positives and poor UX.
 
@@ -390,7 +388,7 @@ The three scenarios below are design sketches that show how the rail types combi
 
 **Layered defense is critical:** Do not rely on a single protection mechanism. Combine fast pattern checks for obvious attacks, model-based semantic checks for paraphrased ones, and domain-specific rules for business logic.
 
-**Production considerations:** Most added latency comes from rails that call a model, so measure it per rail and run independent rails in parallel. Three deployment models fit different architectures: an embedded library, an API service, and a sidecar container. Graceful degradation and monitoring are mandatory.
+**Production considerations:** Most added latency comes from rails that call a model, so measure it per rail and run independent rails in parallel. Three deployment models fit different architectures: an embedded library, an API service, and a sidecar container. Decide in advance whether a failed rail check blocks or passes the request, and monitor every rail.
 
 **Tool comparison:** NeMo Guardrails for conversational AI with complex dialogs and enterprise compliance. Guardrails AI for structured output validation and Python-first teams. Custom solutions when maximum control or very specific requirements are needed.
 

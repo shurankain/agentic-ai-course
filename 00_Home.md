@@ -63,9 +63,9 @@ The depth tracks are easiest to use as answers to questions a project may meet. 
 
 ## Core Path
 
-These 38 lessons carry the main line of the course, about 14 hours of reading at 200 words a minute. Read them in the order listed. An engineer who already ships features on a model API can skim Level 1, except Problem Framing and Baselines, which 12 other lessons point back to. The other 95 lessons each take one subject further, such as fine-tuning or regulation, and can wait until a project needs that subject.
+These 38 lessons carry the main line of the course, about 12.5 hours of reading at 200 words a minute, and each one has a worked example or a design exercise. Read them in the order listed. An engineer who already ships features on a model API can skim Level 1, except Problem Framing and Baselines, which 12 other lessons point back to. The other 95 lessons each take one subject further, such as fine-tuning or regulation, and can wait until a project needs that subject.
 
-### Level 1: Fundamentals, about 4 hours
+### Level 1: Fundamentals, about 3.5 hours
 
 This level covers model calls and their cost, prompting, the decision whether a task needs a model at all, retrieval, and a first agent that uses tools.
 
@@ -82,7 +82,7 @@ This level covers model calls and their cost, prompting, the decision whether a 
 - [03.1 What is an AI Agent](03_AI_Agents_Core/01_What_is_AI_Agent.md)
 - [03.3 Tool Use](03_AI_Agents_Core/03_Tool_Use.md)
 
-### Level 2: Core Agent Development, about 6 hours
+### Level 2: Core Agent Development, about 5.5 hours
 
 Seven lessons build the agent itself: architecture, prompts, planning, memory, context, the runtime around the model, and recovery after a failed write. Nine more add several agents working together, retrieval over a changing corpus, structured output, and the measurements that say whether any of it works.
 
@@ -103,7 +103,7 @@ Seven lessons build the agent itself: architecture, prompts, planning, memory, c
 - [11.3 LLM as Judge](11_Evaluation_Testing/03_LLM_as_Judge.md)
 - [11.7 Data Validity and Uncertainty](11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md)
 
-### Level 3: Production and Scaling, about 4 hours
+### Level 3: Production and Scaling, about 3.5 hours
 
 This level takes an agent to production: tools connected through MCP, tracing and debugging, security and tool policy, deployment and reliability, and evaluation that continues after release.
 

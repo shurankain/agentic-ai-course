@@ -51,7 +51,7 @@ The lessons teach concepts that hold in any language. Code examples are short Py
 
 ## Quick Start
 
-Read the [core path](./00_Home.md#core-path) on the home page: 38 lessons in three levels, linked in reading order, about 14 hours in all. The other 95 lessons can wait until a project needs their subject.
+Read the [core path](./00_Home.md#core-path) on the home page: 38 lessons in three levels, linked in reading order, each with a worked example or a design exercise, about 12.5 hours in all. The other 95 lessons can wait until a project needs their subject.
 
 ## How to Use
 
