@@ -125,16 +125,12 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 
 ## Module 10: Fine-Tuning
 
-- [Fine-Tuning Basics](10_Fine_Tuning/01_Fine_Tuning_Basics.md): choosing an intervention, adaptation target, when fine-tuning is justified, data requirements
-- [Data Preparation](10_Fine_Tuning/02_Data_Preparation.md): data quality, cleaning, augmentation, splits, dataset documentation
+- [Fine-Tuning Basics](10_Fine_Tuning/01_Fine_Tuning_Basics.md): choosing an intervention, adaptation target, continued pretraining, catastrophic forgetting
+- [Data Preparation](10_Fine_Tuning/02_Data_Preparation.md): data quality, synthetic data, model collapse, Bradley-Terry, label noise
 - [Techniques and Evaluation](10_Fine_Tuning/03_Techniques_and_Evaluation.md): LoRA, QLoRA, hyperparameters, hosted fine-tuning, model evaluation
-- [RLHF and Alignment](10_Fine_Tuning/04_RLHF_and_Alignment.md): reward model, PPO, DPO, RLAIF
-- [RLHF Alternatives](10_Fine_Tuning/05_RLHF_Alternatives.md): DPO, KTO, GRPO, agent RL, credit assignment
+- [DoRA and Advanced PEFT Methods](10_Fine_Tuning/04_DoRA_and_Beyond.md): DoRA, GaLore, QA-LoRA, LongLoRA
+- [RLHF and Its Alternatives](10_Fine_Tuning/05_RLHF_Alternatives.md): reward model, DPO, KTO, GRPO, agent RL
 - [Test-Time Compute](10_Fine_Tuning/06_Test_Time_Compute.md): reasoning models, compute-optimal inference, test-time compute paradox, reasoning illegibility, monitorability
-- [Synthetic Data](10_Fine_Tuning/07_Synthetic_Data.md): Self-Instruct, Evol-Instruct, distillation, model collapse
-- [Continued Pretraining](10_Fine_Tuning/08_Continued_Pretraining.md): domain-adaptive pretraining, catastrophic forgetting, CPT vs SFT
-- [Preference Data](10_Fine_Tuning/09_Preference_Data.md): Bradley-Terry, Elo, active learning, label noise
-- [DoRA and Advanced PEFT Methods](10_Fine_Tuning/10_DoRA_and_Beyond.md): DoRA, GaLore, QA-LoRA, LongLoRA
 
 ## Module 11: Evaluation & Testing
 

@@ -300,7 +300,7 @@ Both systems took part in improving AI systems, and both needed people to set th
 
 Scaling (Module 01, Scaling Laws): multimodal models improve with scale as text models do, and the labs behind the largest closed ones did not disclose their sizes.
 
-RLHF (Module 10, RLHF and Alignment): Multimodal RLHF is harder: visual understanding needs to be evaluated, not just text quality. Human feedback for image descriptions is more subjective.
+RLHF (Module 10, RLHF and Its Alternatives): Multimodal RLHF is harder: visual understanding needs to be evaluated, not just text quality. Human feedback for image descriptions is more subjective.
 
 Inference (Module 17, Long Context Inference): Visual tokens increase context length. KV cache for 576+ visual tokens is substantial. Strategies: visual token compression, caching.
 

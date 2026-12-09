@@ -98,7 +98,7 @@ Open-weight models publish their weights, which lets anyone host, inspect, quant
 - Multi-head Latent Attention, a low-rank compression of the KV cache that the DeepSeek-V2 report put at a 93.3% reduction against the lab's earlier 67B model
 - Multi-token prediction, which DeepSeek-V3 also used for speculative decoding at about 1.8 times the generation speed
 - FP8 training at frontier scale, with a reported $5.6M for DeepSeek-V3's final training run; the figure assumes a rental price for GPU hours and excludes research, ablations, and earlier runs
-- Reasoning from reinforcement learning: DeepSeek-R1-Zero showed reasoning behavior emerging from RL with GRPO, without supervised reasoning traces (Module 10, RLHF Alternatives)
+- Reasoning from reinforcement learning: DeepSeek-R1-Zero showed reasoning behavior emerging from RL with GRPO, without supervised reasoning traces (Module 10, RLHF and Its Alternatives)
 - Thinking and non-thinking modes switchable within one model (Qwen 3)
 
 ### Choosing an Open-Weight Model

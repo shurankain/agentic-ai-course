@@ -27,7 +27,7 @@ Should the model, its memory, its tools, or its environment be adapted? The evid
 
 Does a training or planning approach depend on a simulator or a verifier the project does not have? The evidence is a verifier or simulator that exists, can be reset and versioned, has been checked against the real system it stands for, and stays apart from the evaluation tasks.
 
-- [Module 10, RLHF Alternatives: Training Tool-Using Agents with RL](../../10_Fine_Tuning/05_RLHF_Alternatives.md#training-tool-using-agents-with-rl) and [The Model, Tool, and Environment Boundary](../../10_Fine_Tuning/05_RLHF_Alternatives.md#the-model-tool-and-environment-boundary)
+- [Module 10, RLHF and Its Alternatives: Training Tool-Using Agents with RL](../../10_Fine_Tuning/05_RLHF_Alternatives.md#training-tool-using-agents-with-rl) and [The Model, Tool, and Environment Boundary](../../10_Fine_Tuning/05_RLHF_Alternatives.md#the-model-tool-and-environment-boundary)
 - [Module 03, Process Reward Models: Hardening the Environment](../../03_AI_Agents_Core/08_Process_Reward_Models.md#hardening-the-environment)
 
 Which constraints appear when software actions reach physical systems? The evidence is a safety case under the domain's standard, limits enforced by a deterministic controller outside the model, a stop that works without the model's cooperation, and a simulator validated against the hardware.

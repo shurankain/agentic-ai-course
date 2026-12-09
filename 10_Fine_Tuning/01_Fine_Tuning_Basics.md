@@ -1,28 +1,23 @@
-# Fine-Tuning Basics
+# Fine-Tuning Basics: When and How Deep to Change the Weights
 
-## What Is Fine-Tuning
+Fine-tuning continues the training of a pretrained model on a narrower dataset, so that a behavior moves from the prompt into the weights. The model keeps the language and general knowledge it learned in pretraining, and the new examples redirect it toward a format, a style, a vocabulary, or a way of working through a task. Two decisions come before any training run. The first is whether the weights are the right place for the fix at all, which this lesson answers from the observed failure. The second is how deep the change has to go: supervised fine-tuning on a few thousand examples changes behavior, while continued pretraining on a domain corpus of hundreds of millions of tokens changes what the model knows about a field's language.
 
-Fine-tuning is the process of further training a pre-trained language model on a specific dataset. Instead of training from scratch, it uses a model that already possesses general knowledge of language and the ability to follow instructions.
+## What Fine-Tuning Changes
 
-### Transfer Learning Theory
+Pretraining builds a model from scratch on a general corpus with one objective, predicting the next token. Every later stage reuses that model and differs in its data, its objective, and the depth of the change it makes.
 
-Low-level features (tokenization, syntax) are universal and transfer with almost no changes. Middle layers (semantics, concepts) partially adapt. Upper layers change to match task specifics.
+| Method | Objective | Data | Depth of change |
+|--------|-----------|------|-----------------|
+| Pretraining | Next token | General web corpus | Builds the model |
+| Continued pretraining (CPT) | Next token | Domain corpus | Deep adaptation to a domain's language |
+| Supervised fine-tuning (SFT) | Next token on the responses | Instructions with responses | Behavior: format, style, procedure |
+| Preference optimization (RLHF, DPO) | Reward or preference | Comparisons of responses | Which of several acceptable responses the model prefers |
 
-**Catastrophic Forgetting** is the main risk during fine-tuning. The model may "forget" general knowledge while concentrating on the new task. Mitigation: add replay data, early stopping, low learning rate with warmup.
+Transfer learning explains why a small dataset can move a large model. Low-level features such as tokenization and syntax are close to universal and transfer with almost no change, middle layers that carry semantics and concepts adapt partly, and upper layers change to match the task. During fine-tuning the weights are adjusted on examples of the desired behavior, which channels abilities the model already has toward that behavior.
 
-During fine-tuning, model weights are adjusted based on examples of desired behavior. The model does not learn to "think" but rather channels its expertise in the required direction.
+The methods around fine-tuning change something else. Prompt engineering states instructions and context in the query and leaves the model alone. Few-shot examples extend the prompt with a pattern for the model to follow, within the limit of the context window. Retrieval loads relevant context from an external knowledge base at query time, so the model stays unchanged and sees current information. Fine-tuning changes the model itself, which suits a change of behavior: style, format, a sequence of reasoning steps, domain terminology. Retrieval for knowledge and fine-tuning for behavior combine well in complex enterprise applications.
 
-## Fine-Tuning's Place in the Methods Ecosystem
-
-**Prompt engineering** is the simplest approach. Formulating instructions and context directly in the query, without modifying the model.
-
-**Few-shot learning** extends the prompt with examples. The model picks up the pattern and applies it to the new query. Limited by context window size.
-
-**RAG** loads relevant context from an external knowledge base. The model remains unchanged but receives up-to-date information.
-
-**Fine-tuning** modifies the model itself. Appropriate when the change you need is in behavior: style, format, reasoning sequence, domain terminology.
-
-**RAG + fine-tuning** provides maximum flexibility for complex enterprise applications.
+Every stage after pretraining carries one main risk, catastrophic forgetting: the model loses general abilities while it concentrates on the new data. The section on catastrophic forgetting below covers its symptoms and mitigations, since the risk grows with the depth and length of the run.
 
 ## Choosing an Intervention from the Observed Failure
 
@@ -54,7 +49,7 @@ A second view helps when the failure is clear but its location is not. The matri
 | Model weights | The learned policy or behavior | Data quality, reward validity, generalization, serving, and maintenance |
 | Human workflow | Which work is performed and who verifies it | Outcome value, accountability, review effort, and failure handling |
 
-Two terms collide here. An RL policy is learned action-selection behavior inside the model, while an authorization policy is the set of permissions and constraints the application enforces. Training improves the first and never grants authority to change the second.
+The word policy has two meanings in this map: the learned behavior that training changes, and the permissions the application enforces, which training never grants authority over. Module 10, RLHF and Its Alternatives keeps the two apart.
 
 ## The Adaptation-Target Map in Practice
 
@@ -75,59 +70,53 @@ Several rows have lessons of their own: Module 02, Prompt Optimization for the p
 
 ## When Fine-Tuning Is Justified
 
-**Specific output format**: a particular JSON structure, specific markdown template, formalized report that is difficult to describe via prompt.
+Fine-tuning earns its cost when the change you need is a stable behavior that a prompt describes poorly. Five cases recur: a specific output format, such as a JSON structure or a report template that is hard to specify in instructions; a corporate voice, formal or informal, technical or plain; domain terminology, such as legal, medical, or internal industry language; a long system prompt that the model can absorb, so every call saves its tokens; and higher accuracy or consistency on a narrow, repeated task.
 
-**Corporate voice and style**: tone of voice: formal/informal, technical/accessible, restrained/emotional.
+Three conditions decide whether a case is real. The first is data. As rules of thumb rather than measured thresholds, 50-100 examples show an effect, 500-1000 are a common target, and past 10K the gains rarely keep pace with the data. Train on growing subsets of your own data to see where the curve flattens. Quality matters more than quantity: 200 carefully prepared examples are better than 2000 of dubious quality, and the examples need to cover the expected scenarios, share one format, and not contradict each other (Module 10, Data Preparation).
 
-**Domain terminology**: legal language, medical terminology, internal industry jargon.
+The second is cost. Hosted fine-tuning is billed per training token, so the bill is examples x tokens per example x epochs x the rate. At an illustrative rate of $0.003 per 1,000 tokens, 1,000 examples of about 1,000 tokens each over three epochs, 3 million training tokens, cost about $9, and the bill grows linearly with example length and epoch count. Take the rate from the provider's current rate card, because fine-tuning prices move with inference prices. The training bill is usually the smaller part: collecting, labeling, and validating the dataset can take weeks, and self-hosted LoRA on a 7B model needs a GPU with 16GB of memory.
 
-**Prompt reduction**: a long system prompt is "embedded" into the model, saving tokens.
-
-**Improved reliability**: increased accuracy or consistency on specific tasks.
+The third is upkeep. Updates to the base model do not reach a model tuned from it, so each new base model means another training run and another evaluation, and the volume of use has to repay them.
 
 ## When Fine-Tuning Is Not Suitable
 
 **Maintaining facts that change**: use retrieval or a trusted data service. Fine-tuning does change factual behavior, though not reliably: in a controlled closed-book study, examples carrying facts the model did not know were learned slowly and, once learned, raised its tendency to hallucinate (Gekhman et al., EMNLP 2024). Every update also needs a new training run and evaluation, and the weights give no source to cite.
 
-**Frequently changing information**: data is updated regularly, fine-tuning cannot keep up.
+Four more cases point away from training. Information that is updated regularly outruns any training schedule. A rarely used feature does not repay the training cost. A task without clear examples of correct answers gives nothing to build a dataset from. And complex reasoning can suffer, since fine-tuning may degrade chain-of-thought reasoning.
 
-**Rarely used features**: training costs are not justified by the scale of usage.
+Five risks follow every run that does go ahead. Catastrophic forgetting costs general capabilities. Overfitting memorizes the examples instead of extracting the general pattern. The tuned model drifts from its base, whose later improvements it does not receive. Biases in the data are amplified. And a model tuned through one provider's service is locked to that provider, which matters when the service ends (Module 10, Techniques and Evaluation describes one that did).
 
-**Tasks without clear examples**: impossible to create a dataset with correct answers.
+## Continued Pretraining for a Domain
 
-**Complex reasoning**: fine-tuning may degrade chain-of-thought reasoning.
+Continued pretraining (CPT) keeps the pretraining objective, next-token prediction, and switches the corpus to the target domain. Predicting the next token of domain text forces the model to learn the domain's language statistics, its semantic relationships, its reasoning patterns, and its facts, a deeper change than supervised examples of one task make.
 
-## Data Requirements
+CPT is necessary when the domain differs from the pretraining data, its terminology is specialized, the task requires deep understanding, and a large volume of domain text exists: about 100M tokens or more, by the rules of thumb below. It is excessive when prompting solves the task, when data is scarce (hundreds of examples), when only format or style must change, or when the domain is close to the pretraining distribution.
 
-**Quantity:** as rules of thumb rather than measured thresholds, 50-100 examples show an effect, 500-1000 are a common target, and past 10K the gains rarely keep pace with the data. Train on growing subsets of your own data to see where the curve flattens.
+The mechanics are rules of thumb, not measured thresholds; check them against a held-out domain evaluation. The learning rate is the critical hyperparameter: 1e-5 to 5e-5, lower than the ~1e-4 of pretraining, with warmup over 1-5% of total steps and cosine or linear decay to about 10% of the peak. A minimum viable run covers about 100M tokens in one epoch, a good one 1-10B tokens, and a serious domain shift 10-100B+ tokens, typically over one to three epochs.
 
-**Quality matters more than quantity:** 200 carefully prepared examples are better than 2000 of dubious quality.
+Domain-adaptive pretraining (DAPT) trains on all of a domain's data for broad coverage, and task-adaptive pretraining (TAPT) on data close to one task, narrow but deep. Combining DAPT and TAPT often yields the best results, and even a few gigabytes of domain text can improve performance. BioBERT and PubMedBERT for biomedicine, LegalBERT for legal texts, and SciBERT for scientific papers are the classic encoder examples. BioMistral, Meditron, and SaulLM applied CPT to decoder-only LLMs rather than BERT-class encoders and achieved stronger downstream performance. For a language with low representation in pretraining, CPT on a corpus in that language improves quality through vocabulary extension, language modeling, and the learning of culturally specific concepts, and mixing in English data helps preserve multilingual capabilities.
 
-**Diversity:** examples should cover the full spectrum of expected scenarios.
+## Catastrophic Forgetting
 
-**Format consistency:** uniform structuring of all examples.
+Catastrophic forgetting is the loss of previously learned knowledge during training on new data: the model loses general capabilities as it immerses itself in the domain. Its symptoms are degradation on general benchmarks, a lost ability to communicate on general topics, and forgotten rare knowledge. Five mitigations exist:
 
-**Absence of contradictions:** internal consistency of the dataset is critical.
+1. **Data mixing**: train on a share α of domain data and 1 - α of general data, typically with α = 0.7-0.9.
+2. **Replay**: periodically return examples from the pretraining data.
+3. **Elastic Weight Consolidation (EWC)**: penalize changes to weights that Fisher information marks as important.
+4. **Layer-wise learning rates**: a low rate for early layers, which hold general features, and a higher one for deep layers, which hold specific features.
+5. **Checkpoint averaging**: average the weights from before and after the run.
 
-## Cost and Resources
+Monitoring shows forgetting while there is still time to stop. Track domain perplexity, which should decrease, general perplexity, which should not increase, and downstream task performance, and stop early when general perplexity starts to rise. Supervised fine-tuning needs the same watch at a smaller scale, a regression set of general tasks run before and after (Module 10, Techniques and Evaluation). The data matters as much as the schedule: favor quality over quantity, deduplicate and filter, balance sources, and prefer long documents and a variety of styles. A 7B model is often enough for a domain-specific task; prefer a recent open-weight base model from a family with active tooling and a license that fits the use.
 
-**Direct training costs:** hosted fine-tuning is billed per training token, so the bill is examples x tokens per example x epochs x the rate. At an illustrative rate of $0.003 per 1,000 tokens, 1,000 examples of about 1,000 tokens each over three epochs, 3 million training tokens, cost about $9, and the bill grows linearly with example length and epoch count. Take the rate from the provider's current rate card, because fine-tuning prices move with inference prices.
+## Choosing the Depth: CPT, SFT, or Both
 
-**Indirect costs:** collecting, labeling, and validating the dataset can take weeks.
+A three-step decision uses the volumes from the rules of thumb above:
 
-**Infrastructure costs:** LoRA on a 7B model requires a GPU with 16GB VRAM.
+1. Do you have more than 100 million tokens of domain text? If not, use SFT or few-shot prompting.
+2. Is deep understanding needed, or only format and style? Format and style alone call for SFT.
+3. How much does the domain differ? If little, skip CPT, which is excessive when the domain is close to the pretraining data, and use SFT. If clearly, run CPT on 100M to 10B tokens, starting near the low end. A serious shift, such as a new language or a specialist notation, needs 10-100B+ tokens.
 
-## Risks and Limitations
-
-**Catastrophic forgetting**: loss of general capabilities when training on specific examples.
-
-**Overfitting**: memorizing examples instead of extracting general patterns.
-
-**Drift from the base model**: base model updates are not applied automatically.
-
-**Amplification of biases**: biases in the data are amplified.
-
-**Lock-in**: vendor lock-in.
+When both are needed, the typical pipeline runs CPT on the domain corpus, then SFT on instruction-following data, then optionally preference optimization with DPO or RLHF (Module 10, RLHF and Its Alternatives). Each stage adds one thing: CPT the domain knowledge and understanding, SFT the response format and style, and preference optimization the choice among acceptable responses. The contrasting case is a format change in a familiar domain, where CPT would spend billions of tokens on a change that SFT on a few hundred examples makes.
 
 ## Design Exercise: One Failure Class, Several Interventions
 
@@ -143,8 +132,14 @@ Choose the intervention from the observed failure with the matrix in this lesson
 
 Diagnose where a change lands before making it. Each adaptation target, from project context and procedures to memory, prompts, indexes, tools, weights, and the human workflow, has its own check, and weights change only after evidence rules the other targets out.
 
-Data quality determines result quality.
+Fine-tuning pays for a stable behavior that a prompt describes poorly, such as a format, a voice, or terminology, when the data exists, the volume of use repays the cost, and someone owns retraining when the base model changes.
 
-A combination of methods is often optimal: RAG for knowledge, fine-tuning for style.
+Data quality determines result quality, and the dataset usually costs more than the training run.
 
-Evaluate ROI honestly: cost includes compute and data preparation time.
+Retrieval carries knowledge and fine-tuning carries behavior, and the combination often serves best.
+
+Continued pretraining keeps the next-token objective on a domain corpus and pays off only with a large volume of domain text, about 100M tokens or more by rule of thumb, and a real domain shift.
+
+Catastrophic forgetting is the main risk of deep adaptation. Mix general data into training, replay old examples, keep the learning rate low, and stop when general perplexity rises.
+
+For a distant domain the usual pipeline is CPT, then SFT, then optional preference optimization, each stage adding knowledge, format, or preference.

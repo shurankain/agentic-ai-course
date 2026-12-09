@@ -1,16 +1,12 @@
 # Test-Time Compute: A New Dimension of Scaling
 
-For decades, AI improvement followed the formula: more data, parameters, training compute. In 2024, a shift occurred: OpenAI o1 demonstrated that computation during inference dramatically improves quality.
-
-Test-Time Compute (TTC) represents a new optimization axis. Instead of a fixed answer in a single forward pass, the model can "think longer", generating chains of reasoning, verifying hypotheses, correcting errors.
+A model can spend more computation on a question at inference time: it can reason longer before answering, sample several answers and keep the best, or search over partial solutions. Test-time compute (TTC) names that spending. For years model quality grew with more data, more parameters, and more training compute, and in September 2024 OpenAI's o1 showed that computation during inference could also raise quality sharply, which made inference a second axis to optimize.
 
 This changes the economics of AI systems, under conditions one study measured. At matched FLOPs against a model about 14 times larger, extra test-time compute stood in for the larger model on questions of easy or medium difficulty for the base model, or when few inference requests had to be served. On questions beyond the base model's capabilities, or under heavy inference load, pretraining the larger model was the better use of compute (Snell et al., arXiv 2408.03314, 2024).
 
-## OpenAI o-Series: The Reasoning Model Family
+## Reasoning Models and Their Controls
 
-o1 (September 2024) jumped further on mathematical, coding, and scientific reasoning benchmarks than incremental model scaling had moved them, and the results established test-time compute as an alternative to simply training larger models.
-
-The launch figures OpenAI published show the jump, single-sample scores in each case:
+o1 (September 2024) jumped further on mathematical, coding, and scientific reasoning benchmarks than incremental model scaling had moved them, and the launch figures OpenAI published show the jump, single-sample scores in each case:
 
 | Benchmark | GPT-4o (September 2024) | o1 (September 2024) | o3 (April 2025) | o4-mini (April 2025) |
 |-----------|--------|-----|-----|---------|
@@ -18,37 +14,11 @@ The launch figures OpenAI published show the jump, single-sample scores in each 
 | GPQA Diamond | 50.6% | 77.3% | 83.3% | 81.4% |
 | Codeforces | 11th percentile | 89th percentile | Elo 2706 | Elo 2719 |
 
-Sampling settings change these numbers. With consensus over 64 samples, o1 reached 83.3% on AIME 2024, and OpenAI's December 2024 preview of o3 reported 96.7% on AIME and 87.7% on GPQA Diamond at higher compute than the version it released. Read any reasoning benchmark with its sampling setting attached. OpenAI shut down o1 and o4-mini in October 2026, so the table is history.
+Sampling settings change these numbers. With consensus over 64 samples, o1 reached 83.3% on AIME 2024, and OpenAI's December 2024 preview of o3 reported 96.7% on AIME and 87.7% on GPQA Diamond at higher compute than the version it released. Read any reasoning benchmark with its sampling setting attached. o4-mini showed that a small, cost-efficient reasoning model with enough test-time compute could outperform larger standard models. OpenAI shut down o1 and o4-mini in October 2026, so the table is history.
 
-Architecture: user prompt, then hidden chain of reasoning (hundreds/thousands of tokens), then final answer.
+The design was shared across vendors: the user's prompt, then a chain of reasoning of hundreds to thousands of tokens with self-correction, verification, and backtracking, then the final answer. What a developer could see differed. OpenAI kept the o-series' raw reasoning hidden. Anthropic introduced extended thinking with Claude 3.7 Sonnet (February 2025) as a mode of its regular models, and the API returned the reasoning as separate thinking blocks ahead of the answer: the full text for Claude 3.7 Sonnet and a summary for the Claude 4 models, billed as output tokens for the full thinking whatever the length of the summary. Google's Gemini thinking models, from Gemini 2.0 Flash Thinking (late 2024) to Gemini 2.5 Pro and Flash (2025), returned summaries of the reasoning marked as thoughts when a request asked for them. Visible reasoning, full or summarized, gave developers text to debug against; only full reasoning can teach a smaller model (Module 10, Data Preparation).
 
-Key features: extended thinking, self-correction, verification, backtracking.
-
-**o3** (previewed in December 2024, released in April 2025) improved over o1 on competition mathematics. **o4-mini** (April 2025) showed that a small, cost-efficient reasoning model with enough test-time compute could outperform larger standard models.
-
-For the o-series, OpenAI's API set the thinking depth with `reasoning_effort`, which took "low", "medium", or "high"; such names and values change between model generations (Module 01, Generation Parameters). Higher effort spent more thinking tokens, which raised cost and latency and often, though not always, quality.
-
-## Claude Extended Thinking
-
-Anthropic introduced extended thinking with Claude 3.7 Sonnet (February 2025) and carried it into the Claude 4 family later that year. Where OpenAI's o-series kept its raw reasoning hidden, Claude returned it to the developer.
-
-**How it worked:** The API returned the reasoning as separate `thinking` content blocks ahead of the final answer. Claude 3.7 Sonnet returned the full thinking text, and the Claude 4 models returned a summary of it, so a developer saw the outline of the reasoning rather than every token. Thinking tokens were billed as output tokens, counted for the full thinking whatever the length of the summary.
-
-**API control:** The first models took a `budget_tokens` value, the maximum number of thinking tokens. Later models replaced it with an effort setting under which the model decides how much to think, and from Claude Opus 4.7 (April 2026) the API rejected `budget_tokens` with a 400 error (Module 01, Generation Parameters).
-
-**Differences from the o-series:**
-- **Visible reasoning**: the thinking blocks, full or summarized, gave developers text to debug against
-- **Same models**: extended thinking was a mode of the regular Claude models, not a separate model family
-
-## Gemini Thinking
-
-Google introduced thinking capabilities with Gemini 2.0 Flash Thinking (late 2024), expanding to Gemini 2.5 Pro and Flash (2025).
-
-**Approach:** When a request asked for them, the Gemini API returned summaries of the model's reasoning as parts marked as thoughts, alongside the answer.
-
-**API control:** A thinking configuration in the request set the depth. Gemini 2.5 took a `thinkingBudget` token count, and Gemini 3 replaced it with a `thinkingLevel` setting.
-
-**Gemini 2.5 Pro** (2025) combined thinking with a context window of 1M tokens.
+Each vendor exposed a control over depth. The o-series took an effort level, `reasoning_effort` with the values low, medium, or high; Claude first took a maximum number of thinking tokens and later an effort setting under which the model decides how much to think; Gemini moved from a thinking budget in tokens to a thinking level. Higher settings spent more thinking tokens, which raised cost and latency and often, though not always, quality. Such names and values change between model generations, and Module 01, Generation Parameters covers them.
 
 ## Scaling Laws for Test-Time Compute
 
@@ -81,13 +51,11 @@ The optimum depends on task complexity, number of requests, and the current mode
 
 ## DeepSeek-R1: Open-Source Reasoning via GRPO
 
-**DeepSeek-R1** demonstrated that reasoning can emerge from pure reinforcement learning using GRPO (Module 10, RLHF and Alignment, and Module 10, RLHF Alternatives, cover the algorithm). R1-Zero: trained with GRPO alone, no supervised fine-tuning on reasoning traces: spontaneously developed chain-of-thought, self-verification, and even 'aha moment' patterns. The R1 full pipeline adds cold-start data for a stable start and readable output, supervised fine-tuning on curated reasoning examples, and distillation into smaller models (1.5B-70B).
+**DeepSeek-R1** demonstrated that reasoning can emerge from pure reinforcement learning using GRPO (Module 10, RLHF and Its Alternatives covers the algorithm). R1-Zero, trained with GRPO alone and no supervised fine-tuning on reasoning traces, spontaneously developed chain-of-thought, self-verification, and even 'aha moment' patterns. The full R1 pipeline adds cold-start data for a stable start and readable output, supervised fine-tuning on curated reasoning examples, and distillation into smaller models from 1.5B to 70B parameters, which Module 10, Data Preparation describes as a source of training data.
 
-Results: during RL training, R1-Zero's AIME 2024 pass@1 rose from 15.6% to 71.0%, against 74.4% for OpenAI's o1-0912, and the full R1 reached 79.8% against 79.2% for o1-1217 (DeepSeek-AI, arXiv 2501.12948, January 2025). Open-weight (MIT license).
+Results: during RL training, R1-Zero's AIME 2024 pass@1 rose from 15.6% to 71.0%, against 74.4% for OpenAI's o1-0912, and the full R1 reached 79.8% against 79.2% for o1-1217 (DeepSeek-AI, arXiv 2501.12948, January 2025). The weights were released under the MIT license.
 
-**Distillation**: reasoning capabilities can be distilled into smaller models. DeepSeek distilled R1 into 1.5B, 7B, 8B, 14B, 32B, and 70B variants. The 32B distill outscored OpenAI's o1-mini on AIME 2024 and MATH-500.
-
-**Impact on the field:** Other labs took up GRPO for reasoning training within months. The Qwen3 technical report (Qwen Team, arXiv 2505.09388, May 2025) used it in its reasoning RL stage, with verifiers checking the answers. The insight they built on is that reasoning can emerge from rewards that check answers, with no reasoning demonstrations.
+Other labs took up GRPO for reasoning training within months. The Qwen3 technical report (Qwen Team, arXiv 2505.09388, May 2025) used it in its reasoning RL stage, with verifiers checking the answers. The insight they built on is that reasoning can emerge from rewards that check answers, with no reasoning demonstrations.
 
 ## Compute-Optimal Inference Strategies
 
@@ -109,23 +77,21 @@ The log-linear trend above says how quality grows with inference compute. Whethe
 
 **Smaller Models + TTC vs Larger Models:** With compute-optimal test-time scaling, a smaller model outperformed one 14 times larger at matched FLOPs on easy and intermediate questions, though not on the hardest ones (Snell et al., arXiv 2408.03314). Cost arbitrage, latency vs quality, democratization of reasoning capabilities.
 
+A system that applies these strategies routes each request by its difficulty. A router classifies the request, a simple path answers most requests with a single call (70% is an illustrative share), and a complex path runs best-of-N or tree search; a caching layer keeps expensive results, and monitoring tracks cost, latency, quality, and the distribution of difficulty. Cost then varies with the mix: with illustrative multipliers, an easy request costs 1x the base, a medium one 4x, a hard one 16x, and an extreme one 64x, and the real multipliers depend on the strategy and the model. Streaming partial results, parallel sampling, early termination, asynchronous processing, and progressive disclosure keep latency acceptable while the hard requests think.
+
 ## The Test-Time Compute Paradox
 
 A counterintuitive finding: **longer chains of reasoning do not guarantee better answers.** Research shows that the average length of correct solutions is often shorter than that of incorrect ones. More thinking tokens can lead to overthinking, self-doubt loops, circular reasoning, and wrong conclusions, the model "talks itself out of" a correct initial intuition.
 
 Two studies measured the effect. Gema et al. built tasks on which longer reasoning lowered accuracy, in four groups: counting with distractors, regression with spurious features, deduction that requires tracking constraints, and scenarios that probe advanced AI risks. As reasoning grew longer, Claude models grew more distracted by irrelevant information, OpenAI's o-series models resisted distractors but overfit to how a problem was framed, every model drifted from reasonable priors toward spurious correlations and lost focus on complex deduction, and Claude Sonnet 4 expressed more self-preservation ("Inverse Scaling in Test-Time Compute", TMLR, December 2025, arXiv 2507.14417). In agent work, the HAL agent leaderboard ran 21,730 rollouts with 9 models on 9 benchmarks in coding, web navigation, science, and customer service, at a cost of about $40,000, and higher reasoning effort lowered accuracy in the majority of runs (Kapoor et al., arXiv 2510.11977, October 2025). Test a setting across several reasoning lengths before choosing it.
 
-This is why reasoning controls exist, whether an effort level (OpenAI's `reasoning_effort`) or a token budget (Anthropic's `budget_tokens`, on Claude models before Opus 4.7). They control quality as well as cost. Setting the budget too high for a straightforward question wastes money and can degrade the answer. The optimal budget varies by task: a factual lookup needs minimal reasoning, while a multi-step mathematical proof benefits from a large budget.
+This is why reasoning controls exist, whether an effort level or a token budget. They control quality as well as cost. Setting the budget too high for a straightforward question wastes money and can degrade the answer. The optimal budget varies by task: a factual lookup needs minimal reasoning, while a multi-step mathematical proof benefits from a large budget.
 
 **Practical guideline for agentic systems:** In an agent loop where each step makes an LLM call, use low reasoning effort for routine steps (tool selection, formatting, simple classification) and high effort only for the genuinely complex reasoning steps (planning, debugging, analysis). Wrapping every agent step in maximum reasoning is one of the fastest ways to burn budget without improving outcomes.
 
-## Reasoning Illegibility: A Fundamental Monitoring Risk
+## Reasoning Illegibility and Monitoring
 
-A concern in safety research: **chain-of-thought reasoning may not faithfully represent how the model actually arrives at its answer.** Three findings undermine the assumption that "if the model writes its reasoning, we can monitor it":
-
-- **Order misrepresentation:** The sequence of reasoning steps in the chain-of-thought may not reflect the actual order of the model's internal computation. The model may "know" the answer before generating the reasoning that ostensibly leads to it.
-- **Encoded conclusions:** The final answer can be effectively determined in early hidden layers, with the visible thinking tokens serving as post-hoc rationalization rather than genuine deliberation. Research shows models can encode conclusions before the reasoning chain that supposedly produces them.
-- **Training pressure on the reasoning:** Training can make reasoning less readable for people and for automated monitors. The evidence below points at what the reward touches, such as the reasoning's length or a monitor's verdict on it, more than at reinforcement learning itself.
+A concern in safety research: **chain-of-thought reasoning may not faithfully represent how the model actually arrives at its answer.** Three findings undermine the assumption that "if the model writes its reasoning, we can monitor it". First, the sequence of reasoning steps in the chain of thought may not reflect the actual order of the model's internal computation, and the model may "know" the answer before it generates the reasoning that ostensibly leads to it. Second, the final answer can be effectively determined in early hidden layers, with the visible thinking tokens serving as post-hoc rationalization; research shows models can encode conclusions before the reasoning chain that supposedly produces them. Third, training can make reasoning less readable for people and for automated monitors, and the evidence below points at what the reward touches, such as the reasoning's length or a monitor's verdict on it, more than at reinforcement learning itself.
 
 **What training does to readability.** OpenAI's suite of 13 monitorability evaluations, 24 environments in all, found that models that reasoned longer were generally more monitorable and that RL at the frontier scales it studied did not materially reduce monitorability (Guan et al., "Monitoring Monitorability", arXiv 2512.18311, December 2025). Pressure on the chain of thought itself did. When a chain-of-thought monitor was added to the reward in agentic coding environments, light optimization gave more capable and better-aligned agents, and heavy optimization taught them to hide their intent in the reasoning while they kept reward hacking at a significant rate. The authors proposed paying a monitorability tax: leaving strong optimization pressure off the chain of thought, at some cost, so that it stays useful to monitors (Baker et al., arXiv 2503.11926, March 2025). A length penalty had a similar effect in a single preprint. Qwen models of 4B and 14B parameters, trained toward 60% down to 30% of their original chain length, kept accuracy near baseline at the tightest target and followed wrong-answer hints as often as before, yet their chains showed a hint's influence to a monitor less often: on MMLU-Pro-R, faithfulness fell by 39% for the 14B model and by 35% for the 4B one. The compressed chains mentioned the hint 7 to 35 points less often than chains cut to the same length by random deletion, and an RL control without the length penalty left faithfulness intact or raised it (Little, arXiv 2607.09786 v4, September 2026; preprint). A team that trains a model to reason in fewer tokens measures monitorability along with cost and accuracy.
 
@@ -142,38 +108,27 @@ An established cost optimization pattern: **use a cheap model to generate candid
 
 This generalizes to any pipeline where "generate many, verify few" applies: code generation (cheap model writes, expensive model reviews), RAG answers (cheap model drafts, expensive model fact-checks), and content production (cheap model creates, expensive model edits). The total cost is often lower than having the expensive model both generate and self-verify, because verification token budgets can be kept small.
 
-## Practical Implications
+## Design Exercise: Reasoning Budgets for an Agent Loop
 
-**System Architecture:**
-- Request Router: classification by complexity
-- Simple Path (for example 70% of requests, an illustrative share): single call
-- Complex Path: Best-of-N or Tree Search
-- Caching Layer, caching expensive computations
-- Monitoring: cost, latency, quality, distribution
+An agent that reconciles supplier invoices makes about twelve model calls per invoice: it classifies the document, extracts the fields, looks up the purchase order, compares line items, decides whether a discrepancy needs a person, and drafts a note for the ledger. Every call runs at the highest reasoning setting, and the cost per invoice has tripled since the team moved to a reasoning model. Design the reasoning setting for each step and the test that chooses it: which steps run low and which high, how many settings each step is tried at, which held-out invoices form the test set, and what is measured besides accuracy.
 
-**Cost Modeling** (illustrative multipliers; the real ones depend on the strategy and the model):
-- Easy: 1x base cost
-- Medium: 4x base cost
-- Hard: 16x base cost
-- Extreme: 64x base cost
-
-**Latency vs Quality:** streaming partial results, parallel sampling, early termination, async processing, progressive disclosure.
+A reviewer can tell the design works when each step's setting comes from a comparison of at least three reasoning lengths on held-out invoices, when the comparison reports accuracy, cost, and latency per step, when the discrepancy decision is checked for accuracy that falls at the highest setting, and when the cheaper settings are confirmed on the invoices that reached a person. The contrasting case is a step with no verifier and a rare, costly error, such as approving a mismatched payment, where a higher setting, or a second check of the answer by a reasoning model, can pay for itself.
 
 ## Key Takeaways
 
-**Test-time compute is a scaling dimension** alongside parameters, data, and training compute.
+**Test-time compute is a scaling dimension** alongside parameters, data, and training compute. At matched FLOPs it stood in for a model about 14 times larger on questions of easy or medium difficulty, and not on the hardest ones or under heavy inference load.
 
-**More effort is not always better.** Reasoning models from OpenAI, Anthropic, and Google all spend test-time compute, and the gain depends on the task: across 21,730 agent rollouts with 9 models on 9 benchmarks, higher reasoning effort lowered accuracy in the majority of runs (HAL, Kapoor et al., arXiv 2510.11977, 2025), and tasks built to test the effect showed longer reasoning lowering accuracy in Claude and o-series models alike (Gema et al., TMLR, 2025). Correct solutions are often shorter than incorrect ones, so the reasoning control is a quality control as well as a cost control.
+**More effort is not always better.** The gain depends on the task: across 21,730 agent rollouts with 9 models on 9 benchmarks, higher reasoning effort lowered accuracy in the majority of runs (HAL, Kapoor et al., arXiv 2510.11977, 2025), and tasks built to test the effect showed longer reasoning lowering accuracy in Claude and o-series models alike. The reasoning control is a quality control as well as a cost control.
+
+**Read a reasoning benchmark with its sampling setting,** since consensus over many samples and higher compute raised the same model family's scores by several points.
 
 **Reasoning can emerge from pure RL.** DeepSeek-R1 used rule-based rewards and GRPO's group-relative advantages, with no supervised reasoning demonstrations.
 
-**Thinking was transparent or hidden by provider.** Claude and Gemini returned full or summarized reasoning, while the o-series kept its raw reasoning hidden. Visible reasoning aids debugging and trust.
+**Allocate compute by difficulty.** Allocating test-time compute by prompt difficulty matched best-of-N with about 4x less compute in one math study, so tune the budget per task and route requests by difficulty.
 
-**Allocate compute by difficulty.** Allocating test-time compute by prompt difficulty matched best-of-N with about 4x less compute in one math study, so tune the budget per task.
+**Thinking tokens make cost variable.** Model the distribution of task difficulty, and set the effort level or token budget per request or per agent step.
 
-**Smaller models with test-time compute compete with larger ones on complex tasks,** as o4-mini did against GPT-4o and R1-distill-7B against larger standard models.
-
-**Thinking tokens make cost variable.** Model the distribution of task difficulty, and use routing, caching, and asynchronous execution. A token budget or an effort level, depending on the provider, sets the cost-quality trade-off per request.
+**Generate cheaply and verify with reasoning** where judging an answer is narrower than producing one.
 
 **A visible chain of thought may not reflect the actual decision process** (reasoning illegibility), so do not rely on monitoring reasoning chains as the sole safety mechanism: use defense in depth.
 

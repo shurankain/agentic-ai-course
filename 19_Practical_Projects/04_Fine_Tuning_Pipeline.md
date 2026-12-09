@@ -60,7 +60,7 @@ Strategy: Replacement with placeholders ([EMAIL], [NAME]) to balance privacy and
 
 ### Quality Filtering
 
-An illustrative funnel: 100% raw data, then basic filters (70% left), then quality scoring (40%), then diversity sampling (25% final dataset). Filtering helps when it removes duplicates, off-task examples, and systematic errors. It cannot find labels flipped at random, and filtering too hard loses more data than it cleans (Module 10, Preference Data has the evidence).
+An illustrative funnel: 100% raw data, then basic filters (70% left), then quality scoring (40%), then diversity sampling (25% final dataset). Filtering helps when it removes duplicates, off-task examples, and systematic errors. It cannot find labels flipped at random, and filtering too hard loses more data than it cleans (Module 10, Data Preparation has the evidence).
 
 ### Split
 

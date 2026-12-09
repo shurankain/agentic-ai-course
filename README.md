@@ -35,7 +35,7 @@ The lessons teach concepts that hold in any language. Code examples are short Py
 | 07 | [Frameworks](./07_Frameworks/) | 7 | LangChain4j, Spring AI, Semantic Kernel, JAX, AWS Strands, Python Engineering |
 | 08 | [Structured Outputs](./08_Structured_Outputs/) | 4 | Techniques, Data Extraction, Validation, Semantic Pipelines |
 | 09 | [Conversational AI](./09_Conversational_AI/) | 5 | Dialog Management, Voice, Multimodal Agents, Task Interfaces |
-| 10 | [Fine-Tuning](./10_Fine_Tuning/) | 10 | LoRA, QLoRA, RLHF, DPO, Synthetic Data, DoRA |
+| 10 | [Fine-Tuning](./10_Fine_Tuning/) | 6 | LoRA, QLoRA, RLHF, DPO, Synthetic Data, DoRA |
 | 11 | [Evaluation & Testing](./11_Evaluation_Testing/) | 8 | Benchmarks, LLM-as-Judge, RAG Evaluation, Evaluation Integrity, Data Validity, Context Interventions |
 | 12 | [Observability](./12_Observability/) | 4 | Tracing, Metrics, LLM Debugging, AgentOps |
 | 13 | [Deployment](./13_Deployment/) | 4 | Kubernetes, CI/CD, Self-Hosted Models, Reliability |
@@ -47,7 +47,7 @@ The lessons teach concepts that hold in any language. Code examples are short Py
 | 19 | [Practical Projects](./19_Practical_Projects/) | 5 | RAG Chatbot, Multi-Agent System, MCP Server |
 | 20 | [Architecture Research](./20_Architecture_Research/) | 3 | MoE, State Space Models, Multimodal |
 | 21 | [Interview Preparation](./21_Interview_Preparation/) | 5 | System Design, Coding, Papers, Staff+ Behavioral |
-| | **Total** | **133** | |
+| | **Total** | **129** | |
 
 ## Quick Start
 
@@ -55,7 +55,7 @@ Read the [core path](./00_Home.md#core-path) on the home page: 38 lessons in thr
 
 ## How to Use
 
-Start from [00_Home.md](./00_Home.md) for the seven-part map, or the [Table of Contents](./Table_of_Contents.md), which links to all 133 lessons and lists the topics inside each one.
+Start from [00_Home.md](./00_Home.md) for the seven-part map, or the [Table of Contents](./Table_of_Contents.md), which links to all 129 lessons and lists the topics inside each one.
 
 Lessons are numbered and grouped by module directory. Each lesson stands on its own, and where a topic is covered in depth elsewhere the text names the module. Read it on GitHub, in Obsidian, or in any Markdown viewer.
 

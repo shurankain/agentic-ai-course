@@ -1,7 +1,7 @@
 # AI Agents Course: Full Contents
 
 > Every lesson in the course, with the topics inside it. Each heading links to the file.
-> 21 modules, 133 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
+> 21 modules, 129 lessons. [00_Home](00_Home.md) is the shorter map if you want the seven parts first.
 > To read in order, start with the [core path](00_Home.md#core-path): 38 of these lessons in three levels.
 
 ---
@@ -950,91 +950,65 @@
 ## 10. Fine-Tuning
 
 ### 10.1 [Fine-Tuning Basics](10_Fine_Tuning/01_Fine_Tuning_Basics.md)
-- What fine-tuning is
-- Where fine-tuning fits in the methods ecosystem
-- When fine-tuning is justified
-- When fine-tuning is not appropriate
+- What fine-tuning changes: pretraining, continued pretraining, SFT, and preference optimization by depth of change, and the methods around fine-tuning
 - Choosing an intervention from the observed failure, and the targets an adaptation can change
 - The adaptation-target map in practice: one diagnosis per target, from symptom to change and check
-- Data requirements for fine-tuning
-- Cost and resources
-- Risks and limitations
+- When fine-tuning is justified: five recurring cases, and the data, cost, and upkeep each needs
+- When fine-tuning is not suitable, and the risks of every run
+- Continued pretraining for a domain: when it is needed, its mechanics as rules of thumb, DAPT and TAPT, and low-resource languages
+- Catastrophic forgetting: symptoms, five mitigations, and monitoring domain and general perplexity
+- Choosing the depth: CPT, SFT, or both, and the pipeline that combines them
 - Design exercise: one failure class, several interventions, after repairing a leaky baseline
 
 ### 10.2 [Data Preparation](10_Fine_Tuning/02_Data_Preparation.md)
-- The importance of data quality
-- Data sources
-- Data formats (JSONL, conversations)
-- Structure of a quality example
-- Data quality criteria
-- Cleaning and filtering
-- Data augmentation
-- Train/validation/test split
-- Handling imbalance
-- Dataset documentation
+- Sources and formats: logs, expert labels, synthetic generation, distillation, and the structure of a quality example
+- Quality, cleaning, and balance: six criteria, deduplication and PII removal, augmentation, imbalance
+- Train/validation/test splits by session or user, and dataset documentation
+- Synthetic data: Self-Instruct and Evol-Instruct
+- Distillation from teacher to student, reasoning traces, and why a teacher that hides its reasoning cannot serve
+- Quality control for synthetic data, with illustrative pipelines
+- Model collapse: the danger of synthetic loops, and human data kept in every round
+- Verified reasoning data: rejection sampling, programmatic verifiers, and tests that can be gamed
+- The Bradley-Terry model and Elo ratings
+- Collecting preference data: sources, user feedback as a proxy for quality, inter-annotator agreement, active learning, and AI judges
+- Data quality and its impact: four kinds of label problem, random noise that costs data, and systematic bias that moves the target
+- Design exercise: a preference set from support logs
 
 ### 10.3 [Techniques and Evaluation](10_Fine_Tuning/03_Techniques_and_Evaluation.md)
-- Full fine-tuning vs Parameter-Efficient methods
-- LoRA: Low-Rank Adaptation
-  - Rank selection
-  - Target modules
-  - Alpha parameter
+- LoRA: Low-Rank Adaptation, parameter-efficient fine-tuning, and adapters served merged or separate
 - LoRA hyperparameter selection: every layer including the MLP, a learning rate about ten times full fine-tuning's, and rank 1 for RL
 - QLoRA: quantized adaptation, and its speed cost
-- DoRA and GaLore, with a PEFT comparison table
 - Hosted fine-tuning APIs, and the exit risk when a provider winds one down (OpenAI, 2026)
-- Fine-tuned model quality evaluation
-- Metric types
-- Iterative improvement process
-- Production monitoring
-- Model versioning and management
+- Fine-tuned model quality evaluation and metric types
+- Iteration, production monitoring, and versioning
+- Design exercise: a second LoRA run before paying for full fine-tuning
 
-### 10.4 [RLHF and Alignment](10_Fine_Tuning/04_RLHF_and_Alignment.md)
-- Why classical fine-tuning is not enough
-- RLHF architecture
-  - Three stages: SFT, a reward model trained with the Bradley-Terry loss, and PPO with clipping and a KL penalty
-  - Failure modes: reward hacking, Goodhart's law, mode collapse, specification gaming
-  - Scale and cost of RLHF
-- DPO: Direct Preference Optimization
-  - Advantages, and its limits under noisy preferences (rDPO)
-- Beyond DPO: ORPO, KTO, IPO, SimPO, GRPO
-- RLAIF: AI as annotator, and Constitutional AI
+### 10.4 [DoRA and Advanced PEFT Methods](10_Fine_Tuning/04_DoRA_and_Beyond.md)
+- DoRA (Weight-Decomposed Low-Rank Adaptation): magnitude and direction, and +3.7 points over LoRA on LLaMA-7B commonsense reasoning
+- GaLore (Gradient Low-Rank Projection): full-parameter training with memory close to LoRA's at equal rank, at a time cost
+- QA-LoRA: quantization-aware LoRA, so the merged model stays quantized
+- LongLoRA: efficient long context fine-tuning
+- Method comparison table
+- Decision framework: when to choose what, the LoRA baseline behind a reported gain, and research directions
+- Design exercise: one base model, three deployments
 
-### 10.5 [RLHF Alternatives](10_Fine_Tuning/05_RLHF_Alternatives.md)
-- Problems with classical RLHF
-  - PPO instability
-  - Computational cost
-  - Reward model bottleneck
-- DPO: Direct Preference Optimization
-  - Closed-form reward optimization
-  - Reference model requirement
-  - Practical implementation
-- KTO: Kahneman-Tversky Optimization
-  - Binary signal (no paired comparisons)
-  - Loss aversion principle
-  - Working with imbalanced data
-  - SFT optional with a strong enough base model
-- ORPO: Odds Ratio Preference Optimization
-  - No reference model needed
-  - SFT + alignment in one step
-- SimPO: Simple Preference Optimization
-  - Length normalization
-  - Maximum simplicity
+### 10.5 [RLHF and Its Alternatives](10_Fine_Tuning/05_RLHF_Alternatives.md)
+- RLHF architecture: SFT, a reward model trained with the Bradley-Terry loss, PPO with clipping and a KL penalty, its cost, and RLAIF with Constitutional AI
+- Failure modes of reward optimization: reward hacking, Goodhart's law, specification gaming, mode collapse
+- DPO: Direct Preference Optimization, its limits under noisy preferences (rDPO), and IPO
+- KTO, ORPO, and SimPO: binary labels, one-stage alignment, and no reference model
 - GRPO: Group Relative Policy Optimization, with group-relative advantages in place of a value model
   - Variants that change the clipping (DAPO, GSPO, CISPO), compared in a study of 400,000 GPU-hours
-- Online DPO and iterative methods (online IPO, SPPO)
-- OpenAI's reinforcement fine-tuning (2025) and its wind-down
+- Online DPO and iterative methods (online IPO, SPPO), and hosted reinforcement fine-tuning with its exit risk
 - Method comparison table, and published comparisons, among them two studies that found tuned PPO ahead of DPO
-- Hugging Face TRL Integration
 - **Training tool-using agents with RL**: when to train at all, verifiable rewards, environments that reset, and open trainers
 - **Trajectories as training data**: equal credit across steps, rewarded fixes that were wrong, and five concerns to check before a run
 - **The model, tool, and environment boundary**: what training validates, model output as a candidate label, and an RL policy against an authorization policy
 - **Experiment**: two rewards for one simulated refund task, with an exercise
 
 ### 10.6 [Test-Time Compute](10_Fine_Tuning/06_Test_Time_Compute.md)
-- OpenAI o1/o3: a reasoning breakthrough
-  - AIME 2024: 9% (GPT-4o) to 74% (o1), single sample, and why sampling settings change such figures
-  - Extended thinking and self-correction
+- Reasoning models and their controls: launch figures read with their sampling settings, hidden or visible reasoning, and effort levels and token budgets
+- Scaling laws for test-time compute
 - Test-Time Compute mechanisms
   - Process Reward Models (PRMs)
   - Best-of-N Sampling
@@ -1044,73 +1018,14 @@
 - DeepSeek-R1: Open-Source Reasoning
   - Pure RL approach
   - Distillation into small models
-- **The Test-Time Compute Paradox**: longer CoT does not guarantee better answers; inverse scaling on purpose-built tasks, and higher reasoning effort lowering accuracy in most HAL runs
-- Reasoning illegibility, and what a monitor in the reward or a length penalty does to monitorability
-- **Reasoning for Verification, Not Generation**: cheap model generates, reasoning model verifies (cost optimization)
 - Compute-Optimal Inference Strategies
   - About 4x less compute than best-of-N in one math study (Snell et al.)
   - When extra test-time compute beats a larger model: question difficulty for the base model and inference volume
-  - Smaller models + TTC vs larger models
-
-### 10.7 [Synthetic Data](10_Fine_Tuning/07_Synthetic_Data.md)
-- Self-Instruct: instruction generation
-  - Self-Instruct pipeline
-  - Limitations and risks
-- Evol-Instruct: complexity evolution
-  - Evolution types (constraints, deepen, concretize)
-  - WizardLM results
-- Distillation: teacher to student
-  - Response, Rationale, Preference distillation
-  - Legal and ethical considerations
-- Data Augmentation for Fine-Tuning
-  - Paraphrasing, Back-translation
-  - Style transfer
-- Quality Control for Synthetic Data
-  - Multi-layer filtering
-  - LLM-as-Judge
-- Model Collapse: the danger of the synthetic loop
-  - Collapse mechanism
-  - Mitigation strategies
-- Practical Pipelines
-
-### 10.8 [Continued Pretraining](10_Fine_Tuning/08_Continued_Pretraining.md)
-- What continued pretraining is, and where it sits beside pretraining, SFT, and RLHF
-- When CPT is needed and when it is excessive
-- Mechanics: objective, learning rate schedule, and token volumes as rules of thumb
-- Catastrophic forgetting
-  - Mitigation: data mixing, replay, EWC, layer-wise learning rates, checkpoint averaging
-- Domain-adaptive pretraining (DAPT) against task-adaptive pretraining (TAPT), with BERT-era and LLM-era examples
-- CPT for low-resource languages
-- Practical recommendations: data preparation, base model choice, domain and general perplexity
-- CPT vs SFT: a decision tree by data volume and domain shift
-- Combining CPT, SFT, and preference tuning
-
-### 10.9 [Preference Data](10_Fine_Tuning/09_Preference_Data.md)
-- The importance of quality preference data for alignment
-- Bradley-Terry model
-  - Mathematical formulation and its assumptions
-  - Elo ratings for ranking responses and curating data
-- Collecting preference data
-  - Human, AI, and user-feedback sources, and user feedback as a proxy for quality
-  - Inter-annotator agreement, and what kappa labels miss
-  - Active learning for efficient collection
-- Data quality and its impact
-  - Four kinds of label problem: random corruption, systematic mislabeling, legitimate disagreement, a poorly defined target
-  - Random noise costs data: the shrinking margin, rDPO, and noise-injection experiments
-  - Systematic bias moves the target: length and sycophancy
-- Synthetic preferences (RLAIF): when to use AI evaluation, judge validation, position bias
-
-### 10.10 [DoRA and Advanced PEFT Methods](10_Fine_Tuning/10_DoRA_and_Beyond.md)
-- Beyond LoRA: the evolution of PEFT methods
-- DoRA (Weight-Decomposed Low-Rank Adaptation)
-  - Decomposition: magnitude + direction
-  - ICML 2024 results: +3.7 points over LoRA on LLaMA-7B commonsense reasoning
-- GaLore (Gradient Low-Rank Projection)
-  - Full-parameter training with memory close to LoRA's at equal rank, at a time cost
-- QA-LoRA: Quantization-aware LoRA, so the merged model stays quantized
-- LongLoRA: Efficient long context fine-tuning
-- Method comparison table
-- Decision framework: when to choose what, and checking the LoRA baseline behind a reported gain
+  - Routing by difficulty, with illustrative cost multipliers
+- **The Test-Time Compute Paradox**: longer CoT does not guarantee better answers; inverse scaling on purpose-built tasks, and higher reasoning effort lowering accuracy in most HAL runs
+- Reasoning illegibility and monitoring: what a monitor in the reward or a length penalty does to monitorability
+- **Reasoning for Verification, Not Generation**: cheap model generates, reasoning model verifies (cost optimization)
+- Design exercise: reasoning budgets for an agent loop
 
 ---
 
@@ -2179,7 +2094,7 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 07. Frameworks | 7 |
 | 08. Structured Outputs | 4 |
 | 09. Conversational AI | 5 |
-| 10. Fine-Tuning | 10 |
+| 10. Fine-Tuning | 6 |
 | 11. Evaluation & Testing | 8 |
 | 12. Observability | 4 |
 | 13. Deployment | 4 |
@@ -2191,6 +2106,6 @@ Code in the lessons is short illustration built from stable primitives: the stan
 | 19. Practical Projects | 5 |
 | 20. Architecture Research | 3 |
 | 21. Interview Preparation | 5 |
-| **Total** | **133 files** |
+| **Total** | **129 files** |
 
 ---

@@ -68,7 +68,7 @@ The smaller model was also cheaper to serve: a quarter of the memory, 140GB in 1
 
 ### Data Becomes the Limiting Factor
 
-After the paper, new models moved to compute-optimal or overtrained recipes. Meta's LLaMA (February 2023) put 65B parameters on 1.4T tokens, exactly the Chinchilla ratio, and later small models trained far past it. That made good data the scarce input: a compute-optimal 70B model needs 1.4T tokens of quality text, and the supply is finite. Books, scientific papers, code, aggressive filtering, and synthetic data from stronger models became part of the scaling plan (Module 10, Synthetic Data).
+After the paper, new models moved to compute-optimal or overtrained recipes. Meta's LLaMA (February 2023) put 65B parameters on 1.4T tokens, exactly the Chinchilla ratio, and later small models trained far past it. That made good data the scarce input: a compute-optimal 70B model needs 1.4T tokens of quality text, and the supply is finite. Books, scientific papers, code, aggressive filtering, and synthetic data from stronger models became part of the scaling plan (Module 10, Data Preparation).
 
 ### Why Chinchilla Optimal Is Not Always Optimal
 

@@ -368,7 +368,7 @@ This matters for inference-time search, where many paths need to be evaluated.
 
 ## Connection to RLHF
 
-> **Preview:** This section discusses how PRM extends RLHF concepts. The full RLHF pipeline (PPO, DPO, reward model training) is covered in Module 10, RLHF and Alignment. The overview below provides enough context to understand PRM's role without requiring prior RLHF knowledge.
+> **Preview:** This section discusses how PRM extends RLHF concepts. The full RLHF pipeline (PPO, DPO, reward model training) is covered in Module 10, RLHF and Its Alternatives. The overview below provides enough context to understand PRM's role without requiring prior RLHF knowledge.
 
 PRM is an extension of RLHF ideas to the level of individual reasoning steps. Understanding this connection helps situate PRM within the evolution of alignment methods.
 

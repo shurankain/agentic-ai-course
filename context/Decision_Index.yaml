@@ -313,7 +313,7 @@
       hash: d966a430c4a4
     - heading: Open-Weight Models
       purpose: Open weights against open source, license checks, constraints benchmarks miss, methods from open labs, a selection table, and interview questions
-      hash: ab2ed9e166be
+      hash: 5666c0e27adc
     - heading: 'API Structure: Common Principles'
       purpose: The messages format and its roles, the core request parameters, and the response fields a cost model and an agent loop read
       hash: 3c21a4241024
@@ -485,7 +485,7 @@
       hash: 4d92266a5d1f
     - heading: 'Chinchilla: Rethinking Optimal Scaling'
       purpose: Why Chinchilla found earlier models undertrained, the equal scaling of parameters and tokens, data as the limiting input, and when overtraining a small model beats compute-optimal training
-      hash: 0e76dfa79d2d
+      hash: 436df2c39f2e
     - heading: 'Emergence: Qualitative Leaps During Scaling'
       purpose: Reported emergent abilities with their thresholds, phase-transition and metric-artifact explanations, advice to use continuous metrics, and grokking
       hash: ff17b65ae334
@@ -1679,7 +1679,7 @@
       hash: 8661a7ebd7f0
     - heading: Connection to RLHF
       purpose: Four levels of reward granularity, how PRM training mirrors RLHF reward models, how a PRM enters PPO or DPO, and an iterative improvement loop
-      hash: 043f98d5da54
+      hash: b5d8cff489e3
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 943b8ca89309
@@ -4158,121 +4158,161 @@
     facts current poorly, because new facts are learned slowly and can raise hallucination. The
     intervention is chosen from the observed failure and the target where the change lands, each
     with its own check, since a fixed ladder of methods sends data, permission, and
-    orchestration problems to the model.
+    orchestration problems to the model. Continued pretraining adapts a model to a domain's
+    language when a large corpus and a real domain shift justify it, and catastrophic forgetting
+    is the risk to watch at every depth.
   topics:
     - catastrophic forgetting
     - observed failure
     - adaptation target
     - transfer learning
-    - authorization policy
     - diagnosis
-    - prompt reduction
-    - few-shot learning
+    - few-shot examples
+    - continued pretraining
+    - data mixing
+    - Elastic Weight Consolidation
+    - DAPT
+    - TAPT
+    - vocabulary extension
+    - domain perplexity
   use_when:
     - considering fine-tuning to fix a quality problem in an LLM feature
     - a model gives wrong or stale facts and the team proposes retraining it
     - choosing between prompt changes, retrieval, schema enforcement, and weight updates for a failure
     - estimating data, cost, and maintenance before committing to a fine-tuned model
+    - adapting an open-weight model to a specialized domain with a large text corpus
+    - choosing between continued pretraining and supervised fine-tuning for a domain
+    - adapting a model to a low-resource language
+    - a domain-trained model loses general abilities during training
   avoid_using_as:
     - a current price or a measured cost estimate for hosted fine-tuning
     - tested thresholds for how many training examples a task needs
+    - sourced thresholds for token volumes, learning rates, or mixing ratios in continued pretraining
+    - a reason to pretrain when only format or style must change
   dependencies: []
   sections:
-    - heading: What Is Fine-Tuning
-      purpose: Fine-tuning as further training of a pretrained model, how layers adapt in transfer learning, and catastrophic forgetting with its mitigations
-      hash: a59c387ca107
-    - heading: Fine-Tuning's Place in the Methods Ecosystem
-      purpose: Prompt engineering, few-shot examples, RAG, fine-tuning, and their combination, each with what it changes and when it fits
-      hash: 15db45dcffcf
+    - heading: What Fine-Tuning Changes
+      purpose: Pretraining, continued pretraining, supervised fine-tuning, and preference optimization by objective, data, and depth of change, why a small dataset can move a large model, and the methods around fine-tuning
+      hash: bb75c5c343de
     - heading: Choosing an Intervention from the Observed Failure
       purpose: Eight observed failures mapped to a first intervention and the evidence needed before escalating, plus a map of eight adaptation targets
-      hash: eed3e56c61e4
+      hash: 1bd66c6a2f13
     - heading: The Adaptation-Target Map in Practice
       purpose: One illustrative diagnosis per adaptation target, from a symptom to the change and the check that belongs to it, with weights reached last
       hash: 23f04ccb30e4
     - heading: When Fine-Tuning Is Justified
-      purpose: Five cases for fine-tuning, from a hard-to-prompt output format and corporate voice to prompt reduction and reliability
-      hash: 10a94fc6c5cd
+      purpose: 'Five recurring cases for fine-tuning and the three conditions behind each: data volumes as rules of thumb, a training bill from a per-token formula at an illustrative rate, and retraining when the base model changes'
+      hash: 09f5b5e81503
     - heading: When Fine-Tuning Is Not Suitable
-      purpose: Changing facts, with the study showing new facts learned slowly and raising hallucination, plus rare features, missing examples, and complex reasoning
-      hash: 067fd6ec6ab3
-    - heading: Data Requirements
-      purpose: Rules of thumb for example counts, and quality, diversity, format consistency, and freedom from contradictions
-      hash: 2778b486c97e
-    - heading: Cost and Resources
-      purpose: How hosted training cost scales with tokens and epochs, data preparation time, and GPU memory for LoRA
-      hash: ac098cbf2291
-    - heading: Risks and Limitations
-      purpose: Catastrophic forgetting, overfitting, drift from base model updates, bias amplification, and vendor lock-in
-      hash: b3d1fbc3fc0b
+      purpose: Facts that change, with closed-book evidence that new facts are learned slowly and raise hallucination, four other cases against training, and five risks of every run
+      hash: 0d7dc1be113e
+    - heading: Continued Pretraining for a Domain
+      purpose: 'Next-token training on a domain corpus: when it is necessary or excessive, learning rates and token volumes as rules of thumb, DAPT against TAPT with encoder and decoder examples, and low-resource languages'
+      hash: 7658b961cbe2
+    - heading: Catastrophic Forgetting
+      purpose: Symptoms of forgetting, five mitigations from data mixing and replay to EWC, layer-wise learning rates, and checkpoint averaging, and monitoring domain and general perplexity with early stopping
+      hash: a3b24cdb55ea
+    - heading: 'Choosing the Depth: CPT, SFT, or Both'
+      purpose: A three-step decision by domain token volume, the need for understanding or style, and the size of the domain shift, and the pipeline of CPT, SFT, and optional preference optimization
+      hash: cbc7520fa013
     - heading: 'Design Exercise: One Failure Class, Several Interventions'
       purpose: One refund failure attacked with source processing, a procedure, prompt optimization, a model change, and weight adaptation only where data and reward support it, after repairing a leaky baseline
       hash: c5c28b1f6670
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 5b96620074f0
+      hash: b635887304f0
 - id: data-preparation
   kind: lesson
   source_path: 10_Fine_Tuning/02_Data_Preparation.md
   title: Data Preparation
   teaches: >-
     A fine-tuned model reproduces its examples, errors and inconsistencies included, so data
-    work dominates the effort. Good data combines filtered logs, expert labels, and synthetic
-    examples in one consistent format, is cleaned of duplicates and PII, keeps a test set used
-    once, and is documented with its known issues.
+    work dominates the effort: filtered logs, expert labels, and synthetic examples in one
+    format, cleaned, split by session or user, and documented. Synthetic data from Self-
+    Instruct, Evol-Instruct, and distillation helps when it accumulates beside human data, model
+    collapse follows when it replaces it, and programmatic checks keep only correct reasoning
+    for math and code. Preference labels rest on the Bradley-Terry model; random flips cost data
+    while systematic bias toward length, tone, position, or agreement moves the target.
   topics:
     - historical logs
-    - expert labeling
-    - knowledge distillation
-    - chat format
     - JSONL
     - deduplication
     - stratified splitting
     - dataset documentation
+    - Self-Instruct
+    - Evol-Instruct
+    - knowledge distillation
+    - model collapse
+    - rejection sampling
+    - Bradley-Terry model
+    - Elo
+    - Cohen's kappa
+    - active learning
+    - label noise
+    - systematic mislabeling
+    - legitimate disagreement
+    - sycophancy
   use_when:
     - assembling a supervised fine-tuning dataset from support logs or tickets
     - choosing a training data format and a train, validation, and test split
-    - a fine-tuning dataset is imbalanced across categories or query types
-    - documenting a dataset's sources, cleaning steps, and known limits
+    - a fine-tuning task lacks enough human-written examples
+    - distilling a large model's answers or reasoning into a smaller model
+    - training data mixes synthetic and human examples across repeated rounds
+    - generating math or code training data that can be checked automatically
+    - collecting or buying human preference labels for DPO or reward model training
+    - training on thumbs-up, regeneration, or edit signals from users
+    - annotators disagree often and the team must decide whether to relabel
+    - estimating how much extra preference data a known noise rate costs
   avoid_using_as:
     - evidence for how much project time data work takes
-    - a full treatment of leakage, label noise, or selective labels
+    - a fixed ratio of human to synthetic data
+    - proof that test-based rewards for code cannot be gamed
+    - permission to train on a provider's outputs without checking its terms
+    - measured data multipliers for noisy labels, which the lesson derives from a bound
+    - evidence that user approval is a safe training target
+    - a current description of how public model leaderboards compute ratings
   dependencies:
     - fine-tuning-basics
   sections:
-    - heading: Importance of Data Quality
-      purpose: Why the model inherits errors and inconsistency from its examples, and data work as the largest share of effort
-      hash: 6b8aee1b9ef4
-    - heading: Data Sources
-      purpose: Historical logs, expert labeling, synthetic generation, and distillation, each with its advantage and limitation, and their combination
-      hash: 7721ff13cdfb
-    - heading: Data Formats
-      purpose: Chat, instruction, and completion formats, and JSONL as the storage format
-      hash: 0c293af84f8f
-    - heading: Structure of a Quality Example
-      purpose: A consistent system prompt, realistic user queries with typos, reference assistant responses, and example length against training cost
-      hash: f8a6e30e0e10
-    - heading: Data Quality Criteria
-      purpose: Six criteria for examples, from factual correctness and completeness to consistent tone and realistic scenarios
-      hash: f8976804f132
-    - heading: Cleaning and Filtering
-      purpose: Deduplication, quality filtering, format normalization, schema validation, and removal of personal data
-      hash: 0a494b703b68
-    - heading: Data Augmentation
-      purpose: Paraphrasing, added variability, edge cases, and translation, with augmented data held to the same validation
-      hash: c6b1b4354ef1
+    - heading: Sources and Formats
+      purpose: Historical logs, expert labeling, synthetic generation, and distillation with their trade-offs, chat, instruction, and completion formats stored as JSONL, and the three parts of a quality example
+      hash: 41e33028c46f
+    - heading: Quality, Cleaning, and Balance
+      purpose: Six quality criteria, deduplication, filtering, normalization, schema validation, and PII removal, augmentation held to the same validation, and imbalance fixed by targeted collection
+      hash: 067ddb732b65
     - heading: Splitting into Train/Validation/Test
-      purpose: Typical split proportions, a test set used only once, random splitting that may fail when sessions or users repeat, and stratified splitting
-      hash: ec9c87a2c4b2
-    - heading: Handling Imbalance
-      purpose: Measuring imbalance, upsampling with its overfitting risk, downsampling with its information loss, and targeted collection as the preferred fix
-      hash: ee5215df9462
-    - heading: Dataset Documentation
-      purpose: What to record about sources, cleaning steps, dataset statistics, and known issues
-      hash: 7a5ca1c5506c
+      purpose: Split proportions, a test set used once, splits by session or user when the data has that structure, stratified splits, and what dataset documentation records
+      hash: d35fbcce05fb
+    - heading: 'Synthetic Data: Self-Instruct and Evol-Instruct'
+      purpose: The shrinking stock of public human text as the reason for synthetic data, the Self-Instruct pipeline and its limits, and Evol-Instruct's mutations toward harder instructions
+      hash: 754d23e5c2f7
+    - heading: 'Distillation: Knowledge from Teacher to Student'
+      purpose: Response, rationale, and preference distillation, the terms-of-service limit, and reasoning traces from a teacher whose full reasoning is visible
+      hash: 270c258d8c63
+    - heading: Quality Control for Synthetic Data
+      purpose: Layered filtering, a judge validated against human labels, a calibrated human review loop, and illustrative pipelines for instructions, domain adaptation, and reasoning
+      hash: 6fa2ecc015b8
+    - heading: 'Model Collapse: The Danger of Synthetic Loops'
+      purpose: Collapse mechanisms, the evidence that replacing real data causes collapse while accumulating avoids it, and five mitigations
+      hash: 600aadc043d1
+    - heading: Verified Reasoning Data
+      purpose: Rejection sampling against programmatic checks for math, code, and logic, tests a policy can game, preference reward models kept for general helpfulness, and the supply of verifiable problems as the constraint
+      hash: a3aa9d040a68
+    - heading: 'Bradley-Terry Model: The Mathematics of Preferences'
+      purpose: The sigmoid of a strength difference as preference probability, its use in reward models and DPO, and assumptions real data violates, and Elo ratings for arena leaderboards and for curating comparisons
+      hash: 9cdb60874d34
+    - heading: 'Collecting Preference Data: Practice'
+      purpose: Human, AI, explicit, and implicit feedback sources, the sycophancy failure of training on approval, formats, and inter-annotator agreement with kappa, active learning for choosing comparisons, and validated AI judges
+      hash: ee725e813901
+    - heading: Data Quality and Its Impact
+      purpose: Four kinds of label problem, the margin and data cost of random flips with experiments, and systematic biases such as length and sycophancy
+      hash: 2e743a898b73
+    - heading: 'Design Exercise: A Preference Set from Support Logs'
+      purpose: A preference set built from user ratings, agent edits, and an expert budget, with an audit of user-derived pairs, bias checks, and a split by customer and time
+      hash: d3136e725521
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: c5b0bc1849d4
+      hash: 865c97322979
 - id: techniques-and-evaluation
   kind: lesson
   source_path: 10_Fine_Tuning/03_Techniques_and_Evaluation.md
@@ -4282,8 +4322,8 @@
     low-rank matrices beside frozen weights and QLoRA does over a 4-bit base. A fine-tuned model
     counts as better only against the base model on a held-out set, and it needs regression
     tests, monitoring, versioning, and a recipe portable to another provider. LoRA on every
-    layer with a learning rate about ten times full fine-tuning's matched full fine-tuning in one
-    lab's experiments, even at rank 1 under RL.
+    layer with a learning rate about ten times full fine-tuning's matched full fine-tuning in
+    one lab's experiments, even at rank 1 under RL.
   topics:
     - LoRA
     - QLoRA
@@ -4293,13 +4333,14 @@
     - learning rate
     - PEFT
     - hosted fine-tuning
-    - regression testing
+    - regression set
     - model registry
   use_when:
     - fine-tuning an open-weight model on limited GPU memory
     - setting LoRA rank, alpha, target modules, learning rate, and dropout for a task or an RL run
     - judging whether a fine-tuned model beats its base model before rollout
     - planning versioning, rollback, and provider exit for a fine-tuned model
+    - a first LoRA run matched the base model and full fine-tuning is proposed
   avoid_using_as:
     - measured memory or quality figures for PEFT methods
     - a current list of providers that offer hosted fine-tuning
@@ -4307,102 +4348,109 @@
     - fine-tuning-basics
     - data-preparation
   sections:
-    - heading: Full Fine-Tuning vs Parameter-Efficient Methods
-      purpose: Why PEFT freezes most weights and updates a small fraction, and the claim that it nears full fine-tuning quality
-      hash: 3caa4ea0a688
     - heading: 'LoRA: Low-Rank Adaptation'
-      purpose: How two low-rank matrices replace a full weight update, with the parameter count worked out for one matrix at rank 16
-      hash: 2e409c86eeb0
+      purpose: Parameter-efficient fine-tuning against full fine-tuning, LoRA's two low-rank matrices with the parameter arithmetic at rank 16, and adapters served merged or kept separate
+      hash: 0fe2a96c72b0
     - heading: Choosing LoRA Hyperparameters
       purpose: Starting values for rank, alpha, target modules, and dropout, with LoRA on every layer, a learning rate about ten times full fine-tuning's, rank 1 for RL, and LoRA's limits on large datasets and batches
       hash: 1a54188583bf
     - heading: 'QLoRA: Quantized Adaptation'
-      purpose: A 4-bit NF4 base with full-precision adapters, and the model sizes it fits on a single GPU
-      hash: 6ce8e5be18fd
-    - heading: DoRA and GaLore
-      purpose: DoRA's magnitude and direction split, GaLore's low-rank gradient projection, and a planning table of memory, quality, and speed per method
-      hash: b5bcef8ae5f4
+      purpose: A 4-bit NF4 base under full-precision adapters, the single-GPU result for a large model, measured memory and time against LoRA, and when the variants are worth trying
+      hash: 0e931080e1f4
     - heading: Hosted Fine-Tuning APIs
-      purpose: The hosted job workflow, its usual hyperparameters, and why to keep data, evaluation set, and recipe portable when a service ends
-      hash: ba78054f45ba
+      purpose: The hosted fine-tuning process and its hyperparameters, the exit risk when a provider closes its service, what to keep so the work can move, and self-hosting as the alternative
+      hash: 08b56a80962b
     - heading: Model Quality Evaluation
-      purpose: Baseline comparison, a held-out test set, multiple metrics, and regression testing as the minimum evaluation
-      hash: 059d2cfc1043
-    - heading: Types of Metrics
-      purpose: Exact match, semantic similarity, format compliance, n-gram metrics, human evaluation, and LLM-as-judge
-      hash: c580c1da5f89
-    - heading: Iterative Improvement Process
-      purpose: Iterating through a baseline, error analysis, data fixes, hyperparameter experiments, and gradual A/B rollout
-      hash: d5795d3bfdbc
-    - heading: Production Monitoring
-      purpose: Sampled quality checks, input drift, inference cost, user feedback, and rollback for a deployed fine-tuned model
-      hash: 66d20b194abc
-    - heading: Model Versioning and Management
-      purpose: Model registry, experiment tracking, data versioning, and reproducibility of any model version
-      hash: cb791c854260
+      purpose: Four rules for judging a fine-tuned model, a baseline, a held-out set, several metrics, and regression tests, and metric types from exact match to an LLM judge
+      hash: '375837653463'
+    - heading: Iteration, Monitoring, and Versioning
+      purpose: Three to five iterations driven by error analysis, production monitoring with rollback, and versioning of model, data, and experiments for reproducibility
+      hash: ada20166a4dc
+    - heading: 'Design Exercise: A Second LoRA Run'
+      purpose: A LoRA run that failed with attention-only targets and a copied learning rate, redesigned and evaluated before full fine-tuning is bought
+      hash: ce3cb4229bff
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: d498cf4675e8
-- id: rlhf-and-alignment
+      hash: 4f57fa301451
+- id: dora-and-beyond
   kind: lesson
-  source_path: 10_Fine_Tuning/04_RLHF_and_Alignment.md
-  title: RLHF and Alignment
+  source_path: 10_Fine_Tuning/04_DoRA_and_Beyond.md
+  title: DoRA and Advanced PEFT Methods
   teaches: >-
-    Supervised fine-tuning imitates examples, while RLHF trains on which answers people prefer,
-    through supervised tuning, a Bradley-Terry reward model, and PPO with clipping and a KL
-    penalty, a pipeline open to reward hacking, Goodhart effects, and mode collapse. DPO trains
-    on preference pairs directly, and RLAIF and Constitutional AI replace human annotators with
-    a model.
+    DoRA splits a weight into magnitude and direction and applies the low-rank update to
+    direction, GaLore projects gradients instead of weights so all parameters train, QA-LoRA
+    targets quality lost when merged weights are quantized, and LongLoRA's shifted short
+    attention cuts long-context cost. LoRA is the starting point, with alternatives chosen by
+    memory, quality, and serving needs.
+  topics:
+    - DoRA
+    - GaLore
+    - QA-LoRA
+    - LongLoRA
+    - Shift Short Attention
+    - magnitude and direction
+    - gradient low-rank projection
+    - merging adapters
+    - LoRA baseline
+    - AdaLoRA
+  use_when:
+    - LoRA fine-tuning falls short of the quality the task needs
+    - a reported gain over LoRA needs its LoRA baseline checked
+    - fine-tuning a model on contexts far longer than its native window
+    - a fine-tuned model must be served quantized after training
+    - choosing a PEFT method by memory, inference overhead, and multi-adapter serving
+    - one base model serves products with different memory, quantization, and context needs
+  avoid_using_as:
+    - verified benchmark figures for DoRA, GaLore, or LongLoRA
+    - a working QA-LoRA configuration
+    - a current account of PEFT research directions
+  dependencies:
+    - techniques-and-evaluation
+  sections:
+    - heading: 'DoRA: Weight-Decomposed Low-Rank Adaptation'
+      purpose: Why LoRA changes magnitude and direction together, DoRA's decomposition and formula, paper-reported gains over LoRA at equal rank, and when DoRA fits
+      hash: dce4236bdc10
+    - heading: 'GaLore: Gradient Low-Rank Projection'
+      purpose: Low-rank projection of gradients with all weights trained, memory close to LoRA's at equal rank, a measured training-time cost, and the choice between LoRA and GaLore
+      hash: 16af62334eef
+    - heading: 'QA-LoRA: Quantization-Aware LoRA'
+      purpose: Why merging an adapter undoes quantization, group-wise quantization with an adapter that merges into it, and the deployments that need it
+      hash: 48159fa861be
+    - heading: 'LongLoRA: Efficient Long Context'
+      purpose: How shifted short attention splits sequences into groups with half the heads shifted, and the memory reported for long-context fine-tuning
+      hash: f7f39fb0ee8c
+    - heading: Comparing the Methods
+      purpose: One table of memory, quality, training speed, inference cost, best use, and publication year, with planning ranges marked illustrative and two timing measurements
+      hash: 25d15019a935
+    - heading: Decision Framework
+      purpose: LoRA configured first, DoRA for quality headroom, GaLore for updates to every weight, combined methods, and adaptive-rank and memory research directions
+      hash: ee6bc89d7350
+    - heading: 'Design Exercise: One Base Model, Three Deployments'
+      purpose: PEFT methods chosen for many swapped adapters, a quantized on-device model, and context beyond the trained length, each against a configured LoRA baseline
+      hash: 16c75b560dea
+    - heading: Key Takeaways
+      purpose: The lesson's claims in brief, for revision
+      hash: 45fc3f1530dd
+- id: rlhf-alternatives
+  kind: lesson
+  source_path: 10_Fine_Tuning/05_RLHF_Alternatives.md
+  title: RLHF and Its Alternatives
+  teaches: >-
+    RLHF trains a Bradley-Terry reward model on human comparisons and tunes the policy with PPO,
+    a four-model pipeline open to reward hacking, specification gaming, and mode collapse.
+    Simpler objectives replace it: DPO trains on pairs against a reference model, KTO on binary
+    labels, ORPO folds supervised tuning into one stage, SimPO drops the reference model, and
+    GRPO replaces the value model with group-relative advantages over sampled outputs scored by
+    a verifier. RL for a tool-using agent comes after prompt, tool, and harness changes, trains
+    against a resettable and versioned environment kept apart from evaluation, and can reinforce
+    wasted or unauthorized steps in a trajectory that ends well.
   topics:
     - reward model
-    - Bradley-Terry model
     - PPO
     - KL penalty
     - reward hacking
     - mode collapse
-    - DPO
     - Constitutional AI
-  use_when:
-    - deciding whether a product needs preference training or only supervised fine-tuning
-    - a tuned model has grown verbose, sycophantic, or uniform in its answers
-    - choosing between PPO-based RLHF, DPO, and AI-labeled preferences for alignment
-  avoid_using_as:
-    - a precise description of GRPO, which still needs a reward signal from a verifier or model
-    - a recipe for running full-scale RLHF in an applied project
-  dependencies:
-    - fine-tuning-basics
-  sections:
-    - heading: Why Classical Fine-Tuning Is Not Enough
-      purpose: Why imitation through supervised fine-tuning misses what makes an answer good, and how training on preferences differs
-      hash: 19ce4b155bef
-    - heading: RLHF Architecture
-      purpose: The three RLHF stages with the Bradley-Terry reward loss and PPO's clipping and KL penalty, failure modes with mitigations, and the cost
-      hash: 32ed279dc767
-    - heading: 'DPO: Direct Preference Optimization'
-      purpose: How DPO trains on preference pairs without a reward model or RL, its two-model advantage, and its sensitivity to noisy preferences
-      hash: 4c7f50a278a9
-    - heading: 'Beyond DPO: Modern Alternatives'
-      purpose: Short sketches of ORPO, KTO, IPO, SimPO, and GRPO, with a pointer to the fuller treatment
-      hash: 0684fc6fd3e1
-    - heading: 'RLAIF: AI as Annotator'
-      purpose: Replacing human annotators with a model, and Constitutional AI judging responses against written principles
-      hash: da4caad0dcd8
-    - heading: Key Takeaways
-      purpose: The lesson's claims in brief, for revision
-      hash: 5b83381bdb41
-- id: rlhf-alternatives
-  kind: lesson
-  source_path: 10_Fine_Tuning/05_RLHF_Alternatives.md
-  title: RLHF Alternatives
-  teaches: >-
-    Preference methods replace the four-model PPO pipeline with simpler objectives: DPO trains
-    on pairs against a reference model, KTO on binary labels, ORPO folds supervised tuning into
-    one stage, SimPO drops the reference model and normalizes by length, and GRPO replaces the
-    value model with group-relative advantages over sampled outputs scored by a verifier. RL for
-    a tool-using agent comes after prompt, tool, and harness changes, trains against a resettable
-    and versioned environment kept apart from evaluation, and can reinforce wasted or
-    unauthorized steps in a trajectory that ends well.
-  topics:
     - DPO
     - KTO
     - ORPO
@@ -4420,6 +4468,9 @@
     - environment resets
     - authorization policy
   use_when:
+    - deciding whether a product needs preference training or only supervised fine-tuning
+    - a tuned model has grown verbose, sycophantic, or uniform in its answers
+    - choosing between PPO-based RLHF, DPO, and AI-labeled preferences for alignment
     - only thumbs-up or thumbs-down feedback exists for aligning a model
     - choosing a preference-optimization method for paired comparison data
     - a task has verifiable answers and RL training against a verifier is on the table
@@ -4433,42 +4484,32 @@
     - a tested minimum size for a preference dataset
     - a current list of RL trainers or environment specifications
     - evidence that an agent trained in a simulator is safe in production
+    - a recipe for running full-scale RLHF in an applied project
   dependencies:
-    - rlhf-and-alignment
+    - fine-tuning-basics
+    - data-preparation
   sections:
-    - heading: Evolution of Alignment Methods
-      purpose: How DPO, KTO, ORPO, GRPO, and hosted reinforcement fine-tuning followed from the cost and instability of RLHF
-      hash: c54577cbe35f
-    - heading: Problems of Classical RLHF
-      purpose: PPO instability, four models in memory, the reward model bottleneck, and implementation complexity
-      hash: 0e45ff063f8f
+    - heading: RLHF Architecture
+      purpose: The three RLHF stages, a reward model trained with the Bradley-Terry loss and PPO with clipping and a KL penalty, the cost of four models in memory, and RLAIF with Constitutional AI
+      hash: d71535a39470
+    - heading: Failure Modes of Reward Optimization
+      purpose: Goodhart's law behind reward hacking, specification gaming, and mode collapse, their mitigations, and the same failures in every method that optimizes a proxy
+      hash: f3581b3d4c6b
     - heading: 'DPO: Direct Preference Optimization'
-      purpose: How expressing the reward through policy ratios turns RLHF into a supervised loss, its limits, and starting settings for KL strength and data size
-      hash: 7139c2950190
-    - heading: 'KTO: Kahneman-Tversky Optimization'
-      purpose: An asymmetric loss from loss aversion that learns from single good or bad labels, and when to choose it
-      hash: dcf6badb7f5e
-    - heading: 'ORPO: Odds Ratio Preference Optimization'
-      purpose: Combining the supervised loss with an odds-ratio preference loss in one stage without a reference model
-      hash: 6fd13db062e9
-    - heading: 'SimPO: Simple Preference Optimization'
-      purpose: How SimPO departs from DPO by dropping the reference model, normalizing by response length, and adding a margin
-      hash: f4e905c51497
+      purpose: The closed-form insight that removes the reward model, the loss, two stages and two models, limits under noisy pairs with rDPO, IPO, and starting values for its strength parameter and data size
+      hash: 17bd07edd42a
+    - heading: KTO, ORPO, and SimPO
+      purpose: Binary good-or-bad labels with KTO and when it can skip SFT, ORPO's single stage without a reference model, and SimPO's length normalization and margin
+      hash: c45dab5ca24b
     - heading: 'GRPO: Group Relative Policy Optimization'
       purpose: Sampling a group of outputs per prompt, scoring them with a verifier, group-normalized advantages in place of a value model, and the DAPO, GSPO, and CISPO variants compared at scale
-      hash: 4f6062b39e59
-    - heading: Online DPO and Iterative Methods
-      purpose: Refreshing preferences from the current policy to counter distribution shift, iterative variants, and hosted reinforcement fine-tuning as an exit-risk case
-      hash: f6028c4fe570
-    - heading: Comparative Analysis of Methods
-      purpose: A table of reference model, paired data, supervised stage, memory, and complexity per method, qualitative performance claims, and a decision framework that includes tool-using agents
-      hash: 5387635853f5
-    - heading: Hugging Face TRL Integration
-      purpose: TRL trainers for the DPO family, the data format each method expects, and GRPO agent rollouts with an environment built for each rollout
-      hash: f16495d5b814
-    - heading: Practical Recommendations
-      purpose: Which method to start with in production and research, common mistakes, and an iterative loop from supervised tuning to preference optimization
-      hash: 818097c9f9b1
+      hash: 57ea3a2f1a7b
+    - heading: Online and Hosted Preference Training
+      purpose: Online DPO, online IPO, SPPO, and iterative refresh against distribution shift, and a hosted reinforcement fine-tuning service with its exit risk
+      hash: 60a11c5a3dd6
+    - heading: Comparing the Methods
+      purpose: A table of reference model, paired data, SFT stage, memory, and complexity, published comparisons with their caveats, a choice by task and data, common mistakes, and shared data formats
+      hash: 458bbe99f98b
     - heading: Training Tool-Using Agents with RL
       purpose: Whether to train an agent at all, verifiable rewards on synthesized agent tasks, episodes in resettable environments, open trainers as a category, and a contrasting case where a run is reasonable
       hash: c3ba8981f9df
@@ -4483,7 +4524,7 @@
       hash: a65378f4897f
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: e5a2ebf3e0f9
+      hash: 2fb8a2800d5a
 - id: test-time-compute
   kind: lesson
   source_path: 10_Fine_Tuning/06_Test_Time_Compute.md
@@ -4521,15 +4562,9 @@
   dependencies:
     - scaling-laws
   sections:
-    - heading: 'OpenAI o-Series: The Reasoning Model Family'
-      purpose: Launch benchmark figures for the o-series as history, why sampling settings change such scores, and the reasoning effort control
-      hash: 7d5573eda14b
-    - heading: Claude Extended Thinking
-      purpose: Visible thinking blocks billed as output, the token budget of earlier models, and its replacement by an effort setting
-      hash: cc1a1a33e8b9
-    - heading: Gemini Thinking
-      purpose: Gemini's thought blocks and the move from a token budget to a thinking-level setting
-      hash: 21bf48a51ae9
+    - heading: Reasoning Models and Their Controls
+      purpose: Launch figures for the first reasoning models read with their sampling settings, hidden or visible reasoning across vendors, and effort levels and token budgets as the controls
+      hash: 00eaf6ac6676
     - heading: Scaling Laws for Test-Time Compute
       purpose: Inference compute as a second scaling axis, the training and inference budget trade-off, and which task types favor each
       hash: 5e425c6f4017
@@ -4538,255 +4573,25 @@
       hash: 5e8708f1f066
     - heading: 'DeepSeek-R1: Open-Source Reasoning via GRPO'
       purpose: How R1-Zero gained reasoning from GRPO without reasoning traces, the full R1 pipeline, and distillation into smaller open models
-      hash: ed4c957bb85d
+      hash: 31f9dffd0abf
     - heading: Compute-Optimal Inference Strategies
-      purpose: When inference compute beats training and the reverse, allocating compute by prompt difficulty, and small models with test-time compute against large ones
-      hash: 2fe293c2a7e5
+      purpose: When inference compute beats training and the reverse, allocating compute by prompt difficulty, and small models with test-time compute against large ones, and a system that routes requests by difficulty with illustrative cost multipliers
+      hash: 3696ffaf9ee5
     - heading: The Test-Time Compute Paradox
       purpose: Why longer reasoning can produce worse answers, inverse scaling on purpose-built tasks, reasoning effort in agent rollouts, and low effort for routine agent steps with high effort for hard ones
-      hash: 4238bcec9fc2
-    - heading: 'Reasoning Illegibility: A Fundamental Monitoring Risk'
+      hash: 4ca16cb49f4d
+    - heading: Reasoning Illegibility and Monitoring
       purpose: Ways visible reasoning can misrepresent the model's computation, what a monitor in the reward and a length penalty did to monitorability, and why reasoning monitors need other safety layers beside them
-      hash: 0b0aab69ef4e
+      hash: 631b55fe8ccd
     - heading: Reasoning for Verification, Not Generation
       purpose: A cheap model generates candidates and a low-effort reasoning model verifies them, and where the generate-many, verify-few pattern applies
       hash: 450942c868e0
-    - heading: Practical Implications
-      purpose: A routing architecture by request complexity, a cost multiplier per difficulty tier, and latency tactics
-      hash: 3920e15cafd3
+    - heading: 'Design Exercise: Reasoning Budgets for an Agent Loop'
+      purpose: Reasoning settings chosen per step of an invoice agent from comparisons across reasoning lengths, with cost and latency, and the step where a higher setting pays
+      hash: a9393a2969ae
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: b390b529c73f
-- id: synthetic-data
-  kind: lesson
-  source_path: 10_Fine_Tuning/07_Synthetic_Data.md
-  title: Synthetic Data
-  teaches: >-
-    Models can generate training data through Self-Instruct, Evol-Instruct, and distillation,
-    with layered filtering on the output, and model collapse follows when synthetic data
-    replaces real data instead of accumulating beside it. For math and code, programmatic
-    verifiers keep only correct reasoning traces and supply a reward without human labels.
-  topics:
-    - Self-Instruct
-    - Evol-Instruct
-    - knowledge distillation
-    - model collapse
-    - rejection sampling
-    - programmatic verifiers
-    - back-translation
-    - provenance
-  use_when:
-    - a fine-tuning task lacks enough human-written examples
-    - distilling a large model's answers or reasoning into a smaller model
-    - training data mixes synthetic and human examples across repeated rounds
-    - generating math or code training data that can be checked automatically
-  avoid_using_as:
-    - a fixed ratio of human to synthetic data
-    - proof that test-based rewards for code cannot be gamed
-    - permission to train on a provider's outputs without checking its terms
-  dependencies:
-    - data-preparation
-  sections:
-    - heading: Data as a Bottleneck
-      purpose: Why scarce high-quality text makes synthetic data attractive, and its risks of collapse, homogenization, and bias
-      hash: 94ea04529f9d
-    - heading: 'Self-Instruct: Instruction Generation'
-      purpose: The four-step Self-Instruct pipeline from seed tasks to filtering, its Alpaca result, and its quality ceiling
-      hash: d88a7a3e8fa3
-    - heading: 'Evol-Instruct: Complexity Evolution'
-      purpose: Five mutation types that make instructions harder, and the WizardLM result
-      hash: b07fff0ff350
-    - heading: 'Distillation: Knowledge from Teacher to Student'
-      purpose: Response, rationale, and preference distillation, named student models, and terms of service that forbid training competitors
-      hash: e54a33d883de
-    - heading: Data Augmentation
-      purpose: Paraphrasing, back-translation, seed expansion, and style transfer for synthetic variation
-      hash: f8e977b9e8ab
-    - heading: Quality Control for Synthetic Data
-      purpose: Four filter layers, LLM-as-judge scoring, and a human-in-the-loop scheme that calibrates an automatic filter
-      hash: 897f1cf4bc25
-    - heading: 'Model Collapse: The Danger of Synthetic Loops'
-      purpose: Collapse mechanisms, the evidence that replacing real data causes collapse while accumulating avoids it, and five mitigations
-      hash: 600aadc043d1
-    - heading: Practical Pipelines
-      purpose: Illustrative pipelines for instruction tuning, domain adaptation, and reasoning data, with stage sizes and mix ratios
-      hash: 8b26773e7441
-    - heading: Synthetic Reasoning Data (2024+)
-      purpose: Teacher-generated and rejection-sampled reasoning traces, programmatic verifiers for code, math, and logic, and GRPO with verified rewards
-      hash: ff124c069d3a
-    - heading: Key Takeaways
-      purpose: The lesson's claims in brief, for revision
-      hash: 96620f20dcd4
-- id: continued-pretraining
-  kind: lesson
-  source_path: 10_Fine_Tuning/08_Continued_Pretraining.md
-  title: Continued Pretraining
-  teaches: >-
-    Continued pretraining keeps the next-token objective on a domain corpus to adapt a model
-    more deeply than supervised tuning, and it pays off only with large domain data and real
-    domain shift. Catastrophic forgetting is the main risk, met with general-data mixing,
-    replay, low learning rates, and monitoring of general perplexity.
-  topics:
-    - continued pretraining
-    - catastrophic forgetting
-    - data mixing
-    - replay buffer
-    - Elastic Weight Consolidation
-    - DAPT
-    - TAPT
-    - vocabulary extension
-  use_when:
-    - adapting an open-weight model to a specialized domain with a large text corpus
-    - choosing between continued pretraining and supervised fine-tuning for a domain
-    - adapting a model to a low-resource language
-    - a domain-trained model loses general abilities during training
-  avoid_using_as:
-    - sourced thresholds for token volumes, learning rates, or mixing ratios
-    - a reason to pretrain when only format or style must change
-  dependencies:
-    - fine-tuning-basics
-  sections:
-    - heading: What is Continued Pretraining
-      purpose: CPT as next-token training on a domain corpus, placed against pretraining, supervised tuning, and RLHF by depth of change
-      hash: e2c088437e4d
-    - heading: When CPT is Needed
-      purpose: Conditions that make CPT necessary and conditions that make it excessive
-      hash: 506d936c15bb
-    - heading: Mechanics of Continued Pretraining
-      purpose: The training objective, learning rate ranges with warmup and decay, and token volumes from minimum viable to serious domain shift
-      hash: 8827428ba3fa
-    - heading: 'Catastrophic Forgetting: The Main Enemy'
-      purpose: Symptoms of forgetting and five mitigations, from mixing general data and replay to EWC, layer-wise learning rates, and checkpoint averaging
-      hash: 5ed804056466
-    - heading: Domain-Adaptive Pretraining (DAPT)
-      purpose: Domain-wide DAPT against task-near TAPT, their combination, and encoder and decoder examples of domain-adapted models
-      hash: 088b842ad70c
-    - heading: CPT for Low-Resource Languages
-      purpose: Vocabulary extension, language modeling, and cultural adaptation for underrepresented languages, with English data mixed in
-      hash: e0e46f397bb5
-    - heading: Practical Recommendations
-      purpose: Data preparation, base model choice, and monitoring domain and general perplexity with early stopping
-      hash: 4d473db32dbc
-    - heading: 'CPT vs SFT: When to Choose Which'
-      purpose: A three-step decision tree by domain token volume, the need for understanding or style, and the size of the domain shift
-      hash: c47f44bd45c2
-    - heading: Combining CPT and SFT
-      purpose: The pipeline of CPT, then SFT, then optional preference tuning, and what each stage contributes
-      hash: 69ee765dba70
-    - heading: Key Takeaways
-      purpose: The lesson's claims in brief, for revision
-      hash: 8a5282abb362
-- id: preference-data
-  kind: lesson
-  source_path: 10_Fine_Tuning/09_Preference_Data.md
-  title: Preference Data
-  teaches: >-
-    Preference learning rests on the Bradley-Terry model, and the quality of comparison labels
-    sets what a model learns. Random label flips shrink the preference margin and cost data
-    while leaving the target in place, whereas systematic bias toward length, tone, position, or
-    agreement moves the target, and user approval signals can train sycophancy.
-  topics:
-    - Bradley-Terry model
-    - Elo
-    - Cohen's kappa
-    - active learning
-    - label noise
-    - systematic mislabeling
-    - legitimate disagreement
-    - sycophancy
-  use_when:
-    - collecting or buying human preference labels for DPO or reward model training
-    - training on thumbs-up, regeneration, or edit signals from users
-    - annotators disagree often and the team must decide whether to relabel
-    - estimating how much extra preference data a known noise rate costs
-  avoid_using_as:
-    - measured data multipliers for noisy labels, which the lesson derives from a bound
-    - evidence that user approval is a safe training target
-    - a current description of how public model leaderboards compute ratings
-  dependencies:
-    - rlhf-and-alignment
-  sections:
-    - heading: 'Bradley-Terry Model: The Mathematics of Preferences'
-      purpose: The sigmoid of a strength difference as preference probability, its use in reward models and DPO, and assumptions real data violates
-      hash: bbd3b87993c6
-    - heading: Elo Ratings for Models and Responses
-      purpose: The Elo update rule, its use in arena leaderboards, and Elo-guided pair selection for curating preference data
-      hash: 80e390c3eac3
-    - heading: 'Collecting Preference Data: Practice'
-      purpose: Human, AI, explicit, and implicit feedback sources, the sycophancy failure of training on approval, formats, and inter-annotator agreement with kappa
-      hash: ebfb9a2735f3
-    - heading: Active Learning for Preferences
-      purpose: Uncertainty, diversity, and expected-improvement sampling for choosing comparisons, and batch scores that balance them
-      hash: ea6da1908f48
-    - heading: Data Quality and Its Impact
-      purpose: Four kinds of label problem, the margin and data cost of random flips with experiments, and systematic biases such as length and sycophancy
-      hash: d648b5358a1c
-    - heading: 'RLAIF: Synthetic Preferences'
-      purpose: When AI judges fit and when humans are needed, with judge validation, consistency prompts, and order-swapped comparisons
-      hash: 1cd4ea13f69a
-    - heading: Key Takeaways
-      purpose: The lesson's claims in brief, for revision
-      hash: 95c7d22bc210
-- id: dora-and-beyond
-  kind: lesson
-  source_path: 10_Fine_Tuning/10_DoRA_and_Beyond.md
-  title: DoRA and Advanced PEFT Methods
-  teaches: >-
-    DoRA splits a weight into magnitude and direction and applies the low-rank update to
-    direction, GaLore projects gradients instead of weights so all parameters train, QA-LoRA
-    targets quality lost when merged weights are quantized, and LongLoRA's shifted short
-    attention cuts long-context cost. LoRA is the starting point, with alternatives chosen by
-    memory, quality, and serving needs.
-  topics:
-    - DoRA
-    - GaLore
-    - QA-LoRA
-    - LongLoRA
-    - Shift Short Attention
-    - magnitude and direction
-    - gradient low-rank projection
-    - merging adapters
-    - LoRA baseline
-  use_when:
-    - LoRA fine-tuning falls short of the quality the task needs
-    - a reported gain over LoRA needs its LoRA baseline checked
-    - fine-tuning a model on contexts far longer than its native window
-    - a fine-tuned model must be served quantized after training
-    - choosing a PEFT method by memory, inference overhead, and multi-adapter serving
-  avoid_using_as:
-    - verified benchmark figures for DoRA, GaLore, or LongLoRA
-    - a working QA-LoRA configuration
-    - a current account of PEFT research directions
-  dependencies:
-    - techniques-and-evaluation
-  sections:
-    - heading: 'DoRA: Weight-Decomposed Low-Rank Adaptation'
-      purpose: Why LoRA couples magnitude and direction, how DoRA trains them apart, paper results on a 7B model, and when to use it
-      hash: 50434c594564
-    - heading: 'GaLore: Gradient Low-Rank Projection'
-      purpose: The four-step gradient projection algorithm, its advantages over LoRA, a memory and perplexity table, and a LoRA-versus-GaLore choice table
-      hash: 6806a0feb996
-    - heading: 'QA-LoRA: Quantization-Aware LoRA'
-      purpose: The quality lost by merging and then quantizing, and training against a quantized base with full-precision adapters
-      hash: 33ab07f8cfdb
-    - heading: 'LongLoRA: Efficient Long Context'
-      purpose: How shifted short attention splits sequences into groups with half the heads shifted, and the memory reported for long-context fine-tuning
-      hash: f7f39fb0ee8c
-    - heading: Comparison Table
-      purpose: Memory, quality, inference overhead, complexity, and maturity for LoRA, DoRA, GaLore, QLoRA, and LongLoRA
-      hash: 8bbd017e49c4
-    - heading: Decision Framework
-      purpose: LoRA as the starting point, configured before any comparison, DoRA when quality falls short, GaLore for research, and ways to combine methods
-      hash: 8e5239db6e29
-    - heading: What Comes Next
-      purpose: Research directions such as adapter merging, sparse adapters, adaptive rank, and cross-model adapter transfer
-      hash: a5d30c2d7873
-    - heading: Key Takeaways
-      purpose: The lesson's claims in brief, for revision
-      hash: d58a85544dc2
-
-# Module 11: Evaluation & Testing
-
+      hash: f30f32ec74c3
 - id: metrics-and-benchmarks
   kind: lesson
   source_path: 11_Evaluation_Testing/01_Metrics_and_Benchmarks.md
@@ -5233,7 +5038,7 @@
       hash: 19f203b4fa73
     - heading: 'Label Noise: Random Flips Cost Data, Systematic Errors Move the Target'
       purpose: Four kinds of label problem, the margin and data cost of random flips, and the biases that move the target
-      hash: 784de737acc0
+      hash: c3a3396859a2
     - heading: 'Underspecification: Equal Test Scores, Different Behavior'
       purpose: Why equal held-out scores can hide different deployment behavior, and stress tests drawn from the project's failure mechanisms
       hash: afd60644cf22
@@ -7630,7 +7435,7 @@
     - a source of agent conduct rates, which come from dated, self-reported vendor measurements
     - a ready recipe for deception detectors built from sparse autoencoder features
   dependencies:
-    - rlhf-and-alignment
+    - rlhf-alternatives
   sections:
     - heading: Why Alignment Is the Central Problem of AI
       purpose: Alignment as matching behavior to intent, failures traced to misaligned objectives, and the two reasons the gap widens with capability
@@ -7640,7 +7445,7 @@
       hash: 6623e51533c1
     - heading: Scalable Oversight Problem
       purpose: Why human evaluators cannot keep up, how far Constitutional AI, AI evaluators, process supervision, decomposition, and weak-to-strong generalization get, and chain-of-thought monitorability as a property measured per model
-      hash: ae2f711d8f25
+      hash: 1839e69fa65a
     - heading: Debate as an Alignment Approach
       purpose: Two models argue before a human judge, the claim that honesty wins a zero-sum debate, experimental results, failure modes such as persuasion gaming, and the link to Constitutional AI
       hash: aae6a172719e
@@ -7652,7 +7457,7 @@
       hash: b92eb780c001
     - heading: Current Open Problems in Alignment
       purpose: Deceptive alignment with a concealment case from training, alignment faking, sandbagging and evaluation awareness, mesa-optimization, reward hacking with verifiable rewards and evidence that hacking generalizes, corrigibility with agent conduct measurement, multi-agent alignment, and value learning
-      hash: 64dd50c17065
+      hash: 92a641ffc2ee
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 635e9d0d3020
@@ -8035,7 +7840,7 @@
       hash: ad4f4361059b
     - heading: Data Processing
       purpose: Normalization, PII placeholders, an illustrative filtering funnel with what filtering cannot fix, and an 80/10/10 stratified split
-      hash: 0fe5a9cdd64e
+      hash: e6b1906ccb30
     - heading: Fine-Tuning Configuration
       purpose: Four criteria and three size tiers for the base model, LoRA and training settings, loss monitoring, DPO and ORPO, and Unsloth with QLoRA
       hash: 79aecd78eaa4
@@ -8302,7 +8107,7 @@
       hash: c5e83a5b1571
     - heading: Connections to Other Course Topics
       purpose: Links from multimodal models to scaling, multimodal RLHF, visual tokens in inference, and distributed contrastive training
-      hash: 3ee468a5fc6f
+      hash: 24dcf267690a
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 8cba2c9588fd
@@ -8468,7 +8273,7 @@
       hash: 3f94b19492b2
     - heading: Foundational Papers
       purpose: Problem, idea, results, and discussion points for the Transformer, BERT, the few-shot GPT paper, InstructGPT, and Constitutional AI
-      hash: 265bf4bf4a83
+      hash: a5491673b7b2
     - heading: Efficiency & Scaling Papers
       purpose: Summaries of LoRA, Flash Attention, the Switch Transformer, and Mamba, with what interviewers ask about each
       hash: de577adb6b4c
@@ -8586,7 +8391,7 @@
     - a precise account of the cited papers' setups, which the summaries simplify
     - a current list of deployed models or of how labs run interviews
   dependencies:
-    - rlhf-and-alignment
+    - rlhf-alternatives
     - alignment-research
   sections:
     - heading: Why Safety Matters

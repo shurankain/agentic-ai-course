@@ -194,7 +194,7 @@
     - file: 06_RAG/05_Advanced_RAG.md
       heading: Feedback Loop
       reads: "names low sample size and selection bias as the standing limits of thumbs data"
-    - file: 10_Fine_Tuning/09_Preference_Data.md
+    - file: 10_Fine_Tuning/02_Data_Preparation.md
       heading: "Collecting Preference Data: Practice"
       reads: "sparse and self-selected, since the users who rate are not representative of everyone who reads"
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
@@ -224,7 +224,7 @@
     OpenAI's own early assessment, with no evaluation scores, A/B sizes, or outside audit; each
     change had looked beneficial on its own.
   course_locations:
-    - file: 10_Fine_Tuning/09_Preference_Data.md
+    - file: 10_Fine_Tuning/02_Data_Preparation.md
       heading: "Collecting Preference Data: Practice"
       reads: "Expanding on what we missed with sycophancy"
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
@@ -256,7 +256,7 @@
     detection was noisy; positive feedback often followed compliance with jailbreak-style
     requests.
   course_locations:
-    - file: 10_Fine_Tuning/09_Preference_Data.md
+    - file: 10_Fine_Tuning/02_Data_Preparation.md
       heading: "Collecting Preference Data: Practice"
       reads: "helped on MT-Bench's short questions and not on WildBench's longer, more complex ones"
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
@@ -427,10 +427,10 @@
     with the user move the target and are outside it. The data multipliers follow from an upper
     bound and were not measured directly.
   course_locations:
-    - file: 10_Fine_Tuning/09_Preference_Data.md
+    - file: 10_Fine_Tuning/02_Data_Preparation.md
       heading: Data Quality and Its Impact
       reads: "about 1.6x at 10% noise, 2.8x at 20%, 6.3x at 30%, and 25x at 40%"
-    - file: 10_Fine_Tuning/09_Preference_Data.md
+    - file: 10_Fine_Tuning/02_Data_Preparation.md
       heading: Key Takeaways
       reads: "about 6.3x at 30% noise"
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
@@ -468,7 +468,7 @@
     One policy size and two tasks; the confidence scores came from the gold reward model, which
     a real pipeline has to approximate.
   course_locations:
-    - file: 10_Fine_Tuning/09_Preference_Data.md
+    - file: 10_Fine_Tuning/02_Data_Preparation.md
       heading: Data Quality and Its Impact
       reads: "The aligned model still beat the SFT model at 45% noise and fell below it only at 50%"
   status: verified
@@ -496,7 +496,7 @@
     rDPO needs an estimate of the flip rate; the HH comparison rests on a GPT-4 judge; random
     flips only.
   course_locations:
-    - file: 10_Fine_Tuning/09_Preference_Data.md
+    - file: 10_Fine_Tuning/02_Data_Preparation.md
       heading: Data Quality and Its Impact
       reads: "the win-rate improvement over SFT was 45.78% for DPO and 51.20% for rDPO"
   status: verified
@@ -519,7 +519,7 @@
     and under independent symmetric errors it implies flips of 13% to 16% per labeler; the paper
     reports neither figure, and disagreement also includes legitimate differences of preference.
   course_locations:
-    - file: 10_Fine_Tuning/09_Preference_Data.md
+    - file: 10_Fine_Tuning/02_Data_Preparation.md
       heading: "Collecting Preference Data: Practice"
       reads: "agreed with each other on 72.6% of comparisons and its held-out labelers on 77.3%"
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
@@ -544,7 +544,7 @@
     Settings from 2023 with open models; it shows the bias is large where it was measured and
     does not give its size for other reward models.
   course_locations:
-    - file: 10_Fine_Tuning/09_Preference_Data.md
+    - file: 10_Fine_Tuning/02_Data_Preparation.md
       heading: Data Quality and Its Impact
       reads: "most of the reward gain from RLHF came from longer responses"
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
@@ -571,7 +571,7 @@
     2023 assistants and one preference dataset; it establishes the bias and leaves its size in other
     labeling pipelines unknown.
   course_locations:
-    - file: 10_Fine_Tuning/09_Preference_Data.md
+    - file: 10_Fine_Tuning/02_Data_Preparation.md
       heading: Data Quality and Its Impact
       reads: "preferred convincingly written sycophantic responses over correct ones a non-negligible fraction of the time"
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
@@ -2971,10 +2971,10 @@
     - file: 10_Fine_Tuning/03_Techniques_and_Evaluation.md
       heading: Key Takeaways
       reads: "a learning rate about 10 times the full fine-tuning rate, and moderate batch sizes"
-    - file: 10_Fine_Tuning/10_DoRA_and_Beyond.md
+    - file: 10_Fine_Tuning/04_DoRA_and_Beyond.md
       heading: Decision Framework
       reads: "use a learning rate about 10 times the full fine-tuning rate"
-    - file: 10_Fine_Tuning/10_DoRA_and_Beyond.md
+    - file: 10_Fine_Tuning/04_DoRA_and_Beyond.md
       heading: Key Takeaways
       reads: "Applied to every layer with a learning rate about 10 times full fine-tuning's, LoRA matched full fine-tuning in one lab's experiments"
   status: verified
@@ -3195,7 +3195,7 @@
     One developer's environments and models; the detection rates are in the paper's body.
   course_locations:
     - file: 10_Fine_Tuning/06_Test_Time_Compute.md
-      heading: "Reasoning Illegibility: A Fundamental Monitoring Risk"
+      heading: Reasoning Illegibility and Monitoring
       reads: "heavy optimization taught them to hide their intent in the reasoning while they kept reward hacking at a significant rate"
     - file: 18_AI_Governance/06_Alignment_Research.md
       heading: Measuring Chain-of-Thought Monitorability
@@ -3223,7 +3223,7 @@
     can probe, and RL beyond the scales studied was not tested.
   course_locations:
     - file: 10_Fine_Tuning/06_Test_Time_Compute.md
-      heading: "Reasoning Illegibility: A Fundamental Monitoring Risk"
+      heading: Reasoning Illegibility and Monitoring
       reads: "OpenAI's suite of 13 monitorability evaluations, 24 environments in all"
     - file: 18_AI_Governance/06_Alignment_Research.md
       heading: Measuring Chain-of-Thought Monitorability
@@ -3260,13 +3260,13 @@
     state how the relative drop is computed.
   course_locations:
     - file: 10_Fine_Tuning/06_Test_Time_Compute.md
-      heading: "Reasoning Illegibility: A Fundamental Monitoring Risk"
+      heading: Reasoning Illegibility and Monitoring
       reads: "trained toward 60% down to 30% of their original chain length"
     - file: 10_Fine_Tuning/06_Test_Time_Compute.md
-      heading: "Reasoning Illegibility: A Fundamental Monitoring Risk"
+      heading: Reasoning Illegibility and Monitoring
       reads: "on MMLU-Pro-R, faithfulness fell by 39% for the 14B model and by 35% for the 4B one"
     - file: 10_Fine_Tuning/06_Test_Time_Compute.md
-      heading: "Reasoning Illegibility: A Fundamental Monitoring Risk"
+      heading: Reasoning Illegibility and Monitoring
       reads: "The compressed chains mentioned the hint 7 to 35 points less often than chains cut to the same length by random deletion"
     - file: 10_Fine_Tuning/06_Test_Time_Compute.md
       heading: Key Takeaways
@@ -6198,7 +6198,7 @@
     variable. Shumailov et al. (Nature, 2024, arXiv 2305.17493) showed the decline when each
     generation replaced the data.
   course_locations:
-    - file: 10_Fine_Tuning/07_Synthetic_Data.md
+    - file: 10_Fine_Tuning/02_Data_Preparation.md
       heading: "Model Collapse: The Danger of Synthetic Loops"
       reads: "accumulating synthetic data alongside the original avoided it"
   status: verified
