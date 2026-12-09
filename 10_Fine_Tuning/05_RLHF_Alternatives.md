@@ -242,30 +242,22 @@ The final-output reward trains the policy that refunds every ticket: customers a
 
 ## Key Takeaways
 
-DPO is a practical replacement for RLHF with comparable quality and lower complexity.
+**DPO replaces RLHF with comparable quality and lower complexity.** KTO needs no paired comparisons, ORPO combines SFT and alignment, and SimPO removes the reference model.
 
-KTO works without paired comparisons, critical for binary feedback.
+**GRPO removes PPO's value model and still needs a reward for each output,** which a rule-based verifier can supply in place of a reward model. That combination trained DeepSeek-R1-Zero and showed that reasoning can emerge from pure RL.
 
-ORPO combines SFT and alignment, maximum efficiency.
+**GRPO variants differ in how they clip:** DAPO per token and asymmetrically, GSPO per sequence, CISPO on the importance weight. In a study of more than 400,000 GPU-hours, GSPO and CISPO beat DAPO when compared alone, and inside the full ScaleRL recipe the loss changed efficiency more than the final pass rate.
 
-SimPO removes the reference model: simplifies deployment.
+**Online DPO and hosted reinforcement fine-tuning address distribution shift.** A hosted service can close, so keep the data and the grader.
 
-GRPO removes PPO's value model and still needs a reward for each output, which a rule-based verifier can supply in place of a reward model. That combination trained DeepSeek-R1-Zero and showed that reasoning can emerge from pure RL.
+**Choose by data and task:** GRPO for reasoning and agent tasks with verifiers, the DPO family for general preferences.
 
-GRPO variants differ in how they clip: DAPO per token and asymmetrically, GSPO per sequence, CISPO on the importance weight. In a study of more than 400,000 GPU-hours, GSPO and CISPO beat DAPO when compared alone, and inside the full ScaleRL recipe the loss changed efficiency more than the final pass rate.
+**Data quality matters more than method choice.** Every method needs a high-quality signal, preferences or a reward function.
 
-Online DPO and hosted reinforcement fine-tuning address the distribution shift problem and make RL-style training more accessible. A hosted service can close, so keep the data and the grader.
+**Agent RL needs an environment reset before each rollout, versioned like data, and kept apart from evaluation.** It comes after prompt, tool, and harness changes, and published reports trained on tasks hard to solve and easy to verify.
 
-Method choice depends on data, task type, and constraints, GRPO for reasoning and agent tasks with verifiers, DPO-family for general preferences.
+**A trajectory that ends well is not automatically good training data.** Equal credit reinforces the unnecessary and unauthorized steps along with the useful ones, and in one released training set, 60 of 873 fixes that differed from the reference fix, 6.9%, were judged wrong fixes the tests had rewarded.
 
-TRL provides a unified API, easy to experiment.
+**Training changes the model's choice of action only.** It validates neither the tool nor the permission model behind a call, and a learned policy grants no authority over the authorization policy the application enforces.
 
-Data quality matters more than method choice: all methods require high-quality signals (preferences or reward functions).
-
-Agent RL trains against an environment that is reset before each rollout, versioned like data, and kept apart from the evaluation tasks. It comes after prompt, tool, and harness changes, and published reports trained agents on tasks built to be hard to solve and easy to verify.
-
-A trajectory that ends well is not automatically good training data. Equal credit reinforces the unnecessary and unauthorized steps along with the useful ones, and in one released training set, 60 of 873 fixes that differed from the reference fix, 6.9%, were judged wrong fixes the tests had rewarded.
-
-Training changes the model's choice of action only. It validates neither the tool nor the permission model behind a call, and an RL policy, learned action selection, grants no authority over the authorization policy the application enforces.
-
-In a simulated refund task, a reward on the final output alone trained a policy that refunded every ticket and broke the eligibility rule on 30% of them, and the same reward subject to the rule trained the checking policy with no violations.
+**Reward the rule along with the outcome.** In a simulated refund task, a reward on the final output alone trained a policy that refunded every ticket and broke the eligibility rule on 30% of them, and the same reward subject to the rule trained the checking policy with no violations.

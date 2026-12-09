@@ -206,28 +206,22 @@ Watermarks and C2PA earn their place at the boundary, where content arrives from
 
 ## Key Takeaways
 
-The LLM system operator bears responsibility for generated content. Moderation is a mandatory component of any production application.
+**The operator answers for generated content.** Moderation is a required component of any production application.
 
-Marking generated content has been a legal obligation in the EU and California since August 2026, and marking proves far less than the obligation implies. A statistical watermark degrades under editing and is weak on short or factual text; C2PA metadata vanishes on re-save. A positive detection means a model may have been involved, and nothing about authorship or how much a human contributed.
+**Moderate in layers.** Keyword filters are fast and coarse, ML classifiers fast and more precise, and an LLM judge slow and suited to complex cases, so a cascade balances latency, cost, and accuracy.
 
-Never use a detector result as the sole basis for accusing or sanctioning a person. These tools misclassify human writing at a known rate, and the accused cannot prove a negative.
+**Each harm category needs its own detection and thresholds:** hate speech, harassment, sexual content, violence, self-harm, and dangerous content.
 
-Provenance has three sources with different failure modes: the watermark in the token distribution, the C2PA metadata on the file, and your own audit trail. Only the third one survives a rewrite and answers who approved the output, so keep it as the primary record and treat the other two as boundary controls for content arriving from outside.
+**Moderate input and output.** Input moderation prevents attacks and wasted resources, and output moderation catches hallucinations and jailbreaks. Misinformation is most dangerous in medicine, finance, and law, where disclaimers and domain restrictions reduce risk.
 
-Multi-layered moderation combines keyword filtering (fast, coarse), ML classifiers (fast, more precise), LLM-as-Judge (slow, complex cases). Cascade architecture balances latency, cost, and accuracy.
+**Marking generated content proves less than the obligation implies.** Marking has been a legal obligation in the EU and California since August 2026, but a statistical watermark degrades under editing and is weak on short or factual text, and C2PA metadata vanishes on re-save. A positive detection means only that a model may have been involved.
 
-Harm categories include hate speech, harassment, sexual content, violence, self-harm, and dangerous content. Each requires its own detection methods and thresholds.
+**Never sanction a person on a detector result alone.** These tools misclassify human writing at a known rate, and the accused cannot prove a negative.
 
-Input moderation prevents attacks and resource waste. Output moderation protects against hallucinations and jailbreaks. Both layers are necessary.
+**Keep your own audit trail as the primary provenance record.** Of the watermark, the C2PA metadata, and the audit trail, only the last survives a rewrite and shows who approved the output, so treat the other two as boundary controls for outside content.
 
-Factual claims and misinformation are especially dangerous in sensitive domains (medicine, finance, law). Disclaimers and domain restrictions reduce risk.
+**Know which obligations bind and from when.** Under the EU AI Act, prohibited practices have applied since February 2025, GPAI obligations since August 2025, and Article 50 transparency since August 2, 2026, and high-risk obligations follow later. The US is a patchwork of state laws, and data protection law such as GDPR, CCPA/CPRA, and HIPAA applies alongside. Module 18, Regulatory Landscape keeps the dates.
 
-The EU AI Act is actively enforced: prohibited practices banned (Feb 2025), GPAI obligations in force (Aug 2025) with penalty powers activated August 2, 2026, Article 50 transparency enforceable since August 2, 2026 at up to 15 million euro or 3% of turnover, standalone high-risk moved to Dec 2027 and product-embedded to Aug 2028 by Regulation (EU) 2026/1744. Most standalone high-risk systems pass conformity assessment through the provider's own internal control, and biometric systems may need a notified body. The US landscape is fragmented: federal EO rescinded, an October 2026 White House demand for incident notification with no statute behind it, state laws (Colorado repealed and reenacted, California's AI Transparency Act operative August 2026 and widened by SB 1000) create a compliance patchwork. GDPR, CCPA/CPRA, HIPAA, SOC 2, and industry-specific regulations continue to define data protection standards.
+**Enforce runtime controls across the organization** as well as per application, and block dangerous actions at execution as well as at generation.
 
-Runtime safety controls belong at the organization level as well as in each application. AWS made Bedrock Guardrails enforceable across an organization's accounts in April 2026, and providers block dangerous actions at the execution layer as well as at generation.
-
-Data retention policies differ for conversation data, audit logs, and training data. Right to be forgotten requires deletion.
-
-Security monitoring and an incident response plan are necessary for detecting and responding to incidents.
-
-Transparency through privacy policy, AI disclosure, and appeal process ensures accountability and trust.
+**Run the data and incident processes.** Set retention separately for conversations, audit logs, and training data, delete on request, pair security monitoring with an incident response plan, and keep a privacy policy, AI disclosure, and an appeal process.

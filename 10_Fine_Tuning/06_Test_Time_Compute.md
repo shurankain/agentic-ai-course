@@ -161,26 +161,20 @@ This generalizes to any pipeline where "generate many, verify few" applies: code
 
 ## Key Takeaways
 
-TTC is a new scaling dimension alongside parameters, data, and training compute.
+**Test-time compute is a scaling dimension** alongside parameters, data, and training compute.
 
-Reasoning models from OpenAI, Anthropic, and Google all spend test-time compute, and the gain depends on the task. More effort is not always better: across 21,730 agent rollouts with 9 models on 9 benchmarks, higher reasoning effort lowered accuracy in the majority of runs (HAL, Kapoor et al., arXiv 2510.11977, 2025), and tasks built to test the effect showed longer reasoning lowering accuracy in Claude and o-series models alike (Gema et al., TMLR, 2025).
+**More effort is not always better.** Reasoning models from OpenAI, Anthropic, and Google all spend test-time compute, and the gain depends on the task: across 21,730 agent rollouts with 9 models on 9 benchmarks, higher reasoning effort lowered accuracy in the majority of runs (HAL, Kapoor et al., arXiv 2510.11977, 2025), and tasks built to test the effect showed longer reasoning lowering accuracy in Claude and o-series models alike (Gema et al., TMLR, 2025). Correct solutions are often shorter than incorrect ones, so the reasoning control is a quality control as well as a cost control.
 
-By 2025 every major provider offered reasoning models: OpenAI (o3, o4-mini), Anthropic (Claude with extended thinking), Google (Gemini with thinking), DeepSeek (R1, since folded into V4 as a reasoning mode).
+**Reasoning can emerge from pure RL.** DeepSeek-R1 used rule-based rewards and GRPO's group-relative advantages, with no supervised reasoning demonstrations.
 
-DeepSeek-R1 and GRPO: reasoning can emerge through pure RL with rule-based rewards and group-relative advantages, with no supervised reasoning demonstrations.
+**Thinking was transparent or hidden by provider.** Claude and Gemini returned full or summarized reasoning, while the o-series kept its raw reasoning hidden. Visible reasoning aids debugging and trust.
 
-Transparent vs. hidden thinking: Claude and Gemini returned full or summarized reasoning, while the o-series kept its raw reasoning hidden. Visible reasoning aids debugging and trust.
+**Allocate compute by difficulty.** Allocating test-time compute by prompt difficulty matched best-of-N with about 4x less compute in one math study, so tune the budget per task.
 
-Allocating test-time compute by prompt difficulty matched best-of-N with about 4x less compute in one math study, and higher reasoning effort lowered agent accuracy in most HAL runs, so tune the budget per task.
+**Smaller models with test-time compute compete with larger ones on complex tasks,** as o4-mini did against GPT-4o and R1-distill-7B against larger standard models.
 
-Smaller models + TTC compete with larger models on complex tasks (o4-mini vs. GPT-4o, R1-distill-7B vs. larger standard models).
+**Thinking tokens make cost variable.** Model the distribution of task difficulty, and use routing, caching, and asynchronous execution. A token budget or an effort level, depending on the provider, sets the cost-quality trade-off per request.
 
-Cost modeling becomes more complex, thinking tokens add variable inference cost.
+**A visible chain of thought may not reflect the actual decision process** (reasoning illegibility), so do not rely on monitoring reasoning chains as the sole safety mechanism: use defense in depth.
 
-Architectural implications: routing, caching, async are critical. Budget control, a token budget or an effort level depending on the provider, enables cost-quality trade-offs per request.
-
-More thinking tokens do not guarantee better answers: correct solutions are often shorter than incorrect ones. Use the reasoning control as a quality control as well as a cost control.
-
-Chain-of-thought reasoning may not faithfully represent the model's actual decision process (reasoning illegibility). Do not rely on monitoring reasoning chains as the sole safety mechanism: use defense in depth.
-
-Keep training pressure off the reasoning you plan to monitor. A monitor inside the reward taught agents to hide reward hacking, and a length penalty cut how often chains revealed a hint's influence by 35 to 39% in one preprint, while RL without such terms did not materially reduce monitorability in OpenAI's suite.
+**Keep training pressure off the reasoning you plan to monitor.** A monitor inside the reward taught agents to hide reward hacking, and a length penalty cut how often chains revealed a hint's influence by 35 to 39% in one preprint, while RL without such terms did not materially reduce monitorability in OpenAI's suite.

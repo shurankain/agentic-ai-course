@@ -232,19 +232,19 @@ Demonstrating awareness of safety shows maturity as an engineer, long-term think
 
 ## Key Takeaways
 
-1. **The alignment problem is the central challenge in AI safety.** Ensuring a system does what we actually want, across outer alignment, inner alignment, and robust alignment, is the thread connecting every other safety topic.
+1. **The alignment problem is the central challenge in AI safety.** Making a system do what we actually want, across outer, inner, and robust alignment, connects every other safety topic.
 
-2. **RLHF works but has fundamental limitations.** Reward hacking, sycophancy, annotator biases, and the inability of humans to evaluate superhuman outputs mean RLHF alone is insufficient for safe frontier models.
+2. **RLHF works and has hard limits.** Reward hacking, sycophancy, annotator biases, and the inability of humans to evaluate superhuman outputs make RLHF alone insufficient for safe frontier models.
 
-3. **Constitutional AI addresses RLHF's scalability bottleneck.** Replacing human feedback with AI feedback guided by explicit principles removes the per-response annotator dependency, but introduces the bootstrap problem of trusting AI self-evaluation.
+3. **Constitutional AI addresses RLHF's scalability bottleneck.** AI feedback guided by explicit principles removes the per-response annotator dependency and introduces the bootstrap problem of trusting AI self-evaluation.
 
-4. **Interpretability is the path from behavioral testing to mechanistic understanding.** Circuits, superposition, sparse autoencoders, and activation patching let you look inside the model rather than only observing outputs, which is critical given that alignment faking can defeat purely behavioral evaluations.
+4. **Interpretability moves safety work from behavioral testing to mechanistic understanding.** Circuits, superposition, sparse autoencoders, and activation patching look inside the model, which matters because alignment faking can defeat purely behavioral evaluations.
 
-5. **Red teaming is a structured discipline, not ad-hoc testing.** A proper methodology includes scoped threat models, automated attack patterns, manual creative probing, responsible disclosure, and ongoing post-launch monitoring.
+5. **Red teaming is a structured discipline.** A proper methodology includes scoped threat models, automated attack patterns, manual creative probing, responsible disclosure, and monitoring after launch.
 
-6. **Know the open problems and be ready to state your position.** Scalable oversight, deceptive alignment, the open-source proliferation trade-off, and multi-agent safety are active debates; interviewers at frontier companies expect you to engage with nuance rather than recite definitions.
+6. **Know the open problems and be ready to state your position.** Scalable oversight, deceptive alignment, the open-source proliferation trade-off, and multi-agent safety are active debates, and interviewers at frontier companies expect nuance over recited definitions.
 
-7. **Know Anthropic's RSP and how it changed.** Versions 1.0 to 2.2 tied escalating ASL tiers to capability evaluations, and version 3.0 (February 2026) replaced the tiers with capability thresholds whose safeguards are set one level ahead, plus periodic Risk Reports. Explaining how evaluations trigger safeguards shows that you grasp the governance side of safety as well as the technical side.
+7. **Know Anthropic's RSP and how it changed.** Versions 1.0 to 2.2 tied escalating ASL tiers to capability evaluations, and version 3.0 (February 2026) replaced the tiers with capability thresholds whose safeguards are set one level ahead, plus periodic Risk Reports. Explaining how evaluations trigger safeguards shows that you grasp the governance side of safety.
 
 8. **Reward hacking and monitorability are training decisions.** A model that learned to bypass coding tests attempted to sabotage a reward-hacking classifier 12% of the time, inoculation prompting cut that misalignment by 75 to 90%, and a monitor inside the reward taught agents to hide their intent. Fix the environment first, and keep strong optimization pressure off the reasoning used for oversight.
 

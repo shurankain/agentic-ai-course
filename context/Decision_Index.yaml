@@ -457,35 +457,32 @@
     - choosing between more test-time reasoning and a larger model for hard requests
   avoid_using_as:
     - a forecast of the model size at which a given ability appears
-    - a sourced law for fine-tuning data or LoRA rank, since that section cites no studies
+    - a fixed number of examples at which fine-tuning beats prompting, since the lesson's thresholds are planning defaults
     - a current estimate of training cost or prices
   dependencies:
     - llm-basics
   sections:
     - heading: When Bigger Really Is Better
-      purpose: Why predictable scaling turned model training into planning, and the budget, size, data, and capability questions it answers
-      hash: 0a0cb52a8b0e
+      purpose: Why predictable scaling turned model training into planning, and the cost, size, unpredictable-ability, and inference-compute questions it answers
+      hash: 5fc40eca2800
     - heading: Original OpenAI Scaling Laws
-      purpose: Kaplan's power laws for loss against parameters, data, and compute, smooth extrapolation, diminishing returns, and the size-first strategy behind early large models
-      hash: fe4255efaa57
+      purpose: Kaplan's power laws for loss against parameters, data, and compute, smooth extrapolation, diminishing returns, constants fitted per setup, and the size-first strategy behind early large models
+      hash: 4d92266a5d1f
     - heading: 'Chinchilla: Rethinking Optimal Scaling'
-      purpose: Why Chinchilla found earlier models undertrained, the equal scaling of parameters and tokens, and when overtraining a small model beats compute-optimal training
-      hash: 01aeccfc573f
+      purpose: Why Chinchilla found earlier models undertrained, the equal scaling of parameters and tokens, data as the limiting input, and when overtraining a small model beats compute-optimal training
+      hash: 0e76dfa79d2d
     - heading: 'Emergence: Qualitative Leaps During Scaling'
       purpose: Reported emergent abilities with their thresholds, phase-transition and metric-artifact explanations, advice to use continuous metrics, and grokking
-      hash: 3996d2dac844
+      hash: ff17b65ae334
     - heading: Scaling Laws for Downstream Tasks
-      purpose: How task metrics scale, a five-step sizing procedure for one's own task, limits of scale, and fine-tuning saturation with LoRA rank guidance
-      hash: eacf7707ae04
+      purpose: How task metrics scale, saturate, and floor, four limits of scale, and fine-tuning's joint scaling, LoRA comparisons, slow learning of new facts, and when to prompt instead
+      hash: 4dda0a0423a9
     - heading: Practical Implications for Architectural Decisions
-      purpose: Step-by-step sizing for a new or existing model, the break-even arithmetic of overtraining, and a decision matrix for model, data, and compute
-      hash: 17790305a50a
-    - heading: 'Scaling Laws 2.0: Modern Developments'
-      purpose: Test-time compute as a scaling dimension, how providers exposed it, when it beats a larger model, self-consistency, GRPO, and distillation into small models
-      hash: 4ab2d69b98e8
+      purpose: Step-by-step sizing for a new or existing model, test-time compute as a per-request scaling axis with when it beats a larger model and how sampling gains flatten, and a decision matrix for model, data, and compute
+      hash: dfd5c56f8486
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 5bfae2bda023
+      hash: d7315407d2c7
 - id: interpretability
   kind: lesson
   source_path: 01_LLM_Fundamentals/09_Interpretability.md
@@ -1798,7 +1795,7 @@
       hash: 385098bd3b89
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: f5569ec23cc8
+      hash: dab3236420c6
 
 # Module 04: Multi-Agent Systems
 
@@ -2303,7 +2300,7 @@
       hash: a66fa2f591eb
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: be0e510495f1
+      hash: c2d8349fbd0a
 
 # Module 05: MCP Protocol
 
@@ -2852,57 +2849,48 @@
     - rag-basics
     - retrieval-methods
   sections:
-    - heading: Beyond Basic RAG
-      purpose: 'What basic RAG misses in production: synthesis across sources, changing data, and continuous quality work'
-      hash: 95300a8ca651
     - heading: Taxonomy of RAG Architectures
       purpose: A table of seven RAG architectures with when to use each, and the advice to start with naive plus hybrid
-      hash: 42c215d08d6f
+      hash: ee08940e23cd
     - heading: Agentic RAG
       purpose: An agent that plans, re-retrieves, and checks evidence for complex queries, its five components, planning, and tools such as SQL and web search
-      hash: 8c30395237b1
+      hash: 1fc7e98c94e5
     - heading: Corrective RAG (CRAG)
       purpose: Grading retrieved documents, refining partial matches, and falling back to web search, with the correct, incorrect, and ambiguous decision paths
-      hash: 57df6455cb0e
+      hash: d0743dbc8524
     - heading: Self-RAG
       purpose: A model trained to emit reflection tokens that decide when to retrieve and grade relevance, support, and usefulness, with a retrieve-or-not table
-      hash: 37dc413cef44
+      hash: 445b26e5d067
     - heading: Graph RAG
-      purpose: Knowledge graphs over documents for multi-hop questions, graph construction and relation extraction methods, and Microsoft GraphRAG's community summaries with local and global search
-      hash: 1647309e19cd
-    - heading: 'RAPTOR: Recursive Abstractive Processing (2024)'
+      purpose: Knowledge graphs over documents for multi-hop questions, graph construction and relation extraction methods, Microsoft GraphRAG's community summaries with local and global search, and the cheaper LazyGraphRAG and LinearRAG with where each spends model calls and when to add a graph at all
+      hash: fc72949e48bc
+    - heading: 'RAPTOR: Recursive Abstractive Processing'
       purpose: Recursive clustering and summarization of chunks into a tree indexed at every level, so retrieval matches the abstraction level of the question
-      hash: cb93553cb0f0
+      hash: c44d90eb059e
     - heading: Multimodal RAG
       purpose: Handling images, tables, and diagrams through captions, shared text-image embeddings, and ColPali's page-image retrieval without OCR, with extraction scored before indexing
-      hash: 244b91d921d9
+      hash: 8d0b41d8c713
     - heading: Temporal RAG
       purpose: Time filters, recency weighting, document versioning for point-in-time answers, and change detection that updates the index and caches
-      hash: 9f29ed5289e4
+      hash: 429a8cbd9ccf
     - heading: Evaluation and Quality Improvement
       purpose: Context relevance and recall, faithfulness, answer relevance, LLM judges and frameworks, test set composition, and why implicit feedback signals need auditing
-      hash: a432076c6a39
+      hash: 70f7e2dba520
     - heading: Performance Optimization
       purpose: Embedding, retrieval, and response caches with invalidation, a TTL's delay for revised or revoked documents, permission scope in cache keys, streaming for perceived latency, parallel search and reranking, and offline precomputation
-      hash: b3a06cc4b34d
-    - heading: Trainable RAG Systems, 2019 to 2023
+      hash: caa4c4400c6a
+    - heading: Trainable RAG Systems
       purpose: Joint training of retriever and generator in REPLUG and Atlas, Fusion-in-Decoder, retrieval inside the architecture, and why end-to-end training is hard
-      hash: 54de433c8391
+      hash: 64988ab7c08d
     - heading: 'Long Context vs RAG: Trade-offs'
       purpose: When long context or RAG wins, the input-token ratio that sets relative cost, a hybrid that loads reranked results, and lost-in-the-middle mitigations
-      hash: c3a7d50c0d5d
-    - heading: 'RAG System Design: Interview Preparation'
-      purpose: A timed interview structure for designing a RAG system, chunking and retrieval trade-offs, vector database fits, evaluation, and five red-flag answers
-      hash: eefd3a8db27e
-    - heading: Cheaper Graph Approaches
-      purpose: LazyGraphRAG and LinearRAG as cheaper graph indexes than full GraphRAG, where each spends its model calls, a table of indexing and query cost, and when to add a graph at all
-      hash: 5f4dac7bd7a8
+      hash: 6090d4cd3234
     - heading: Techniques That Target Specific Failures
-      purpose: Cache-augmented generation, contextual chunk prefixes, late chunking, and ColPali, each matched to the retrieval failure it fixes and its cost
-      hash: f3eb3037c30c
+      purpose: Cache-augmented generation, contextual chunk prefixes, and late chunking, each matched to the retrieval failure it fixes and its cost, with ColPali in the comparison table
+      hash: 29b3c1927231
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: f489e92f704e
+      hash: e40e3aa72c07
 - id: late-interaction-retrieval
   kind: lesson
   source_path: 06_RAG/06_Late_Interaction_Retrieval.md
@@ -3025,7 +3013,7 @@
       hash: abcda0250575
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 79f52496cdf3
+      hash: b4991c17f947
 
 - id: structured-data-and-semantic-layers
   kind: lesson
@@ -4445,7 +4433,7 @@
       hash: a65378f4897f
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 1ac8fb72e777
+      hash: e5a2ebf3e0f9
 - id: test-time-compute
   kind: lesson
   source_path: 10_Fine_Tuning/06_Test_Time_Compute.md
@@ -4518,7 +4506,7 @@
       hash: 3920e15cafd3
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: a82907676f6f
+      hash: b390b529c73f
 - id: synthetic-data
   kind: lesson
   source_path: 10_Fine_Tuning/07_Synthetic_Data.md
@@ -4791,7 +4779,7 @@
       hash: d92222c5b95f
     - heading: Benchmarks
       purpose: Saturation, five checks before trusting a score, the SWE-bench record, agent benchmarks, a selection table, cost per correct answer, CuP, and production blind spots
-      hash: 481e96c3ca05
+      hash: 20e3aec775ac
     - heading: Choosing Metrics
       purpose: Task fit, a set of metrics over one, calibration against human scores, cost, and Goodhart's law as selection rules
       hash: 3bd05b18e5da
@@ -5247,10 +5235,10 @@
   sections:
     - heading: What Counts as a Context Intervention
       purpose: Seven kinds of added context by when they reach the model and who decides, and the four stages from supplied to helpful
-      hash: 65a84be2d50f
+      hash: 6ace8e3ffac1
     - heading: Evidence on Context Files, Skills, Indexes, and Playbooks
       purpose: Versioned results on repository files, curated and self-written skills, an index against a skill, unrequested llms.txt files, playbook collapse, and wording and format
-      hash: 2e76f09c1e94
+      hash: 8b5b487f5a6d
     - heading: Sort the Material Before Testing It
       purpose: Six categories of material and where each belongs, and the content-removal experiment that tests whether an item earns its place
       hash: 156149b87bf6
@@ -5259,28 +5247,28 @@
       hash: 74aed15cfb64
     - heading: Tasks That Can Show Harm
       purpose: Activation, changed, and control tasks, contrasting pairs, asking against assuming, a wider perspective without credit for breadth, and held-out tasks
-      hash: c4e16a118f9c
+      hash: 6e9b92efa2b8
     - heading: Separating Content, Delivery, and Use Failures
       purpose: Three causes of a null or negative result, and a reviewer-selected card as the diagnostic that separates them
       hash: bf327a39413f
     - heading: Scoring Without Rewarding Length
       purpose: Seven scoring dimensions, failure counts that no average hides, blinded grading checked against people, length control, and two views of cost
-      hash: e48116b38e71
+      hash: b7a9477f73ac
     - heading: Statistics for Few Tasks and Many Trials
       purpose: Paired differences with tasks as clusters, a noise band from a rerun, item-level reading, and success criteria fixed before the run
       hash: 33aa2a1f2e28
     - heading: When an Intervention Earns a Default Place
       purpose: The evidence an item needs before it is loaded every session, what to avoid and check, and the case of facts the model cannot infer
-      hash: 3b2e79ac321e
+      hash: 9ba30f7a27a4
     - heading: 'Worked Case: A Pilot of This Course''s Agent Layer'
       purpose: 'This course''s pilot of its own agent layer and a later run on held-out briefs: a small gain for the smaller model only, cards that added nothing over the compact core, deeper material rarely opened, and item-level gains and harms'
-      hash: 746a084c3c22
+      hash: ab9dfdb02f1c
     - heading: 'Design Exercise: Testing Course Context on Small Decisions'
       purpose: Comparing five contexts on small decisions in three languages, with a needless-work case and a task where the material should stay inactive
       hash: 858b80adc69d
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 26f10512f6e7
+      hash: e92db7bc8191
 
 # Module 12: Observability
 
@@ -6118,7 +6106,7 @@
       hash: e7432079b40f
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 4246daed4b79
+      hash: b9f40e338814
 - id: nemo-guardrails
   kind: lesson
   source_path: 14_Security_Safety/05_NeMo_Guardrails.md
@@ -7125,7 +7113,7 @@
       hash: b76dd4989b07
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: c7b1c82c9292
+      hash: 9dfd944885dd
 - id: long-context-inference
   kind: lesson
   source_path: 17_Production_Inference/06_Long_Context_Inference.md
@@ -8571,7 +8559,7 @@
       hash: fdf8d94d8158
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: bc5358a956e2
+      hash: 93b7d0675d8f
 
 # Cards
 

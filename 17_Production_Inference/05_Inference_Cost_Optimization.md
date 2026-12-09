@@ -250,22 +250,22 @@ Suppose you need to handle 100 requests per second, and the LLM latency is 3 sec
 
 ## Key Takeaways
 
-Spot instances: a discount for interruptible workloads that varies by provider, region, GPU type, and month, net of the work lost to interruptions. Combine with on-demand for resilience.
+**Spot instances** give a discount for interruptible workloads that varies by provider, region, GPU type, and month, net of the work lost to interruptions. Combine them with on-demand capacity for resilience.
 
-Cascading architecture: often the biggest reducer. In the illustrative example, sending 60% of requests to a tier at a tenth of the price and 30% to one at three-tenths cut daily cost by 75%. Your saving follows from your traffic mix and the price gaps.
+**Cascading is often the biggest reducer.** In the illustrative example, sending 60% of requests to a tier at a tenth of the price and 30% to one at three-tenths cut daily cost by 75%. Your saving follows from your traffic mix and the price gaps.
 
-Right-size aggressively. Don't run 7B on H100. Monitor utilization, target >70% GPU, 50-70% CPU.
+**Right-size aggressively.** Don't run 7B on H100. Monitor utilization, and target more than 70% GPU and 50-70% CPU.
 
-Autoscaling essential for variable traffic. Reactive + predictive for best results.
+**Autoscale variable traffic,** reactively and predictively.
 
-Monitor everything relentlessly. Track cost per token, utilization, throughput per dollar. Set alerts.
+**Monitor cost per token, utilization, and throughput per dollar,** with alerts, and set budget controls: hard limits prevent surprises, and soft limits balance cost and quality.
 
-Implement budget controls. Hard limits prevent surprises. Soft limits balance cost and quality.
+**Name each trade-off:** spot against availability, cascading against quality, large batches against latency, quantization against accuracy.
 
-Think about trade-offs: spot (cost vs availability), cascading (cost vs quality), large batches (cost vs latency), quantization (cost vs accuracy).
+**Prompt caching pays in proportion to how often a prefix is reused.** Structure prompts with a static prefix, then check the provider's cached-input discount, minimum prefix, cache lifetime, and write premium against your session shape: with a write premium, a one-call task costs more cached than uncached.
 
-Prompt caching pays in proportion to how often a prefix is reused. Structure prompts with a static prefix, then check the provider's cached-input discount, minimum prefix, cache lifetime, and write premium against your session shape: with a write premium, a one-call task costs more cached than uncached.
+**Two measurements pull in opposite directions.** The price of a fixed capability falls fast: Epoch AI found the cost per task of reaching a given benchmark score falling about 47% per quarter since 2023, measured across five benchmarks (Epoch AI, "The plunging price of thought", September 22, 2026). The hardware does not follow: a tracker of 39 providers put the median on-demand H100 rental up 28% in the twelve months to late October 2026 (GetDeploying GPU price trends), and indexes built from other provider sets or from completed trades put the level lower.
 
-**Two measurements that pull in opposite directions.** The price of a fixed capability falls fast: Epoch AI found the cost per task of reaching a given benchmark score falling about 47% per quarter since 2023, measured across five benchmarks (Epoch AI, "The plunging price of thought", September 22, 2026). The hardware does not follow: a tracker of 39 providers put the median on-demand H100 rental at $3.83 per GPU-hour in the week of October 26, 2026, up 28% in twelve months (GetDeploying GPU price trends), and indexes built from other provider sets or from completed trades put the level lower. Both can be true at once: the per-task figure improves with every cheaper model that reaches a given score, while the price of a given chip follows its supply. For a self-hosted plan, budget the GPU-hour as a cost that can rise, and the cost per task as one that falls only if you keep moving to cheaper models and better serving software.
+**Budget the two separately.** For a self-hosted plan, treat the GPU-hour as a cost that can rise, and the cost per task as one that falls only if you keep moving to cheaper models and better serving software.
 
-The Jevons paradox applies: as per-unit costs fall, usage grows, and total spending often stays flat or rises.
+**The Jevons paradox applies:** as per-unit costs fall, usage grows, and total spending often stays flat or rises.

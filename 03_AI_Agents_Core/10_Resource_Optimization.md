@@ -476,43 +476,22 @@ Agent workloads have different economics from chat. A chat turn is one model cal
 
 ## Key Takeaways
 
-1. **Cost-Aware Routing**: route simple tasks to cheaper models. In production this is a trained system rather than a rule table: Cursor's router predicts complexity first, then matches task type to model, learns from what the user did next, and counts prompt-cache loss as part of the switching cost. It reports 41% to 68% lower cost at equal or better satisfaction on its own traffic, where satisfaction is the same next-action proxy the router learned from. That proxy needs an audit against explicit judgments or delayed outcomes before it is trusted, and comparing routes needs exploration data, because the logs record an outcome only for the route that was taken.
+1. **Route by learned complexity.** Cursor's router predicts complexity and task type, learns from what the user did next, and counts prompt-cache loss as a switching cost. It reports 41% to 68% lower cost at equal or better satisfaction on its own traffic, where satisfaction is the next-action proxy the router learned from, so audit the proxy and collect exploration data before comparing routes.
 
-2. **No single model wins everywhere, and that is the argument for routing.** Measured per task type, different frontier models led on Git operations, planning, DevOps, and debugging respectively. A leaderboard reports one number across a task mix that is not yours.
+2. **No single model wins everywhere, which is the argument for routing.** Different frontier models led on Git operations, planning, DevOps, and debugging, and a leaderboard reports one number across a task mix that is not yours.
 
-3. **Measure cost per accepted result.** A cheaper model that needs two more retries is not cheaper, and a model switch that drops the prompt cache can cost more than the price difference it was chasing. If routing does not move the quality-cost frontier once cache and retries are counted, the control plane is not worth its complexity.
+3. **Measure cost per accepted result.** A cheaper model that needs two more retries is not cheaper, and a switch that drops the prompt cache can cost more than the price gap. If routing does not move the quality-cost frontier once both are counted, it is not worth its complexity.
 
-4. **Token Budgeting**: set limits for each component:
-   - System prompt: fixed
-   - Context: dynamic with cap
-   - Generation: capped
-   - History: sliding window
+4. **Budget tokens per component:** a fixed system prompt, capped context and generation, and a sliding window of history.
 
-5. **Caching:**
-   - Semantic cache for similar queries
-   - Prompt caching from providers
-   - TTL tiers based on data stability
+5. **Cache at three levels:** a semantic cache for similar queries, provider prompt caching, and TTL tiers set by how stable the data is.
 
-6. **Exception Handling:**
-   - Graceful degradation levels
-   - Exponential backoff for retries
-   - Circuit breaker for protection
+6. **Handle failures in layers:** graceful degradation, exponential backoff, and a circuit breaker.
 
-7. **Prioritization:**
-   - Priority queues for multi-agent
-   - Fair scheduling + priority
-   - Rate limiting by user tiers
+7. **Prioritize shared capacity** with priority queues for multi-agent work, fair scheduling, and rate limits by user tier.
 
-8. **Agent Distillation:**
-   - Prototype with expensive model, collect traces, fine-tune cheap model
-   - Use the reasoning budget or effort level to control per-step costs in agentic loops
+8. **Distill agents once traces exist.** Prototype with an expensive model, collect traces, fine-tune a cheap one, and cap per-step cost with the reasoning budget or effort level.
 
-9. **Agent Project Economics:**
-   - Development is usually a minority of 3-year TCO: the common 25-35% heuristic means multiplying build estimates by about 3 to 4
-   - Build vs Buy: a heuristic of buying below about 10K interactions a month and building above about 200K, with a gray zone between, until your own crossover calculation replaces it
-   - 70/30 hybrid strategy: a cheap tier for volume, open-weight or hosted since autumn 2026, and a frontier tier for complex reasoning
+9. **Plan the economics over three years.** Development is usually a minority of three-year TCO, so the common 25-35% heuristic multiplies build estimates by about 3 to 4. Buy below about 10K interactions a month and build above about 200K until your own crossover calculation replaces that heuristic.
 
-10. **Agent billing moved from seats to usage:**
-   - Through 2026 providers moved agent workloads from flat-rate plans to usage-based billing
-   - Budget for agent execution separately from model API costs: Anthropic measured its agents at about 4 times the tokens of a chat interaction and its multi-agent system at about 15 times (June 2025)
-   - Track per-agent and per-workflow token consumption in monitoring dashboards
+10. **Budget agent execution as usage.** During 2026 providers moved agent work from flat-rate plans to usage billing. Anthropic measured its agents at about 4 times the tokens of a chat interaction and its multi-agent system at about 15 times (June 2025), so track tokens per agent and workflow.

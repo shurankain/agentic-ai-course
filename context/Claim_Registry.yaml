@@ -1742,9 +1742,6 @@
     Synthetic one- or two-hop retrieval; earlier versions reported 12 models with 10 below half;
     newer models improved and still declined early.
   course_locations:
-    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
-      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
-      reads: "At 32K tokens, 11 of 13 models scored at or below half their short-context score"
     - file: 02_Prompt_Engineering/06_Context_as_Computation.md
       heading: Why a Larger Window Does Not Settle It
       reads: "at 32K tokens, 11 of 13 models scored at or below half their short-context score, with GPT-4o falling from 99.3 to 69.7"
@@ -1776,9 +1773,6 @@
     - file: 02_Prompt_Engineering/03_Agent_Prompts.md
       heading: "Research: Which Descriptions Work Best"
       reads: "gpt-4-32k-0613 fell from 76.22% to 21.95% on HumanEval with the JSON template"
-    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
-      heading: Evidence on Context Files, Skills, Indexes, and Playbooks
-      reads: "moved GPT-3.5-turbo's HumanEval pass@1 between 40.24% and 59.76%"
   status: verified
   superseded_by: []
 
@@ -1941,10 +1935,10 @@
     document context, so measure it on your own corpus.
   course_locations:
     - file: 06_RAG/05_Advanced_RAG.md
-      heading: Contextual Retrieval (Anthropic, 2024)
+      heading: Contextual Retrieval
       reads: "it cut the top-20 retrieval failure rate by 35%, from 5.7% to 3.7%"
     - file: 06_RAG/05_Advanced_RAG.md
-      heading: Contextual Retrieval (Anthropic, 2024)
+      heading: Contextual Retrieval
       reads: "adding contextual BM25 brought the reduction to 49% (failure rate 2.9%), and adding a reranker on top brought it to 67% (1.9%)"
     - file: 06_RAG/05_Advanced_RAG.md
       heading: Key Takeaways
@@ -2012,9 +2006,6 @@
     - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
       heading: "Worked Case: A Pilot of This Course's Agent Layer"
       reads: "a bootstrap and the decision principles, 5,474 tokens together"
-    - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
-      heading: "Worked Case: A Pilot of This Course's Agent Layer"
-      reads: "336 sessions in an order shuffled with a fixed seed"
     - file: 11_Evaluation_Testing/08_Evaluating_Context_Interventions.md
       heading: "Worked Case: A Pilot of This Course's Agent Layer"
       reads: "44 of 50 regrades matched exactly"

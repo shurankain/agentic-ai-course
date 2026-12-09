@@ -114,7 +114,7 @@ Terms the course uses in a specific sense, each with a one-line definition and t
 
 **Context window.** The token limit of one model call, which covers the system prompt, the conversation history, the current query, and the response being generated, so every token the input takes is one the answer cannot use. [Module 01, Context Windows: What Goes Into the Context Window](01_LLM_Fundamentals/03_Context_Windows.md#what-goes-into-the-context-window)
 
-**Contextual retrieval.** Prepending a short generated description of each chunk's place in its document before indexing, so that a chunk cut off from its context can still be found. [Module 06, Advanced RAG: Contextual Retrieval (Anthropic, 2024)](06_RAG/05_Advanced_RAG.md#contextual-retrieval-anthropic-2024), and for prefixes built from document metadata [Module 06, Retrieval Methods: Contextual Retrieval](06_RAG/04_Retrieval_Methods.md#contextual-retrieval)
+**Contextual retrieval.** Prepending a short generated description of each chunk's place in its document before indexing, so that a chunk cut off from its context can still be found. [Module 06, Advanced RAG: Contextual Retrieval](06_RAG/05_Advanced_RAG.md#contextual-retrieval), and for prefixes built from document metadata [Module 06, Retrieval Methods: Contextual Retrieval](06_RAG/04_Retrieval_Methods.md#contextual-retrieval)
 
 **Continuous batching.** Scheduling that adds requests to the running batch and removes finished ones at each decoding step, instead of waiting for the whole batch to finish. [Module 17, vLLM Internals: Continuous Batching](17_Production_Inference/02_vLLM_internals.md#continuous-batching)
 

@@ -387,26 +387,22 @@ For multi-agent systems, metrics are needed at several levels: for individual ag
 
 ## Key Takeaways
 
-A production swarm is a distributed system. Apart from merge rates, which held up only with a newer model, its measured failures were distributed-systems failures rather than model failures. A job queue absorbing 2.4 million polling requests while accepting 117 jobs, 18 of 30 agents creating the same branch name, and a unique fact lost on the way to an arbiter are all problems with owners, backpressure, and aggregation, not with prompting.
+**A production swarm is a distributed system.** Apart from merge rates, which held up only with a newer model, its measured failures were distributed-systems failures: a job queue absorbing 2.4 million polling requests while accepting 117 jobs, 18 of 30 agents creating the same branch name, and a unique fact lost on the way to an arbiter. They are problems of ownership, backpressure, and aggregation, which prompting does not fix.
 
-Coordination buys breadth of search, not quality of answer. Equalize scope before comparing a swarm against independent agents, because that is what made the published cost-per-finding numbers comparable.
+**Coordination buys breadth of search.** Equalize scope before comparing a swarm with independent agents, as the published cost-per-finding comparison did, because breadth is what the extra agents add.
 
-Structure is not the lever it appears to be. Prescriptive roles and a CEO-style hierarchy produced negligible improvement over plain collaboration, while merge rates fell as teams grew from 10 to 80 agents.
+**Prescribed structure helped little.** Roles and a CEO-style hierarchy gave negligible improvement over plain collaboration, and merge rates fell as teams grew from 10 to 80 agents.
 
-Preserve the minority report separately from the consensus. In the observed false-consensus failure, an aggregation step destroyed the evidence which would have corrected the group.
+**Keep the minority report apart from the consensus.** In the observed false-consensus failure, an aggregation step destroyed the evidence that would have corrected the group.
 
-Consensus in multi-agent systems is more than just voting. Different mechanisms suit different situations: simple voting for quick decisions, weighted voting to account for expertise, debates for complex and critical questions.
+**Match the consensus mechanism to the decision.** Simple voting suits quick decisions, weighted voting accounts for expertise, debate suits complex and critical questions, and market mechanisms such as prediction markets and auctions reward honest self-assessment.
 
-Formal consensus protocols (Raft, Paxos, BFT) provide mathematical guarantees but are rarely needed in full form for typical AI systems. Lighter approaches are more commonly used: redundancy, verification, audit trails.
+**Full consensus protocols are rarely needed.** Raft, Paxos, and BFT give formal guarantees, and most AI systems get by with redundancy, verification, and audit trails.
 
-Market mechanisms (prediction markets, auctions) create interesting incentives for honest self-assessment and can be useful in certain scenarios.
+**Control error propagation** with knowledge provenance, confidence propagation, verification points, and circuit breakers.
 
-Error propagation is a critical MAS problem. Knowledge provenance, confidence propagation, verification points, and circuit breakers are tools for controlling it.
+**Measured failures sit mostly in design and handoffs.** In 1,642 traces from seven frameworks, system design caused 44.2% of failure modes and misalignment between agents about 32%, and across 260 configurations the same multi-agent idea ranged from +80.8% to -70.0% by task, so test your own workload under equal budgets.
 
-Measured failures sit mostly in design and handoffs. In 1,642 traces from seven frameworks, system design caused 44.2% of failure modes and misalignment between agents about 32%, and across 260 configurations the same multi-agent idea ranged from +80.8% to -70.0% by task, so test your own workload under equal budgets.
+**Deployed teams kept agents short and supervised.** 68% of surveyed systems ran at most 10 steps before a person intervened. Use that sample as a review checklist, and let your own measurements decide the design.
 
-Deployed teams kept agents short and supervised: 68% of surveyed systems ran at most 10 steps before a person intervened. That describes a sample. Use it as a review checklist, and let your own measurements decide the design.
-
-Quality metrics are needed at three levels: for individual agents, for interactions, and for the system as a whole. Without measurements, systematic improvement is impossible.
-
-The choice of consensus mechanisms and quality assessment should match the requirements of the specific system. Over-engineering is just as dangerous here as under-engineering.
+**Measure at three levels and size the machinery to the system.** Track quality for individual agents, for their interactions, and for the whole system, and fit consensus and assessment to the requirements, since over-engineering is as dangerous as under-engineering.

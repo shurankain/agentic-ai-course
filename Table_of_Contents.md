@@ -127,17 +127,14 @@
   - Practical implications
 - Chinchilla: rethinking optimal scaling
   - D_optimal ≈ 20 x N
-  - Compute-optimal training
+  - Compute-optimal training, and when to overtrain a small model
 - Emergence: qualitative leaps at scale
-  - The phenomenon of emergent abilities
+  - The phenomenon of emergent abilities, and jumps made by the metric
   - Grokking: delayed learning
-- Scaling Laws for downstream tasks
+- Scaling Laws for downstream tasks and for fine-tuning
 - Practical implications
   - Choosing model size
-  - Trade-off: Train-time vs Inference-time compute
-- Test-Time Compute Scaling
-  - o1/o3 models
-  - A new dimension of scaling
+  - Trade-off: train-time vs inference-time compute, with test-time compute as a per-request axis
 
 ### 01.9 [Interpretability](01_LLM_Fundamentals/09_Interpretability.md)
 - Why understanding what's inside a model matters
@@ -690,7 +687,6 @@
 - Iterative and multi-hop retrieval
 
 ### 06.5 [Advanced RAG](06_RAG/05_Advanced_RAG.md)
-- Beyond basic RAG
 - **RAG architecture taxonomy**
   - Naive RAG (Retrieve-Read)
   - Retrieve-and-Rerank (two-stage)
@@ -699,16 +695,18 @@
   - Multimodal RAG (CLIP-style embeddings, ColPali)
   - Agentic RAG Router (LLM selects the source)
   - Agentic RAG Multi-Agent (agent coordination)
+- Agentic RAG: five components, planning, and tools
 - Corrective RAG (CRAG)
 - Self-RAG
 - GraphRAG's results (an LLM judge preferred it to naive RAG in 72-83% of comparisons on coverage) and cheaper graph approaches (LazyGraphRAG, LinearRAG)
+- RAPTOR, multimodal RAG with ColPali, and temporal RAG
+- Evaluation and quality improvement
+- Performance optimization
+- Trainable RAG systems, and long context against RAG
 - **Techniques that target specific failures**
   - CAG (Cache-Augmented Generation): the knowledge base preloaded into context with a precomputed KV cache
   - Late Chunking (Jina AI), chunking after full embedding
   - Contextual Retrieval (Anthropic): LLM generates context for chunks
-  - ColPali: vision-language for multimodal retrieval
-- Evaluation and quality improvement
-- Performance optimization
 
 ### 06.6 [Late Interaction Retrieval](06_RAG/06_Late_Interaction_Retrieval.md)
 - Problems with dense retrieval: the single-vector bottleneck
@@ -1220,7 +1218,7 @@
 
 ### 11.8 [Evaluating Context Interventions](11_Evaluation_Testing/08_Evaluating_Context_Interventions.md)
 - What counts as a context intervention: instruction files, skills, documentation indexes, retrieved references, memory, playbooks, reference layers; supplied, read, applied, improved
-- Evidence with versions: the AGENTS.md study, SkillsBench in two versions, an index against a skill, llms.txt requests, playbook collapse under rewriting, NoLiMa and prompt format
+- Evidence with versions: the AGENTS.md study, SkillsBench in two versions, an index against a skill, llms.txt requests, playbook collapse under rewriting, wording and format
 - Six categories of material and the content-removal experiment
 - Conditions A to E with a rerun, content contrasts tied to hypotheses, placement held fixed
 - Tasks that can show harm: activation, changed, and control cases; contrasting pairs; held-out tasks; no credit for breadth
@@ -1228,7 +1226,7 @@
 - Scoring: seven dimensions, failure counts, blinded grading, length control, two views of cost
 - Statistics for few tasks: paired differences, tasks as clusters, a noise band from a rerun, success criteria before the run
 - When an intervention earns a default place, and the case of facts the model cannot infer
-- Worked case: this course's pilot of its own agent layer
+- Worked case: this course's pilot of its own agent layer and the held-out run that followed
 - A design exercise on small decisions in Java, Python, and Rust
 
 ---
