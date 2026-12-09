@@ -187,6 +187,14 @@ Task structure is the better guide. Multi-agent designs suit work with natural d
 
 ---
 
+## Design Exercise: One Agent or Several for Supplier Review
+
+A vendor-risk team wants an assistant that reviews a new supplier: it checks the supplier's security questionnaire, its financial filings, and sanctions lists, and drafts a recommendation that a compliance officer signs. Design the choice between one agent with tools and a multi-agent system. Build the single-agent prototype first and state the quality bar it must miss before anything is added. Then answer the eight key questions for this workload, and if more agents win, choose their roles, the communication mechanism between them, where a critic checks the drafted recommendation, and the tracing that follows one review through every agent.
+
+A reviewer can tell the design works when the prototype and its bar come first, when each added agent answers one of the justified scenarios, distinct expertise, parallel independent work, or adversarial validation, when the token multiple is estimated for this workload instead of borrowed, and when the recommendation shows which agent produced each finding. The contrasting case is a three-paragraph summary of one supplier's annual report, where one agent with a document tool does the job and every added agent is an anti-pattern.
+
+---
+
 ## Key Takeaways
 
 Multi-agent systems overcome single-agent limitations through specialization, load distribution, and scaling, at a multiple of the token cost: Anthropic's multi-agent research system used about 15 times the tokens of a chat interaction, against 4 times for a single agent. The decision framework: prototype with a single agent first, add multi-agent only when single-agent hits clear capability boundaries.

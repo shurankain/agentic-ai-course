@@ -1,8 +1,6 @@
 # Language Model Interpretability
 
-Imagine you hired a brilliant consultant who solves the most complex problems but categorically refuses to explain his reasoning. You do not know whether he bases decisions on deep analysis or on spurious correlations. You cannot predict when he will make a mistake. This is exactly the situation we face with modern language models.
-
-Interpretability is a research field aimed at understanding *how* and *why* neural networks make decisions. For LLMs, understanding internal mechanisms is critical for safety, reliability, and targeted model improvement.
+Interpretability studies how a model computes its outputs: which internal features and circuits produce a behavior, and whether the reasoning a model writes reflects the computation behind it. For an engineer, the decisions are when a visible chain of thought can be trusted as an explanation, which methods need access to a model's activations, and what the findings can and cannot say about a deployed system.
 
 ---
 

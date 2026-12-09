@@ -82,6 +82,9 @@
     - heading: Connection to AI Agents
       purpose: How the context window, attention, emergent abilities, and in-context learning map onto agent behavior such as tool selection
       hash: b47bc6a52e30
+    - heading: 'Design Exercise: Adapting a Model Without Training'
+      purpose: Adapting a model to an email-routing task through the prompt alone, with examples kept only if a held-out set improves, against a format the model never saw
+      hash: 4d90e3bc5f7c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: a810c7e67e30
@@ -200,6 +203,9 @@
     - heading: Optimizing Context Usage
       purpose: Compact system prompts, one-line tool descriptions, and ordering context by importance so truncation removes the least needed parts
       hash: 3851df6f0cb9
+    - heading: 'Design Exercise: A Context Budget for a Contract-Review Agent'
+      purpose: Budgeting a contract agent's window across instructions, tools, clauses, history, and the response reserve, with history strategies and placement, against a document that fits whole
+      hash: 34bfa83e6b8e
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 1a5beab38b32
@@ -260,6 +266,9 @@
     - heading: Impact on Cost and Performance
       purpose: How max_tokens and stop sequences cut output cost, and a claim that temperature zero enables response caching
       hash: 5946089df193
+    - heading: 'Design Exercise: Settings for Each Step of an Agent'
+      purpose: Choosing generation settings for each step of an order-support agent, including a reasoning model behind its own abstraction, against a tagline generator
+      hash: 285977e3e3a6
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 653e3f7995aa
@@ -326,6 +335,9 @@
     - heading: Local Models
       purpose: When to self-host, desktop runners against production inference servers, and GPU memory for weights at 16-bit and 4-bit precision
       hash: eb4188256091
+    - heading: 'Design Exercise: Provider Choices for a Document Assistant'
+      purpose: Setting up providers for a document assistant by tier, configuration, tested fallback, reasoning effort, caching, batch, and retries, against a small prototype
+      hash: cf4cc4951bef
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: f0ce480a6c2d
@@ -379,6 +391,9 @@
     - heading: Monitoring and Metrics
       purpose: Metrics to track, alert thresholds for errors, latency, cost, and cache hits, and distributed tracing across agent calls
       hash: eb527c01aa40
+    - heading: 'Design Exercise: Integrating a Summary Feature'
+      purpose: Integrating a summary button with asynchronous calls, streaming, rate control, retries, exact caching, a circuit breaker, and metrics, against a nightly batch job
+      hash: 742dc5073e1b
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 975d9810c1da
@@ -683,6 +698,9 @@
     - heading: Practical Prompt Examples
       purpose: Four sample prompts for zero-shot code analysis, few-shot review classification, chain-of-thought system design, and a code review agent
       hash: 52cd662b6b43
+    - heading: 'Design Exercise: A Prompt for Complaint Triage'
+      purpose: Writing a complaint-triage prompt from its five components, with examples, delimiters, and each change tested on real complaints, against a one-line rewrite
+      hash: af35a5f02199
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 75b99435b66c
@@ -783,7 +801,7 @@
   sections:
     - heading: The Distinct Nature of Agent Prompts
       purpose: Why an agent prompt governs autonomous multi-step behavior, and the loops, waste, and dangerous actions an error in it can cause
-      hash: c9d34f9b7d2c
+      hash: 10049fa35e26
     - heading: 'System Prompt: The Agent''s Constitution'
       purpose: The five sections of an agent system prompt, its link to Constitutional AI, five agent principles, a conflict priority order, and a self-check
       hash: 8f044c816cea
@@ -811,6 +829,9 @@
     - heading: Practical Prompt Examples
       purpose: Templates for a code agent system prompt, a tool definition in MCP form with a read-only hint that clients treat as untrusted, a planning prompt, and a self-correction prompt
       hash: ba9939ec955a
+    - heading: 'Design Exercise: Prompts for an Expense-Approval Agent'
+      purpose: Prompts for an expense-approval agent, with system prompt, tool descriptions, planning, reflection, and injection defenses, against a single tagging call
+      hash: b6179ad551ae
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: ff10e8f4c953
@@ -971,6 +992,9 @@
     - heading: The LLM Wiki Pattern
       purpose: Compiling sources into a model-maintained wiki with ingest, query, and lint operations, and when it beats or loses to RAG
       hash: e5b9e8a7c125
+    - heading: 'Design Exercise: Context for a Finance Operations Agent'
+      purpose: Context for a finance operations agent through the four strategies, the four-level hierarchy, tool loading, and rerun comparisons, against a compiled wiki
+      hash: 0a9a36370523
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: c189ab82af28
@@ -2008,6 +2032,9 @@
     - heading: Where Multi-Agent Designs Fit
       purpose: Why survey data says little about architectures, and which task structures suit multi-agent designs or a single agent with tools
       hash: 0a4c084b7b1e
+    - heading: 'Design Exercise: One Agent or Several for Supplier Review'
+      purpose: Deciding between one agent and several for supplier review, from a single-agent prototype and the eight questions, against a one-document summary
+      hash: c07e61a4d59a
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 5e18c2efed9b
@@ -2373,6 +2400,9 @@
     - heading: 'Protocols at Different Layers: MCP, A2A, and ANP'
       purpose: A layer table placing MCP at agent to tool, A2A at agent to agent, and ANP at the open network, with adoption conditions
       hash: b2840f356487
+    - heading: 'Design Exercise: Where MCP Fits'
+      purpose: Choosing MCP servers, function calls, or an agent protocol for three integrations, with state in explicit handles and pinned revisions, against a single script
+      hash: 2e243a7ea314
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 6db66a8a90d7
@@ -2409,10 +2439,10 @@
   sections:
     - heading: 'Resources: Data and Content Access'
       purpose: Read-only resources addressed by URI, URI design and RFC 6570 templates, text and binary content, and the single subscription stream for change notices
-      hash: ce2a3e3124ee
+      hash: 8681786bc6b4
     - heading: 'Tools: Performing Actions'
       purpose: Model-invoked tools with JSON Schema parameters, the isError flag for business failures, and four behavior hints a client must treat as untrusted
-      hash: a8143df0036e
+      hash: 217fedc5727a
     - heading: 'Prompts: Interaction Templates'
       purpose: User-selected message templates with parameters and roles, few-shot examples, and prompts that pull in resource content
       hash: 97e80fe5abf7
@@ -2430,13 +2460,16 @@
       hash: 176a51fc1616
     - heading: Component Interaction
       purpose: How primitives compose, and placement rules per primitive
-      hash: 923c6434eb67
+      hash: cc6839f97d47
     - heading: Packaging and Page-Declared Tools
       purpose: Agent Plugins packaging as a supply-chain dependency, and WebMCP's page-declared tools, which run with the user's session
       hash: 755ecccba9d4
     - heading: Lifecycle and Discovery
       purpose: 'Capabilities sent with each request, server/discover, list-change notices, and four ways to find servers: static configuration, the public registry, package managers, and private registries'
       hash: 289e4a8763e0
+    - heading: 'Design Exercise: An MCP Server for a Help Desk'
+      purpose: Designing a help-desk MCP server with resources, tools, prompts, input requests, a task, and token checks, against a local notes server
+      hash: 8ea10712efba
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 70d15a836ca9
@@ -2658,6 +2691,9 @@
     - heading: RAG Quality Metrics
       purpose: Precision and recall at K, mean reciprocal rank, and NDCG for retrieval, faithfulness and relevance for generation, and end-to-end test sets
       hash: 3bc488b429ed
+    - heading: 'Design Exercise: A First RAG Pipeline for HR Questions'
+      purpose: A first RAG pipeline for HR questions with metadata, citations, and separate retrieval and generation tests, against a handbook that fits whole
+      hash: c4d0333f4691
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: df8bcda81bec
@@ -2702,6 +2738,9 @@
     - heading: Advanced Optimization Techniques
       purpose: A tuning method with a test set, routing by document type, multi-level indexing, late chunking, and metadata and summary chunks
       hash: b799c127c876
+    - heading: 'Design Exercise: Chunking a Mixed Corpus'
+      purpose: Chunking four document types against a recursive baseline on a test set, against a catalog of short descriptions
+      hash: 5227f30c48b6
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: ba12a56dde87
@@ -2756,6 +2795,9 @@
     - heading: Monitoring and Metrics
       purpose: Latency percentiles, throughput, memory, and recall as operational metrics, plus hit rate and mean reciprocal rank on a test set
       hash: 6dfec74d6dc7
+    - heading: 'Design Exercise: An Embedding Model and a Store for a Catalog'
+      purpose: Choosing an embedding model, dimensionality, store, index, hybrid search, and filters for a multilingual catalog, against a small corpus in an existing database
+      hash: e7f0b432dbf3
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 78ed01d95495
@@ -2814,6 +2856,9 @@
     - heading: Reranker Options
       purpose: Hosted reranking APIs, open-weight cross-encoders, and listwise model rerankers
       hash: 38cdfb7e9c03
+    - heading: 'Design Exercise: Retrieval for an Engineering Help Channel'
+      purpose: Retrieval for error codes, how-to questions, and release comparisons with transformations, reranking, filters, and iteration, against a FAQ
+      hash: 72204925a3ca
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: e7c5b1a1ade4
@@ -3571,6 +3616,9 @@
     - heading: Streaming with Structured Output
       purpose: Why partial JSON does not parse, how providers stream structured output, progressive parsing, and when to stream structured results
       hash: df32d1457693
+    - heading: 'Design Exercise: Structured Output for Claim Intake'
+      purpose: Structured output for claim intake with a guarantee level, typed mapping, a calibrated routing decision, and streamed fields, against a prototype summary
+      hash: 4fa1af34109a
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: 943ca4d43ee0
@@ -3681,6 +3729,9 @@
     - heading: Validation with Retries, Stage by Stage
       purpose: A six-stage validate-and-retry loop with structural and semantic checks, cumulative feedback, and a three-attempt limit, and self-checking extraction as the alternative
       hash: c05a7fae3655
+    - heading: 'Design Exercise: Validating Extracted Invoices'
+      purpose: Validating extracted invoices across five levels with retries, partial acceptance, defaults, escalation, and drift alerts, against blog tagging
+      hash: 7648cb972de0
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: de5c102b5c80
@@ -4789,6 +4840,9 @@
     - heading: Implementing Metrics
       purpose: Prose walkthrough of a metrics service covering exact match, token F1, BLEU, ROUGE-L, embedding scores, and an evaluation runner
       hash: 37f5776c8342
+    - heading: 'Design Exercise: Choosing a Model for a Coding Assistant'
+      purpose: Evaluating models for a coding assistant beyond a public score, with the team's own set, pass^k, priced errors, and policy checks, against release notes an editor rewrites
+      hash: 4bb01ba8ff46
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
       hash: deb990f59473
@@ -6965,7 +7019,7 @@
   sections:
     - heading: Idea
       purpose: A draft model proposes K tokens that the target verifies in one pass, and rejection sampling keeps the result exact
-      hash: c28795a85120
+      hash: 969103af9003
     - heading: How It Works
       purpose: Draft generation, single-pass verification under causal attention, the acceptance test on target and draft probabilities, and the bonus token
       hash: 7915e0aa5888

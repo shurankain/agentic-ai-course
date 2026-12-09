@@ -316,6 +316,14 @@ The two approaches are complementary: LLM Wiki for curated, synthesis-heavy know
 
 ---
 
+## Design Exercise: Context for a Finance Operations Agent
+
+A finance operations agent answers questions about invoices and payments in sessions of up to 30 turns. It can reach 60 tools on five MCP servers, a 300-page policy manual, and each user's saved preferences. Design its context with the four strategies: what it writes outside the window, what it selects for each step, what it compresses as the session grows, and what it isolates in a subagent, such as reconciling one supplier's account. Place each item on the four-level hierarchy, decide how tool definitions load and what share of the window they may take, place the constraints, and name the metrics and the rerun comparison that would show a change helped.
+
+A reviewer can tell the design works when the system prompt is a stable prefix that can be cached, when tools load just in time and selection accuracy is checked as their number grows, when anything the agent writes to memory is checked before a later session reads it, and when each change is judged against rerun noise. The contrasting case is a 40-page procurement handbook that changes quarterly and needs answers combining its sections, where a compiled wiki loaded every session can replace retrieval.
+
+---
+
 ## Key Takeaways
 
 1. **Check the context before upgrading the model.** Many failures trace to missing, stale, or misplaced context. Measure any context or harness change against rerun noise: in the harness study cited at the start of this lesson, swapping harnesses moved cost per task far more than it moved outcomes.

@@ -1,8 +1,6 @@
 # Generation Parameters: Controlling Model Behavior
 
-Imagine a writer standing before the choice of the next word in a novel. Sometimes precision is required, when drafting a legal document or a technical manual. Sometimes creativity matters: in poetry or a film script. And sometimes balance is needed, vivid language without drifting into absurdity.
-
-Generation parameters in language models are exactly these "tuning knobs" that control the degree of creativity and predictability in responses. Understanding these parameters is critically important for an AI agent developer: tool selection demands precision, while responding to a user demands lively language.
+Generation parameters decide how a model picks each token from its probability distribution: temperature, top-p, top-k, and min-p shape the choice, and max_tokens, stop sequences, and penalties bound the output. The decision is which setting each step of an application needs, precise for a tool call and freer for a reply a person reads, and what changes when a reasoning model fixes or rejects those parameters.
 
 ---
 
@@ -368,6 +366,14 @@ Generation parameters affect quality and economics:
 **stop_sequences**: Proper stop sequences prevent generation of unnecessary text. If the model tends to append "Have questions? Feel free to ask!": a stop sequence can cut that off.
 
 **Caching**: Provider prompt caching reuses a repeated prompt prefix at any temperature and bills the cached input at a reduced rate (Module 01, LLM Providers and APIs). Caching whole responses is the application's own choice, covered in Module 01, Integration Patterns.
+
+---
+
+## Design Exercise: Settings for Each Step of an Agent
+
+An order-support agent takes four kinds of step: choosing a tool, filling the tool's JSON arguments, reasoning about whether a refund rule applies, and writing the reply the customer reads. The reasoning step runs on a reasoning model and the others on a standard one. Design the generation settings for each step: temperature and top-p, whether top-k or min-p adds anything, max_tokens and the truncation it can cause, stop sequences, and repetition penalties. For the reasoning step, state which sampling parameters the provider fixes or rejects and how your code sets the reasoning budget or effort level behind an abstraction of its own, and describe the test on logged requests that confirms each choice.
+
+A reviewer can tell the design works when tool choice and arguments run at temperature 0 with a token limit that fits the largest valid argument, when the customer reply has a setting chosen by testing, when no sampling parameter goes to a model that rejects it, and when a renamed reasoning control changes one adapter and nothing else. The contrasting case is a tagline generator for a marketing team, where a higher temperature and several sampled candidates are the purpose.
 
 ---
 

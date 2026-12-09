@@ -1,8 +1,6 @@
 # Large Language Model (LLM) Fundamentals
 
-Imagine a library that doesn't just store texts but has "absorbed" their content, internalized language patterns, authorial styles, and reasoning logic. That is what a large language model is, a system that has learned to understand and generate human language.
-
-Large Language Models (LLMs) have become a revolution in artificial intelligence. They form the foundation of modern AI agents and determine their ability to understand user queries, reason, generate code, and interact with the external world.
+A large language model predicts the next token from the tokens before it, and at scale that single task yields summarizing, coding, reasoning, and tool use. Knowing how attention, feed-forward layers, positional encoding, and in-context learning work lets you judge what a prompt alone can teach a model, why long inputs cost what they cost, and which limits come from the architecture and which from the prompt.
 
 ---
 
@@ -188,6 +186,14 @@ Understanding the Transformer architecture is critically important for developin
 **Emergent abilities** make complex planning, task decomposition, and tool use possible. An agent can break a complex task into steps and execute them sequentially.
 
 **In-context learning** enables rapid adaptation of an agent to new domains and formats through prompting, without expensive fine-tuning.
+
+---
+
+## Design Exercise: Adapting a Model Without Training
+
+A support team wants a model to route incoming emails to one of nine queues. It has 40 labeled emails, the queue definitions change twice a year, and two queues, billing disputes and refund requests, are easily confused. Design the adaptation inside the prompt: whether a task description alone is enough or examples are needed, which few examples to choose when quality matters more than quantity, how the instructions and examples keep the two confusable queues apart, and how a held-out part of the labeled emails shows whether each added example earned its tokens.
+
+A reviewer can tell the design works when the examples cover the confusable pair and the edge cases instead of repeating the most common queue, when every example stayed because the held-out score rose with it, and when a change of queue definitions means editing the prompt and rerunning the test, with no retraining. The contrasting case is a proprietary data format with thousands of rules that the model never saw in pretraining, where examples in the prompt cannot supply what the weights lack and fine-tuning or retrieval enters the design.
 
 ---
 

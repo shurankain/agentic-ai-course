@@ -23,6 +23,7 @@
 - Emergent abilities: when quantity transforms into quality
 - In-Context Learning: learning without training
 - Connection to AI agents
+- A design exercise on routing emails with examples in the prompt
 
 ### 01.2 [Tokenization](01_LLM_Fundamentals/02_Tokenization.md)
 - Why you can't just use characters or words
@@ -55,6 +56,7 @@
 - Context management in AI agents
 - Working with long documents
 - Optimizing context usage
+- A design exercise on the context budget of a contract-review agent
 
 ### 01.4 [Generation Parameters](01_LLM_Fundamentals/04_Generation_Parameters.md)
 - How LLMs generate text
@@ -68,6 +70,7 @@
   - Frequency/Presence penalty
 - Generation parameters in AI agents
 - Impact on cost and performance
+- A design exercise on generation settings for each step of an agent
 
 ### 01.5 [LLM Providers and APIs](01_LLM_Fundamentals/05_LLM_Providers_and_API.md)
 - How the market is organized: closed-weight labs, open-weight publishers, cloud platforms, routers
@@ -83,6 +86,7 @@
 - Reliability strategies: fallbacks, rate limits, retries, SLAs, capacity planning
 - Provider abstraction layers
 - Local models: self-hosting options and hardware sizing
+- A design exercise on provider choices for a document assistant
 
 ### 01.6 [Integration Patterns](01_LLM_Fundamentals/06_Integration_Patterns.md)
 - Synchronous vs Asynchronous requests
@@ -102,6 +106,7 @@
 - Cost optimization
 - Error handling
 - Monitoring and metrics
+- A design exercise on integrating a summary feature
 
 ### 01.7 [Modern Architectures](01_LLM_Fundamentals/07_Modern_Architectures.md)
 - Mixture of Experts (MoE)
@@ -196,6 +201,7 @@
 - Common mistakes and how to avoid them
 - Iterative development process
 - Practical prompt examples: zero-shot, few-shot, chain-of-thought, and an agent system prompt
+- A design exercise on a complaint-triage prompt
 
 ### 02.2 [Advanced Prompting](02_Prompt_Engineering/02_Advanced_Prompting.md)
 - From basic techniques to mastery
@@ -218,6 +224,7 @@
 - Multi-agent prompts
 - Agent prompt anti-patterns
 - Practical prompt examples, with a tool definition in MCP form and its read-only hint
+- A design exercise on prompts for an expense-approval agent
 
 ### 02.4 [Prompt Optimization](02_Prompt_Engineering/04_Prompt_Optimization.md)
 - From a working prompt to production-ready
@@ -251,6 +258,7 @@
 - Token-Optimized Output Formats (TOON: roughly 40% fewer tokens than formatted JSON on its own benchmark)
 - The LLM Wiki Pattern (Karpathy, April 2026): anti-RAG for curated knowledge
 - MCP as Context Engineering Infrastructure (2024-2025)
+- A design exercise on context for a finance operations agent
 
 ### 02.6 [Context as Computation](02_Prompt_Engineering/06_Context_as_Computation.md)
 - Three problems: long input, long horizon, and learning across episodes
@@ -495,6 +503,7 @@
 - Agent lifecycle
 - 8-question decision framework (including cost-focused criteria)
 - Where multi-agent designs fit: a survey with no architecture counts, and task structure as the guide
+- A design exercise on one agent or several for supplier review
 
 ### 04.2 [Multi-Agent System Patterns](04_Multi_Agent_Systems/02_MAS_Patterns.md)
 - Architectural patterns as a design language
@@ -567,6 +576,7 @@
 - **MCP 2026-07-28 revision**: stateless core, no handshake or sessions, MRTR replaces server-initiated requests, Tasks as an extension, mandatory caching fields, formal deprecation policy
 - **Why MCP spread**: a shared pain, neutral governance, a two-sided network, and a published lifecycle
 - **Protocols at different layers**: MCP (agent to tool), A2A (agent to agent), ANP (agent to open network), and when to adopt each
+- A design exercise on where MCP fits among three integrations
 
 ### 05.2 [MCP Components](05_MCP_Protocol/02_MCP_Components.md)
 - Resources: access to data and content
@@ -585,6 +595,7 @@
 - **Agent Plugins** (August 2026): `plugin.json`, `SKILL.md` skills, optional `mcp.json`, and why a plugin is a supply-chain dependency
 - **WebMCP**: a page declares its own tools through `document.modelContext`, proposed in the W3C Web Machine Learning Community Group (August 2025)
 - Lifecycle and discovery: four ways to find servers, and what a registry entry proves
+- A design exercise on an MCP server for a help desk
 
 ### 05.3 [MCP Server Development](05_MCP_Protocol/03_MCP_Server_Development.md)
 - Architectural principles
@@ -641,6 +652,7 @@
 - **Practical pipeline**: ingest, chunk, embed, store, rerank, evaluate, and the kind of tool each stage needs
 - Comparison with alternative approaches
 - RAG quality metrics
+- A design exercise on a first RAG pipeline for HR questions
 
 ### 06.2 [Chunking Strategies](06_RAG/02_Chunking_Strategies.md)
 - Fundamental considerations
@@ -654,6 +666,7 @@
   - Agentic (LLM-based)
 - Document type specifics
 - Chunking optimization
+- A design exercise on chunking a mixed corpus
 
 ### 06.3 [Embeddings and Vector Stores](06_RAG/03_Embeddings_and_Vector_Stores.md)
 - The nature of embeddings
@@ -668,6 +681,7 @@
 - Hybrid search
 - Efficiency optimization, including Matryoshka embeddings (Kusupati et al., 2022)
 - Monitoring and metrics
+- A design exercise on an embedding model and a store for a catalog
 
 ### 06.4 [Retrieval Methods](06_RAG/04_Retrieval_Methods.md)
 - The role of retrieval in RAG
@@ -685,6 +699,7 @@
 - Contextual retrieval
 - Filtering and metadata
 - Iterative and multi-hop retrieval
+- A design exercise on retrieval for an engineering help channel
 
 ### 06.5 [Advanced RAG](06_RAG/05_Advanced_RAG.md)
 - **RAG architecture taxonomy**
@@ -837,6 +852,7 @@
 - **Token-Oriented Object Notation (TOON)**: fewer tokens than JSON for uniform arrays, less against compact JSON
 - Typed mapping in application frameworks, and the two choices it hides
 - **Decision models** (autumn 2026): typed predicate, choice, and score answers without text, and how to measure calibration before choosing a threshold
+- A design exercise on structured output for claim intake
 
 ### 08.2 [Data Extraction](08_Structured_Outputs/02_Data_Extraction.md)
 - Turning chaos into order
@@ -865,6 +881,7 @@
 - Handling edge cases
 - Logging and monitoring
 - Validation with retries, stage by stage, and self-checking
+- A design exercise on validating extracted invoices
 
 ### 08.4 [Semantic Pipelines](08_Structured_Outputs/04_Semantic_Pipelines.md)
 - The shape: declarative semantic operators over records, each defined by a gold algorithm, against an agent loop per record
@@ -1131,6 +1148,7 @@
 - **What Benchmarks Don't Measure**: error recovery, cost efficiency, consistency, composability; grading the result and the constraints, with CuP in brief
 - Principles of metric selection
 - Building an evaluation dataset
+- A design exercise on choosing a model for a coding assistant
 
 ### 11.2 [Human Evaluation](11_Evaluation_Testing/02_Human_Evaluation.md)
 - Where human judgment belongs, and where authoritative state and tests do better

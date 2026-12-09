@@ -1,8 +1,6 @@
 # LLM Integration Patterns
 
-Imagine building a bridge between two banks of a river. One side is your application with its requirements for speed, reliability, and scalability. The other is the LLM API with its characteristics: long-running requests, unpredictable latency, rate limits, and potential errors. Integration patterns are the structural design of this bridge, determining how request flows will move between the two sides.
-
-Integrating LLMs into production systems is fundamentally different from experimenting in a Jupyter notebook. In the real world, requests arrive concurrently, users expect fast responses, errors must be handled gracefully, and the API budget must remain under control.
+A model API answers slowly, with variable latency, under rate limits, and sometimes not at all, while an application serves many users at once who expect fast answers and a bounded bill. The patterns here decide how calls are made, asynchronously or as a stream, how limits and failures are absorbed with backoff, circuit breakers, and fallbacks, and where caching and routing cut cost.
 
 ---
 
@@ -352,6 +350,14 @@ For agents with many LLM calls, it is important to see the full picture:
 - Where the error occurred
 
 LangChain4j integrates with OpenTelemetry, LangSmith, and other tracing systems.
+
+---
+
+## Design Exercise: Integrating a Summary Feature
+
+A web application adds a button that summarizes a customer's case history. Requests arrive in bursts after morning meetings, the provider limits tokens per minute, and users wait at the screen. Design the integration: asynchronous calls with a bound on concurrency, streaming of the summary as it is generated, a token bucket that keeps the application under the provider's limit, retries with exponential backoff, jitter, and respect for Retry-After, an exact-match cache keyed on the version of the case history, with the reason a semantic cache does not fit, a circuit breaker with a fallback when the provider is down, and the metrics and alerts for latency, tokens, cost, and errors.
+
+A reviewer can tell the design works when no request thread blocks on the model, when the first words appear before the summary is complete, when a burst waits in a queue instead of failing, when an edited case history never returns a stale summary, and when an outage produces a clear message or a fallback model instead of a hung page. The contrasting case is a nightly job that summarizes 10,000 closed cases, where batching and a queue replace streaming and the user-facing fallback.
 
 ---
 

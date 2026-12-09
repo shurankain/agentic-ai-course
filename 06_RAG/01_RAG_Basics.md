@@ -1,8 +1,6 @@
 # Retrieval-Augmented Generation (RAG) Basics
 
-Retrieval-Augmented Generation (RAG) solves a fundamental problem of language models: training data is limited to a specific cutoff date and lacks access to domain-specific information.
-
-RAG gives the model access to up-to-date external information at the time of response generation. The model finds relevant facts in the provided context instead of extracting them from network parameters.
+A language model answers from what it learned in training, which stops at a cutoff date and never included an organization's own documents. Retrieval-augmented generation (RAG) finds the relevant passages when a question arrives and puts them in the prompt, so the answer can rest on current sources and cite them. The decisions here are when retrieval beats fine-tuning or a long context, how the pipeline from ingestion to generation is built, and how to tell whether retrieval or generation failed.
 
 ## Problems RAG Solves
 
@@ -165,6 +163,12 @@ Automatic evaluation of these metrics is challenging. LLM-as-judge is commonly u
 The ultimate goal of RAG is useful answers for users. End-to-end metrics evaluate exactly this: answer accuracy on test questions, user satisfaction, and task resolution speed.
 
 Creating a high-quality test set is a critical investment. The set should cover typical questions, edge cases, and questions with no answer in the knowledge base.
+
+## Design Exercise: A First RAG Pipeline for HR Questions
+
+An HR assistant answers employees' questions about leave, benefits, and travel from 1,200 policy documents covering three countries, updated monthly, and every answer must cite the paragraph it rests on. Design the first pipeline: how documents are ingested and chunked, with metadata such as country and effective date; how passages are embedded, stored, retrieved, and reranked within the latency budget; how the prompt asks the model to answer only from the passages and cite them; and how a test set of real questions measures retrieval and generation separately. State why fine-tuning and a long context fit this problem worse than retrieval.
+
+A reviewer can tell the design works when a policy update reaches answers through re-indexing with no retraining, when a question about one country cannot retrieve another country's rules, when every answer carries a citation a person can open, and when a wrong answer can be traced to the retriever or to the generator. The contrasting case is a 30-page handbook that changes once a year and fits in the context window with room to spare, where loading it whole may beat a pipeline.
 
 ## Key Takeaways
 

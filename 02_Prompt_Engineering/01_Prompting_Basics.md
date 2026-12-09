@@ -303,6 +303,14 @@ Requirements: PEP 8, type hints, 80%+ test coverage, security
 
 ---
 
+## Design Exercise: A Prompt for Complaint Triage
+
+A retailer wants every customer complaint classified into one of five categories, given a severity from 1 to 3, and searched for an order number. Complaints arrive as free text in three languages, and two categories, delivery delay and missing item, overlap. Design the prompt with its five components: role and context, instructions, input data marked off with XML tags, output format, and examples. Decide whether the task needs examples and which ones, how to order them, whether asking for reasoning before the answer helps, where the constraints go in the prompt, and how the iterative cycle runs on a test set of 30 real complaints.
+
+A reviewer can tell the design works when the complaint text cannot be mistaken for instructions, when the examples include the overlapping pair and a complaint with no order number, when the output format says what to return for a missing value, and when each change to the prompt was kept or dropped by its effect on the 30 complaints. The contrasting case is shortening one internal email, where a zero-shot instruction with the target length is the whole prompt.
+
+---
+
 ## Key Takeaways
 
 1. **A prompt is a program** in natural language that demands serious treatment

@@ -82,6 +82,12 @@ An alternative is self-reflection: after extraction, the model checks completene
 
 Key patterns: cumulative feedback helps avoid repeating errors, detailed problem descriptions improve correction quality, attempt limits prevent infinite loops, self-checking saves tokens and time.
 
+## Design Exercise: Validating Extracted Invoices
+
+An accounts-payable service extracts invoice number, supplier, VAT number, dates, line items, and totals from scanned invoices. Design the validation: which checks run at each level, syntactic, structural, semantic, consistency, and external, such as line items that must add up to the total, a due date after the issue date, and a VAT number checked against a registry; which failures trigger a retry with feedback, which allow partial acceptance, which fields may take a default, and which go to a person; how missing values, several candidate totals, and OCR noise are handled; the retry limit; and the metrics and alerts that show the extraction drifting.
+
+A reviewer can tell the design works when the finish reason is checked before parsing, when a retry names the field and the error, when no amount or VAT number is ever filled with a default, when a third failed attempt escalates, and when a rising share of defaults or retries raises an alert. The contrasting case is tagging internal blog posts with topics, where a wrong tag costs little and a fallback tag replaces escalation.
+
 ## Key Takeaways
 
 Validation is an essential component of a reliable system. Language models make mistakes, and those mistakes must be caught and handled.

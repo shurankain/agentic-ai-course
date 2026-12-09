@@ -164,6 +164,14 @@ The implementation follows a pipeline: receive streamed token chunks, feed them 
 
 ---
 
+## Design Exercise: Structured Output for Claim Intake
+
+An insurer's intake service reads a customer's description of a car accident and must produce a claim record: policy number, date, location, parties, damage items with estimates, and a routing decision between fast track and adjuster review. Design the structured output: the guarantee level for the record, from a format request in the prompt to a schema with validation and retries; the typed mapping your framework performs and what it does with a reply that does not fit; whether the routing decision suits a decision model with a typed probability, and how its threshold is calibrated; and how a partial record streams to the screen where a claims handler watches it fill.
+
+A reviewer can tell the design works when the schema guarantees the structure and the business rules are checked after parsing, when the framework's behavior on a reply that does not fit is known and tested, when the routing threshold was set on a labeled sample of past claims, and when streamed fields are shown as provisional until the record validates. The contrasting case is a prototype that drafts a summary a person reads, where asking for a format in the prompt is enough.
+
+---
+
 ## Key Takeaways
 
 Structured output is the bridge between language model text and program data structures. Without it, LLM integration into enterprise systems is fragile and unreliable.

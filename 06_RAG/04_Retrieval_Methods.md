@@ -250,6 +250,12 @@ Rerankers come in three kinds. The models named below are dated examples, and re
 
 **LLM listwise rerankers** follow the RankGPT approach (Sun et al., EMNLP 2023): the LLM receives the whole candidate list and returns a ranking instead of scoring documents one by one. This costs more and captures relationships between documents, so it fits best as a final refinement over the top 5 to 10 candidates.
 
+## Design Exercise: Retrieval for an Engineering Help Channel
+
+Engineers ask an internal assistant three kinds of question: exact error codes such as E4012, how-to questions in their own words, and comparisons such as how the retry policy changed between the last two releases. The corpus is runbooks, design documents, and release notes for four product releases. Design the retrieval: dense, sparse, or hybrid search for each kind of question; which query transformation, expansion, decomposition, HyDE, or step-back prompting, applies to which kind; the reranking stage with its candidate count and latency budget; parent documents or sentence windows for context; the metadata filter for the release; and the iterative retrieval a comparison needs.
+
+A reviewer can tell the design works when an error code is found by exact match although its embedding says little, when a comparison retrieves passages from both releases it names, when the reranker's added latency fits the budget, and when every technique stayed because it raised recall or MRR on a test set of logged questions. The contrasting case is a FAQ of 200 questions phrased the way users ask them, where one dense search with no transformation is enough.
+
 ## Key Takeaways
 
 High-quality retrieval is the key to a successful RAG system. Techniques allow improving basic vector search.

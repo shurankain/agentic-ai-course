@@ -1,10 +1,12 @@
 # Prompts for AI Agents
 
+An agent's prompts program its behavior over many steps: who it is, what it may do, how it plans, how it checks its own work, and what it must refuse. The decisions here are what goes into the system prompt, how each tool is described, when to ask for a plan or a reflection, and which defenses against injected instructions belong in the prompt and which in the architecture.
+
 ## The Distinct Nature of Agent Prompts
 
-Prompts for AI agents are fundamentally different from regular prompts. A regular prompt governs a single interaction: question to answer. An agent prompt programs the **behavior** of a system that will operate autonomously, make decisions, and use tools across many steps.
+A regular prompt governs a single interaction: question to answer. An agent prompt programs the **behavior** of a system that will operate autonomously, make decisions, and use tools across many steps.
 
-This is a paradigm shift. A regular prompt is an instruction. An agent prompt is a **constitution** that defines the identity, capabilities, constraints, and operating procedures of an autonomous system.
+A regular prompt is an instruction. An agent prompt is a **constitution** that defines the identity, capabilities, constraints, and operating procedures of an autonomous system.
 
 An error in a regular prompt leads to a poor answer. An error in an agent prompt can lead to infinite loops, wasted resources, dangerous actions, or inability to solve the task.
 
@@ -485,6 +487,14 @@ If 3 attempts are exhausted:
 
 IMPORTANT: Each iteration = a DIFFERENT approach, not a repeat of the same one.
 ```
+
+---
+
+## Design Exercise: Prompts for an Expense-Approval Agent
+
+An agent checks employees' expense claims against the travel policy, asks for missing receipts, and approves claims under 500 euros or prepares the rest for a manager. Design its prompts: the system prompt with identity, capabilities, workflow, and constraints; descriptions of four tools, reading the policy, reading a claim, requesting a document, and approving a claim, each saying when to use it and when not to; a planning prompt for claims with many items; a reflection step that checks each decision against the policy before approval; and the defenses against instructions hidden in receipts and claim notes, in the prompt and in the architecture around it.
+
+A reviewer can tell the design works when the approval limit is enforced by the tool and repeated in the constraints, when every tool description states its preconditions, when the reflection step can send a claim to a manager instead of approving it, and when text inside a receipt is handled as data. The contrasting case is a single call that tags a claim with its expense category, where a short instruction and an output format replace the constitution.
 
 ---
 

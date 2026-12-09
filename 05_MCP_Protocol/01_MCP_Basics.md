@@ -270,6 +270,14 @@ The three protocols are complementary: MCP for what an agent can do, A2A for whi
 
 ---
 
+## Design Exercise: Where MCP Fits
+
+A company's assistant must reach a ticket system, a document store, and a payments API. Next quarter a coding tool and a sales assistant will need the ticket system and the document store too, and a partner's booking agent will ask the assistant to file tickets on its behalf. Design the integration layer: which connections become MCP servers, which stay function calls inside one application, and where an agent-to-agent protocol fits; what each server exposes as resources and what as tools; where state lives now that the protocol core is stateless; and the specification revision each component pins, with the four adoption questions answered for every protocol you depend on.
+
+A reviewer can tell the design works when reuse across applications decides which integrations become servers, when an integration that one application uses stays a function call, when every server carries state in explicit handles instead of sessions, and when the pinned revision has a migration plan. The contrasting case is one internal script that calls one API from one application, where a function call is simpler than any server.
+
+---
+
 ## Key Takeaways
 
 Model Context Protocol replaces one-off integrations with a common protocol between AI applications and external services. Within months of its November 2024 release the major platforms supported it, and since December 2025 a neutral foundation, the AAIF, has governed it.

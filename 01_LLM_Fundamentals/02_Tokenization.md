@@ -1,10 +1,6 @@
 # Tokenization: How Text Becomes Numbers
 
-Imagine you are trying to teach a computer to read a book. Computers do not understand letters and words. They only work with numbers. How do you bridge this gap? The answer lies in tokenization, converting human text into a sequence of numbers that a neural network can process.
-
-Tokenization is the first and arguably one of the most underappreciated stages in any language model's operation. How text is split into tokens affects virtually everything: API request costs, context window limits, prompt efficiency, and even some "strange" errors that LLMs produce.
-
-For AI agent developers, tokenization is a practical skill that helps save money on APIs, write more efficient prompts, and understand why a model sometimes behaves unexpectedly.
+A language model reads and bills text in tokens, the pieces its tokenizer cuts text into. The tokenizer decides what a request costs, how much fits in the context window, how much more a language other than English pays for the same content, and why models stumble on arithmetic and rare names. The decisions here are how to count and estimate tokens on the tokenizer you deploy, and how to write prompts, tool descriptions, and histories that spend fewer of them.
 
 ---
 

@@ -1,8 +1,10 @@
 # Speculative Decoding: Accelerating Generation
 
+Speculative decoding speeds up generation by letting a cheap drafter propose several tokens that the large model verifies in a single pass, and rejection sampling keeps the output distribution exactly that of the large model. The speedup depends on how many drafted tokens are accepted and shrinks as batches grow, so the decisions here are which drafter to use, when speculation pays at all, and how to measure it on your own traffic.
+
 ## Idea
 
-Autoregressive generation has a fundamental limitation: each token requires a full pass through the model. The next token depends on the previous one: parallelism is impossible.
+Autoregressive generation has a hard limit: each token requires a full pass through the model, and the next token depends on the previous one, so the passes cannot run in parallel.
 
 Speculative decoding: generate multiple tokens in a single pass of the large model.
 

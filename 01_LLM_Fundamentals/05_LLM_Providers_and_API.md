@@ -407,6 +407,14 @@ These figures cover weights only. The KV cache, activations, runtime buffers, an
 
 ---
 
+## Design Exercise: Provider Choices for a Document Assistant
+
+A document assistant serves 2,000 employees. Most requests answer questions about a long policy pack that stays the same for weeks, a tenth need multi-step reasoning across documents, and a nightly job tags every new document. Design the provider setup: the tier for each kind of work before any vendor, model identifiers and prices kept in configuration with the date they were read, a tested fallback that supports the same features as the primary, a reasoning mode and its effort level for the hard requests, whether caching the policy pack pays given its reuse and any write premium, the batch interface for the nightly job, and one retry layer with backoff and a circuit breaker.
+
+A reviewer can tell the design works when no model name is hard-coded, when the caching decision rests on how often the prefix is reused within its time to live, when the fallback was tested on the primary's features, and when the routing saving is estimated from the cheap path's share of traffic and the price ratio. The contrasting case is a prototype for a dozen users, where one balanced-tier model with its name in configuration is the whole design.
+
+---
+
 ## Key Takeaways
 
 1. **Choose a tier for the task before choosing a vendor.** Every major lab sells frontier, balanced, and high-volume tiers, and in October 2026 the price spread between the top and bottom tiers reached a hundred times.

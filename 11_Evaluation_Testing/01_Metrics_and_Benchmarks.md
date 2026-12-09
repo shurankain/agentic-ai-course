@@ -211,6 +211,12 @@ Each metric fits in a few lines of code, and the details that move scores are no
 
 An evaluation run takes a model, a test dataset, and a metric configuration, and for each example it records the latency, the response, and every enabled metric. Examples are independent, so a large dataset can run in parallel. Report metric averages, latency statistics (mean, median, percentiles), a breakdown by category, and the worst-performing examples.
 
+## Design Exercise: Choosing a Model for a Coding Assistant
+
+A team must choose a model for an assistant that fixes bugs in its own Java and Python services, and a vendor's announcement leads with a public coding-benchmark score. Design the evaluation: the five checks applied to that score, harness, who ran it, margin, version, and contamination; the quality dimensions that matter for the team's work; an evaluation set built from bugs the team fixed, with the tests each fix must pass; pass^k over repeated runs; cost per correct answer with a price on a wrong fix that reaches review; and the policy checks a run must pass to count, as Completion under Policy scores it.
+
+A reviewer can tell the design works when the public score is read with its harness and version, when the team's own set decides between the models, when consistency over several runs is reported next to single-run success, and when a cheaper model loses if its extra wrong fixes cost more than the price difference. The contrasting case is a choice between two models for drafting release notes that an editor rewrites anyway, where a small graded sample of the team's own notes decides and a public score adds nothing.
+
 ## Key Takeaways
 
 - **LLM quality is multidimensional, not binary.** Correctness, relevance, completeness, coherence, fluency, safety, and usefulness each matter differently depending on the task.

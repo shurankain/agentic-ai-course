@@ -10,7 +10,7 @@ Resources answer the question "what can be read?", Tools "what can be done?", Pr
 
 Resources in MCP represent an abstraction for accessing any data that may be useful to a language model. Conceptually, a resource is a unit of content accessible by a unique URI identifier. This model intentionally resembles web architecture, where each document has its own unique address.
 
-The key property of resources is their passivity. A resource does not perform actions and does not change system state. It simply provides data for reading. This is the fundamental distinction from tools, which can actively interact with the external world.
+The key property of resources is their passivity: a resource provides data for reading, performs no action, and changes no state. Tools, by contrast, act on the external world.
 
 Reading a sales report can be repeated without consequence, while submitting an order to a supplier has a real effect and needs confirmation, and MCP draws that line at the protocol level.
 
@@ -18,7 +18,7 @@ Reading a sales report can be repeated without consequence, while submitting an 
 
 Each resource in MCP is identified by a URI, a Uniform Resource Identifier as RFC 3986 defines it. The URI scheme is defined by the server and can be arbitrary. This gives flexibility in namespace organization. For example, a file system server might use the `file://` scheme, a database server, `db://`, and an API server, `api://`.
 
-A resource contains data and metadata. The MIME type indicates the content format: text, JSON, image, or another type. The name and description help the client and user understand the resource's purpose. This metadata is critically important for proper information processing and presentation.
+A resource contains data and metadata. The MIME type indicates the content format: text, JSON, image, or another type. The name and description help the client and user understand the resource's purpose.
 
 MCP supports two types of resource content: text and binary. Text content is transmitted directly, while binary content is encoded in base64. This allows working with documents and code, with images, audio, and other media files.
 
@@ -88,7 +88,7 @@ A tool invocation in MCP is a synchronous operation with clearly defined semanti
 
 The invocation result can be successful or erroneous. On success, content is returned: text, data, or an execution confirmation. On error, a problem description is returned that the model can use to adjust its actions.
 
-An interesting feature of MCP is support for the `isError` flag in the invocation result. Even a successfully executed request can return a result marked as an error. This allows the server to signal business logic problems without resorting to protocol errors.
+MCP supports an `isError` flag in the invocation result: a request that executed successfully can still return a result marked as an error, so the server can signal a business logic problem without a protocol error.
 
 ### Annotations and Metadata
 
@@ -247,13 +247,7 @@ This composability allows building complex integrations from simple primitives. 
 
 ### Design Recommendations
 
-When designing an MCP server, it is important to properly distribute functionality among components. General recommendations are as follows:
-
-Use resources for static or slowly changing data that can be read multiple times. Configuration, documentation, reference data: these are ideal candidates for resources.
-
-Use tools for operations with side effects or dynamic queries with parameters. Create, update, delete, and complex computations. These belong to the domain of tools.
-
-Use prompts to standardize typical scenarios. If users frequently perform similar tasks, a prompt will save their time and ensure quality.
+Distribute functionality among the three components by what each one is for. Use resources for static or slowly changing data that is read many times, such as configuration, documentation, and reference data. Use tools for operations with side effects and for queries with parameters: create, update, delete, and complex computations. Use prompts to standardize the scenarios users repeat, so that a frequent task starts from a tested template.
 
 ## Packaging and Page-Declared Tools
 
@@ -312,6 +306,12 @@ The third is package manager distribution. MCP servers ship as npm or PyPI packa
 The fourth is enterprise registries. Organizations run private registries for internal servers, optionally synced from the public one, and add the curation, scanning, and approval the public registry does not do.
 
 What a registry entry tells you is who published a server. Whether the server is safe to run is a separate question, answered by review, scanning, and sandboxing (Module 14, Agent Security).
+
+## Design Exercise: An MCP Server for a Help Desk
+
+Design an MCP server for a help-desk system that several AI applications reach over the internet. Decide what becomes a resource, such as a ticket addressed through a URI template, what becomes a tool, such as closing a ticket, and what becomes a prompt a person picks, such as a weekly summary. Specify each tool's arguments, the failures it reports with isError, and its annotations, how the server asks for a missing field through input_required, which operation runs as a task, such as a year-long export, and the authorization: the OAuth flow, scopes mapped to capabilities, and the token checks behind 401 and 403.
+
+A reviewer can tell the design works when reading a ticket has no side effects, when clients treat the closing tool's annotation as a hint, when a token issued for another server fails the audience check, and when a missing scope returns 403 with insufficient_scope. The contrasting case is a local stdio server over one developer's notes, where no authentication and two tools are enough.
 
 ## Key Takeaways
 

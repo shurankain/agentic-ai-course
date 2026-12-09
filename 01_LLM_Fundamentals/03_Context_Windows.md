@@ -1,8 +1,6 @@
 # Context Windows and Managing Them
 
-Imagine you are having a conversation through a note that can hold only a certain number of words. Anything that does not fit is forgotten. Each time you respond, you can only rely on the information that fits on that note. This is exactly how a context window works in language models. It is the AI's "working memory," limited by the number of tokens the model can process at once.
-
-The context window is one of the key constraints of LLMs, directly affecting the architecture of AI agents. Understanding this constraint, its causes, and ways to work with it is critically important for building effective agentic systems.
+The context window is the number of tokens a model can take in one call, and it holds the system prompt, the tool descriptions, the conversation, any retrieved material, and the response being generated. What does not fit is invisible to the model, and what fits is not used evenly. The decisions here are how much to put in, where to put it, and when to truncate, summarize, or retrieve instead.
 
 ---
 
@@ -314,6 +312,14 @@ Structure the context in descending order of importance:
 4. Reference information (if space remains)
 
 When truncation is necessary, the least important parts will be affected.
+
+---
+
+## Design Exercise: A Context Budget for a Contract-Review Agent
+
+A contract-review agent works through sessions of up to 60 turns on a model with a 128K-token window. Every call carries a 2,000-token system prompt, the descriptions of 25 tools, the clauses under review, and the conversation so far. Design the context budget: the response reserve, then the shares for instructions, tools, retrieved clauses, and history; which history strategy applies when, truncation, summarization, or prioritization, and what each must never drop, such as the constraints the user stated in the first turn; where the clause being judged sits, given the lost-in-the-middle effect; and when the agent stops loading whole contracts and switches to retrieval or map-reduce.
+
+A reviewer can tell the design works when the response reserve is subtracted before anything else, when the user's constraints survive every summarization, when the clause under judgment sits at the start or the end of the context, and when a 300-page contract triggers retrieval or map-reduce instead of a truncated load. The contrasting case is a one-off summary of a 20-page document that fits with room to spare, where loading it whole is the design.
 
 ---
 

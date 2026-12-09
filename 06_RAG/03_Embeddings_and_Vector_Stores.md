@@ -238,6 +238,12 @@ It is important to define an invalidation strategy. When documents are updated, 
 
 Regular measurement of these metrics on a representative test set allows tracking degradation and the effect of optimizations.
 
+## Design Exercise: An Embedding Model and a Store for a Catalog
+
+A retailer indexes 3 million product passages in English, German, and Polish. Queries mix descriptions such as "warm waterproof jacket for a child" with exact part numbers, results are filtered by country and stock, and the catalog changes daily. Design the choice: the criteria for the embedding model and the test on your own queries that ranks the candidates, the dimensionality and whether Matryoshka truncation or int8 quantization keeps memory in budget, the kind of vector store and its index type with the parameters you would tune, hybrid search with BM25 merged by reciprocal rank fusion, the filtering approach, and the production metrics for recall and latency.
+
+A reviewer can tell the design works when the model was chosen on real queries in all three languages, when part numbers are found by the lexical side of the hybrid, when recall at k was measured before and after quantization, when the index takes daily updates, and when the source passages are kept so the catalog can be re-embedded with a new model. The contrasting case is 20,000 passages in one language already stored in PostgreSQL, where pgvector next to the existing tables is enough.
+
 ## Key Takeaways
 
 Embeddings convert text into numerical representations where semantic similarity is reflected by geometric proximity of vectors. This is the foundation of semantic search in RAG.

@@ -168,6 +168,12 @@ Each chunk is a structured object: the text plus metadata that improves retrieva
 
 **Summary Chunks:** An advanced technique, creating additional summary chunks for large sections. The LLM generates a brief (100-200 token) section description, the summary is indexed alongside regular chunks, useful for overview questions, contains references to detailed chunks for drill-down.
 
+## Design Exercise: Chunking a Mixed Corpus
+
+A software company indexes four kinds of document for one assistant: API documentation in Markdown, a FAQ of 400 question-answer pairs, signed customer contracts as PDF, and exported support chats. Design the chunking for each type: the strategy, the size and overlap, the boundaries that must never be cut, and the metadata each chunk carries. Start from the baseline of recursive splitting at 512 tokens with 10% overlap, and describe the test set of 20 to 50 questions and the retrieval measures that decide whether each specialized strategy beats it. Say where hierarchical chunking or late chunking would earn its cost.
+
+A reviewer can tell the design works when documentation splits on its headings, a FAQ pair stays one unit, a contract clause is never cut mid-sentence and carries its article number, and a chat keeps a question with its answer, and when each choice beat the baseline on the test set. The contrasting case is a catalog of product descriptions of 100 to 200 words each, where every description is one chunk and no splitter is needed.
+
 ## Key Takeaways
 
 Chunking is a critical RAG system component that directly affects quality. Incorrect chunking can render even the best embedding model and generator useless.
