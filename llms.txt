@@ -205,11 +205,11 @@ Each lesson line below gives the path, the title, and the main terms the lesson 
 
 ## Module 19: Practical Projects
 
-- [RAG Chatbot](19_Practical_Projects/01_RAG_Chatbot.md): ingestion, retrieval, production hardening, RAGAS, acceptance criteria
-- [Multi-Agent System](19_Practical_Projects/02_Multi_Agent_System.md): code review, framework selection, MCP tools, GitHub integration
-- [MCP Server](19_Practical_Projects/03_MCP_Server.md): knowledge base, resources, tools, prompts, production hardening
-- [Fine-Tuning Pipeline](19_Practical_Projects/04_Fine_Tuning_Pipeline.md): data collection, LoRA configuration, evaluation framework, deployment
-- [Production Agent](19_Practical_Projects/05_Production_Agent.md): reliability, observability, security, cost management, idempotency key
+- [RAG Chatbot](19_Practical_Projects/01_RAG_Chatbot.md): hybrid retrieval, embedding model, acceptance criteria, failure drill
+- [Multi-Agent System](19_Practical_Projects/02_Multi_Agent_System.md): code review, single-agent baseline, deduplication, failure drill
+- [MCP Server](19_Practical_Projects/03_MCP_Server.md): knowledge base, resources, OAuth 2.1 scopes, failure drill
+- [Fine-Tuning Pipeline](19_Practical_Projects/04_Fine_Tuning_Pipeline.md): base model, data quality, LoRA, personal data, failure drill
+- [Production Agent](19_Practical_Projects/05_Production_Agent.md): idempotency key, authority per run, service-level objectives, canary, failure drill
 
 ## Module 20: Architecture Research
 

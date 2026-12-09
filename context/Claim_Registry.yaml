@@ -162,10 +162,10 @@
     exchanges rated as complete failures were dropped.
   course_locations:
     - file: 19_Practical_Projects/01_RAG_Chatbot.md
-      heading: Continuous Monitoring
+      heading: Evaluation and Monitoring
       reads: "Kim et al. built a taxonomy of 18 follow-up patterns"
     - file: 19_Practical_Projects/01_RAG_Chatbot.md
-      heading: Continuous Monitoring
+      heading: Evaluation and Monitoring
       reads: "applying it to 2,061 logged exchanges"
     - file: 11_Evaluation_Testing/07_Data_Validity_and_Uncertainty.md
       heading: Behavioral Signals as Proxies for Quality

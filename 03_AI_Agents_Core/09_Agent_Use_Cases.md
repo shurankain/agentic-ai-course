@@ -261,7 +261,7 @@ Deep Research and Agentic RAG are often confused because both involve retrieval 
 
 ### Code Review Agents
 
-Specialized multi-agent systems that review pull requests for security vulnerabilities, performance issues, style violations, and architectural concerns. Each agent focuses on a narrow domain (see Module 19, Multi-Agent System for a detailed implementation).
+Specialized multi-agent systems that review pull requests for security vulnerabilities, performance issues, style violations, and architectural concerns. Each agent focuses on a narrow domain (see Module 19, Multi-Agent System for a design dossier).
 
 **Maturity:** Production-ready. In 2025 and 2026 GitHub, GitLab, and third-party tools such as CodeRabbit and Sourcery offered automated AI code review, and enterprise teams deployed custom agents tuned to their coding standards.
 

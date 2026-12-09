@@ -1794,116 +1794,50 @@
 ## 19. Practical Projects
 
 ### 19.1 [RAG Chatbot](19_Practical_Projects/01_RAG_Chatbot.md)
-- Project overview
-- Phase 1: Document Ingestion Pipeline
-  - Multi-format parsing (PDF, DOCX, HTML)
-  - Recursive chunking with overlap
-  - Metadata extraction
-- Phase 2: Embedding and indexing
-  - Batch embedding generation
-  - Choosing a vector store
-  - Indexing with metadata
-- Phase 3: Retrieval system
-  - Hybrid retrieval (dense + sparse)
-  - Reranking (cross-encoder)
-  - Query expansion
-- Phase 4: Generation Pipeline
-  - Prompt engineering for RAG
-  - Streaming responses
-  - Citation extraction
-- Phase 5: Observability
-  - Tracing all components
-  - Quality metrics
-  - Cost tracking
+- Requirements: grounded, cited answers from enterprise documents, refusals, multi-turn context, streaming, and permissions
+- Baseline design: recursive chunking with overlap, dense retrieval, a citing prompt, and streamed answers
+- Decisions on ingestion and indexing: chunking, an embedding model chosen by recall on your own documents, the vector store, and access control
+- Decisions on retrieval and generation: when hybrid search, reranking, query expansion, and an agentic loop earn their place
+- Failure modes, from split answers and superseded revisions to planted instructions and outages
+- Evaluation and monitoring: faithfulness, relevancy, context precision and recall, and feedback proxies read by type
 - Acceptance criteria a reviewer can run, with thresholds recorded before the first evaluation
+- Design exercise: a failure drill with a revised policy, a planted instruction, and a vector store outage
 
 ### 19.2 [Multi-Agent System](19_Practical_Projects/02_Multi_Agent_System.md)
-- Project overview
-- Code Review system architecture
-- Specialized agents
-  - Security Reviewer: vulnerabilities, injection, secrets
-  - Performance Reviewer: complexity, memory, patterns
-  - Style Reviewer: conventions, formatting, naming
-  - Architecture Reviewer: SOLID, patterns, coupling
-- Orchestrator
-  - Parallel execution
-  - Result aggregation
-  - Conflict resolution
-- GitHub integration
-  - Webhook processing
-  - PR comments
-  - Check runs
-- Monitoring and metrics
+- Requirements for an automated pull request reviewer, and the single-reviewer baseline every added agent must beat
+- Multi-agent design: orchestrator, security, performance, and style reviewers, synthesizer, and MCP tools per reviewer
+- Overlap between reviewers on one base model, and deduplication by file and line span
+- Decisions and alternatives: number of reviewers, fan-out and fan-in, shared state, model tiers, hand-written loop or framework, and conflicts
+- Failure modes, the feedback record, and the rule for retreating to one reviewer
+- Acceptance criteria, and a design exercise: a failure drill on a seeded pull request
 
 ### 19.3 [MCP Server](19_Practical_Projects/03_MCP_Server.md)
-- Project overview
-- Designing a Knowledge Base MCP Server
-- MCP Components
-  - Resources: knowledge base articles and resource templates
-  - Tools: search, create, update, statistics
-  - Prompts: templates for common tasks
-- Transport layer
-  - stdio for local integration
-  - Streamable HTTP for remote access
-- Security
-  - Authentication
-  - Authorization: four OAuth 2.1 scopes mapped to operations
-  - Input validation
-- Testing MCP servers
-- Claude Desktop integration
+- Requirements for a knowledge-base server used locally and remotely
+- Baseline: one resource over stdio, then tools, prompts, error paths, and an end-to-end agent test
+- Capability design: articles as resources, search and editing as tools, and prompts for common tasks
+- Transport, sessions, and caching under the 2026-07-28 revision: Streamable HTTP, no session, and caching fields on every result
+- Authorization: four OAuth 2.1 scopes mapped to operations, validation beyond the schema, rate limits, and audit
+- Decisions and alternatives, including refusing writes during an outage instead of queuing them
+- Failure modes, acceptance criteria, and a design exercise: a failure drill with a failover during a write
 
 ### 19.4 [Fine-Tuning Pipeline](19_Practical_Projects/04_Fine_Tuning_Pipeline.md)
-- Project overview
-- Phase 1: Data Collection
-  - Data sources (support tickets, knowledge base)
-  - Synthetic data generation
-  - Quality filtering
-- Phase 2: Data Processing
-  - PII detection and masking
-  - Conversation format (JSON message arrays)
-  - Train/validation split
-- Phase 3: Fine-Tuning
-  - LoRA configuration (rank, alpha, target modules)
-  - Hyperparameter selection
-  - Training monitoring
-- Phase 4: Evaluation
-  - Automatic metrics
-  - LLM-as-Judge
-  - Human evaluation
-  - A/B testing
-- Phase 5: Deployment
-  - Model versioning
-  - Gradual rollout
-  - Monitoring in production
+- Requirements for a support model, with facts that change kept in retrieval
+- Baseline: a prompt with examples and retrieval, measured before any training
+- Data decisions: sources, three levels of quality control, personal data placeholders, and a split by customer
+- Training decisions: base model criteria, size tiers, and licenses, LoRA on every layer, and starting hyperparameters
+- Alignment and the training stack: DPO or ORPO, QLoRA, an optimized library to measure, and serving the adapter
+- Evaluation and deployment: metrics, a validated judge, people, an A/B test, the registry, and monitoring
+- Failure modes and acceptance criteria, and a design exercise: a failure drill on a policy change after training
 
 ### 19.5 [Production Agent](19_Practical_Projects/05_Production_Agent.md)
-- Project overview
-- Phase 1: Architecture and infrastructure
-  - Stateless design
-  - Container orchestration (Kubernetes)
-  - Configuration and secrets management
-- Phase 2: API and request handling
-  - RESTful API design
-  - Rate limiting
-  - Async processing with queues
-- Phase 3: Reliability
-  - Circuit breaker pattern
-  - Retry with exponential backoff
-  - Idempotency
-  - Health checks
-- Phase 4: Observability
-  - Three pillars: metrics, logs, traces
-  - AI-specific metrics
-  - Alerting based on SLOs
-- Phase 5: Security
-  - Authentication/Authorization
-  - Prompt injection protection
-  - Audit logging
-- Phase 6: Continuous Improvement
-  - A/B testing
-  - Feedback loops
-  - Canary deployments
-- **Keep policy out of the system prompt**: the leaked Muse prompt as the counterexample
+- Requirements and service-level objectives for a support agent, and a baseline of a hand-written loop behind a stateless service
+- API and request handling: versioning, rate limits at several levels, and queues for long tasks
+- Reliability: error classes, timed-out writes, idempotency keys, circuit breakers, and health probes
+- Observability and alerting: agent metrics and alerts on service-level objectives
+- Identity and authorization: authority per run from the person who started the task, enforced at a mediation layer
+- **Keep policy out of the system prompt**: the leaked Muse prompt as the counterexample, and audit logging for regulated data
+- Tools over MCP, cost decisions, and rollout with canaries and feedback checked against repeat contacts
+- Decisions and alternatives, failure modes, acceptance criteria, and a design exercise: a failure drill with a slow provider and a forged request
 
 ---
 

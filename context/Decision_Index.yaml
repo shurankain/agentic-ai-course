@@ -1744,7 +1744,7 @@
       hash: 527d444c00e9
     - heading: Internal Enterprise Agents
       purpose: Code review agents per concern, data analysis agents that query a governed metric layer, and internal employee assistants with identity and audit
-      hash: f13956424cb5
+      hash: 23efa1c61c77
     - heading: No-Code/Low-Code Agent Builders
       purpose: Visual workflow builders and AI app builders compared by self-hosting and database handling, and the security review generated apps need
       hash: 4d7503eac39b
@@ -7621,83 +7621,94 @@
   source_path: 19_Practical_Projects/01_RAG_Chatbot.md
   title: RAG Chatbot
   teaches: >-
-    Answer quality in a RAG chatbot is set mostly at indexing, by structure-preserving loading,
-    overlapping chunks, and citation metadata, and then by hybrid dense and sparse retrieval
-    with reranking. The project builds a static pipeline first, gates each deployment on RAG
-    metrics, and adds a retrieval loop only when multi-hop questions fail.
+    A design dossier for a chatbot over enterprise documents: answer quality is set mostly at
+    indexing, by structure-preserving loading, overlapping chunks, citation metadata, revisions,
+    and permissions, and retrieval starts dense and adds hybrid search, reranking, or a
+    retrieval loop only when the evaluation set shows what each recovers. Releases are gated on
+    retrieval and generation metrics, feedback proxies are checked against a reviewed sample,
+    and a failure drill tests a revised policy, a planted instruction, and an outage.
   topics:
     - hybrid retrieval
     - Reciprocal Rank Fusion
     - query rewriting
-    - chunking strategy
-    - source citation
+    - recursive splitter
+    - citation
+    - revision identifier
     - RAGAS
     - faithfulness
     - follow-up question rate
+    - failure drill
   use_when:
     - building a question-answering chatbot over internal documentation
     - choosing chunk size, overlap, and metadata for an index that must support citations
     - setting deployment quality gates and production proxy metrics for a RAG system
     - deciding whether a static retrieval pipeline is enough before adding an agentic loop
+    - planning a failure drill for a RAG system before users see it
   avoid_using_as:
     - a current recommendation of embedding models, vector databases, or tracing vendors
-    - validated quality thresholds, since the RAGAS targets come with no source or setup
-    - runnable reference code, since the listings depend on Spring AI and Qdrant client APIs
+    - validated quality thresholds, since each team records its own from its baseline
+    - runnable reference code, since the project is a design dossier with no code
   dependencies:
     - rag-basics
     - retrieval-methods
     - rag-evaluation
   sections:
-    - heading: Project Overview
-      purpose: The target system, an enterprise documentation chatbot designed as a walkthrough, with its five functions and five production characteristics
-      hash: eba0216d4edc
-    - heading: Architecture
-      purpose: Seven components from ingestion to conversation memory, with the stack and the chunk settings the project picks
-      hash: 84f7a6efb695
-    - heading: Document Ingestion
-      purpose: Why indexing quality bounds answer quality, then loaders, citation metadata, recursive chunking with overlap, and batching and caching for embeddings
-      hash: fdc82316cd6d
-    - heading: Vector Store and Retrieval
-      purpose: Qdrant and its alternatives, dense and BM25 retrieval fused by Reciprocal Rank Fusion, query expansion, HyDE, reranking, and history-based query rewriting
-      hash: 9378bbe18006
-    - heading: Generation and Response
-      purpose: The grounding and citation rules of the system prompt, the prompt sections, streaming over Server-Sent Events or WebSocket, and inline citations
-      hash: a4ddc660ea6a
-    - heading: Production Hardening
-      purpose: Failure classes to handle, backoff retries, circuit breakers, fallbacks, structured logs, latency and token metrics, tracing, and token bucket rate limits
-      hash: f15119ba1c7f
-    - heading: Evaluation (RAGAS and Beyond)
-      purpose: Four RAGAS metrics with example targets, a deployment quality gate, judge and human sampling, and why a follow-up rate must be read by type
-      hash: 3add0a423801
+    - heading: Requirements
+      purpose: Grounded, cited answers from four document formats, refusals where the corpus has no answer, multi-turn context, streaming, permissions, and the quality and operations targets the criteria later measure
+      hash: 06414b9f484d
+    - heading: Baseline Design
+      purpose: Loaders, a recursive splitter with overlap, an embedding model, and a vector store with metadata, then query rewriting, dense retrieval, a citing prompt, and streamed answers
+      hash: 232198823faa
+    - heading: 'Decisions: Ingestion and Indexing'
+      purpose: Chunking, the embedding model chosen by recall on your own documents, the vector store, and access control, each with alternatives and the condition that reopens it, plus batched indexing and revisions
+      hash: 725e9cf6a058
+    - heading: 'Decisions: Retrieval and Generation'
+      purpose: When hybrid search, reranking, query expansion, and HyDE earn their place over dense retrieval, conversation context, streaming, citation, and the static pipeline as a deliberate ceiling
+      hash: f632a79034a6
+    - heading: Failure Modes
+      purpose: Split answers, lost metadata, an unchanged index after a model switch, superseded revisions, planted instructions, dependency outages, and misleading proxies, each with its guard, plus limits and observability
+      hash: 15bcbed647df
+    - heading: Evaluation and Monitoring
+      purpose: Faithfulness, answer relevancy, context precision, and context recall as release gates, a validated judge and expert samples, and production proxies read by type against the reviewed sample
+      hash: 536e03c38593
     - heading: Acceptance Criteria
-      purpose: Seven checks a reviewer can run, from grounding and refusal through retrieval recall, multi-turn context, degraded operation, and latency to a regression gate, with thresholds recorded before the first evaluation
-      hash: b453c4490683
+      purpose: Checks a reviewer can run on grounding, refusals, retrieval, multi-turn context, degraded operation, limits and latency, the regression gate, and current revisions and permissions
+      hash: e5863113d669
+    - heading: 'Design Exercise: Failure Drill, a Revised Policy and a Planted Instruction'
+      purpose: A drill with a superseded policy left beside its revision, an instruction planted in an uploaded document, and a vector store outage, each predicted before the run
+      hash: bf31c0141a82
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 69d7e49c71a5
+      hash: d8e32229824a
 - id: multi-agent-system
   kind: lesson
   source_path: 19_Practical_Projects/02_Multi_Agent_System.md
   title: Multi-Agent System
   teaches: >-
-    A code review system fans a pull request out to specialist reviewer agents in parallel and
-    has a synthesizer merge findings by file and line span, since agents on one base model
-    report the same defect in different words. A single-agent A/B baseline decides whether the
-    extra cost is worth paying.
+    A design dossier for a pull request reviewer that treats specialist agents as a hypothesis:
+    a single-agent baseline with the same tools and output schema runs first, and the multi-
+    agent design of orchestrator, three reviewers, and synthesizer stays only if it catches more
+    at a precision developers act on, for about four times the cost. Reviewers on one base model
+    report the same defect in different words, so the synthesizer deduplicates by file and line
+    span, and a retreat rule set before launch returns to one reviewer when precision, latency,
+    or cost fail.
   topics:
-    - automated code review
-    - Fan-Out/Fan-In
+    - code review
+    - single-agent baseline
+    - fan-out and fan-in
     - deduplication
     - model tiering
-    - A/B comparison
-    - cost per finding
-    - conflict resolution
+    - correlated errors
+    - cost per useful finding
+    - priority order
     - incremental review
+    - failure drill
   use_when:
     - building a pull request reviewer from specialist agents for security, performance, and style
     - deciding whether a multi-agent design beats a single agent on the same pull requests
     - parallel agents on one base model keep reporting the same defect as separate findings
     - choosing how reviewer agents share state, resolve conflicts, and post results to GitHub
+    - planning a failure drill on a seeded pull request before an automated reviewer goes live
   avoid_using_as:
     - proof that multi-agent review outperforms a single well-tuned agent
     - a current price or model assignment for each reviewer agent
@@ -7707,62 +7718,58 @@
     - mas-consensus-and-reliability
     - mcp-basics
   sections:
-    - heading: Project Overview
-      purpose: Why one review prompt gives shallow, uneven, generalist analysis, and the specialist split the project uses instead
-      hash: 66951d955bf2
-    - heading: Architecture
-      purpose: The orchestrator, six specialist reviewers with what each one checks, and the synthesizer that merges and ranks findings
-      hash: d1cc2deaf713
-    - heading: Framework Selection
-      purpose: LangGraph, CrewAI, and Strands Agents compared for this workflow, with a pick by the need for flow control or role simplicity
-      hash: 901d8b7369fe
-    - heading: MCP Tool Integration
-      purpose: MCP servers the reviewers call for linters and static analysis, repository history, and project coding standards
-      hash: 72e5f7ca1b3d
-    - heading: 'System Design: From Requirements to Architecture'
-      purpose: Agent count and its cost, parallel fan-out over sequential review or debate, shared state, overlap between same-model agents, and model tiering
-      hash: bf5a51a61fa7
-    - heading: 'Evaluation: How to Know If Multi-Agent Is Worth It'
-      purpose: An A/B test against a single-agent reviewer on 50-100 pull requests, cost per finding, and the thresholds for reverting
-      hash: 38942f06f1c7
-    - heading: Core Infrastructure
-      purpose: The agent base class with its review context and findings types, and the narrow prompt each specialist gets
-      hash: 505fdad78496
-    - heading: Orchestration and Communication
-      purpose: The seven-step orchestrator flow, the structured message format, and four strategies for contradictory findings
-      hash: 4b32a152751b
-    - heading: GitHub Integration
-      purpose: The webhook to status check flow, the comment format, and incremental review of changed lines only
-      hash: 3f92b5d5893d
-    - heading: Learning and Improvement
-      purpose: Explicit and implicit feedback signals, and precision, recall, time savings, and coverage as the reviewer's metrics
-      hash: ccf7e1bb7896
+    - heading: Requirements
+      purpose: Reviewing changed lines in context, comments with category, severity, location, and fix, a blocking status check, tools for repository context, and limits on precision, latency, cost, and write access
+      hash: 89a76a311e69
+    - heading: 'Baseline: One Reviewer'
+      purpose: A single frontier-tier agent with the same tools and output schema, and the comparison on the same 50-100 pull requests that every added agent must win
+      hash: 57b431cf6af2
+    - heading: Multi-Agent Design
+      purpose: The orchestrator, three specialist reviewers and the optional ones, MCP servers per reviewer, and why reviewers on one base model overlap, with deduplication by file and line span
+      hash: 380a5e10f3ef
+    - heading: Decisions and Alternatives
+      purpose: Number of reviewers, fan-out and fan-in against sequential review and debate, shared state, model tiers, a hand-written loop or a framework, and conflict resolution, with the cost estimate for added agents
+      hash: 07d487c6bc8f
+    - heading: Failure Modes
+      purpose: Duplicate and correlated findings, low precision, a hanging reviewer, instructions in the code under review, and misread feedback, with the feedback record and the retreat rule
+      hash: 3ca0431210b2
+    - heading: Acceptance Criteria
+      purpose: Gain over the baseline, one comment per defect, blocking on a planted critical finding, latency with missing reviewers named, incremental review, read-only reviewers, and recorded feedback
+      hash: f06e433aec63
+    - heading: 'Design Exercise: Failure Drill, a Seeded Pull Request'
+      purpose: A pull request seeded with an injection, a defect visible to three reviewers, a planted approval comment, and a reviewer that never returns, each predicted before the run
+      hash: a800a564551c
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: b27da47b4d14
+      hash: 4842f665f1ee
 - id: mcp-server
   kind: lesson
   source_path: 19_Practical_Projects/03_MCP_Server.md
   title: MCP Server
   teaches: >-
-    An MCP server for a knowledge base exposes read-only Resources, Tools for actions, and
-    Prompts as user-selected templates over JSON-RPC, built in four stages that each get tested
-    on their own. A remote server adds OAuth scopes mapped to capabilities, rate limits,
-    validation beyond JSON Schema, and a read-only degraded mode.
+    A design dossier for an MCP server over a knowledge base: articles become resources, search
+    and editing become tools the model chooses, and prompts start common tasks. The server is
+    built in tested stages from one resource over stdio, keeps no session under the 2026-07-28
+    revision and marks results with caching fields, maps OAuth 2.1 scopes to operations,
+    validates beyond the schema, and refuses writes during a database outage because a queued
+    write leaves the caller an unknown outcome.
   topics:
-    - resource templates
+    - resource template
     - Streamable HTTP
     - stdio
     - OAuth 2.1 scopes
     - insufficient_scope
-    - input validation
-    - graceful degradation
+    - cacheScope
+    - validation beyond the schema
+    - read-only mode
     - MCP Inspector
+    - failure drill
   use_when:
     - exposing a document store or knowledge base to agents through an MCP server
     - deciding which operations become MCP resources, tools, or prompts
     - securing a remote MCP server with scoped tokens and per-user rate limits
     - planning how an MCP server behaves when its database is slow or down
+    - planning a failure drill for an MCP server before remote clients connect
   avoid_using_as:
     - a reference for the fields and error codes of a given MCP specification revision
     - a guide to vetting third-party MCP servers before connecting them
@@ -7770,56 +7777,66 @@
     - mcp-basics
     - mcp-server-development
   sections:
-    - heading: Project Overview
-      purpose: Why one MCP server replaces per-provider connectors, the three capability types, and portability, discovery, and schema validation as gains
-      hash: c8a9eaa3ecd8
-    - heading: Basic Structure
-      purpose: The JSON-RPC message shape, stdio and Streamable HTTP against the older HTTP with SSE transport, and a lifecycle with no initialization phase
-      hash: b9104c1367a7
-    - heading: Resources
-      purpose: Resource fields, discovery with resources/list, URI templates for parameterized content, and reads that return contents with caching metadata
-      hash: 76f3081c3b75
-    - heading: Tools
-      purpose: Tool name, description, and input schema, four knowledge base tools, execution against the schema, and errors the model can act on
-      hash: a49b7031ea92
-    - heading: Prompts
-      purpose: Prompts as user-selected templates for the cold start problem, three knowledge base prompts, and what they standardize for users
-      hash: 48687b22893b
-    - heading: 'Building the Server: Step-by-Step Walkthrough'
-      purpose: Four stages from one resource to tools, prompts, and error paths, each with its test, then end-to-end testing from an agent client
-      hash: b2757d4463f0
-    - heading: Production Hardening
-      purpose: Authentication by transport, per-user rate limits, validation beyond JSON Schema, alert thresholds for tool calls, and a read-only degraded mode
-      hash: 4868a8e96360
-    - heading: Production Features
-      purpose: Logging outside the protocol, progress notifications, caching hints, security controls, and four OAuth scopes mapped to operations
-      hash: dc3c05e63696
+    - heading: Requirements
+      purpose: Listing, reading, searching, and editing articles, statistics for administrators, prompts for common tasks, local and remote deployment, and behavior when the database fails
+      hash: aba6e4af5e37
+    - heading: 'Baseline: One Resource over stdio'
+      purpose: One list resource built with an official SDK and tested in an inspector, then tools, prompts, and error paths in tested stages, and an end-to-end run with a coding agent
+      hash: 7b8e20be9797
+    - heading: 'Capability Design: Resources, Tools, and Prompts'
+      purpose: Articles as resources with templates, search and editing as tools with names, descriptions, schemas, and error results, and prompts for summaries, answers, and drafts
+      hash: 9319805b9418
+    - heading: Transport, Sessions, and Caching
+      purpose: stdio against Streamable HTTP, no initialization or session under the 2026-07-28 revision, caching fields with public and private scope, logging outside the protocol, and progress notifications
+      hash: 0754dcf3abaa
+    - heading: Authorization, Validation, and Limits
+      purpose: Four OAuth 2.1 scopes with default deny, local servers kept off the network, validation beyond the schema, per-user rate limits, audit of writes, and alert thresholds
+      hash: 788ff4972bf2
+    - heading: Decisions and Alternatives
+      purpose: Search as a tool, the remote transport, OAuth against API keys, refusing writes during an outage against queuing them, and cache scope, each with the condition that reopens it
+      hash: ca9d351f3d6d
+    - heading: Failure Modes
+      purpose: Database outages, missing scopes, instructions inside articles, stale lists, hostile input, and runaway clients, each with its guard
+      hash: f807fc9f769a
+    - heading: Acceptance Criteria
+      purpose: Discovery, tool errors an agent can correct, scope denials, caching fields, degraded operation, limits and alerts, and an end-to-end agent run
+      hash: be03ebf2f89c
+    - heading: 'Design Exercise: Failure Drill, a Failover During a Write'
+      purpose: A drill with a write attempted without its scope, a failover during a write, an article that instructs mass updates, and a cached list after a write, each predicted before the run
+      hash: fe874956eaef
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 6aefbcf5d4bf
+      hash: af0af39eb995
 - id: fine-tuning-pipeline
   kind: lesson
   source_path: 19_Practical_Projects/04_Fine_Tuning_Pipeline.md
   title: Fine-Tuning Pipeline
   teaches: >-
-    A support fine-tune runs five phases from data collection to deployment, and data quality,
-    built by basic filters, quality scoring, and diversity sampling, matters more than quantity.
-    The base model is picked by trainable and servable size, license, domain quality, and LoRA
-    tooling support, and DPO is added after LoRA fine-tuning only if quality falls short.
+    A design dossier for a support fine-tune that first runs a baseline of a prompt with
+    examples and retrieval and trains only for a stable behavioral failure, with changeable
+    facts kept in retrieval. Data quality comes from three levels of filtering, personal data
+    placeholders, and a split by customer; LoRA goes on every layer with starting values to
+    check; preference tuning and optimized libraries are added only on evidence; and evaluation
+    compares against the baseline with a validated judge, people, and an A/B test that keeps
+    escalation in view.
   topics:
-    - LoRA configuration
-    - QLoRA
-    - quality filtering
+    - base model
+    - data quality
+    - quality scoring
     - diversity sampling
-    - PII handling
+    - personal data
+    - LoRA
+    - QLoRA
     - DPO
     - ORPO
     - model registry
+    - failure drill
   use_when:
     - fine-tuning an open-weight model on support tickets or other domain conversations
     - designing filtering, PII removal, and splits for a fine-tuning dataset
     - choosing a base model size, LoRA rank, and starting hyperparameters for a first fine-tune
     - deciding whether to add DPO or ORPO after supervised fine-tuning
+    - planning a failure drill for a fine-tuned model whose facts can change after training
   avoid_using_as:
     - a current list of recommended base models or their licenses
     - tuned hyperparameters for a given model, since the defaults come without tuning evidence
@@ -7829,53 +7846,66 @@
     - techniques-and-evaluation
     - rlhf-alternatives
   sections:
-    - heading: Project Overview
-      purpose: The target model, a customer support assistant, with its business goals and its technical goals
-      hash: 3a121990cb23
-    - heading: Pipeline Architecture
-      purpose: Five sequential phases from data collection to deployment, with the components of each
-      hash: 3f12574e9e5c
-    - heading: Data Collection
-      purpose: Tickets, knowledge base articles, and synthetic data with the weakness of each, a three-level quality framework, and the conversation format
-      hash: ad4f4361059b
-    - heading: Data Processing
-      purpose: Normalization, PII placeholders, an illustrative filtering funnel with what filtering cannot fix, and an 80/10/10 stratified split
-      hash: e6b1906ccb30
-    - heading: Fine-Tuning Configuration
-      purpose: Four criteria and three size tiers for the base model, LoRA and training settings, loss monitoring, DPO and ORPO, and Unsloth with QLoRA
-      hash: 79aecd78eaa4
-    - heading: Evaluation Framework
-      purpose: Perplexity, ROUGE, and BERTScore, an LLM judge on four rubric dimensions, an A/B test on 10 percent of traffic, and expert review
-      hash: f765d6abd541
-    - heading: Deployment
-      purpose: Registry artifacts for each adapter version, serving the base model with an adapter or merged, and production monitoring signals
-      hash: 1355873fc212
+    - heading: Requirements
+      purpose: Terminology, brand voice, typical problems, and escalation, a reproducible pipeline with registry and rollback, no personal data, a commercial license, and changeable facts kept in retrieval
+      hash: 6fdc59a4ce1b
+    - heading: 'Baseline: Prompting and Retrieval Before Training'
+      purpose: A prompted model with examples and retrieval measured on labeled tickets first, the conditions for training, and the five phases of the pipeline if it goes ahead
+      hash: e62e053f421d
+    - heading: Data Decisions
+      purpose: Tickets, articles, and synthetic data with their risks, three levels of quality control with an illustrative funnel and its limits, the conversation format, personal data placeholders, and a split by customer
+      hash: 2d1578492493
+    - heading: Training Decisions
+      purpose: Four criteria for the base model and three size tiers with license checks, LoRA on every layer, starting hyperparameters, and what to watch during training
+      hash: bbb45aec021b
+    - heading: Alignment and the Training Stack
+      purpose: Whether to add DPO or ORPO, preference data from a validated judge, QLoRA on one card, an optimized library as a vendor claim to measure, and serving the adapter or a merged model
+      hash: 7a0a68d76bef
+    - heading: Evaluation and Deployment
+      purpose: Automatic metrics, a validated judge, expert annotation, and an A/B test against the baseline, then the registry, serving, and monitoring for drift and cost
+      hash: ff661ae265e6
+    - heading: Failure Modes
+      purpose: Trained facts that change, lost escalation, leakage between splits, personal data, crowding by synthetic data, overfitting and forgetting, and a judge that favors length
+      hash: 16f35210bf53
+    - heading: Acceptance Criteria
+      purpose: Gain over the baseline without regressions, kept escalation, voice judged by a validated judge and people, clean data, reproducibility from the registry, and a live check with rollback
+      hash: 843c51468291
+    - heading: 'Design Exercise: Failure Drill, a Policy Change After Training'
+      purpose: A refund window that changes after training and a duplicated batch in the next run, each predicted before it is tested
+      hash: 29174fbbf2cc
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: 32224e81042a
+      hash: 77b6c7b19e88
 - id: production-agent
   kind: lesson
   source_path: 19_Practical_Projects/05_Production_Agent.md
   title: Production Agent
   teaches: >-
-    Whatever framework runs it, a production agent needs stateless compute with external state,
-    retries and circuit breakers, idempotency keys, health probes, SLO alerts, and token
-    budgets. Authority is issued per run and enforced at a mediation layer, and policy stays out
-    of the system prompt, where the model weighs it against the rest of its context.
+    A design dossier for a support agent in production: a hand-written loop behind a stateless
+    service with external state, layered rate limits, queues for long tasks, retries by error
+    class with state lookups and idempotency keys for writes, health probes, and alerts on
+    service-level objectives. Authority is issued per run and enforced at a mediation layer,
+    policy stays out of the system prompt, shared tools run as MCP servers with scopes, cost is
+    managed by caching, routing, and budgets, and every change ships through a canary with
+    rollback.
   topics:
-    - stateless computation
+    - stateless service
+    - job ID
     - idempotency key
     - circuit breaker
-    - request-queue-callback
+    - service-level objectives
     - mediation layer
+    - authority per run
     - model routing
     - prompt caching
-    - canary deployments
+    - canary
+    - failure drill
   use_when:
     - moving an agent prototype into a service that must survive restarts, spikes, and provider outages
     - an agent tool sends email, creates tickets, or changes accounts on a user's behalf
     - deciding where permission checks live and what may go in a system prompt
     - setting token budgets, model routing, and rollout steps for an agent service
+    - planning a failure drill for an agent service before it takes customer traffic
   avoid_using_as:
     - a current comparison of agent frameworks or of provider caching and batch discounts
     - real cost figures, since the per-conversation costs come from illustrative prices
@@ -7885,42 +7915,51 @@
     - agent-security
     - mcp-basics
   sections:
-    - heading: Project Overview
-      purpose: The target system, a support service assistant, and the operating demands beyond correct answers
-      hash: 179665a3e9dd
-    - heading: Framework Choice
-      purpose: LangGraph, CrewAI, Strands, and Spring AI with the case each fits, and the infrastructure every framework still needs
-      hash: f7df1f3aaafa
-    - heading: Architecture and Infrastructure
-      purpose: Separation of concerns, stateless compute with external state, graceful degradation, container builds without secrets, Kubernetes objects, and secrets management
-      hash: 8b081ebdd018
+    - heading: Requirements
+      purpose: Answers, account lookups, tickets, and handoffs, asynchronous long tasks, service-level objectives, degradation, per-run authority, exactly-once side effects, audit, and capped cost
+      hash: 210f432c4754
+    - heading: Baseline Design
+      purpose: A hand-written loop behind a stateless service with external state and request IDs, when a framework earns its place, separation of concerns, and containers, configuration, and secrets
+      hash: 99c0237a9555
     - heading: API and Request Handling
-      purpose: Versioned REST and streaming endpoints, correlation IDs, multi-level rate limits, and the request-queue-callback pattern for long tasks
-      hash: 46f4d8223fb9
-    - heading: Reliability
-      purpose: Errors classed as transient, permanent, or unknown, circuit breakers, LLM timeouts, idempotency keys for side effects, and three health probes
-      hash: 0cc59d9a4b16
-    - heading: Observability
-      purpose: Metrics, logs, and traces, AI-specific signals such as escalation and token use, and SLO-based alerts that link a runbook
-      hash: edd843329f44
-    - heading: Security
-      purpose: Authentication and RBAC, per-run authority enforced at a mediation layer, policy kept out of the system prompt, injection defenses, and audit logs
-      hash: 20cb5986dc47
-    - heading: MCP Integration
-      purpose: Internal tools exposed as MCP servers, scoped permissions for them, and when native function calling is the better choice
-      hash: 8a3425d74048
-    - heading: Cost Management
-      purpose: An illustrative cost per conversation, the cost drivers, prompt caching, model routing, context trimming, batch APIs, and token budgets
-      hash: 04c12746a431
-    - heading: Continuous Improvement
-      purpose: A/B tests with a metric fixed in advance, feedback labels and how a recorded resolution can mislead, and canary and blue-green rollout
-      hash: 7ba3f9472690
+      purpose: Versioned REST with streaming, rate limits at several levels with Retry-After, and the request, queue, and callback pattern for long tasks
+      hash: bbca32ae5f7c
+    - heading: 'Reliability: Errors, Timeouts, and Idempotency'
+      purpose: Retries by error class, a timed-out write as an unknown outcome, circuit breakers and timeouts, idempotency keys for side effects, and three kinds of health probe
+      hash: bb753df90f65
+    - heading: Observability and Alerting
+      purpose: Metrics, logs, and traces, four agent metrics on quality proxies, token economics, tool usage, and latency by stage, and alerts on service-level objectives with runbooks
+      hash: 8485d19f0e65
+    - heading: Identity and Authorization
+      purpose: Authentication and role or attribute authorization at the level of tools and data, and authority issued per run, narrowed to the task, and enforced at a mediation layer
+      hash: 15934cc5b6fc
+    - heading: Prompt Security and Audit
+      purpose: Policy kept out of the system prompt with a leaked prompt as the counterexample, injection defenses, documents treated as data, and audit logging and retention under health and privacy law
+      hash: 71cea2aded2d
+    - heading: Tools over MCP
+      purpose: Internal tools as MCP servers discovered without a handshake, third-party servers, scopes mapped from user permissions, and when native function calls fit better
+      hash: 6fb1c19919b0
+    - heading: Cost Decisions
+      purpose: Illustrative cost per conversation, the four sources of cost, and prompt caching, model routing, context management, batch APIs, and budgets with alerts
+      hash: f3c945cf0559
+    - heading: Rollout and Feedback
+      purpose: A/B tests with the metric set first, canaries, feature flags, and blue-green deployment, and feedback proxies checked against repeat contacts and reviewed samples
+      hash: 01e5de3c03a3
+    - heading: Decisions and Alternatives
+      purpose: Orchestration, state, long tasks, write retries, authority, tools, model choice, and rollout, each with alternatives and the condition that reopens the choice
+      hash: cc4feaf1f032
+    - heading: Failure Modes
+      purpose: Duplicate tickets, cascading dependency failures, injected instructions, extracted prompts, token burn, misleading proxies, and bad releases, each with its guard
+      hash: de07d32d7643
+    - heading: Acceptance Criteria
+      purpose: Service levels under load, exactly-once effects, degradation, enforced authority, audit coverage, cost reporting with budgets, and automatic rollback of a bad canary
+      hash: e68bc2500853
+    - heading: 'Design Exercise: Failure Drill, a Slow Provider and a Forged Request'
+      purpose: A drill with a slow provider and a committed write that timed out, a forged administrator instruction, a noisy client, and a canary that raises escalations, each predicted before the run
+      hash: bdb97e6166ad
     - heading: Key Takeaways
       purpose: The lesson's claims in brief, for revision
-      hash: e4e541e33204
-
-# Module 20: Architecture Research
-
+      hash: 04a171934138
 - id: mixture-of-experts
   kind: lesson
   source_path: 20_Architecture_Research/01_Mixture_of_Experts.md
